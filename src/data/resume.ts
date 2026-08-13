@@ -1,4 +1,4 @@
-// Career start (Full Stack Web Developer @ Thai Green Power Solutions, Sep 2023).
+// Career start (Full Stack Web Developer, Sep 2023).
 // Years-of-experience figures below are computed from this date at render time,
 // so they keep advancing on their own instead of needing manual edits.
 const CAREER_START = new Date(2023, 8, 1);
@@ -84,10 +84,10 @@ export type ExperienceItem = {
 export const experience: ExperienceItem[] = [
   {
     role: "Full Stack Web Developer",
-    company: "Thai Green Power Solutions",
+    company: "Renewable Energy Sector",
     period: "Sep 2023 — Present",
     location: "Coimbatore, India",
-    blurb: "Sustainable energy solutions company",
+    blurb: "In-house product engineering team",
     bullets: [
       "Built and shipped a full-stack decentralised staking platform (React/Vite, Node.js, Express, MongoDB) spanning 13 feature modules including staking, KYC verification, events, and admin management",
       "Cut API response times by up to 70% on high-traffic endpoints via Redis caching and MongoDB query/index optimization",
@@ -99,10 +99,10 @@ export const experience: ExperienceItem[] = [
   },
   {
     role: "Process Executive",
-    company: "Personiv",
+    company: "Outsourcing & Compliance Services",
     period: "Apr 2022 — Feb 2023",
     location: "Coimbatore, India",
-    blurb: "Outsourcing solutions provider",
+    blurb: "Remote data operations team",
     bullets: [
       "Processed and validated 4,000+ records monthly with 99%+ accuracy, supporting compliance and workflow optimization initiatives",
     ],

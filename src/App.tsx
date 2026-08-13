@@ -5,6 +5,8 @@ import Preloader from "./components/layout/Preloader";
 import ScrollProgress from "./components/layout/ScrollProgress";
 import WebBackground from "./components/three/WebBackground";
 import Hero from "./components/sections/Hero";
+import About from "./components/sections/About";
+import Skills from "./components/sections/Skills";
 import { useLenis } from "./hooks/useLenis";
 
 export default function App() {
@@ -20,8 +22,8 @@ export default function App() {
 
       <main>
         <Hero />
-        <div id="about" />
-        <div id="skills" />
+        <About />
+        <Skills />
         <div id="experience" />
         <div id="projects" />
         <div id="education" />
