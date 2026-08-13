@@ -80,7 +80,7 @@ export default function Hero() {
           transition={{ duration: 0.6, delay: 0.6 }}
           className="mt-6 max-w-xl text-balance text-sm text-paper/70 sm:text-base"
         >
-          {profile.summary}
+          {profile.tagline}
         </motion.p>
 
         <motion.div

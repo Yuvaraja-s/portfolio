@@ -27,8 +27,12 @@ export const profile = {
   resumeUrl: `${import.meta.env.BASE_URL}resume.pdf`,
   resumeAtsUrl: `${import.meta.env.BASE_URL}resume-ats.pdf`,
   photoUrl: `${import.meta.env.BASE_URL}profile.jpg`,
+  // Punchy one-liner for the Hero — kept distinct from `summary` below so the
+  // same paragraph never appears twice on the page.
+  tagline:
+    "I turn ambitious ideas into fast, secure, production-grade systems — treating every deadline like a superpower, not a constraint.",
   summary:
-    `Full Stack Developer with ${yearsExperience}+ years building production MERN applications, specializing in Web3/blockchain integration. Shipped a decentralised staking platform with MetaMask auth, real-time Socket.IO updates, and Redis-backed APIs. Strong in security hardening (CSRF, JWT, encryption) and performance optimization.`,
+    `Full Stack Developer with ${yearsExperience}+ years turning ambitious product ideas into shipped, production-grade MERN applications — with a specialty in Web3 and blockchain integration. I built and launched a decentralised staking platform from the ground up: MetaMask authentication, real-time Socket.IO updates, Redis-backed APIs, and security hardened against real-world threats (CSRF, JWT, encryption). Fast is easy — fast, secure, and correct, all at once, is the standard I hold every release to.`,
 };
 
 export const stats = [

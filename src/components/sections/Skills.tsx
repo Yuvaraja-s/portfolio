@@ -8,7 +8,7 @@ export default function Skills() {
       <SectionHeading
         issue="02"
         title="Powers & Abilities"
-        description="The stack behind every feature that's shipped to production."
+        description="The arsenal behind every feature — battle-tested, production-proven."
       />
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

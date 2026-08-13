@@ -9,7 +9,7 @@ export default function About() {
       <SectionHeading
         issue="01"
         title="About the Developer"
-        description="The origin story — who's behind the code."
+        description="Every hero has an origin story. Here's mine — written in JavaScript."
       />
 
       <div className="grid gap-12 md:grid-cols-[minmax(0,300px)_1fr] md:items-center">
