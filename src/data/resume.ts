@@ -1,0 +1,149 @@
+export const profile = {
+  name: "Yuvaraja Selvapandi",
+  first: "Yuvaraja",
+  last: "Selvapandi",
+  title: "Full Stack Web Developer",
+  subtitle: "MERN · Web3 / Blockchain",
+  location: "Madurai, India",
+  email: "yuvarajaselvapandi5@gmail.com",
+  phone: "+91 9159124796",
+  github: "https://github.com/Yuvaraja-s",
+  linkedin: "https://linkedin.com/in/yuvaraja-selvapandi",
+  resumeUrl: `${import.meta.env.BASE_URL}resume.pdf`,
+  resumeAtsUrl: `${import.meta.env.BASE_URL}resume-ats.pdf`,
+  photoUrl: `${import.meta.env.BASE_URL}profile.jpg`,
+  summary:
+    "Full Stack Developer with 2.5+ years building production MERN applications, specializing in Web3/blockchain integration. Shipped a decentralised staking platform with MetaMask auth, real-time Socket.IO updates, and Redis-backed APIs. Strong in security hardening (CSRF, JWT, encryption) and performance optimization.",
+};
+
+export const stats = [
+  { value: "2.5+", label: "Years shipping production code" },
+  { value: "13", label: "Feature modules in one platform" },
+  { value: "70%", label: "API response-time cut via Redis + Mongo tuning" },
+  { value: "10+", label: "Security/perf issues resolved pre-launch" },
+];
+
+export type SkillCategory = {
+  key: string;
+  label: string;
+  skills: string[];
+};
+
+export const skillCategories: SkillCategory[] = [
+  {
+    key: "frontend",
+    label: "Frontend",
+    skills: ["HTML5", "CSS3", "JavaScript (ES6+)", "React.js", "Next.js", "Bootstrap", "Vite"],
+  },
+  {
+    key: "backend",
+    label: "Backend",
+    skills: ["Node.js", "Express.js", "Laravel", "RESTful APIs", "Socket.IO", "JWT Auth"],
+  },
+  {
+    key: "data",
+    label: "Databases & Caching",
+    skills: ["MongoDB", "MySQL", "Redis"],
+  },
+  {
+    key: "web3",
+    label: "Web3 / Blockchain",
+    skills: ["Web3.js", "MetaMask", "On-Chain Transactions", "Event Sync"],
+  },
+  {
+    key: "security",
+    label: "Security & Tools",
+    skills: ["CSRF Protection", "Data Encryption", "KYC Flows", "Git", "GitHub"],
+  },
+];
+
+export type ExperienceItem = {
+  role: string;
+  company: string;
+  period: string;
+  location: string;
+  blurb: string;
+  bullets: string[];
+};
+
+export const experience: ExperienceItem[] = [
+  {
+    role: "Full Stack Web Developer",
+    company: "Thai Green Power Solutions",
+    period: "Sep 2023 — Present",
+    location: "Coimbatore, India",
+    blurb: "Sustainable energy solutions company",
+    bullets: [
+      "Built and shipped a full-stack decentralised staking platform (React/Vite, Node.js, Express, MongoDB) spanning 13 feature modules including staking, KYC verification, events, and admin management",
+      "Cut API response times by up to 70% on high-traffic endpoints via Redis caching and MongoDB query/index optimization",
+      "Delivered real-time blockchain event notifications with Socket.IO, replacing manual refresh with instant push updates",
+      "Hardened application security with CSRF protection, JWT authentication, end-to-end encryption, and a multi-step KYC document verification flow",
+      "Audited the full codebase pre-launch, resolving 10+ security and performance issues including CSRF middleware and schema-level bugs",
+      "Integrated Web3.js for on-chain staking interactions and MetaMask wallet authentication, syncing blockchain state with the app database",
+    ],
+  },
+  {
+    role: "Process Executive",
+    company: "Personiv",
+    period: "Apr 2022 — Feb 2023",
+    location: "Coimbatore, India",
+    blurb: "Outsourcing solutions provider",
+    bullets: [
+      "Processed and validated 4,000+ records monthly with 99%+ accuracy, supporting compliance and workflow optimization initiatives",
+    ],
+  },
+];
+
+export type Project = {
+  title: string;
+  period: string;
+  description: string;
+  stack: string[];
+  points: string[];
+};
+
+export const projects: Project[] = [
+  {
+    title: "MERN Stack Decentralised Staking Platform",
+    period: "2025 — Present",
+    description:
+      "A full-stack decentralised staking platform built with the MERN stack and Web3 integration.",
+    stack: ["React", "Vite", "Node.js", "Express", "MongoDB", "Redis", "Socket.IO", "Web3.js"],
+    points: [
+      "React/Vite frontend with MetaMask wallet authentication and Web3.js on-chain staking interactions",
+      "Node.js/Express REST API with MongoDB, Redis caching, and JWT-based authentication",
+      "Real-time Socket.IO notifications synchronized with blockchain events",
+    ],
+  },
+  {
+    title: "Blockchain Integrated Laravel Application",
+    period: "Jun 2024 — Dec 2024",
+    description:
+      "A project focused on integrating blockchain technology with Laravel applications.",
+    stack: ["Laravel", "PHP", "MySQL", "Blockchain"],
+    points: [
+      "Integrated blockchain transaction syncing into a Laravel application, improving data consistency between on-chain events and the application database",
+      "Boosted API performance through database query optimization and caching strategies",
+    ],
+  },
+];
+
+export const education = {
+  degree: "B.E. Mechanical Engineering",
+  school: "Vickram College of Engineering",
+  period: "2016 — 2020",
+  location: "Madurai",
+};
+
+export const certifications = [
+  {
+    title: "Full Stack Web Development with MERN Stack & GenAI",
+    issuer: "Udemy",
+    year: "2025",
+  },
+  {
+    title: "The Complete Full-Stack Web Development Bootcamp",
+    issuer: "Udemy",
+    year: "2024",
+  },
+];
