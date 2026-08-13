@@ -44,6 +44,11 @@
   .cursor-none-custom * {
     cursor: none !important;
   }
+
+  .cursor-alert .mask-eye {
+    fill: theme("colors.web.cyan");
+    filter: drop-shadow(0 0 5px rgba(77, 227, 255, 0.9));
+  }
 }
 
 @layer components {
@@ -87,6 +92,29 @@
   .btn-web-outline:hover {
     @apply border-web-cyan text-web-cyan;
   }
+}
+
+@keyframes glitch-flicker {
+  0%,
+  100% {
+    text-shadow: -2px 0 #e4123a, 2px 0 #1f6fff;
+  }
+  20% {
+    text-shadow: 2px 0 #e4123a, -2px 0 #1f6fff;
+  }
+  40% {
+    text-shadow: -1px 0 #e4123a, 1px 0 #1f6fff;
+  }
+  60% {
+    text-shadow: 1px 0 #e4123a, -1px 0 #1f6fff;
+  }
+  80% {
+    text-shadow: 0 0 #e4123a, 0 0 #1f6fff;
+  }
+}
+
+.glitch-once {
+  animation: glitch-flicker 0.6s steps(2, end) 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

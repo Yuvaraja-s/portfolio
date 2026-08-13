@@ -35,30 +35,30 @@ export default function Navbar() {
       <motion.nav
         layout
         transition={springy}
-        className={`flex w-full items-center justify-between border border-paper/10 px-5 py-3 backdrop-blur-xl sm:px-6 ${
+        className={`flex w-full items-center justify-between gap-4 border border-paper/10 px-5 py-3 backdrop-blur-xl sm:px-6 ${
           scrolled
-            ? "max-w-3xl rounded-full bg-ink-950/70 shadow-[0_8px_30px_rgba(0,0,0,0.45)]"
+            ? "max-w-5xl rounded-full bg-ink-950/70 shadow-[0_8px_30px_rgba(0,0,0,0.45)]"
             : "max-w-6xl rounded-2xl bg-ink-950/20"
         }`}
       >
         <a
           href="#top"
           data-cursor-hover
-          className="flex items-center gap-2 font-display text-xl tracking-wide text-paper"
+          className="flex shrink-0 items-center gap-2 font-display text-xl tracking-wide text-paper"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-web-red bg-ink-900 font-mono text-xs text-web-cyan shadow-glow-sm">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-web-red bg-ink-900 font-mono text-xs text-web-cyan shadow-glow-sm">
             YS
           </span>
-          <span className="hidden sm:inline">selvapandi</span>
+          <span className={`hidden sm:inline ${scrolled ? "lg:hidden" : ""}`}>yuvaraja</span>
         </a>
 
-        <ul className="hidden items-center gap-7 font-mono text-xs uppercase tracking-[0.15em] text-paper/70 md:flex">
+        <ul className="hidden shrink-0 items-center gap-5 font-mono text-xs uppercase tracking-[0.13em] text-paper/70 md:flex lg:gap-7">
           {links.map((link) => (
             <li key={link.href}>
               <a
                 href={link.href}
                 data-cursor-hover
-                className="relative transition-colors hover:text-web-cyan"
+                className="relative whitespace-nowrap transition-colors hover:text-web-cyan"
               >
                 {link.label}
               </a>
@@ -66,16 +66,17 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-3">
           <motion.a
             href={profile.resumeUrl}
             download
             data-cursor-hover
             whileTap={{ scale: 0.92 }}
             transition={springy}
-            className="hidden items-center gap-2 rounded-full border-2 border-paper/70 px-4 py-2 font-mono text-xs uppercase tracking-widest text-paper transition-colors hover:border-web-red hover:text-web-red sm:inline-flex"
+            aria-label="Download résumé"
+            className="hidden items-center gap-2 whitespace-nowrap rounded-full border-2 border-paper/70 px-4 py-2 font-mono text-xs uppercase tracking-widest text-paper transition-colors hover:border-web-red hover:text-web-red sm:inline-flex"
           >
-            <Download size={14} /> Resume
+            <Download size={14} /> <span className={scrolled ? "lg:hidden" : ""}>Resume</span>
           </motion.a>
           <motion.button
             type="button"

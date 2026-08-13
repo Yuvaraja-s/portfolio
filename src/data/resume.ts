@@ -1,3 +1,15 @@
+// Career start (Full Stack Web Developer @ Thai Green Power Solutions, Sep 2023).
+// Years-of-experience figures below are computed from this date at render time,
+// so they keep advancing on their own instead of needing manual edits.
+const CAREER_START = new Date(2023, 8, 1);
+
+function yearsSince(date: Date): number {
+  const diffMs = Date.now() - date.getTime();
+  return diffMs / (1000 * 60 * 60 * 24 * 365.25);
+}
+
+export const yearsExperience = Math.max(1, Math.round(yearsSince(CAREER_START)));
+
 export const profile = {
   name: "Yuvaraja Selvapandi",
   first: "Yuvaraja",
@@ -9,15 +21,18 @@ export const profile = {
   phone: "+91 9159124796",
   github: "https://github.com/Yuvaraja-s",
   linkedin: "https://linkedin.com/in/yuvaraja-selvapandi",
+  instagram: "https://www.instagram.com/yuvaraja_selvapandi/",
+  facebook: "https://www.facebook.com/raja.don.980967",
+  whatsapp: "https://wa.me/919159124796",
   resumeUrl: `${import.meta.env.BASE_URL}resume.pdf`,
   resumeAtsUrl: `${import.meta.env.BASE_URL}resume-ats.pdf`,
   photoUrl: `${import.meta.env.BASE_URL}profile.jpg`,
   summary:
-    "Full Stack Developer with 2.5+ years building production MERN applications, specializing in Web3/blockchain integration. Shipped a decentralised staking platform with MetaMask auth, real-time Socket.IO updates, and Redis-backed APIs. Strong in security hardening (CSRF, JWT, encryption) and performance optimization.",
+    `Full Stack Developer with ${yearsExperience}+ years building production MERN applications, specializing in Web3/blockchain integration. Shipped a decentralised staking platform with MetaMask auth, real-time Socket.IO updates, and Redis-backed APIs. Strong in security hardening (CSRF, JWT, encryption) and performance optimization.`,
 };
 
 export const stats = [
-  { value: "2.5+", label: "Years shipping production code" },
+  { value: `${yearsExperience}+`, label: "Years shipping production code" },
   { value: "13", label: "Feature modules in one platform" },
   { value: "70%", label: "API response-time cut via Redis + Mongo tuning" },
   { value: "10+", label: "Security/perf issues resolved pre-launch" },
