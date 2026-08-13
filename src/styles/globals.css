@@ -1,0 +1,96 @@
+@import "@fontsource/bangers";
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/600.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  body {
+    @apply bg-ink-950 text-paper font-sans antialiased;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: theme("colors.web.red");
+    color: theme("colors.paper");
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: theme("colors.ink.950");
+  }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(theme("colors.web.red"), theme("colors.web.blue"));
+    border-radius: 999px;
+  }
+}
+
+@layer components {
+  /* comic-panel card: bold border, hard offset shadow, slight hover lift+rotate */
+  .comic-panel {
+    @apply relative rounded-[4px] border-2 border-paper/15 bg-ink-900/70 backdrop-blur-sm shadow-panel transition-transform duration-300 ease-out;
+  }
+  .comic-panel:hover {
+    transform: translate(-2px, -2px) rotate(-0.4deg);
+  }
+
+  .eyebrow-tag {
+    @apply inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-web-cyan/80;
+  }
+
+  .halftone-corner {
+    background-image: radial-gradient(circle, rgba(228, 18, 58, 0.55) 1px, transparent 1.4px);
+    background-size: 8px 8px;
+  }
+
+  .chip {
+    @apply rounded-full border border-web-blue/40 bg-web-blue/10 px-3 py-1 font-mono text-xs text-paper/90 transition-colors duration-200;
+  }
+  .chip:hover {
+    @apply border-web-red/60 bg-web-red/15;
+  }
+
+  .btn-web {
+    @apply relative inline-flex items-center gap-2 overflow-hidden rounded-sm border-2 border-paper bg-web-red px-6 py-3 font-display text-lg tracking-wide text-paper shadow-panel-blue transition-transform duration-200 ease-out;
+  }
+  .btn-web:hover {
+    transform: translate(-2px, -2px);
+  }
+  .btn-web:active {
+    transform: translate(1px, 1px);
+  }
+
+  .btn-web-outline {
+    @apply relative inline-flex items-center gap-2 rounded-sm border-2 border-paper/70 bg-transparent px-6 py-3 font-display text-lg tracking-wide text-paper transition-colors duration-200;
+  }
+  .btn-web-outline:hover {
+    @apply border-web-cyan text-web-cyan;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
