@@ -7,6 +7,8 @@ import WebBackground from "./components/three/WebBackground";
 import Hero from "./components/sections/Hero";
 import About from "./components/sections/About";
 import Skills from "./components/sections/Skills";
+import Experience from "./components/sections/Experience";
+import Projects from "./components/sections/Projects";
 import { useLenis } from "./hooks/useLenis";
 
 export default function App() {
@@ -24,8 +26,8 @@ export default function App() {
         <Hero />
         <About />
         <Skills />
-        <div id="experience" />
-        <div id="projects" />
+        <Experience />
+        <Projects />
         <div id="education" />
         <div id="contact" />
       </main>
