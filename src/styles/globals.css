@@ -39,6 +39,11 @@
     background: linear-gradient(theme("colors.web.red"), theme("colors.web.blue"));
     border-radius: 999px;
   }
+
+  .cursor-none-custom,
+  .cursor-none-custom * {
+    cursor: none !important;
+  }
 }
 
 @layer components {

@@ -1,0 +1,133 @@
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Download, Menu, X } from "lucide-react";
+import { profile } from "../../data/resume";
+
+const links = [
+  { href: "#about", label: "About" },
+  { href: "#skills", label: "Skills" },
+  { href: "#experience", label: "Experience" },
+  { href: "#projects", label: "Projects" },
+  { href: "#education", label: "Education" },
+  { href: "#contact", label: "Contact" },
+];
+
+const springy = { type: "spring", stiffness: 420, damping: 32 } as const;
+
+export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+  }, [open]);
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-[80] flex justify-center px-3 pt-3 sm:px-6 sm:pt-4">
+      {/* floating frosted-glass pill, iOS-dynamic-island style once scrolled */}
+      <motion.nav
+        layout
+        transition={springy}
+        className={`flex w-full items-center justify-between border border-paper/10 px-5 py-3 backdrop-blur-xl sm:px-6 ${
+          scrolled
+            ? "max-w-3xl rounded-full bg-ink-950/70 shadow-[0_8px_30px_rgba(0,0,0,0.45)]"
+            : "max-w-6xl rounded-2xl bg-ink-950/20"
+        }`}
+      >
+        <a
+          href="#top"
+          data-cursor-hover
+          className="flex items-center gap-2 font-display text-xl tracking-wide text-paper"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-web-red bg-ink-900 font-mono text-xs text-web-cyan shadow-glow-sm">
+            YS
+          </span>
+          <span className="hidden sm:inline">selvapandi</span>
+        </a>
+
+        <ul className="hidden items-center gap-7 font-mono text-xs uppercase tracking-[0.15em] text-paper/70 md:flex">
+          {links.map((link) => (
+            <li key={link.href}>
+              <a
+                href={link.href}
+                data-cursor-hover
+                className="relative transition-colors hover:text-web-cyan"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex items-center gap-3">
+          <motion.a
+            href={profile.resumeUrl}
+            download
+            data-cursor-hover
+            whileTap={{ scale: 0.92 }}
+            transition={springy}
+            className="hidden items-center gap-2 rounded-full border-2 border-paper/70 px-4 py-2 font-mono text-xs uppercase tracking-widest text-paper transition-colors hover:border-web-red hover:text-web-red sm:inline-flex"
+          >
+            <Download size={14} /> Resume
+          </motion.a>
+          <motion.button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-label="Toggle menu"
+            data-cursor-hover
+            whileTap={{ scale: 0.88 }}
+            transition={springy}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-paper/50 text-paper md:hidden"
+          >
+            {open ? <X size={18} /> : <Menu size={18} />}
+          </motion.button>
+        </div>
+      </motion.nav>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -16, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -16, scale: 0.97 }}
+            transition={springy}
+            className="absolute inset-x-3 top-[calc(100%+8px)] rounded-3xl border border-paper/10 bg-ink-950/95 px-5 pb-6 pt-4 shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:inset-x-6 md:hidden"
+          >
+            <ul className="flex flex-col gap-1 font-mono text-sm uppercase tracking-widest text-paper/80">
+              {links.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    className="block border-b border-paper/10 py-3 transition-colors hover:text-web-red"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <motion.a
+                  href={profile.resumeUrl}
+                  download
+                  onClick={() => setOpen(false)}
+                  whileTap={{ scale: 0.96 }}
+                  transition={springy}
+                  className="mt-3 flex items-center justify-center gap-2 rounded-full border-2 border-web-red bg-web-red/10 py-3 text-web-red"
+                >
+                  <Download size={14} /> Download Resume
+                </motion.a>
+              </li>
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
