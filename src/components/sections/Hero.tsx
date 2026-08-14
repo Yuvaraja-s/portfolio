@@ -15,8 +15,8 @@ export default function Hero() {
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
-  const rotateX = useSpring(useTransform(rawY, [-0.5, 0.5], [8, -8]), tiltSpring);
-  const rotateY = useSpring(useTransform(rawX, [-0.5, 0.5], [-8, 8]), tiltSpring);
+  const rotateX = useSpring(useTransform(rawY, [-0.5, 0.5], [14, -14]), tiltSpring);
+  const rotateY = useSpring(useTransform(rawX, [-0.5, 0.5], [-14, 14]), tiltSpring);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
 

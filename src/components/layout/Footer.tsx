@@ -1,4 +1,5 @@
-import { ArrowUp, Facebook, Github, Instagram, Linkedin, Mail, MessageCircle } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowUp, Facebook, Github, Instagram, Linkedin, Mail, MessageCircle, Zap } from "lucide-react";
 import { profile } from "../../data/resume";
 
 const socials = [
@@ -18,17 +19,20 @@ export default function Footer() {
 
         <div className="flex flex-wrap items-center justify-center gap-4">
           {socials.map(({ href, label, icon: Icon, hover, external }) => (
-            <a
+            <motion.a
               key={label}
               href={href}
               target={external ? "_blank" : undefined}
               rel={external ? "noreferrer" : undefined}
               data-cursor-hover
               aria-label={label}
+              whileHover={{ rotateY: 180 }}
+              transition={{ duration: 0.5, ease: "easeInOut" }}
+              style={{ transformPerspective: 200 }}
               className={`flex h-11 w-11 items-center justify-center rounded-full border-2 border-paper/30 text-paper/80 transition-colors ${hover}`}
             >
               <Icon size={18} />
-            </a>
+            </motion.a>
           ))}
         </div>
 
@@ -39,6 +43,12 @@ export default function Footer() {
         >
           <ArrowUp size={14} /> Back to top
         </a>
+
+        <p className="flex items-center gap-1.5 font-mono text-[11px] italic text-paper/40">
+          <Zap size={12} className="text-web-red" />
+          If anything here looks out of date, I was probably off saving the world — normal
+          deploys resume shortly.
+        </p>
 
         <p className="font-mono text-[11px] text-paper/30">
           © {new Date().getFullYear()} {profile.name}. Built from scratch, no template.

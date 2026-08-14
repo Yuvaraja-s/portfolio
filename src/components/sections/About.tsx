@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { profile, stats } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
 import StatCounter from "../ui/StatCounter";
+import TiltCard from "../ui/TiltCard";
 
 export default function About() {
   return (
@@ -14,26 +15,30 @@ export default function About() {
 
       <div className="grid gap-12 md:grid-cols-[minmax(0,300px)_1fr] md:items-center">
         <motion.div
-          initial={{ opacity: 0, x: -30, rotate: -3 }}
-          whileInView={{ opacity: 1, x: 0, rotate: -2 }}
+          initial={{ opacity: 0, rotateY: 60 }}
+          whileInView={{ opacity: 1, rotateY: 0 }}
           viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.7 }}
-          className="comic-panel mx-auto w-full max-w-xs overflow-hidden p-0"
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          style={{ transformPerspective: 1200, transformOrigin: "right center" }}
+          className="mx-auto w-full max-w-xs"
         >
-          <img
-            src={profile.photoUrl}
-            alt={profile.name}
-            className="aspect-[4/5] w-full object-cover"
-            loading="lazy"
-            decoding="async"
-          />
+          <TiltCard className="overflow-hidden p-0">
+            <img
+              src={profile.photoUrl}
+              alt={profile.name}
+              className="aspect-[4/5] w-full object-cover"
+              loading="lazy"
+              decoding="async"
+            />
+          </TiltCard>
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, rotateX: -35, y: 20 }}
+          whileInView={{ opacity: 1, rotateX: 0, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.7, delay: 0.15 }}
+          transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+          style={{ transformPerspective: 1200, transformOrigin: "top center" }}
         >
           <p className="text-balance text-base leading-relaxed text-paper/80 sm:text-lg">
             {profile.summary}

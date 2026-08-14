@@ -6,6 +6,7 @@ import { profile } from "../../data/resume";
 const links = [
   { href: "#about", label: "About" },
   { href: "#skills", label: "Skills" },
+  { href: "#approach", label: "Approach" },
   { href: "#experience", label: "Experience" },
   { href: "#projects", label: "Projects" },
   { href: "#education", label: "Education" },
@@ -46,9 +47,14 @@ export default function Navbar() {
           data-cursor-hover
           className="flex shrink-0 items-center gap-2 font-display text-xl tracking-wide text-paper"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-web-red bg-ink-900 font-mono text-xs text-web-cyan shadow-glow-sm">
+          <motion.span
+            whileHover={{ rotateY: 360 }}
+            transition={{ duration: 0.7, ease: "easeInOut" }}
+            style={{ transformPerspective: 200 }}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-web-red bg-ink-900 font-mono text-xs text-web-cyan shadow-glow-sm"
+          >
             YS
-          </span>
+          </motion.span>
           <span className={`hidden sm:inline ${scrolled ? "lg:hidden" : ""}`}>yuvaraja</span>
         </a>
 

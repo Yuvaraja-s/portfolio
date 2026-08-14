@@ -1,12 +1,28 @@
 import { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import { motion, Variants } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MapPin } from "lucide-react";
 import { experience } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
+import TiltCard from "../ui/TiltCard";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const bulletListVariants: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.08, delayChildren: 0.2 } },
+};
+
+const bulletVariants: Variants = {
+  hidden: { opacity: 0, rotateX: -50, x: -8 },
+  visible: {
+    opacity: 1,
+    rotateX: 0,
+    x: 0,
+    transition: { duration: 0.45, ease: "easeOut" },
+  },
+};
 
 export default function Experience() {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -42,7 +58,7 @@ export default function Experience() {
       className="relative mx-auto max-w-4xl px-5 py-28 sm:px-8"
     >
       <SectionHeading
-        issue="03"
+        issue="04"
         title="Mission Log"
         description="Every mission, logged. Every system, shipped."
       />
@@ -57,15 +73,33 @@ export default function Experience() {
           {experience.map((item, i) => (
             <motion.div
               key={item.role + item.period}
-              initial={{ opacity: 0, x: 24 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial="hidden"
+              whileInView="visible"
               viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.6, delay: i * 0.1 }}
+              variants={{
+                hidden: { opacity: 0, x: 40, rotateY: -25 },
+                visible: {
+                  opacity: 1,
+                  x: 0,
+                  rotateY: 0,
+                  transition: { duration: 0.7, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] },
+                },
+              }}
+              style={{ transformPerspective: 1400, transformOrigin: "left center" }}
               className="relative"
             >
-              <span className="absolute -left-9 top-1.5 h-4 w-4 rounded-full border-2 border-web-red bg-ink-950 shadow-glow-sm sm:-left-[3.25rem]" />
+              <span className="absolute -left-9 top-1.5 h-4 w-4 sm:-left-[3.25rem]" style={{ perspective: 400 }}>
+                <motion.span
+                  initial={{ scale: 0.5, rotateX: 0, opacity: 0.9 }}
+                  whileInView={{ scale: 2.4, rotateX: 220, opacity: 0 }}
+                  viewport={{ once: true, margin: "-100px" }}
+                  transition={{ duration: 1.1, delay: i * 0.1 + 0.25, ease: "easeOut" }}
+                  className="absolute inset-0 rounded-full border-2 border-web-cyan"
+                />
+                <span className="relative block h-4 w-4 rounded-full border-2 border-web-red bg-ink-950 shadow-glow-sm" />
+              </span>
 
-              <div className="comic-panel p-6">
+              <TiltCard className="p-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-display text-2xl text-paper">{item.role}</h3>
                   <span className="font-mono text-xs uppercase tracking-widest text-web-cyan">
@@ -79,15 +113,20 @@ export default function Experience() {
                   </span>
                 </div>
                 <p className="mt-3 text-sm text-paper/60">{item.blurb}</p>
-                <ul className="mt-5 space-y-2.5">
+                <motion.ul variants={bulletListVariants} className="mt-5 space-y-2.5">
                   {item.bullets.map((bullet) => (
-                    <li key={bullet} className="flex gap-3 text-sm text-paper/80">
+                    <motion.li
+                      key={bullet}
+                      variants={bulletVariants}
+                      style={{ transformPerspective: 500 }}
+                      className="flex gap-3 text-sm text-paper/80"
+                    >
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-web-red" />
                       {bullet}
-                    </li>
+                    </motion.li>
                   ))}
-                </ul>
-              </div>
+                </motion.ul>
+              </TiltCard>
             </motion.div>
           ))}
         </div>

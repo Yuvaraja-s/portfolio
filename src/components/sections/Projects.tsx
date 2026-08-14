@@ -1,13 +1,33 @@
-import { motion } from "framer-motion";
+import { motion, Variants } from "framer-motion";
 import { projects } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
 import TiltCard from "../ui/TiltCard";
+
+const listVariants: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.2 } },
+};
+
+const itemVariants: Variants = {
+  hidden: { opacity: 0, rotateX: -45, x: -10 },
+  visible: {
+    opacity: 1,
+    rotateX: 0,
+    x: 0,
+    transition: { duration: 0.4, ease: "easeOut" },
+  },
+};
+
+const chipVariants: Variants = {
+  hidden: { opacity: 0, rotateX: -90, scale: 0.85 },
+  visible: { opacity: 1, rotateX: 0, scale: 1, transition: { duration: 0.35, ease: "easeOut" } },
+};
 
 export default function Projects() {
   return (
     <section id="projects" className="relative mx-auto max-w-6xl px-5 py-28 sm:px-8">
       <SectionHeading
-        issue="04"
+        issue="05"
         title="Featured Builds"
         description="Systems built to hold up under real traffic, real users, real stakes."
       />
@@ -16,10 +36,13 @@ export default function Projects() {
         {projects.map((project, i) => (
           <motion.div
             key={project.title}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial="hidden"
+            whileInView="visible"
             viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6, delay: i * 0.1 }}
+            variants={{
+              hidden: { opacity: 0, y: 30 },
+              visible: { opacity: 1, y: 0, transition: { duration: 0.6, delay: i * 0.1 } },
+            }}
             style={{ perspective: 1000 }}
           >
             <TiltCard className="flex h-full flex-col p-7">
@@ -30,21 +53,35 @@ export default function Projects() {
                 </span>
               </div>
               <p className="mt-3 text-sm text-paper/70">{project.description}</p>
-              <ul className="mt-4 space-y-2">
+              <motion.ul variants={listVariants} className="mt-4 space-y-2">
                 {project.points.map((point) => (
-                  <li key={point} className="flex gap-2.5 text-sm text-paper/70">
+                  <motion.li
+                    key={point}
+                    variants={itemVariants}
+                    style={{ transformPerspective: 500 }}
+                    className="flex gap-2.5 text-sm text-paper/70"
+                  >
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-web-blue" />
                     {point}
-                  </li>
+                  </motion.li>
                 ))}
-              </ul>
-              <div className="mt-auto flex flex-wrap gap-2 pt-6">
+              </motion.ul>
+              <motion.div
+                variants={listVariants}
+                className="mt-auto flex flex-wrap justify-center gap-2 pt-6"
+              >
                 {project.stack.map((tech) => (
-                  <span key={tech} className="chip">
+                  <motion.span
+                    key={tech}
+                    variants={chipVariants}
+                    whileHover={{ scale: 1.08, y: -2, rotateX: -8 }}
+                    style={{ transformPerspective: 400 }}
+                    className="chip"
+                  >
                     {tech}
-                  </span>
+                  </motion.span>
                 ))}
-              </div>
+              </motion.div>
             </TiltCard>
           </motion.div>
         ))}

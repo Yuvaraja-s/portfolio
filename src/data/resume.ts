@@ -52,27 +52,58 @@ export const skillCategories: SkillCategory[] = [
   {
     key: "frontend",
     label: "Frontend",
-    skills: ["HTML5", "CSS3", "JavaScript (ES6+)", "React.js", "Next.js", "Bootstrap", "Vite"],
+    skills: [
+      "HTML5",
+      "CSS3",
+      "JavaScript (ES6+)",
+      "React.js",
+      "Next.js",
+      "Redux Toolkit",
+      "Bootstrap",
+      "Vite",
+    ],
   },
   {
     key: "backend",
     label: "Backend",
-    skills: ["Node.js", "Express.js", "Laravel", "RESTful APIs", "Socket.IO", "JWT Auth"],
+    skills: [
+      "Node.js",
+      "Express.js",
+      "Laravel",
+      "RESTful APIs",
+      "Socket.IO",
+      "JWT Auth",
+      "Joi Validation",
+    ],
   },
   {
     key: "data",
     label: "Databases & Caching",
-    skills: ["MongoDB", "MySQL", "Redis"],
+    skills: ["MongoDB", "Mongoose", "MySQL", "Redis", "Query Optimization", "Schema Design"],
   },
   {
     key: "web3",
     label: "Web3 / Blockchain",
-    skills: ["Web3.js", "MetaMask", "On-Chain Transactions", "Event Sync"],
+    skills: [
+      "Web3.js",
+      "ethers.js",
+      "MetaMask",
+      "WalletConnect",
+      "On-Chain Transactions",
+      "Event Sync",
+    ],
   },
   {
     key: "security",
     label: "Security & Tools",
-    skills: ["CSRF Protection", "Data Encryption", "KYC Flows", "Git", "GitHub"],
+    skills: [
+      "CSRF Protection",
+      "Data Encryption",
+      "KYC Flows",
+      "Scheduled Jobs (node-cron)",
+      "Git",
+      "GitHub",
+    ],
   },
 ];
 
@@ -126,12 +157,25 @@ export const projects: Project[] = [
     title: "MERN Stack Decentralised Staking Platform",
     period: "2025 — Present",
     description:
-      "A full-stack decentralised staking platform built with the MERN stack and Web3 integration.",
-    stack: ["React", "Vite", "Node.js", "Express", "MongoDB", "Redis", "Socket.IO", "Web3.js"],
+      "A full-stack decentralised staking platform built with the MERN stack and Web3 integration — 13 feature modules spanning staking, rewards, and identity verification.",
+    stack: [
+      "React",
+      "Vite",
+      "Node.js",
+      "Express",
+      "MongoDB",
+      "Redis",
+      "Socket.IO",
+      "Web3.js",
+      "ethers.js",
+      "Redux Toolkit",
+    ],
     points: [
-      "React/Vite frontend with MetaMask wallet authentication and Web3.js on-chain staking interactions",
-      "Node.js/Express REST API with MongoDB, Redis caching, and JWT-based authentication",
-      "Real-time Socket.IO notifications synchronized with blockchain events",
+      "Wallet-signature authentication (ethers.js) — members prove wallet ownership by signing a message, no passwords stored",
+      "Multi-layer referral reward engine with tiered club bonuses, computed by scheduled nightly cron jobs",
+      "Role-based access across member, admin, and reviewer roles, with MFA-gated admin actions and a KYC review flow",
+      "Peer-to-peer lending and an admin-configurable token swap engine between supported assets",
+      "Real-time Socket.IO notifications synchronized with blockchain events and staking maturity",
     ],
   },
   {
@@ -152,6 +196,7 @@ export const education = {
   school: "Vickram College of Engineering",
   period: "2016 — 2020",
   location: "Madurai",
+  note: "Different domain, same rigor — engineering fundamentals that carried straight into systems thinking.",
 };
 
 export const certifications = [
@@ -159,10 +204,14 @@ export const certifications = [
     title: "Full Stack Web Development with MERN Stack & GenAI",
     issuer: "Udemy",
     year: "2025",
+    note: "Production MERN patterns plus applied GenAI tooling in real builds.",
+    certUrl: `${import.meta.env.BASE_URL}certs/mern-genai-2025.jpg`,
   },
   {
     title: "The Complete Full-Stack Web Development Bootcamp",
     issuer: "Udemy",
     year: "2024",
+    note: "Foundations end-to-end — HTML/CSS/JS through full-stack deployment.",
+    certUrl: `${import.meta.env.BASE_URL}certs/bootcamp-2024.jpg`,
   },
 ];
