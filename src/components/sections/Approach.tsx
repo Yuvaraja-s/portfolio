@@ -36,7 +36,8 @@ function FlipCard({ icon: Icon, title, back, index }: Principle & { index: numbe
   const [flipped, setFlipped] = useState(false);
 
   return (
-    <motion.div
+    <motion.button
+      type="button"
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
@@ -44,12 +45,17 @@ function FlipCard({ icon: Icon, title, back, index }: Principle & { index: numbe
       onClick={() => setFlipped((f) => !f)}
       onMouseEnter={() => setFlipped(true)}
       onMouseLeave={() => setFlipped(false)}
+      onFocus={() => setFlipped(true)}
+      onBlur={() => setFlipped(false)}
+      aria-pressed={flipped}
+      aria-label={`${title}. ${back}`}
       data-cursor-hover
-      className="relative h-56 cursor-pointer [perspective:1200px]"
+      className="relative h-56 w-full cursor-pointer text-left [perspective:1200px]"
     >
       <motion.div
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        aria-hidden
         className="relative h-full w-full [transform-style:preserve-3d]"
       >
         <div className="comic-panel absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center [backface-visibility:hidden]">
@@ -66,7 +72,7 @@ function FlipCard({ icon: Icon, title, back, index }: Principle & { index: numbe
           <p className="text-sm leading-relaxed text-paper/80">{back}</p>
         </div>
       </motion.div>
-    </motion.div>
+    </motion.button>
   );
 }
 

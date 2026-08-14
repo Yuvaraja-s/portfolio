@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import { MotionConfig } from "framer-motion";
 import CustomCursor from "./components/layout/CustomCursor";
 import Footer from "./components/layout/Footer";
 import Navbar from "./components/layout/Navbar";
@@ -23,7 +24,7 @@ export default function App() {
   useLenis();
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <Preloader />
       <CustomCursor />
       <ScrollProgress />
@@ -44,6 +45,6 @@ export default function App() {
       </main>
 
       <Footer />
-    </>
+    </MotionConfig>
   );
 }
