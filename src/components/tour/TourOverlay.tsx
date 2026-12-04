@@ -152,13 +152,13 @@ export default function TourOverlay() {
       <AnimatePresence>
         {t.active && (
           <motion.div
-            className="fixed inset-x-0 bottom-[7vh] z-[160] flex items-end gap-2 px-3 pb-3 sm:gap-4 sm:px-6"
+            className="fixed inset-x-0 bottom-[7vh] z-[160] flex items-end gap-2 px-3 pb-3 max-[400px]:flex-col max-[400px]:items-start max-[400px]:gap-0 sm:gap-4 sm:px-6"
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 40 }}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="pointer-events-none h-[170px] w-[118px] shrink-0 sm:h-[300px] sm:w-[210px]" aria-hidden>
+            <div className="pointer-events-none relative z-10 h-[170px] w-[118px] shrink-0 max-[400px]:-mb-5 max-[400px]:h-[140px] max-[400px]:w-[100px] sm:h-[300px] sm:w-[210px]" aria-hidden>
               {!reduced && (
                 <Suspense fallback={null}>
                   <AvatarStage mode={mode} gesture={step.gesture} speaking={talking && !done} />
@@ -171,14 +171,14 @@ export default function TourOverlay() {
               tabIndex={-1}
               role="dialog"
               aria-label="Guided tour"
-              className="glass mb-2 min-w-0 max-w-md flex-1 p-3.5 outline-none sm:mb-8 sm:p-5"
+              className="glass mb-2 min-w-0 max-w-md flex-1 p-3.5 outline-none max-[400px]:mb-0 max-[400px]:w-full max-[400px]:max-w-none max-[400px]:flex-none max-[400px]:pt-6 sm:mb-8 sm:p-5"
             >
               <span className="absolute -left-2 bottom-8 hidden h-4 w-4 rotate-45 border-b border-l border-white/10 bg-white/[0.06] backdrop-blur-xl sm:block" />
               <div className="flex items-center gap-3">
                 <img src={profile.photoUrl} alt="" className="h-8 w-8 rounded-full object-cover ring-2 ring-web-red/70" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold leading-tight">{profile.first}</p>
-                  <p className="font-mono text-[10px] uppercase tracking-widest text-paper/45">
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-paper/72">
                     {step.chapter} · {String(t.step + 1).padStart(2, "0")}/{String(tourSteps.length).padStart(2, "0")}
                   </p>
                 </div>
@@ -186,7 +186,7 @@ export default function TourOverlay() {
                   type="button"
                   onClick={() => tour.stop()}
                   aria-label="Exit tour"
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-paper/70 transition-colors hover:border-web-red hover:text-web-red"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-paper/85 transition-colors hover:border-web-red hover:text-web-red"
                 >
                   <X size={14} />
                 </button>
@@ -209,7 +209,7 @@ export default function TourOverlay() {
                     </div>
                   </div>
                 ) : t.phase === "travel" ? (
-                  <p className="font-mono text-xs uppercase tracking-[0.2em] text-paper/50">
+                  <p className="font-mono text-xs uppercase tracking-[0.2em] text-paper/88">
                     Flying to {step.title.toLowerCase()}
                     <span className="inline-block animate-pulse">…</span>
                   </p>
@@ -261,7 +261,7 @@ export default function TourOverlay() {
                   ))}
                 </div>
               </div>
-              <p className="mt-2 hidden font-mono text-[9px] uppercase tracking-widest text-paper/30 sm:block">
+              <p className="mt-2 hidden font-mono text-[9px] uppercase tracking-widest text-paper/80 sm:block">
                 ← → chapters · space pause · esc exit
               </p>
             </div>
@@ -303,7 +303,7 @@ function TourNudge() {
       exit={{ opacity: 0, y: 20, scale: 0.9 }}
       transition={{ type: "spring", stiffness: 260, damping: 22 }}
       onClick={() => tour.start()}
-      className="glass fixed bottom-5 right-5 z-[120] flex items-center gap-3 !rounded-full py-2 pl-2 pr-5 text-left"
+      className="glass fixed bottom-5 left-5 z-[120] hidden items-center sm:flex gap-3 !rounded-full py-2 pl-2 pr-5 text-left"
     >
       <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-web-red to-web-blue">
         <span className="absolute inset-0 animate-ping rounded-full bg-web-red/40" />
@@ -311,7 +311,7 @@ function TourNudge() {
       </span>
       <span>
         <span className="block text-sm font-semibold leading-tight">Take the guided tour</span>
-        <span className="block font-mono text-[10px] uppercase tracking-widest text-paper/50">~1 min · 3D</span>
+        <span className="block font-mono text-[10px] uppercase tracking-widest text-paper/88">~1 min · 3D</span>
       </span>
     </motion.button>
   );

@@ -3,6 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Gesture } from "../../lib/tour";
 import { world } from "../../lib/world";
+import { profile } from "../../data/resume";
 
 export type AvatarMode = "travel" | "talk" | "done";
 
@@ -62,11 +63,109 @@ function makeWebTexture() {
   return tex;
 }
 
+/**
+ * Where the head sits in profile.jpg (758x900): centre and half-extents in
+ * photo pixels. The sphere's front hemisphere is projected orthographically
+ * back onto the photo, so the face lands undistorted on the 3D head.
+ */
+const PHOTO_HEAD = { cx: 378, cy: 326, rx: 172, ry: 218 };
+const HAIR = [20, 16, 20];
+
+/**
+ * Equirectangular head texture made from the profile photo. Front (+z, u=0.25)
+ * is the face; wall pixels and the back of the head are filled with the
+ * sampled skin tone and hair colour so the sphere reads as a real head.
+ */
+function makeFaceTexture(src: string) {
+  const W = 512;
+  const H = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  if (!ctx) return tex;
+  ctx.fillStyle = "#8a5a44";
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = `rgb(${HAIR.join(",")})`;
+  ctx.fillRect(0, 0, W, H * 0.45);
+
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    const pc = document.createElement("canvas");
+    pc.width = img.naturalWidth;
+    pc.height = img.naturalHeight;
+    const pctx = pc.getContext("2d", { willReadFrequently: true });
+    if (!pctx) return;
+    pctx.drawImage(img, 0, 0);
+    const pw = pc.width;
+    const ph = pc.height;
+    const photo = pctx.getImageData(0, 0, pw, ph).data;
+    const sx = pw / 758;
+    const sy = ph / 900;
+
+    // Average skin from both cheeks.
+    let sr = 0, sg = 0, sb = 0, n = 0;
+    for (const [x0, y0] of [[300, 400], [470, 400]]) {
+      for (let y = y0; y < y0 + 30; y++)
+        for (let x = x0; x < x0 + 30; x++) {
+          const i = (Math.round(y * sy) * pw + Math.round(x * sx)) * 4;
+          sr += photo[i]; sg += photo[i + 1]; sb += photo[i + 2]; n++;
+        }
+    }
+    const skin = [sr / n, sg / n, sb / n];
+    const isWall = (r: number, g: number, b: number) => r > 170 && g > 160 && Math.abs(r - g) < 28 && r - b > 15;
+
+    const out = ctx.createImageData(W, H);
+    const d = out.data;
+    for (let py = 0; py < H; py++) {
+      const lat = Math.PI / 2 - ((py + 0.5) / H) * Math.PI;
+      for (let px = 0; px < W; px++) {
+        const lon = ((px + 0.5) / W - 0.25) * Math.PI * 2;
+        const cl = Math.cos(lat);
+        const front = Math.cos(lon) * cl; // z on the unit sphere
+        // Base: hair on the crown and back, skin low on the back (neck).
+        const hairAmt = Math.min(1, Math.max(0, (lat + 0.15) / 0.35));
+        let r = skin[0] * (1 - hairAmt) + HAIR[0] * hairAmt;
+        let gg = skin[1] * (1 - hairAmt) + HAIR[1] * hairAmt;
+        let b = skin[2] * (1 - hairAmt) + HAIR[2] * hairAmt;
+        if (front > 0) {
+          const x = (PHOTO_HEAD.cx + PHOTO_HEAD.rx * Math.sin(lon) * cl) * sx;
+          const y = (PHOTO_HEAD.cy - PHOTO_HEAD.ry * Math.sin(lat)) * sy;
+          const xi = Math.min(pw - 1, Math.max(0, Math.round(x)));
+          const yi = Math.min(ph - 1, Math.max(0, Math.round(y)));
+          const i = (yi * pw + xi) * 4;
+          let pr = photo[i], pg = photo[i + 1], pb = photo[i + 2];
+          if (isWall(pr, pg, pb)) {
+            // Behind the jawline the photo shows wall: use skin (or hair up top).
+            pr = r; pg = gg; pb = b;
+          }
+          // Feather into the base colour toward the silhouette.
+          const w = Math.min(1, front / 0.25);
+          r = r * (1 - w) + pr * w;
+          gg = gg * (1 - w) + pg * w;
+          b = b * (1 - w) + pb * w;
+        }
+        const o = (py * W + px) * 4;
+        d[o] = r; d[o + 1] = gg; d[o + 2] = b; d[o + 3] = 255;
+      }
+    }
+    ctx.putImageData(out, 0, 0);
+    tex.needsUpdate = true;
+  };
+  img.src = src;
+  return tex;
+}
+
 const PIVOT = new THREE.Vector3(0.37, 2.5, 0);
 
 /**
  * An original web-slinging hero guide, built entirely from primitives:
- * web-patterned red suit with blue panels and big white lenses. It swings
+ * web-patterned red suit with blue panels, and the mask off: the head wears
+ * the face from profile.jpg. It swings
  * on a web line between chapters and shoots a web strand when it points.
  * All motion is procedural, so there's no model or animation file to load.
  * Swap in a rigged .glb via profile.avatarModelUrl for a real likeness.
@@ -85,7 +184,6 @@ export default function ProceduralAvatar({ mode, gesture, speaking }: Props) {
   const kneeA = useRef<THREE.Group>(null);
   const legB = useRef<THREE.Group>(null);
   const kneeB = useRef<THREE.Group>(null);
-  const eyes = useRef<THREE.Group>(null);
   const swingLine = useRef<THREE.Mesh>(null);
   const shotLine = useRef<THREE.Mesh>(null);
   const beam = useRef<THREE.MeshBasicMaterial>(null);
@@ -97,8 +195,12 @@ export default function ProceduralAvatar({ mode, gesture, speaking }: Props) {
     return {
       web: new THREE.MeshStandardMaterial({ map: web, roughness: 0.55, metalness: 0.05 }),
       blue: new THREE.MeshStandardMaterial({ color: "#1d3fb8", roughness: 0.45, metalness: 0.15 }),
-      lens: new THREE.MeshStandardMaterial({ color: "#f4f6ff", emissive: "#cfe6ff", emissiveIntensity: 0.35, roughness: 0.2 }),
-      rim: new THREE.MeshStandardMaterial({ color: "#07060a", roughness: 0.4 }),
+      face: (() => {
+        const map = makeFaceTexture(profile.photoUrl);
+        // The photo already carries its own shading; a little self-light keeps
+        // the face true to life under the coloured rim lights.
+        return new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: "#ffffff", emissiveIntensity: 0.45, roughness: 0.85 });
+      })(),
       thread: new THREE.MeshBasicMaterial({ color: "#f4f1e8", transparent: true, opacity: 0.9 }),
     };
   }, []);
@@ -110,7 +212,6 @@ export default function ProceduralAvatar({ mode, gesture, speaking }: Props) {
       belt: new THREE.TorusGeometry(0.24, 0.035, 8, 32),
       neck: new THREE.CylinderGeometry(0.09, 0.11, 0.14, 14),
       head: new THREE.SphereGeometry(0.235, 40, 30),
-      eye: new THREE.SphereGeometry(1, 24, 16),
       upper: new THREE.CapsuleGeometry(0.075, 0.26, 4, 12),
       fore: new THREE.CapsuleGeometry(0.068, 0.24, 4, 12),
       thigh: new THREE.CapsuleGeometry(0.095, 0.3, 4, 12),
@@ -138,7 +239,7 @@ export default function ProceduralAvatar({ mode, gesture, speaking }: Props) {
     }
     if (beam.current) beam.current.opacity = Math.max(0, 0.45 - age * 0.35);
 
-    let rootY = 0.35;
+    let rootY = 0.12;
     let swingZ = 0;
     let hipY = 1;
     let lean = 0;
@@ -187,7 +288,7 @@ export default function ProceduralAvatar({ mode, gesture, speaking }: Props) {
     } else if (gesture === "point") {
       // Shoot a web strand toward the content.
       shooting = true;
-      rootY = 0.5;
+      rootY = 0.3;
       bZ = 1.5;
       bX = -0.3;
       eB = 0;
@@ -240,14 +341,6 @@ export default function ProceduralAvatar({ mode, gesture, speaking }: Props) {
 
     if (torso.current) torso.current.scale.y = 1 + Math.sin(t * 2.2) * 0.012;
 
-    // Expressive lenses: they squint and widen while talking, and blink.
-    if (eyes.current) {
-      const blink = Math.sin(t * 0.9) > 0.985 ? 0.15 : 1;
-      const talk = speaking && mode !== "travel" ? 0.82 + Math.abs(Math.sin(t * 11)) * 0.25 : 1;
-      const target = blink * talk;
-      eyes.current.scale.y += (target - eyes.current.scale.y) * 0.4;
-    }
-
     // Web line held while swinging: grows up out of frame.
     if (swingLine.current) {
       const target = swinging ? 4 : 0.001;
@@ -291,14 +384,6 @@ export default function ProceduralAvatar({ mode, gesture, speaking }: Props) {
     </group>
   );
 
-  // Big angular lenses with black rims, set on the curve of the mask.
-  const eye = (side: -1 | 1) => (
-    <group position={[0.088 * side, 0.17, 0.192]} rotation={[0, 0.42 * side, -0.55 * side]}>
-      <mesh geometry={g.eye} material={m.rim} scale={[0.082, 0.112, 0.03]} />
-      <mesh geometry={g.eye} material={m.lens} scale={[0.066, 0.094, 0.032]} position-z={0.006} />
-    </group>
-  );
-
   return (
     <group>
       {/* landing pad + entrance flash */}
@@ -323,7 +408,7 @@ export default function ProceduralAvatar({ mode, gesture, speaking }: Props) {
         />
       </mesh>
 
-      <group ref={root} rotation-y={0.35}>
+      <group ref={root} rotation-y={0.12}>
         {/* Everything hangs from the swing pivot (the raised right hand). */}
         <group ref={swing} position={PIVOT.toArray()}>
           <mesh ref={swingLine} geometry={g.thread} material={m.thread} visible={false} />
@@ -338,14 +423,9 @@ export default function ProceduralAvatar({ mode, gesture, speaking }: Props) {
                 {arm(-1, armA, elbowA)}
                 {arm(1, armB, elbowB, true)}
                 <mesh geometry={g.neck} material={m.web} position={[0, 0.82, 0]} />
-                <group ref={head} position={[0, 0.88, 0]}>
-                  <mesh geometry={g.head} material={m.web} position={[0, 0.14, 0]} scale={[1, 1.08, 1]} />
-                  <group ref={eyes} position={[0, 0.14, 0]}>
-                    <group position={[0, -0.14, 0]}>
-                      {eye(-1)}
-                      {eye(1)}
-                    </group>
-                  </group>
+                {/* Oversized "mask-off" head wearing the real face, so it reads on phones. */}
+                <group ref={head} position={[0, 0.88, 0]} scale={1.4}>
+                  <mesh geometry={g.head} material={m.face} position={[0, 0.27, 0]} scale={[1, 1.22, 0.98]} />
                 </group>
               </group>
             </group>

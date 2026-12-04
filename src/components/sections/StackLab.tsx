@@ -45,7 +45,7 @@ const DEFAULTS: LabSettings = {
 };
 
 function Label({ children }: { children: string }) {
-  return <p className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.25em] text-paper/45">{children}</p>;
+  return <p className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.25em] text-paper/72">{children}</p>;
 }
 
 export default function StackLab() {
@@ -124,7 +124,7 @@ export default function StackLab() {
               ))}
             </div>
 
-            <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-paper/55">
+            <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-paper/78">
               <Move3d size={14} /> Drag to rotate
             </div>
 
@@ -226,7 +226,7 @@ export default function StackLab() {
                   </button>
                 ))}
               </div>
-              <label className="mt-3 flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-paper/45">
+              <label className="mt-3 flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-paper/72">
                 Angle
                 <input
                   type="range"
@@ -260,7 +260,7 @@ export default function StackLab() {
                 aria-label="Explode amount"
                 onChange={(e) => patch({ scrollDriven: false, explode: Number(e.target.value) / 100 })}
               />
-              <label className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-paper/45">
+              <label className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-paper/72">
                 Rotate
                 <input
                   type="range"
@@ -306,7 +306,7 @@ export default function StackLab() {
                       <p className="font-display text-lg font-semibold" style={{ color: selected.color }}>
                         {selected.label}
                       </p>
-                      <p className="mt-1 text-sm text-paper/60">{selected.blurb}</p>
+                      <p className="mt-1 text-sm text-paper/80">{selected.blurb}</p>
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {selected.skills.map((sk) => (
                           <span key={sk} className="chip">
@@ -316,7 +316,7 @@ export default function StackLab() {
                       </div>
                     </>
                   ) : (
-                    <p className="text-sm text-paper/50">
+                    <p className="text-sm text-paper/88">
                       Pick a layer, or click one on the machine, to inspect its skills.
                     </p>
                   )}

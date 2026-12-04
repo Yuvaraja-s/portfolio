@@ -15,6 +15,7 @@ import Approach from "./components/sections/Approach";
 import EducationCerts from "./components/sections/EducationCerts";
 import Contact from "./components/sections/Contact";
 import TourOverlay from "./components/tour/TourOverlay";
+import WhatsAppChat from "./components/layout/WhatsAppChat";
 import { useLenis } from "./hooks/useLenis";
 
 // The R3F world pulls in three.js — lazy-load it so it streams in behind the
@@ -49,6 +50,7 @@ export default function App() {
 
       <Footer />
       <TourOverlay />
+      <WhatsAppChat />
     </MotionConfig>
   );
 }

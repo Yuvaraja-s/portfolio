@@ -35,7 +35,7 @@ export default function StatCounter({ value, label }: Props) {
         {display}
         <span className="font-serif font-normal italic text-web-red">{suffix}</span>
       </div>
-      <p className="mt-2 font-mono text-[10px] uppercase leading-snug tracking-widest text-paper/55">{label}</p>
+      <p className="mt-2 font-mono text-[10px] uppercase leading-snug tracking-widest text-paper/78">{label}</p>
     </div>
   );
 }

@@ -58,7 +58,7 @@ export default function Navbar() {
           <span className={`hidden sm:inline ${scrolled ? "lg:hidden" : ""}`}>yuvaraja</span>
         </a>
 
-        <ul className="hidden shrink-0 items-center gap-5 font-mono text-xs uppercase tracking-[0.13em] text-paper/70 md:flex lg:gap-7">
+        <ul className="hidden shrink-0 items-center gap-5 font-mono text-xs uppercase tracking-[0.13em] text-paper/85 md:flex lg:gap-7">
           {links.map((link) => (
             <li key={link.href}>
               <a

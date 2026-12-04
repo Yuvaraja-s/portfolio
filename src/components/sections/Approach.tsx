@@ -61,7 +61,7 @@ function FlipCard({ icon: Icon, title, back, index }: Principle & { index: numbe
         <div className="glass absolute inset-0 flex flex-col items-start justify-between p-6 text-left [backface-visibility:hidden]">
           <Icon size={26} className="text-web-cyan" />
           <h3 className="font-display text-xl font-semibold leading-tight tracking-tight text-paper">{title}</h3>
-          <span className="font-mono text-[10px] uppercase tracking-widest text-paper/40">
+          <span className="font-mono text-[10px] uppercase tracking-widest text-paper/85">
             Tap to flip
           </span>
         </div>

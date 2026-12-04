@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
@@ -28,6 +28,34 @@ function StaticBackdrop() {
  * The fixed, full-screen 3D world behind the page. Scrolling flies the camera
  * from section to section; see CameraRig and stations.ts.
  */
+/**
+ * Dims the 3D world behind the page so body copy stays readable. Lighter on
+ * the hero (where the world is the show), darker once you're reading.
+ */
+function Scrim({ isMobile }: { isMobile: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const base = isMobile ? 0.3 : 0.18;
+    const max = isMobile ? 0.62 : 0.5;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const p = Math.min(1, window.scrollY / (window.innerHeight * 0.8));
+      if (ref.current) ref.current.style.opacity = String(base + (max - base) * p);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [isMobile]);
+  return <div ref={ref} className="pointer-events-none absolute inset-0 bg-ink-950" />;
+}
+
 export default function World() {
   const isMobile = useIsMobile();
   const reducedMotion = usePrefersReducedMotion();
@@ -55,10 +83,12 @@ export default function World() {
         <Suspense fallback={null}>
           <ParticleField count={isMobile ? 1600 : 4200} />
           <Floaters count={isMobile ? 18 : 40} />
-          <GiantType size={isMobile ? 3.2 : 4.6} maxOpacity={isMobile ? 0.4 : 0.7} />
+          {/* The giant words sit behind headings on narrow screens: desktop only. */}
+          {!isMobile && <GiantType size={4.6} maxOpacity={0.32} />}
           <MorphCore count={isMobile ? 2600 : 6500} compact={isMobile} />
         </Suspense>
       </Canvas>
+      <Scrim isMobile={isMobile} />
     </div>
   );
 }

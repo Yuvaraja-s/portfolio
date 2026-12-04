@@ -32,7 +32,7 @@ export default function Preloader() {
             <span className="absolute inset-0 animate-radar-sweep rounded-full border-t-2 border-web-cyan" />
             <span className="h-3 w-3 rounded-full bg-web-red shadow-glow-sm" />
           </div>
-          <p className="font-mono text-xs uppercase tracking-[0.4em] text-paper/60">
+          <p className="font-mono text-xs uppercase tracking-[0.4em] text-paper/80">
             Initializing Portfolio
           </p>
         </motion.div>
