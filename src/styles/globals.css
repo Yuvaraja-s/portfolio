@@ -114,9 +114,74 @@
   .glow-card:focus-within::after {
     opacity: 1;
   }
-  .glow-card:hover {
+  .glow-card:hover,
+  .tilt-host:hover > .glow-card {
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent),
       0 30px 80px -30px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  /* TiltCard: the host keeps preserve-3d; glass/glow lives on a backplate. */
+  .tilt-host {
+    position: relative;
+    border-radius: 1.5rem;
+    transform-style: preserve-3d;
+  }
+  .tilt-host > :not(.tilt-plate) {
+    position: relative;
+  }
+  .tilt-plate {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .tilt-host:hover > .glow-card::before,
+  .tilt-host:hover > .glow-card::after,
+  .tilt-host:focus-within > .glow-card::before,
+  .tilt-host:focus-within > .glow-card::after {
+    opacity: 1;
+  }
+
+  /* Holographic foil: a rainbow band and fine sparkle lines that slide with the cursor. */
+  .holo-shine {
+    background-image: linear-gradient(
+        115deg,
+        transparent 22%,
+        rgba(255, 70, 190, 0.32) 34%,
+        rgba(80, 235, 255, 0.32) 44%,
+        rgba(140, 255, 150, 0.26) 52%,
+        rgba(255, 235, 110, 0.28) 60%,
+        transparent 74%
+      ),
+      repeating-linear-gradient(60deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 4px);
+    background-size: 260% 260%, 100% 100%;
+    background-position: var(--hx, 50%) var(--hy, 50%), 0 0;
+    mix-blend-mode: color-dodge;
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .tilt-host:hover > .holo-shine {
+    opacity: 0.85;
+  }
+  @media (hover: none) {
+    .holo-shine {
+      opacity: 0.45;
+      animation: holo-sweep 6s ease-in-out infinite;
+    }
+  }
+  @keyframes holo-sweep {
+    0%,
+    100% {
+      background-position: 0% 30%, 0 0;
+    }
+    50% {
+      background-position: 100% 70%, 0 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .holo-shine {
+      animation: none;
+    }
   }
 
   .eyebrow-tag {

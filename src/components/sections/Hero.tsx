@@ -54,20 +54,7 @@ export default function Hero() {
         style={tiltEnabled ? { rotateX, rotateY } : undefined}
         className="mx-auto w-full max-w-7xl [transform-style:preserve-3d]"
       >
-        <motion.span
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.7 }}
-          className="glass-soft inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-paper/88 min-[400px]:px-4 min-[400px]:text-[11px] min-[400px]:tracking-[0.22em]"
-        >
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-          </span>
-          Open to work · {profile.location}
-        </motion.span>
-
-        <h1 className="mt-8 [transform:translateZ(60px)]">
+        <h1 className="[transform:translateZ(60px)]">
           <motion.span
             variants={letters}
             initial="hidden"

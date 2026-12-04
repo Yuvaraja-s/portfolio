@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { world } from "../../../lib/world";
 
 const PALETTE = ["#e4123a", "#1f6fff", "#4de3ff", "#f4f1e8", "#a35bff", "#2fd38a"];
 
@@ -39,6 +40,7 @@ const vertex = /* glsl */ `
   attribute vec3 aColor;
   uniform float uTime;
   uniform float uSize;
+  uniform float uWarp;
   varying vec3 vColor;
   varying float vAlpha;
   varying float vGlyph;
@@ -50,7 +52,8 @@ const vertex = /* glsl */ `
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     float pulse = 0.75 + 0.25 * sin(uTime * (0.8 + aSeed * 1.5) + aSeed * 40.0);
-    gl_PointSize = min(uSize * (0.6 + aSeed * 0.8) * (40.0 / -mv.z), 64.0);
+    // Glyphs swell as the camera zooms between sections.
+    gl_PointSize = min(uSize * (0.6 + aSeed * 0.8) * (1.0 + uWarp * 0.9) * (40.0 / -mv.z), 72.0);
     vColor = aColor;
     vAlpha = pulse * smoothstep(95.0, 12.0, -mv.z) * smoothstep(0.8, 4.0, -mv.z);
     vGlyph = aGlyph;
@@ -106,12 +109,14 @@ export default function ParticleField({ count }: { count: number }) {
 
   const atlas = useMemo(makeGlyphAtlas, []);
   const uniforms = useMemo(
-    () => ({ uTime: { value: 0 }, uSize: { value: 15 * dpr }, uAtlas: { value: atlas } }),
+    () => ({ uTime: { value: 0 }, uSize: { value: 15 * dpr }, uWarp: { value: 0 }, uAtlas: { value: atlas } }),
     [dpr, atlas]
   );
 
   useFrame((_, delta) => {
-    if (material.current) material.current.uniforms.uTime.value += delta;
+    if (!material.current) return;
+    material.current.uniforms.uTime.value += delta;
+    material.current.uniforms.uWarp.value = world.warp;
   });
 
   return (

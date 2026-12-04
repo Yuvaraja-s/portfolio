@@ -6,11 +6,13 @@ import { stations } from "./stations";
 
 const tmpPos = new THREE.Vector3();
 const tmpLook = new THREE.Vector3();
+const tmpDir = new THREE.Vector3();
 
 /**
  * Flies the camera along a spline through every section's station.
  * Scroll picks the point on the path, the pointer adds parallax, and the
- * speed of travel adds a little FOV push and roll so moves feel cinematic.
+ * speed of travel adds a zoom-out/zoom-in dolly, FOV push and roll so
+ * moves between sections feel like cinematic camera zooms.
  */
 export default function CameraRig() {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
@@ -29,7 +31,7 @@ export default function CameraRig() {
   const speed = useRef(0);
 
   // Runs before the other frame callbacks so everything reads this frame's station.
-  useFrame((_, rawDelta) => {
+  useFrame((state, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
     const target = readStation();
     const prev = smoothStation.current;
@@ -51,16 +53,25 @@ export default function CameraRig() {
     tmpLook.x += mouse.current.x * 0.25;
     tmpLook.y += mouse.current.y * 0.15;
 
+    // Zoom transition: mid-flight the camera dollies back along its view
+    // line while the lens widens, then pushes in as it lands on the section.
+    const frac = next - Math.floor(next);
+    const travel = Math.sin(frac * Math.PI);
+    world.warp = travel;
+    tmpDir.subVectors(tmpLook, tmpPos).normalize();
+    tmpPos.addScaledVector(tmpDir, -travel * 5);
+
     camera.position.copy(tmpPos);
     camera.lookAt(tmpLook);
 
     // Roll into each move, alternating direction per leg of the journey.
-    const frac = next - Math.floor(next);
     const dir = Math.floor(next) % 2 === 0 ? 1 : -1;
     camera.rotateZ(Math.sin(frac * Math.PI) * 0.07 * dir + mouse.current.x * -0.015);
 
+    // Wider lens mid-flight, a slight punch-in at rest, and a slow breathing zoom.
     const boost = Math.min(speed.current * 6, 9) + (world.touring ? 2 : 0);
-    const fov = THREE.MathUtils.damp(camera.fov, 55 + boost, 3, delta);
+    const breathe = Math.sin(state.clock.elapsedTime * 0.3) * 1.2;
+    const fov = THREE.MathUtils.damp(camera.fov, 53 + travel * 16 + boost + breathe, 3, delta);
     if (Math.abs(fov - camera.fov) > 0.01) {
       camera.fov = fov;
       camera.updateProjectionMatrix();

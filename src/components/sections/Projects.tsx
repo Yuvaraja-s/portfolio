@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { useRef, useState } from "react";
+import { AnimatePresence, LayoutGroup, motion, useInView } from "framer-motion";
 import { ArrowUpRight, ChevronDown, Github } from "lucide-react";
 import { Project, ProjectKind, projects } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
@@ -13,20 +13,51 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: "open-source", label: "On GitHub" },
 ];
 
+const FLIP_EASE = [0.65, 0, 0.35, 1] as const;
+
+/** Back face shown before the card flips over to reveal the project. */
+function CardBack({ project }: { project: Project }) {
+  return (
+    <div
+      className="glass flex h-full flex-col items-center justify-center gap-3 overflow-hidden"
+      style={{
+        background: `radial-gradient(circle at 50% 40%, ${project.accent}55, transparent 65%), linear-gradient(140deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02))`,
+      }}
+    >
+      <span className="font-mono text-5xl font-bold" style={{ color: project.accent }}>
+        &lt;/&gt;
+      </span>
+      <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-paper/80">
+        {project.kind === "professional" ? "Production build" : "Open source"}
+      </span>
+    </div>
+  );
+}
+
 function ProjectCard({ project, index }: { project: Project; index: number }) {
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useInView(ref, { once: true, margin: "-80px" });
+  const delay = (index % 2) * 0.15;
+  // 3D flip reveal: the card turns over from its back face as it scrolls in.
+  // Each face hides its own back, so only the side facing the viewer shows.
 
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 60, rotateX: 25, filter: "blur(8px)" }}
-      whileInView={{ opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
-      exit={{ opacity: 0, scale: 0.92, filter: "blur(8px)" }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.9, delay: (index % 2) * 0.1, ease: [0.16, 1, 0.3, 1] }}
-      style={{ transformPerspective: 1200 }}
-    >
-      <TiltCard accent={project.accent} tintWorld className="flex h-full flex-col p-6 sm:p-8" max={6}>
+    <motion.div ref={ref} layout exit={{ opacity: 0, scale: 0.92 }} className="relative [perspective:1400px]">
+      <motion.div
+        initial={{ rotateY: -180, y: 30 }}
+        animate={seen ? { rotateY: 0, y: 0 } : undefined}
+        transition={{ duration: 0.9, delay, ease: FLIP_EASE }}
+        className="relative h-full [transform-style:preserve-3d]"
+      >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]"
+      >
+        <CardBack project={project} />
+      </div>
+      <div className="h-full [backface-visibility:hidden]">
+      <TiltCard accent={project.accent} tintWorld holo className="flex h-full flex-col p-6 sm:p-8" max={7} magnet={8}>
         <div>
           <div className="flex items-center justify-between gap-3">
             <span
@@ -105,6 +136,8 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
           )}
         </div>
       </TiltCard>
+      </div>
+      </motion.div>
     </motion.div>
   );
 }

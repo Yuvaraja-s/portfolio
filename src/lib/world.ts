@@ -28,6 +28,8 @@ export const world = {
   station: 0,
   /** Accent colour from a hovered project card, or null for the default. */
   accent: null as string | null,
+  /** 0 at rest on a section, 1 mid-flight between two: drives zoom effects. */
+  warp: 0,
   /** True while the guided avatar tour is running. */
   touring: false,
 };
