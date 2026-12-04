@@ -1,12 +1,25 @@
 import { useRef } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { ChevronDown, Download, FolderGit2 } from "lucide-react";
-import { profile } from "../../data/resume";
+import { motion, useMotionValue, useSpring, useTransform, Variants } from "framer-motion";
+import { ArrowDownRight, Download, FolderGit2, Play } from "lucide-react";
+import { profile, stackLayers } from "../../data/resume";
 import MagneticButton from "../ui/MagneticButton";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
+import { tour } from "../../lib/tour";
 
-const tiltSpring = { stiffness: 120, damping: 18, mass: 0.6 };
+const tiltSpring = { stiffness: 110, damping: 18, mass: 0.6 };
+
+const letters: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.045, delayChildren: 0.9 } },
+};
+
+const letter: Variants = {
+  hidden: { y: "110%", rotateX: -90, opacity: 0 },
+  visible: { y: "0%", rotateX: 0, opacity: 1, transition: { duration: 1, ease: [0.16, 1, 0.3, 1] } },
+};
+
+const marquee = stackLayers.flatMap((l) => l.skills).slice(0, 22);
 
 export default function Hero() {
   const isMobile = useIsMobile();
@@ -15,10 +28,9 @@ export default function Hero() {
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
-  const rotateX = useSpring(useTransform(rawY, [-0.5, 0.5], [14, -14]), tiltSpring);
-  const rotateY = useSpring(useTransform(rawX, [-0.5, 0.5], [-14, 14]), tiltSpring);
-
-  const wrapperRef = useRef<HTMLDivElement>(null);
+  const rotateX = useSpring(useTransform(rawY, [-0.5, 0.5], [8, -8]), tiltSpring);
+  const rotateY = useSpring(useTransform(rawX, [-0.5, 0.5], [-10, 10]), tiltSpring);
+  const wrapperRef = useRef<HTMLElement>(null);
 
   const onMouseMove = (e: React.MouseEvent) => {
     if (!tiltEnabled || !wrapperRef.current) return;
@@ -27,75 +39,114 @@ export default function Hero() {
     rawY.set((e.clientY - rect.top) / rect.height - 0.5);
   };
 
-  const onMouseLeave = () => {
-    rawX.set(0);
-    rawY.set(0);
-  };
-
   return (
     <section
       id="top"
       ref={wrapperRef}
       onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
-      className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-5 py-32 text-center [perspective:1200px] sm:px-8"
+      onMouseLeave={() => {
+        rawX.set(0);
+        rawY.set(0);
+      }}
+      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden px-5 pb-24 pt-32 [perspective:1400px] sm:px-8"
     >
       <motion.div
         style={tiltEnabled ? { rotateX, rotateY } : undefined}
-        className="flex flex-col items-center [transform-style:preserve-3d]"
+        className="mx-auto w-full max-w-7xl [transform-style:preserve-3d]"
       >
         <motion.span
-          initial={{ opacity: 0, y: -14 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-          className="eyebrow-tag mb-5"
+          transition={{ duration: 0.7, delay: 0.7 }}
+          className="glass-soft inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.22em] text-paper/75"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-web-red" />
-          Origin Story · {profile.location}
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+          </span>
+          Open to work · {profile.location}
         </motion.span>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.25 }}
-          className="glitch-once font-display text-[15vw] leading-[0.95] tracking-wide text-paper sm:text-7xl md:text-8xl"
-        >
-          <span className="text-web-red">{profile.first}</span>
-          <br />
-          {profile.last}
-        </motion.h1>
+        <h1 className="mt-8 [transform:translateZ(60px)]">
+          <motion.span
+            variants={letters}
+            initial="hidden"
+            animate="visible"
+            aria-label={profile.first}
+            className="block font-display text-[clamp(3.6rem,14.5vw,13.5rem)] font-bold leading-[0.82] tracking-[-0.06em] text-paper [perspective:900px]"
+          >
+            {profile.first.toUpperCase().split("").map((ch, i) => (
+              <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.04em] align-bottom">
+                <motion.span variants={letter} className="inline-block origin-bottom">
+                  {ch}
+                </motion.span>
+              </span>
+            ))}
+          </motion.span>
+          <motion.span
+            initial={{ opacity: 0, x: -40, filter: "blur(14px)" }}
+            animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+            transition={{ duration: 1.2, delay: 1.45, ease: [0.16, 1, 0.3, 1] }}
+            className="block pl-[0.06em] font-serif text-[clamp(2.8rem,10vw,9rem)] italic leading-[0.95] tracking-[-0.02em] text-web-cyan"
+          >
+            {profile.last}
+          </motion.span>
+        </h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.45 }}
-          className="mt-6 font-mono text-sm uppercase tracking-[0.25em] text-web-cyan sm:text-base"
-        >
-          {profile.title} · {profile.subtitle}
-        </motion.p>
-
-        <motion.p
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="mt-6 max-w-xl text-balance text-sm text-paper/70 sm:text-base"
-        >
-          {profile.tagline}
-        </motion.p>
+        <div className="mt-10 grid max-w-3xl gap-8 [transform:translateZ(30px)] md:grid-cols-[auto_1fr] md:items-start">
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 1.7 }}
+            className="font-mono text-xs uppercase leading-relaxed tracking-[0.25em] text-paper/80"
+          >
+            {profile.title}
+            <br />
+            <span className="text-web-red">{profile.subtitle}</span>
+          </motion.p>
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 1.85 }}
+            className="max-w-md text-balance text-sm leading-relaxed text-paper/65 sm:text-base"
+          >
+            {profile.tagline}
+          </motion.p>
+        </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.75 }}
-          className="mt-10 flex flex-wrap items-center justify-center gap-4"
+          transition={{ duration: 0.7, delay: 2 }}
+          className="mt-10 flex flex-wrap items-center gap-3 [transform:translateZ(40px)]"
         >
-          <MagneticButton href="#projects">
-            <FolderGit2 size={18} /> View Work
+          <MagneticButton onClick={() => tour.start()}>
+            <Play size={16} className="fill-current" /> Take the 3D tour
+          </MagneticButton>
+          <MagneticButton href="#projects" variant="outline">
+            <FolderGit2 size={16} /> View work
           </MagneticButton>
           <MagneticButton href={profile.resumeUrl} download variant="outline">
-            <Download size={18} /> Resume
+            <Download size={16} /> Resume
           </MagneticButton>
         </motion.div>
+      </motion.div>
+
+      {/* tech marquee */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1, delay: 2.3 }}
+        className="absolute inset-x-0 bottom-6 flex items-center gap-6 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_15%,#000_85%,transparent)]"
+        aria-hidden
+      >
+        <div className="flex shrink-0 animate-marquee gap-8 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.3em] text-paper/35">
+          {[...marquee, ...marquee].map((s, i) => (
+            <span key={i} className="flex items-center gap-8">
+              {s} <span className="text-web-red">✦</span>
+            </span>
+          ))}
+        </div>
       </motion.div>
 
       <motion.a
@@ -104,11 +155,10 @@ export default function Hero() {
         aria-label="Scroll to About section"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 1.1 }}
-        className="absolute bottom-9 flex animate-float flex-col items-center gap-2 text-paper/50"
+        transition={{ duration: 0.6, delay: 2.4 }}
+        className="absolute bottom-16 right-6 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-paper/50 transition-colors hover:text-paper sm:right-10 sm:flex"
       >
-        <span className="font-mono text-[10px] uppercase tracking-[0.3em]">Scroll</span>
-        <ChevronDown size={18} />
+        Scroll to fly <ArrowDownRight size={14} />
       </motion.a>
     </section>
   );

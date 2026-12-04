@@ -6,6 +6,29 @@ import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
 gsap.registerPlugin(ScrollTrigger);
 
+let instance: Lenis | null = null;
+
+/** The live Lenis instance, or null when smooth scrolling is off (reduced motion). */
+export function getLenis(): Lenis | null {
+  return instance;
+}
+
+const cinematicEase = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+/**
+ * Scrolls to a y offset. Uses a long, eased Lenis glide when available so the
+ * scroll-driven camera gets a proper fly-through; falls back to an instant jump.
+ */
+export function scrollToY(y: number, duration = 1.6, onComplete?: () => void) {
+  if (instance) {
+    instance.scrollTo(y, { duration, easing: cinematicEase, force: true, onComplete: () => onComplete?.() });
+  } else {
+    window.scrollTo({ top: y, behavior: "auto" });
+    onComplete?.();
+  }
+}
+
 export function useLenis() {
   const reducedMotion = usePrefersReducedMotion();
 
@@ -16,7 +39,9 @@ export function useLenis() {
       duration: 1.1,
       easing: (t) => 1 - Math.pow(1 - t, 3),
       smoothWheel: true,
+      anchors: { offset: -72 },
     });
+    instance = lenis;
 
     lenis.on("scroll", ScrollTrigger.update);
 
@@ -27,6 +52,7 @@ export function useLenis() {
     return () => {
       gsap.ticker.remove(update);
       lenis.destroy();
+      instance = null;
     };
   }, [reducedMotion]);
 }

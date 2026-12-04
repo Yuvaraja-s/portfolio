@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Download, Menu, X } from "lucide-react";
+import { Download, Menu, Play, X } from "lucide-react";
 import { profile } from "../../data/resume";
+import { tour } from "../../lib/tour";
 
 const links = [
   { href: "#about", label: "About" },
-  { href: "#skills", label: "Skills" },
-  { href: "#approach", label: "Approach" },
+  { href: "#services", label: "Services" },
+  { href: "#stack", label: "Stack" },
   { href: "#experience", label: "Experience" },
-  { href: "#projects", label: "Projects" },
-  { href: "#education", label: "Education" },
+  { href: "#projects", label: "Work" },
   { href: "#contact", label: "Contact" },
 ];
 
@@ -45,13 +45,13 @@ export default function Navbar() {
         <a
           href="#top"
           data-cursor-hover
-          className="flex shrink-0 items-center gap-2 font-display text-xl tracking-wide text-paper"
+          className="flex shrink-0 items-center gap-2 font-display text-lg font-semibold tracking-tight text-paper"
         >
           <motion.span
             whileHover={{ rotateY: 360 }}
             transition={{ duration: 0.7, ease: "easeInOut" }}
             style={{ transformPerspective: 200 }}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-web-red bg-ink-900 font-mono text-xs text-web-cyan shadow-glow-sm"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-gradient-to-br from-web-red to-web-blue font-mono text-xs text-paper shadow-glow-sm"
           >
             YS
           </motion.span>
@@ -73,6 +73,16 @@ export default function Navbar() {
         </ul>
 
         <div className="flex shrink-0 items-center gap-3">
+          <motion.button
+            type="button"
+            onClick={() => tour.start()}
+            whileTap={{ scale: 0.92 }}
+            transition={springy}
+            aria-label="Start the guided 3D tour"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-paper px-4 py-2 font-mono text-xs font-semibold uppercase tracking-widest text-ink-950 transition-transform hover:-translate-y-0.5"
+          >
+            <Play size={12} className="fill-current" /> Tour
+          </motion.button>
           <motion.a
             href={profile.resumeUrl}
             download
@@ -80,7 +90,7 @@ export default function Navbar() {
             whileTap={{ scale: 0.92 }}
             transition={springy}
             aria-label="Download résumé"
-            className="hidden items-center gap-2 whitespace-nowrap rounded-full border-2 border-paper/70 px-4 py-2 font-mono text-xs uppercase tracking-widest text-paper transition-colors hover:border-web-red hover:text-web-red sm:inline-flex"
+            className="hidden items-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/5 px-4 py-2 font-mono text-xs uppercase tracking-widest text-paper transition-colors hover:border-web-cyan hover:text-web-cyan sm:inline-flex"
           >
             <Download size={14} /> <span className={scrolled ? "lg:hidden" : ""}>Resume</span>
           </motion.a>
@@ -91,7 +101,7 @@ export default function Navbar() {
             data-cursor-hover
             whileTap={{ scale: 0.88 }}
             transition={springy}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-paper/50 text-paper md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-paper md:hidden"
           >
             {open ? <X size={18} /> : <Menu size={18} />}
           </motion.button>
@@ -126,7 +136,7 @@ export default function Navbar() {
                   onClick={() => setOpen(false)}
                   whileTap={{ scale: 0.96 }}
                   transition={springy}
-                  className="mt-3 flex items-center justify-center gap-2 rounded-full border-2 border-web-red bg-web-red/10 py-3 text-web-red"
+                  className="mt-3 flex items-center justify-center gap-2 rounded-full border border-web-cyan/60 bg-web-cyan/10 py-3 text-web-cyan"
                 >
                   <Download size={14} /> Download Resume
                 </motion.a>
