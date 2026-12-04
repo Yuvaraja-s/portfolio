@@ -81,11 +81,11 @@ export default function World() {
 
         <CameraRig />
         <Suspense fallback={null}>
-          <ParticleField count={isMobile ? 1600 : 4200} />
+          <ParticleField count={isMobile ? 550 : 1500} />
           <Floaters count={isMobile ? 18 : 40} />
           {/* The giant words sit behind headings on narrow screens: desktop only. */}
           {!isMobile && <GiantType size={4.6} maxOpacity={0.32} />}
-          <MorphCore count={isMobile ? 2600 : 6500} compact={isMobile} />
+          <MorphCore count={isMobile ? 2000 : 4200} compact={isMobile} />
         </Suspense>
       </Canvas>
       <Scrim isMobile={isMobile} />

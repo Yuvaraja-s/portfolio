@@ -21,41 +21,6 @@ function sphere(count: number) {
   return out;
 }
 
-function knot(count: number) {
-  const out = new Float32Array(count * 3);
-  const p = 2;
-  const q = 3;
-  for (let i = 0; i < count; i++) {
-    const u = (i / count) * Math.PI * 2 * p;
-    const cu = Math.cos(u);
-    const su = Math.sin(u);
-    const quOverP = (q / p) * u;
-    const cs = Math.cos(quOverP);
-    const R = 1.05;
-    const x = R * (2 + cs) * 0.5 * cu;
-    const y = R * (2 + cs) * 0.5 * su;
-    const z = R * Math.sin(quOverP) * 0.5;
-    const a = Math.random() * Math.PI * 2;
-    const tube = 0.18 + Math.random() * 0.06;
-    out.set([x + Math.cos(a) * tube, y + Math.sin(a) * tube, z + Math.cos(a * 1.3) * tube], i * 3);
-  }
-  return out;
-}
-
-function cube(count: number) {
-  const out = new Float32Array(count * 3);
-  const s = 1.25;
-  for (let i = 0; i < count; i++) {
-    const face = i % 6;
-    const u = (Math.random() * 2 - 1) * s;
-    const v = (Math.random() * 2 - 1) * s;
-    const w = face % 2 === 0 ? s : -s;
-    const p = face < 2 ? [w, u, v] : face < 4 ? [u, w, v] : [u, v, w];
-    out.set(p, i * 3);
-  }
-  return out;
-}
-
 /** Stacked hexagonal rings, echoing the Stack Lab engine. */
 function stack(count: number) {
   const out = new Float32Array(count * 3);
@@ -75,46 +40,130 @@ function stack(count: number) {
   return out;
 }
 
-function helix(count: number) {
+/** Points sampled from text drawn on a canvas, extruded slightly for depth. */
+function textShape(text: string, count: number, width = 3.4) {
+  const W = 360;
+  const H = 160;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
   const out = new Float32Array(count * 3);
+  if (!ctx) return sphere(count);
+  ctx.fillStyle = "#fff";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `700 ${text.length > 3 ? 104 : 132}px ui-monospace, Consolas, "Courier New", monospace`;
+  // Outline only: a crisp neon contour reads better than a dense filled blob.
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 5;
+  ctx.lineJoin = "round";
+  ctx.strokeText(text, W / 2, H / 2 + 6);
+  const data = ctx.getImageData(0, 0, W, H).data;
+  const filled: number[] = [];
+  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (data[(y * W + x) * 4 + 3] > 128) filled.push(x, y);
+  const n = filled.length / 2;
+  if (!n) return sphere(count);
+  const s = width / W;
   for (let i = 0; i < count; i++) {
-    const t = Math.random();
-    const y = (t - 0.5) * 3.6;
-    const a = t * Math.PI * 6;
-    const strand = i % 3;
-    if (strand < 2) {
-      const off = strand === 0 ? 0 : Math.PI;
-      out.set([Math.cos(a + off) * 0.95, y, Math.sin(a + off) * 0.95], i * 3);
-    } else {
-      // rungs between the two strands
-      const k = Math.random() * 2 - 1;
-      out.set([Math.cos(a) * 0.95 * k, y, Math.sin(a) * 0.95 * k], i * 3);
-    }
+    const j = Math.floor(Math.random() * n) * 2;
+    const x = (filled[j] + Math.random() * 2 - W / 2) * s;
+    const y = -(filled[j + 1] + Math.random() * 2 - H / 2) * s;
+    out.set([x, y, (Math.random() - 0.5) * 0.35], i * 3);
   }
   return out;
 }
 
-function galaxy(count: number) {
+const codeTag = (count: number) => textShape("</>", count, 3.9);
+const braces = (count: number) => textShape("{ }", count, 3.6);
+
+/** React-style atom: three tilted electron orbits around a nucleus. */
+function atom(count: number) {
   const out = new Float32Array(count * 3);
-  const arms = 3;
-  for (let i = 0; i < count; i++) {
-    const r = Math.pow(Math.random(), 1.4) * 2.3;
-    const arm = ((i % arms) / arms) * Math.PI * 2;
-    const spin = r * 1.9;
-    const jitter = (Math.random() - 0.5) * 0.35 * (1 - r / 2.6);
-    const a = arm + spin;
-    out.set([Math.cos(a) * r + jitter, (Math.random() - 0.5) * 0.2, Math.sin(a) * r + jitter], i * 3);
-  }
-  // tilt toward the camera
-  const m = new THREE.Matrix4().makeRotationX(0.9);
   const v = new THREE.Vector3();
+  const tilts = [0, Math.PI / 3, -Math.PI / 3].map((a) => new THREE.Matrix4().makeRotationZ(a));
   for (let i = 0; i < count; i++) {
-    v.fromArray(out, i * 3).applyMatrix4(m).toArray(out, i * 3);
+    if (i % 9 === 0) {
+      const r = Math.random() * 0.28;
+      v.randomDirection().multiplyScalar(r);
+    } else {
+      const a = Math.random() * Math.PI * 2;
+      v.set(Math.cos(a) * 1.75, Math.sin(a) * 0.62, 0);
+      v.x += (Math.random() - 0.5) * 0.06;
+      v.y += (Math.random() - 0.5) * 0.06;
+      v.z += (Math.random() - 0.5) * 0.06;
+      v.applyMatrix4(tilts[i % 3]);
+    }
+    v.toArray(out, i * 3);
   }
   return out;
 }
 
-const SAMPLERS = [sphere, knot, cube, stack, helix, galaxy];
+/** A terminal window: frame, title-bar dots and a ">_" prompt. */
+function terminal(count: number) {
+  const out = new Float32Array(count * 3);
+  const prompt = textShape(">_", count, 2.2);
+  const w = 1.9;
+  const h = 1.3;
+  for (let i = 0; i < count; i++) {
+    const r = i % 10;
+    let x: number, y: number;
+    if (r < 4) {
+      // frame
+      const d = Math.random() * (4 * w + 4 * h);
+      if (d < 2 * w) [x, y] = [-w + d, h];
+      else if (d < 2 * w + 2 * h) [x, y] = [w, h - (d - 2 * w)];
+      else if (d < 4 * w + 2 * h) [x, y] = [w - (d - 2 * w - 2 * h), -h];
+      else [x, y] = [-w, -h + (d - 4 * w - 2 * h)];
+    } else if (r < 5) {
+      // title bar line and three dots
+      if (Math.random() < 0.6) [x, y] = [-w + Math.random() * 2 * w, h - 0.32];
+      else {
+        const k = Math.floor(Math.random() * 3);
+        const a = Math.random() * Math.PI * 2;
+        const rr = Math.random() * 0.07;
+        [x, y] = [-w + 0.25 + k * 0.22 + Math.cos(a) * rr, h - 0.16 + Math.sin(a) * rr];
+      }
+    } else {
+      x = prompt[i * 3] * 0.8 - 0.55;
+      y = prompt[i * 3 + 1] * 0.8 - 0.2;
+    }
+    out.set([x, y, (Math.random() - 0.5) * 0.2], i * 3);
+  }
+  return out;
+}
+
+/** A git graph: main line, a feature branch that forks and merges back. */
+function gitGraph(count: number) {
+  const out = new Float32Array(count * 3);
+  const nodes: [number, number][] = [
+    [-1.8, 0], [-0.9, 0], [0, 0], [0.9, 0], [1.8, 0],
+    [-0.45, 0.95], [0.45, 0.95],
+  ];
+  const branch = (t: number): [number, number] => {
+    // fork at -0.9 → up → across → merge at 0.9
+    if (t < 0.25) return [-0.9 + t * 1.8, Math.sin((t / 0.25) * Math.PI / 2) * 0.95];
+    if (t < 0.75) return [-0.45 + (t - 0.25) * 1.8, 0.95];
+    return [0.45 + (t - 0.75) * 1.8, Math.cos(((t - 0.75) / 0.25) * Math.PI / 2) * 0.95];
+  };
+  for (let i = 0; i < count; i++) {
+    const r = i % 10;
+    let x: number, y: number;
+    if (r < 3) [x, y] = [-1.8 + Math.random() * 3.6, 0];
+    else if (r < 5) [x, y] = branch(Math.random());
+    else {
+      const [nx, ny] = nodes[i % nodes.length];
+      const a = Math.random() * Math.PI * 2;
+      const rr = 0.16 + (Math.random() - 0.5) * 0.04;
+      [x, y] = [nx + Math.cos(a) * rr, ny + Math.sin(a) * rr];
+    }
+    out.set([x + (Math.random() - 0.5) * 0.04, y - 0.45 + (Math.random() - 0.5) * 0.04, (Math.random() - 0.5) * 0.15], i * 3);
+  }
+  return out;
+}
+
+// One formation per station.shape: hero, about/training, services/principles, stack, experience, work.
+const SAMPLERS = [codeTag, atom, braces, stack, terminal, gitGraph];
 
 /* ------------------------------------------------------------------ */
 
@@ -232,7 +281,7 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
       uTo: { value: 0 },
       uMix: { value: 0 },
       uTime: { value: 0 },
-      uSize: { value: 5.5 * dpr },
+      uSize: { value: 4 * dpr },
       uOpacity: { value: compact ? 0.32 : 0.6 },
       uColorA: { value: DEFAULT_A.clone() },
       uColorB: { value: DEFAULT_B.clone() },
@@ -277,7 +326,8 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
 
     if (inner.current) {
       const t = state.clock.elapsedTime;
-      inner.current.rotation.y = t * 0.18 + world.pointer.x * 0.5;
+      // Sway rather than spin, so the flat glyph formations stay readable.
+      inner.current.rotation.y = Math.sin(t * 0.35) * 0.45 + world.pointer.x * 0.5;
       inner.current.rotation.x = Math.sin(t * 0.2) * 0.2 - world.pointer.y * 0.35;
     }
 
