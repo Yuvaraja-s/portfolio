@@ -40,10 +40,10 @@ export default function EducationCerts() {
             </div>
             <h3 className="mt-4 font-display text-3xl font-semibold tracking-tight text-paper">{education.degree}</h3>
             <p className="mt-1 font-serif text-xl italic text-web-cyan">{education.school}</p>
-            <p className="mt-3 font-mono text-xs uppercase tracking-widest text-paper/40">
+            <p className="mt-3 font-mono text-xs uppercase tracking-widest text-paper/85">
               {education.period} · {education.location}
             </p>
-            <p className="mt-4 border-t border-paper/10 pt-4 text-sm text-paper/70">
+            <p className="mt-4 border-t border-paper/10 pt-4 text-sm text-paper/85">
               {education.note}
             </p>
           </TiltCard>
@@ -77,10 +77,10 @@ export default function EducationCerts() {
                   className="border-t border-paper/10 pt-4 first:border-t-0 first:pt-0"
                 >
                   <p className="font-display text-lg font-semibold leading-snug tracking-tight text-paper">{cert.title}</p>
-                  <p className="mt-1 font-mono text-xs uppercase tracking-widest text-paper/40">
+                  <p className="mt-1 font-mono text-xs uppercase tracking-widest text-paper/85">
                     {cert.issuer} · {cert.year}
                   </p>
-                  <p className="mt-2 text-sm text-paper/70">{cert.note}</p>
+                  <p className="mt-2 text-sm text-paper/85">{cert.note}</p>
                   {cert.certUrl && (
                   <a
                     href={cert.certUrl}

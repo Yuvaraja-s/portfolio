@@ -13,7 +13,7 @@ const socials = [
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-ink-950/80 px-5 pb-10 pt-16 backdrop-blur-xl sm:px-8">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-ink-950/80 px-5 pb-28 pt-16 sm:pb-10 backdrop-blur-xl sm:px-8">
       <div className="mx-auto flex max-w-7xl flex-col gap-10">
         <p
           aria-hidden
@@ -43,13 +43,13 @@ export default function Footer() {
 
           <a
             href="#top"
-            className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-paper/50 transition-colors hover:text-paper"
+            className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-paper/88 transition-colors hover:text-paper"
           >
             <ArrowUp size={14} /> Back to top
           </a>
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-white/10 pt-6 font-mono text-[11px] text-paper/35 sm:flex-row sm:justify-between">
+        <div className="flex flex-col gap-2 border-t border-white/10 pt-6 font-mono text-[11px] text-paper/82 sm:flex-row sm:justify-between">
           <p>
             © {new Date().getFullYear()} {profile.name}
           </p>

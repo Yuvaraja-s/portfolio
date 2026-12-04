@@ -40,7 +40,7 @@ export default function About() {
                   <p className="font-display text-lg font-semibold leading-none">{profile.first}</p>
                   <p className="font-serif text-lg italic leading-tight text-web-cyan">{profile.last}</p>
                 </div>
-                <span className="font-mono text-[10px] uppercase tracking-widest text-paper/60">{profile.location}</span>
+                <span className="font-mono text-[10px] uppercase tracking-widest text-paper/80">{profile.location}</span>
               </div>
             </div>
           </TiltCard>
@@ -49,7 +49,7 @@ export default function About() {
         <Reveal delay={0.15}>
           <div className="glass p-7 sm:p-10">
             <p className="text-balance text-base leading-relaxed text-paper/80 sm:text-lg">{profile.summary}</p>
-            <p className="mt-5 text-sm text-paper/50">
+            <p className="mt-5 text-sm text-paper/88">
               Currently building <span className="text-web-cyan">production Web3 and AI systems</span> at Thai
               Green Power Solutions, Coimbatore.
             </p>

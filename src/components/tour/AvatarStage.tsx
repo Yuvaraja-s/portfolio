@@ -15,9 +15,9 @@ export default function AvatarStage({ mode, gesture, speaking }: Props) {
     <Canvas
       dpr={[1, 2]}
       gl={{ alpha: true, antialias: true }}
-      camera={{ position: [0, 1.15, 5.4], fov: 30 }}
+      camera={{ position: [0, 1.3, 5.6], fov: 30 }}
       style={{ pointerEvents: "none" }}
-      onCreated={({ camera }) => camera.lookAt(0, 1.15, 0)}
+      onCreated={({ camera }) => camera.lookAt(0, 1.3, 0)}
     >
       <ambientLight intensity={0.7} />
       <directionalLight position={[2, 4, 3]} intensity={2.2} />

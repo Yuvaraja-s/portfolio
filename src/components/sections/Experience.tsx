@@ -55,7 +55,7 @@ export default function Experience() {
     <section
       id="experience"
       ref={sectionRef}
-      className="relative mx-auto max-w-5xl px-5 py-32 sm:px-8"
+      className="relative mx-auto max-w-5xl overflow-x-clip px-5 py-32 sm:px-8"
     >
       <SectionHeading
         index="04"
@@ -108,13 +108,13 @@ export default function Experience() {
                     {item.period}
                   </span>
                 </div>
-                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-widest text-paper/50">
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-widest text-paper/88">
                   <span className="font-serif text-lg normal-case italic tracking-normal text-web-cyan">{item.company}</span>
                   <span className="flex items-center gap-1">
                     <MapPin size={12} /> {item.location}
                   </span>
                 </div>
-                <p className="mt-3 text-sm text-paper/60">{item.blurb}</p>
+                <p className="mt-3 text-sm text-paper/80">{item.blurb}</p>
                 <motion.ul variants={bulletListVariants} className="mt-5 space-y-2.5">
                   {item.bullets.map((bullet) => (
                     <motion.li

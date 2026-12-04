@@ -233,7 +233,7 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
       uMix: { value: 0 },
       uTime: { value: 0 },
       uSize: { value: 5.5 * dpr },
-      uOpacity: { value: compact ? 0.55 : 0.8 },
+      uOpacity: { value: compact ? 0.32 : 0.6 },
       uColorA: { value: DEFAULT_A.clone() },
       uColorB: { value: DEFAULT_B.clone() },
     }),

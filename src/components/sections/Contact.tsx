@@ -7,7 +7,7 @@ import { tour } from "../../lib/tour";
 
 export default function Contact() {
   return (
-    <section id="contact" className="relative mx-auto max-w-5xl px-5 py-32 text-center sm:px-8">
+    <section id="contact" className="relative mx-auto max-w-5xl overflow-x-clip px-5 py-32 text-center sm:px-8">
       <SectionHeading
         index="08"
         kicker="Contact"
@@ -26,7 +26,7 @@ export default function Contact() {
           />
         </div>
         <div className="glass p-8 sm:p-12">
-          <p className="text-base text-paper/70 sm:text-lg">
+          <p className="text-base text-paper/85 sm:text-lg">
             Full-stack builds, Web3 integrations, AI assistants, or a system that needs hardening. Whatever it
             is, let's talk.
           </p>
@@ -43,7 +43,7 @@ export default function Contact() {
             </MagneticButton>
           </div>
 
-          <div className="mt-8 flex flex-col items-center gap-3 font-mono text-xs uppercase tracking-widest text-paper/50 sm:flex-row sm:justify-center sm:gap-6">
+          <div className="mt-8 flex flex-col items-center gap-3 font-mono text-xs uppercase tracking-widest text-paper/88 sm:flex-row sm:justify-center sm:gap-6">
             <a
               href={`mailto:${profile.email}`}
               className="flex items-center gap-2 normal-case tracking-normal transition-colors hover:text-web-cyan"
@@ -61,7 +61,7 @@ export default function Contact() {
           <button
             type="button"
             onClick={() => tour.start()}
-            className="mt-8 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-paper/45 transition-colors hover:text-web-cyan"
+            className="mt-8 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-paper/72 transition-colors hover:text-web-cyan"
           >
             <Play size={12} /> Replay the guided tour
           </button>

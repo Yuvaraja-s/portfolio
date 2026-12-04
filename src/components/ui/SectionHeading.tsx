@@ -78,7 +78,7 @@ export default function SectionHeading({ index, kicker, title, accent, descripti
           whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.8, delay: 0.3 }}
-          className={`text-balance text-sm leading-relaxed text-paper/60 sm:text-base ${centered ? "max-w-xl" : ""}`}
+          className={`text-balance text-sm leading-relaxed text-paper/80 sm:text-base ${centered ? "max-w-xl" : ""}`}
         >
           {description}
         </motion.p>

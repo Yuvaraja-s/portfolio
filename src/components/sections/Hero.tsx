@@ -58,7 +58,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.7 }}
-          className="glass-soft inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.22em] text-paper/75"
+          className="glass-soft inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-paper/88 min-[400px]:px-4 min-[400px]:text-[11px] min-[400px]:tracking-[0.22em]"
         >
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
@@ -108,7 +108,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 1.85 }}
-            className="max-w-md text-balance text-sm leading-relaxed text-paper/65 sm:text-base"
+            className="max-w-md text-balance text-sm leading-relaxed text-paper/82 sm:text-base"
           >
             {profile.tagline}
           </motion.p>
@@ -140,7 +140,7 @@ export default function Hero() {
         className="absolute inset-x-0 bottom-6 flex items-center gap-6 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_15%,#000_85%,transparent)]"
         aria-hidden
       >
-        <div className="flex shrink-0 animate-marquee gap-8 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.3em] text-paper/35">
+        <div className="flex shrink-0 animate-marquee gap-8 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.3em] text-paper/82">
           {[...marquee, ...marquee].map((s, i) => (
             <span key={i} className="flex items-center gap-8">
               {s} <span className="text-web-red">✦</span>
@@ -156,7 +156,7 @@ export default function Hero() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6, delay: 2.4 }}
-        className="absolute bottom-16 right-6 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-paper/50 transition-colors hover:text-paper sm:right-10 sm:flex"
+        className="absolute bottom-16 right-6 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-paper/88 transition-colors hover:text-paper sm:right-10 sm:flex"
       >
         Scroll to fly <ArrowDownRight size={14} />
       </motion.a>
