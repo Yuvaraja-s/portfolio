@@ -80,7 +80,7 @@ const fragment = /* glsl */ `
  * Background field of drifting code glyphs: brackets, arrows, operators and
  * bits, tinted in the brand palette and fading with distance.
  */
-export default function ParticleField({ count }: { count: number }) {
+export default function ParticleField({ count, size = 15 }: { count: number; size?: number }) {
   const dpr = useThree((s) => s.viewport.dpr);
   const material = useRef<THREE.ShaderMaterial>(null);
 
@@ -109,8 +109,8 @@ export default function ParticleField({ count }: { count: number }) {
 
   const atlas = useMemo(makeGlyphAtlas, []);
   const uniforms = useMemo(
-    () => ({ uTime: { value: 0 }, uSize: { value: 15 * dpr }, uWarp: { value: 0 }, uAtlas: { value: atlas } }),
-    [dpr, atlas]
+    () => ({ uTime: { value: 0 }, uSize: { value: size * dpr }, uWarp: { value: 0 }, uAtlas: { value: atlas } }),
+    [dpr, atlas, size]
   );
 
   useFrame((_, delta) => {

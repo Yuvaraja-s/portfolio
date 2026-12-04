@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { FontLoader } from "three/examples/jsm/loaders/FontLoader.js";
 import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry.js";
@@ -14,8 +14,17 @@ const font = new FontLoader().parse(fontData as unknown as Parameters<FontLoader
  * chrome that picks up the environment; the extruded sides glow in the
  * station's edge colour so the letterforms read as neon outlines in depth.
  */
-export default function GiantType({ size = 4.6, maxOpacity = 0.7 }: { size?: number; maxOpacity?: number }) {
+type Props = {
+  size?: number;
+  maxOpacity?: number;
+  /** Shrink each word to fit the viewport width (used on phones). */
+  fit?: boolean;
+};
+
+export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }: Props) {
   const group = useRef<THREE.Group>(null);
+  const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
+  const fov = useThree((s) => (s.camera as THREE.PerspectiveCamera).fov ?? 55);
 
   const words = useMemo(
     () =>
@@ -31,6 +40,7 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7 }: { size?: num
           bevelSegments: 2,
         });
         geometry.center();
+        geometry.computeBoundingBox();
 
         const face = new THREE.MeshStandardMaterial({
           color: "#0b0f1a",
@@ -59,9 +69,18 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7 }: { size?: num
         matrixTarget.position.copy(at);
         matrixTarget.lookAt(pos);
 
-        return { geometry, materials: [face, side], position: at, quaternion: matrixTarget.quaternion.clone(), index: i };
+        // On narrow screens, scale the word so it spans ~92% of the visible width.
+        let fitScale = 1;
+        if (fit && geometry.boundingBox) {
+          const width = geometry.boundingBox.max.x - geometry.boundingBox.min.x;
+          const dist = at.distanceTo(pos);
+          const visible = 2 * dist * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * aspect;
+          fitScale = Math.min(1, (visible * 0.92) / width);
+        }
+
+        return { geometry, materials: [face, side], position: at, quaternion: matrixTarget.quaternion.clone(), index: i, fitScale };
       }),
-    [size]
+    [size, fit, aspect, fov]
   );
 
   useFrame((state) => {
@@ -81,7 +100,7 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7 }: { size?: num
       face.opacity = fade * maxOpacity;
       side.opacity = fade * maxOpacity;
       side.emissiveIntensity = 0.15 + fade * 0.3;
-      child.scale.setScalar(0.92 + fade * 0.08);
+      child.scale.setScalar((0.92 + fade * 0.08) * words[i].fitScale);
     });
   });
 
