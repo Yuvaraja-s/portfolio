@@ -7,7 +7,7 @@ import { tour } from "../../lib/tour";
 
 export default function Contact() {
   return (
-    <section id="contact" className="relative mx-auto max-w-5xl px-5 py-32 text-center sm:px-8">
+    <section id="contact" className="relative mx-auto max-w-5xl overflow-x-clip px-5 py-32 text-center sm:px-8">
       <SectionHeading
         index="08"
         kicker="Contact"

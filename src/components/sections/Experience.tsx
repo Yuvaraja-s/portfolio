@@ -55,7 +55,7 @@ export default function Experience() {
     <section
       id="experience"
       ref={sectionRef}
-      className="relative mx-auto max-w-5xl px-5 py-32 sm:px-8"
+      className="relative mx-auto max-w-5xl overflow-x-clip px-5 py-32 sm:px-8"
     >
       <SectionHeading
         index="04"

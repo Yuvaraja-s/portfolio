@@ -170,6 +170,19 @@ function Controls({ autoRotate }: { autoRotate: boolean }) {
     return () => controls.dispose();
   }, [controls, dom]);
 
+  // On narrow canvases, shift the view (not the orbit) so the machine sits
+  // left of centre and its layer labels have room on the right.
+  const size = useThree((s) => s.size);
+  useEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera;
+    if (size.width < 560) {
+      cam.setViewOffset(size.width, size.height, size.width * 0.2, 0, size.width, size.height);
+    } else {
+      cam.clearViewOffset();
+    }
+    cam.updateProjectionMatrix();
+  }, [camera, size.width, size.height]);
+
   useFrame((_, delta) => {
     controls.autoRotate = autoRotate;
     controls.target.y = THREE.MathUtils.damp(controls.target.y, 1.3 + explodeShared.value * 1.15, 4, delta);

@@ -171,7 +171,7 @@ export default function TourOverlay() {
               tabIndex={-1}
               role="dialog"
               aria-label="Guided tour"
-              className="glass mb-2 w-full max-w-md p-4 outline-none sm:mb-8 sm:p-5"
+              className="glass mb-2 min-w-0 max-w-md flex-1 p-3.5 outline-none sm:mb-8 sm:p-5"
             >
               <span className="absolute -left-2 bottom-8 hidden h-4 w-4 rotate-45 border-b border-l border-white/10 bg-white/[0.06] backdrop-blur-xl sm:block" />
               <div className="flex items-center gap-3">
@@ -192,7 +192,7 @@ export default function TourOverlay() {
                 </button>
               </div>
 
-              <div className="mt-3 min-h-[5.5rem] text-sm leading-relaxed text-paper/85 sm:text-[15px]" aria-live="polite">
+              <div className="mt-2.5 min-h-[5.5rem] text-[13px] leading-relaxed text-paper/85 sm:mt-3 sm:text-[15px]" aria-live="polite">
                 {t.phase === "done" ? (
                   <div>
                     <p>Thanks for flying with me. Where to next?</p>
@@ -247,7 +247,7 @@ export default function TourOverlay() {
                 >
                   <ChevronRight size={14} />
                 </button>
-                <div className="ml-auto flex items-center gap-1">
+                <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1">
                   {tourSteps.map((s, i) => (
                     <button
                       key={s.id}
@@ -280,10 +280,20 @@ export default function TourOverlay() {
 /** Small floating pill inviting first-time visitors to take the tour. */
 function TourNudge() {
   const [show, setShow] = useState(false);
+  const [scrolledAway, setScrolledAway] = useState(false);
   useEffect(() => {
     const id = window.setTimeout(() => setShow(true), 4500);
-    return () => window.clearTimeout(id);
+    // Only invite from the hero; once the visitor is reading, get out of the way.
+    const onScroll = () => {
+      if (window.scrollY > window.innerHeight * 0.8) setScrolledAway(true);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
+  if (scrolledAway) return null;
   if (!show) return null;
   return (
     <motion.button

@@ -113,11 +113,12 @@ export default function StackLab() {
                 <div
                   key={l.key}
                   ref={(el) => (labels.current[i] = el)}
-                  className="absolute left-0 top-0 flex items-center gap-2 whitespace-nowrap opacity-0 transition-opacity"
+                  className="absolute left-0 top-0 flex items-center gap-1.5 whitespace-nowrap opacity-0 transition-opacity sm:gap-2"
                 >
-                  <span className="h-px w-6" style={{ background: l.color }} />
-                  <span className="glass-soft rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-paper/90">
-                    {l.label}
+                  <span className="h-px w-3 sm:w-6" style={{ background: l.color }} />
+                  <span className="glass-soft rounded-full px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-paper/90 sm:px-2.5 sm:py-1 sm:text-[10px]">
+                    <span className="sm:hidden">{l.label.split(/[ ,]/)[0]}</span>
+                    <span className="hidden sm:inline">{l.label}</span>
                   </span>
                 </div>
               ))}
