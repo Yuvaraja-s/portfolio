@@ -28,7 +28,7 @@ A from-scratch 3D portfolio for a Full Stack Web Developer (MERN · Web3 · AI).
 
 ## Using your own 3D avatar
 
-The tour guide is procedural by default. To use a rigged likeness instead:
+The tour guide is a background-removed cut-out of your photo (`public/guide.png`, made from `public/profile.jpg`). To use a rigged 3D likeness instead:
 
 1. Generate a 3D model from a photo with any photo-to-3D or avatar-creator tool that exports `.glb`.
 2. Rig it and add animations in [Mixamo](https://www.mixamo.com/). Export clips named **Idle**, **Walk** and **Wave**, then combine them into one `.glb` (for example in Blender).
@@ -67,7 +67,7 @@ src/
   components/
     layout/               navbar, footer, cursor, preloader, scroll progress
     three/                World (background scene) + world/ parts, lab/ Stack Lab engine
-    tour/                 TourOverlay, AvatarStage, ProceduralAvatar, GltfAvatar
+    tour/                 TourOverlay, AvatarStage, PhotoGuide, GltfAvatar
     sections/             Hero, About, Services, StackLab, Experience, Projects, Approach, Education, Contact
     ui/                   TiltCard (glass + glow), Reveal, SectionHeading, MagneticButton, StatCounter
 public/

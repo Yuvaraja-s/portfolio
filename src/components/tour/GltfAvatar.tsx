@@ -3,7 +3,7 @@ import { useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { Gesture } from "../../lib/tour";
-import type { AvatarMode } from "./ProceduralAvatar";
+import type { AvatarMode } from "./AvatarStage";
 
 type Props = { url: string; mode: AvatarMode; gesture: Gesture };
 

@@ -158,12 +158,10 @@ export default function TourOverlay() {
             exit={{ opacity: 0, y: 40 }}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="pointer-events-none relative z-10 h-[170px] w-[118px] shrink-0 max-[400px]:-mb-5 max-[400px]:h-[140px] max-[400px]:w-[100px] sm:h-[300px] sm:w-[210px]" aria-hidden>
-              {!reduced && (
-                <Suspense fallback={null}>
-                  <AvatarStage mode={mode} gesture={step.gesture} speaking={talking && !done} />
-                </Suspense>
-              )}
+            <div className="pointer-events-none relative z-10 h-[170px] w-[130px] shrink-0 max-[400px]:-mb-4 max-[400px]:h-[150px] max-[400px]:w-[128px] sm:h-[300px] sm:w-[210px]" aria-hidden>
+              <Suspense fallback={null}>
+                <AvatarStage mode={mode} gesture={step.gesture} speaking={talking && !done} still={reduced} />
+              </Suspense>
             </div>
 
             <div
