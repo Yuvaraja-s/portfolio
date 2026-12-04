@@ -22,15 +22,15 @@ export default {
         paper: "#f4f1e8",
       },
       fontFamily: {
-        display: ["Bangers", "cursive"],
+        display: ["Space Grotesk", "system-ui", "sans-serif"],
+        serif: ["Instrument Serif", "Georgia", "serif"],
         sans: ["Space Grotesk", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
       },
       boxShadow: {
         glow: "0 0 24px rgba(228,18,58,0.45), 0 0 48px rgba(31,111,255,0.25)",
         "glow-sm": "0 0 12px rgba(228,18,58,0.35)",
-        panel: "6px 6px 0 rgba(228,18,58,0.9)",
-        "panel-blue": "6px 6px 0 rgba(31,111,255,0.9)",
+        glass: "0 1px 0 rgba(255,255,255,0.08) inset, 0 20px 60px -20px rgba(0,0,0,0.6)",
       },
       backgroundImage: {
         halftone:
@@ -62,12 +62,18 @@ export default {
           "0%": { transform: "translateX(0%)" },
           "100%": { transform: "translateX(-50%)" },
         },
+        hover: {
+          "0%, 100%": { transform: "translate3d(0, 0, 0) rotate(0deg)" },
+          "33%": { transform: "translate3d(0, -12px, 0) rotate(0.6deg)" },
+          "66%": { transform: "translate3d(0, 6px, 0) rotate(-0.6deg)" },
+        },
       },
       animation: {
         "pulse-glow": "pulse-glow 2.6s ease-in-out infinite",
         float: "float 5s ease-in-out infinite",
         "radar-sweep": "radar-sweep 3.2s linear infinite",
-        marquee: "marquee 22s linear infinite",
+        marquee: "marquee 28s linear infinite",
+        hover: "hover 7s ease-in-out infinite",
       },
     },
   },

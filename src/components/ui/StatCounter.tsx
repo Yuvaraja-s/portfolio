@@ -22,7 +22,7 @@ export default function StatCounter({ value, label }: Props) {
       return;
     }
     const controls = animate(0, numeric, {
-      duration: 1.3,
+      duration: 1.4,
       ease: "easeOut",
       onUpdate: (v) => setDisplay(`${Math.round(v)}`),
     });
@@ -30,14 +30,12 @@ export default function StatCounter({ value, label }: Props) {
   }, [inView, numeric, value]);
 
   return (
-    <div ref={ref} className="comic-panel px-4 py-6 text-center">
-      <div className="font-display text-3xl text-web-red sm:text-4xl">
+    <div ref={ref} className="glass-soft px-4 py-5">
+      <div className="font-display text-4xl font-bold tracking-tight text-paper sm:text-5xl">
         {display}
-        {suffix}
+        <span className="font-serif font-normal italic text-web-red">{suffix}</span>
       </div>
-      <p className="mt-2 font-mono text-[10px] uppercase leading-snug tracking-widest text-paper/60 sm:text-[11px]">
-        {label}
-      </p>
+      <p className="mt-2 font-mono text-[10px] uppercase leading-snug tracking-widest text-paper/55">{label}</p>
     </div>
   );
 }

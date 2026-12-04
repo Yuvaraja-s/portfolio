@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowUp, Facebook, Github, Instagram, Linkedin, Mail, MessageCircle, Zap } from "lucide-react";
+import { ArrowUp, Facebook, Github, Instagram, Linkedin, Mail, MessageCircle } from "lucide-react";
 import { profile } from "../../data/resume";
 
 const socials = [
@@ -13,46 +13,48 @@ const socials = [
 
 export default function Footer() {
   return (
-    <footer className="relative border-t-2 border-web-red/20 bg-ink-950 px-5 py-10 sm:px-8">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 text-center">
-        <span className="eyebrow-tag">— End of Issue —</span>
+    <footer className="relative overflow-hidden border-t border-white/10 bg-ink-950/80 px-5 pb-10 pt-16 backdrop-blur-xl sm:px-8">
+      <div className="mx-auto flex max-w-7xl flex-col gap-10">
+        <p
+          aria-hidden
+          className="select-none font-display text-[clamp(3rem,15vw,13rem)] font-bold leading-[0.8] tracking-[-0.06em] text-outline"
+        >
+          {profile.first.toUpperCase()}
+        </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-4">
-          {socials.map(({ href, label, icon: Icon, hover, external }) => (
-            <motion.a
-              key={label}
-              href={href}
-              target={external ? "_blank" : undefined}
-              rel={external ? "noreferrer" : undefined}
-              data-cursor-hover
-              aria-label={label}
-              whileHover={{ rotateY: 180 }}
-              transition={{ duration: 0.5, ease: "easeInOut" }}
-              style={{ transformPerspective: 200 }}
-              className={`flex h-11 w-11 items-center justify-center rounded-full border-2 border-paper/30 text-paper/80 transition-colors ${hover}`}
-            >
-              <Icon size={18} />
-            </motion.a>
-          ))}
+        <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-3">
+            {socials.map(({ href, label, icon: Icon, hover, external }) => (
+              <motion.a
+                key={label}
+                href={href}
+                target={external ? "_blank" : undefined}
+                rel={external ? "noreferrer" : undefined}
+                aria-label={label}
+                whileHover={{ rotateY: 180 }}
+                transition={{ duration: 0.5, ease: "easeInOut" }}
+                style={{ transformPerspective: 200 }}
+                className={`flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/5 text-paper/80 transition-colors ${hover}`}
+              >
+                <Icon size={18} />
+              </motion.a>
+            ))}
+          </div>
+
+          <a
+            href="#top"
+            className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-paper/50 transition-colors hover:text-paper"
+          >
+            <ArrowUp size={14} /> Back to top
+          </a>
         </div>
 
-        <a
-          href="#top"
-          data-cursor-hover
-          className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-paper/50 transition-colors hover:text-paper"
-        >
-          <ArrowUp size={14} /> Back to top
-        </a>
-
-        <p className="flex items-center gap-1.5 font-mono text-[11px] italic text-paper/40">
-          <Zap size={12} className="text-web-red" />
-          If anything here looks out of date, I was probably off saving the world — normal
-          deploys resume shortly.
-        </p>
-
-        <p className="font-mono text-[11px] text-paper/30">
-          © {new Date().getFullYear()} {profile.name}. Built from scratch, no template.
-        </p>
+        <div className="flex flex-col gap-2 border-t border-white/10 pt-6 font-mono text-[11px] text-paper/35 sm:flex-row sm:justify-between">
+          <p>
+            © {new Date().getFullYear()} {profile.name}
+          </p>
+          <p>Hand-built with React, Three.js and a lot of shaders. No templates.</p>
+        </div>
       </div>
     </footer>
   );

@@ -1,8 +1,9 @@
-@import "@fontsource/bangers";
 @import "@fontsource/space-grotesk/400.css";
 @import "@fontsource/space-grotesk/500.css";
 @import "@fontsource/space-grotesk/600.css";
 @import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/600.css";
 
@@ -50,76 +51,145 @@
     cursor: none !important;
   }
 
-  .cursor-alert .mask-eye {
-    fill: theme("colors.web.cyan");
-    filter: drop-shadow(0 0 5px rgba(77, 227, 255, 0.9));
+  input[type="range"] {
+    accent-color: theme("colors.web.cyan");
   }
 }
 
 @layer components {
-  /* comic-panel card: bold border, hard offset shadow, slight hover lift+rotate */
-  .comic-panel {
-    @apply relative rounded-[4px] border-2 border-paper/15 bg-ink-900/70 backdrop-blur-sm shadow-panel transition-transform duration-300 ease-out;
+  /* Frosted glass panel: blurred backdrop, hairline border, top highlight. */
+  .glass {
+    @apply relative rounded-3xl border border-white/10 shadow-glass backdrop-blur-2xl;
+    background: linear-gradient(140deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.035));
   }
-  .comic-panel:hover {
-    transform: translate(-2px, -2px) rotate(-0.4deg);
+  .glass-soft {
+    @apply relative rounded-2xl border border-white/10 backdrop-blur-xl;
+    background: rgba(10, 14, 24, 0.45);
+  }
+
+  /*
+   * Glow card: a radial light and a gradient border that follow the cursor.
+   * JS sets --mx/--my (px) and --accent on the element.
+   */
+  .glow-card {
+    --mx: 50%;
+    --my: 50%;
+    --accent: #e4123a;
+    @apply glass overflow-hidden transition-[transform,box-shadow] duration-300;
+  }
+  .glow-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(420px circle at var(--mx) var(--my), var(--accent), transparent 45%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .glow-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(520px circle at var(--mx) var(--my), color-mix(in srgb, var(--accent) 16%, transparent), transparent 42%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .glow-card > * {
+    position: relative;
+    z-index: 1;
+  }
+  .glow-card:hover::before,
+  .glow-card:hover::after,
+  .glow-card:focus-within::before,
+  .glow-card:focus-within::after {
+    opacity: 1;
+  }
+  .glow-card:hover {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent),
+      0 30px 80px -30px color-mix(in srgb, var(--accent) 55%, transparent);
   }
 
   .eyebrow-tag {
-    @apply inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-web-cyan/80;
-  }
-
-  .halftone-corner {
-    background-image: radial-gradient(circle, rgba(228, 18, 58, 0.55) 1px, transparent 1.4px);
-    background-size: 8px 8px;
+    @apply inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-paper/60;
   }
 
   .chip {
-    @apply rounded-full border border-web-blue/40 bg-web-blue/10 px-3 py-1 font-mono text-xs text-paper/90 transition-colors duration-200;
+    @apply rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-paper/85 transition-colors duration-200;
   }
   .chip:hover {
-    @apply border-web-red/60 bg-web-red/15;
+    @apply border-web-cyan/50 bg-web-cyan/10;
   }
 
-  .btn-web {
-    @apply relative inline-flex items-center gap-2 overflow-hidden rounded-sm border-2 border-paper bg-web-red px-6 py-3 font-display text-lg tracking-wide text-paper shadow-panel-blue transition-transform duration-200 ease-out;
+  .btn-primary {
+    @apply relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-paper px-6 py-3 font-sans text-sm font-semibold text-ink-950 transition-transform duration-200 ease-out;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 12px 40px -10px rgba(228, 18, 58, 0.7);
   }
-  .btn-web:hover {
-    transform: translate(-2px, -2px);
-  }
-  .btn-web:active {
-    transform: translate(1px, 1px);
+  .btn-primary:hover {
+    transform: translateY(-2px);
   }
 
-  .btn-web-outline {
-    @apply relative inline-flex items-center gap-2 rounded-sm border-2 border-paper/70 bg-transparent px-6 py-3 font-display text-lg tracking-wide text-paper transition-colors duration-200;
+  .btn-ghost {
+    @apply relative inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-3 font-sans text-sm font-semibold text-paper backdrop-blur-md transition-colors duration-200;
   }
-  .btn-web-outline:hover {
-    @apply border-web-cyan text-web-cyan;
+  .btn-ghost:hover {
+    @apply border-web-cyan/60 text-web-cyan;
+  }
+
+  .seg {
+    @apply rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-paper/70 transition-colors;
+  }
+  .seg[aria-pressed="true"] {
+    @apply border-web-cyan/60 bg-web-cyan/15 text-paper;
+  }
+  .seg:hover {
+    @apply text-paper;
+  }
+
+  /* Editorial outline type */
+  .text-outline {
+    -webkit-text-stroke: 1px rgba(244, 241, 232, 0.55);
+    color: transparent;
   }
 }
 
-@keyframes glitch-flicker {
-  0%,
-  100% {
-    text-shadow: -2px 0 #e4123a, 2px 0 #1f6fff;
-  }
-  20% {
-    text-shadow: 2px 0 #e4123a, -2px 0 #1f6fff;
-  }
-  40% {
-    text-shadow: -1px 0 #e4123a, 1px 0 #1f6fff;
-  }
-  60% {
-    text-shadow: 1px 0 #e4123a, -1px 0 #1f6fff;
-  }
-  80% {
-    text-shadow: 0 0 #e4123a, 0 0 #1f6fff;
-  }
+/* Cinematic letterbox bars + vignette while the tour runs */
+.letterbox {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: #000;
+  z-index: 150;
+  transition: height 0.9s cubic-bezier(0.77, 0, 0.18, 1);
+  pointer-events: none;
 }
-
-.glitch-once {
-  animation: glitch-flicker 0.6s steps(2, end) 1;
+.letterbox.top {
+  top: 0;
+}
+.letterbox.bottom {
+  bottom: 0;
+}
+.touring .letterbox {
+  height: 7vh;
+}
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.6));
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+.touring .vignette {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

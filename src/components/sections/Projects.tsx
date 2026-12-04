@@ -1,91 +1,161 @@
-import { motion, Variants } from "framer-motion";
-import { projects } from "../../data/resume";
+import { useState } from "react";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { ArrowUpRight, ChevronDown, Github } from "lucide-react";
+import { Project, ProjectKind, projects } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
 import TiltCard from "../ui/TiltCard";
 
-const listVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.2 } },
-};
+type Filter = "all" | ProjectKind;
 
-const itemVariants: Variants = {
-  hidden: { opacity: 0, rotateX: -45, x: -10 },
-  visible: {
-    opacity: 1,
-    rotateX: 0,
-    x: 0,
-    transition: { duration: 0.4, ease: "easeOut" },
-  },
-};
+const FILTERS: { key: Filter; label: string }[] = [
+  { key: "all", label: "All work" },
+  { key: "professional", label: "Production" },
+  { key: "open-source", label: "On GitHub" },
+];
 
-const chipVariants: Variants = {
-  hidden: { opacity: 0, rotateX: -90, scale: 0.85 },
-  visible: { opacity: 1, rotateX: 0, scale: 1, transition: { duration: 0.35, ease: "easeOut" } },
-};
+function ProjectCard({ project, index }: { project: Project; index: number }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 60, rotateX: 25, filter: "blur(8px)" }}
+      whileInView={{ opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
+      exit={{ opacity: 0, scale: 0.92, filter: "blur(8px)" }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.9, delay: (index % 2) * 0.1, ease: [0.16, 1, 0.3, 1] }}
+      style={{ transformPerspective: 1200 }}
+    >
+      <TiltCard accent={project.accent} tintWorld className="flex h-full flex-col p-6 sm:p-8" max={6}>
+        <div>
+          <div className="flex items-center justify-between gap-3">
+            <span
+              className="rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest"
+              style={{ borderColor: `${project.accent}66`, color: project.accent }}
+            >
+              {project.kind === "professional" ? "Production" : "Open source"}
+            </span>
+            <span className="font-mono text-[11px] uppercase tracking-widest text-paper/45">{project.period}</span>
+          </div>
+
+          <h3 className="mt-5 font-display text-2xl font-semibold leading-tight tracking-tight text-paper sm:text-[1.7rem]">
+            {project.title}
+          </h3>
+          <p className="mt-3 text-sm leading-relaxed text-paper/65">{project.description}</p>
+        </div>
+
+        <div className="mt-5 flex flex-wrap gap-1.5">
+          {project.stack.map((tech) => (
+            <span key={tech} className="chip">
+              {tech}
+            </span>
+          ))}
+        </div>
+
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              className="overflow-hidden"
+            >
+              <ul className="space-y-2.5 pt-5">
+                {project.points.map((point) => (
+                  <li key={point} className="flex gap-2.5 text-sm text-paper/75">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: project.accent }} />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-6">
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            className="seg flex items-center gap-1.5"
+          >
+            {open ? "Less" : "Details"}
+            <ChevronDown size={12} className={`transition-transform ${open ? "rotate-180" : ""}`} />
+          </button>
+          {project.live && (
+            <a
+              href={project.live}
+              target="_blank"
+              rel="noreferrer"
+              className="seg flex items-center gap-1.5 hover:border-web-cyan/60"
+            >
+              Live <ArrowUpRight size={12} />
+            </a>
+          )}
+          {project.repo && (
+            <a
+              href={project.repo}
+              target="_blank"
+              rel="noreferrer"
+              className="seg flex items-center gap-1.5 hover:border-web-cyan/60"
+            >
+              <Github size={12} /> Code
+            </a>
+          )}
+        </div>
+      </TiltCard>
+    </motion.div>
+  );
+}
 
 export default function Projects() {
+  const [filter, setFilter] = useState<Filter>("all");
+  const shown = projects.filter((p) => filter === "all" || p.kind === filter);
+
   return (
-    <section id="projects" className="relative mx-auto max-w-6xl px-5 py-28 sm:px-8">
+    <section id="projects" className="relative mx-auto max-w-7xl px-5 py-32 sm:px-8">
       <SectionHeading
-        issue="05"
-        title="Featured Builds"
-        description="Systems built to hold up under real traffic, real users, real stakes."
+        index="05"
+        kicker="Projects"
+        title="Selected"
+        accent="work."
+        description="Production systems from my day job, plus everything public on my GitHub. Hover a card and the world takes on its colour."
       />
 
-      <div className="grid gap-8 md:grid-cols-2">
-        {projects.map((project, i) => (
-          <motion.div
-            key={project.title}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-80px" }}
-            variants={{
-              hidden: { opacity: 0, y: 30 },
-              visible: { opacity: 1, y: 0, transition: { duration: 0.6, delay: i * 0.1 } },
-            }}
-            style={{ perspective: 1000 }}
-          >
-            <TiltCard className="flex h-full flex-col p-7">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="font-display text-2xl text-paper">{project.title}</h3>
-                <span className="shrink-0 font-mono text-[11px] uppercase tracking-widest text-web-cyan">
-                  {project.period}
-                </span>
-              </div>
-              <p className="mt-3 text-sm text-paper/70">{project.description}</p>
-              <motion.ul variants={listVariants} className="mt-4 space-y-2">
-                {project.points.map((point) => (
-                  <motion.li
-                    key={point}
-                    variants={itemVariants}
-                    style={{ transformPerspective: 500 }}
-                    className="flex gap-2.5 text-sm text-paper/70"
-                  >
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-web-blue" />
-                    {point}
-                  </motion.li>
-                ))}
-              </motion.ul>
-              <motion.div
-                variants={listVariants}
-                className="mt-auto flex flex-wrap justify-center gap-2 pt-6"
-              >
-                {project.stack.map((tech) => (
-                  <motion.span
-                    key={tech}
-                    variants={chipVariants}
-                    whileHover={{ scale: 1.08, y: -2, rotateX: -8 }}
-                    style={{ transformPerspective: 400 }}
-                    className="chip"
-                  >
-                    {tech}
-                  </motion.span>
-                ))}
-              </motion.div>
-            </TiltCard>
-          </motion.div>
-        ))}
-      </div>
+      <LayoutGroup>
+        <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter projects">
+          {FILTERS.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              aria-pressed={filter === f.key}
+              onClick={() => setFilter(f.key)}
+              className="seg relative !px-4 !py-2"
+            >
+              {filter === f.key && (
+                <motion.span
+                  layoutId="project-filter"
+                  className="absolute inset-0 -z-10 rounded-full bg-web-red/20"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                />
+              )}
+              {f.label}{" "}
+              <span className="text-paper/40">
+                {f.key === "all" ? projects.length : projects.filter((p) => p.kind === f.key).length}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <motion.div layout className="grid gap-6 md:grid-cols-2">
+          <AnimatePresence mode="popLayout">
+            {shown.map((project, i) => (
+              <ProjectCard key={project.key} project={project} index={i} />
+            ))}
+          </AnimatePresence>
+        </motion.div>
+      </LayoutGroup>
     </section>
   );
 }

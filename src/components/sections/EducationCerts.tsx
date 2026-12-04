@@ -16,11 +16,13 @@ const itemVariants: Variants = {
 
 export default function EducationCerts() {
   return (
-    <section id="education" className="relative mx-auto max-w-5xl px-5 py-28 sm:px-8">
+    <section id="education" className="relative mx-auto max-w-6xl px-5 py-32 sm:px-8">
       <SectionHeading
-        issue="06"
-        title="Training Arc"
-        description="Every hero trains before the first mission."
+        index="07"
+        kicker="Education"
+        title="Training"
+        accent="arc."
+        description="Engineering fundamentals first, then deliberate practice in full-stack and applied AI."
       />
 
       <div className="grid gap-8 md:grid-cols-2">
@@ -36,8 +38,8 @@ export default function EducationCerts() {
               <GraduationCap size={22} />
               <span className="font-mono text-xs uppercase tracking-widest">Education</span>
             </div>
-            <h3 className="mt-3 font-display text-2xl text-paper">{education.degree}</h3>
-            <p className="mt-1 text-sm text-paper/60">{education.school}</p>
+            <h3 className="mt-4 font-display text-3xl font-semibold tracking-tight text-paper">{education.degree}</h3>
+            <p className="mt-1 font-serif text-xl italic text-web-cyan">{education.school}</p>
             <p className="mt-3 font-mono text-xs uppercase tracking-widest text-paper/40">
               {education.period} · {education.location}
             </p>
@@ -74,11 +76,12 @@ export default function EducationCerts() {
                   style={{ transformPerspective: 600, transformOrigin: "top" }}
                   className="border-t border-paper/10 pt-4 first:border-t-0 first:pt-0"
                 >
-                  <p className="font-display text-lg leading-snug text-paper">{cert.title}</p>
+                  <p className="font-display text-lg font-semibold leading-snug tracking-tight text-paper">{cert.title}</p>
                   <p className="mt-1 font-mono text-xs uppercase tracking-widest text-paper/40">
                     {cert.issuer} · {cert.year}
                   </p>
                   <p className="mt-2 text-sm text-paper/70">{cert.note}</p>
+                  {cert.certUrl && (
                   <a
                     href={cert.certUrl}
                     target="_blank"
@@ -88,6 +91,7 @@ export default function EducationCerts() {
                   >
                     View Certificate <ExternalLink size={12} />
                   </a>
+                  )}
                 </motion.li>
               ))}
             </motion.ul>

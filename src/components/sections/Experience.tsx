@@ -55,12 +55,14 @@ export default function Experience() {
     <section
       id="experience"
       ref={sectionRef}
-      className="relative mx-auto max-w-4xl px-5 py-28 sm:px-8"
+      className="relative mx-auto max-w-5xl px-5 py-32 sm:px-8"
     >
       <SectionHeading
-        issue="04"
-        title="Mission Log"
-        description="Every mission, logged. Every system, shipped."
+        index="04"
+        kicker="Experience"
+        title="Mission"
+        accent="log."
+        description="Every mission logged, every system shipped."
       />
 
       <div className="relative pl-9 sm:pl-14">
@@ -96,18 +98,18 @@ export default function Experience() {
                   transition={{ duration: 1.1, delay: i * 0.1 + 0.25, ease: "easeOut" }}
                   className="absolute inset-0 rounded-full border-2 border-web-cyan"
                 />
-                <span className="relative block h-4 w-4 rounded-full border-2 border-web-red bg-ink-950 shadow-glow-sm" />
+                <span className="relative block h-4 w-4 rounded-full border-2 border-web-red bg-ink-950 shadow-[0_0_14px_rgba(228,18,58,0.8)]" />
               </span>
 
-              <TiltCard className="p-6">
+              <TiltCard accent={i === 0 ? "#e4123a" : "#1f6fff"} className="p-6 sm:p-8" max={5}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="font-display text-2xl text-paper">{item.role}</h3>
+                  <h3 className="font-display text-2xl font-semibold tracking-tight text-paper sm:text-3xl">{item.role}</h3>
                   <span className="font-mono text-xs uppercase tracking-widest text-web-cyan">
                     {item.period}
                   </span>
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-widest text-paper/50">
-                  <span>{item.company}</span>
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-widest text-paper/50">
+                  <span className="font-serif text-lg normal-case italic tracking-normal text-web-cyan">{item.company}</span>
                   <span className="flex items-center gap-1">
                     <MapPin size={12} /> {item.location}
                   </span>

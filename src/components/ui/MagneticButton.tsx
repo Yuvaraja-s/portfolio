@@ -1,4 +1,4 @@
-import { ReactNode, useRef } from "react";
+import { ReactNode } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
 type Props = {
@@ -26,14 +26,12 @@ export default function MagneticButton({
   const y = useMotionValue(0);
   const springX = useSpring(x, spring);
   const springY = useSpring(y, spring);
-  const base = variant === "solid" ? "btn-web" : "btn-web-outline";
+  const base = variant === "solid" ? "btn-primary" : "btn-ghost";
 
   const onMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const relX = e.clientX - (rect.left + rect.width / 2);
-    const relY = e.clientY - (rect.top + rect.height / 2);
-    x.set(relX * 0.35);
-    y.set(relY * 0.35);
+    x.set((e.clientX - (rect.left + rect.width / 2)) * 0.3);
+    y.set((e.clientY - (rect.top + rect.height / 2)) * 0.3);
   };
 
   const onMouseLeave = () => {
@@ -45,14 +43,14 @@ export default function MagneticButton({
     "data-cursor-hover": true,
     onMouseMove,
     onMouseLeave,
-    whileTap: { scale: 0.94 },
+    whileTap: { scale: 0.95 },
     style: { x: springX, y: springY },
     className: `${base} ${className}`,
   } as const;
 
   if (href) {
     return (
-      <motion.a href={href} download={download} target={target} rel={target ? "noreferrer" : undefined} {...sharedProps}>
+      <motion.a href={href} download={download} target={target} rel={target ? "noreferrer" : undefined} onClick={onClick} {...sharedProps}>
         {children}
       </motion.a>
     );

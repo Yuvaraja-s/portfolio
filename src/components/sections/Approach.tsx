@@ -58,16 +58,19 @@ function FlipCard({ icon: Icon, title, back, index }: Principle & { index: numbe
         aria-hidden
         className="relative h-full w-full [transform-style:preserve-3d]"
       >
-        <div className="comic-panel absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center [backface-visibility:hidden]">
-          <Icon size={28} className="text-web-cyan" />
-          <h3 className="font-display text-lg leading-tight text-paper">{title}</h3>
+        <div className="glass absolute inset-0 flex flex-col items-start justify-between p-6 text-left [backface-visibility:hidden]">
+          <Icon size={26} className="text-web-cyan" />
+          <h3 className="font-display text-xl font-semibold leading-tight tracking-tight text-paper">{title}</h3>
           <span className="font-mono text-[10px] uppercase tracking-widest text-paper/40">
             Tap to flip
           </span>
         </div>
         <div
-          style={{ transform: "rotateY(180deg)" }}
-          className="comic-panel absolute inset-0 flex items-center justify-center p-6 text-center [backface-visibility:hidden]"
+          style={{
+            transform: "rotateY(180deg)",
+            background: "linear-gradient(140deg, rgba(228,18,58,0.22), rgba(31,111,255,0.12))",
+          }}
+          className="glass absolute inset-0 flex items-center justify-center p-6 text-center [backface-visibility:hidden]"
         >
           <p className="text-sm leading-relaxed text-paper/80">{back}</p>
         </div>
@@ -78,11 +81,13 @@ function FlipCard({ icon: Icon, title, back, index }: Principle & { index: numbe
 
 export default function Approach() {
   return (
-    <section id="approach" className="relative mx-auto max-w-6xl px-5 py-28 sm:px-8">
+    <section id="approach" className="relative mx-auto max-w-7xl px-5 py-32 sm:px-8">
       <SectionHeading
-        issue="03"
-        title="Field Manual"
-        description="Four rules that hold no matter what's being built. Click a card to flip it."
+        index="06"
+        kicker="Approach"
+        title="Field"
+        accent="manual."
+        description="Four rules that hold no matter what's being built. Hover or tap a card to flip it."
       />
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
