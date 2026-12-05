@@ -18,7 +18,6 @@ export const profile = {
   last: "Selvapandi",
   title: "Full Stack Web Developer",
   subtitle: "MERN · Web3 · AI",
-  location: "Madurai, India",
   email: "yuvarajaselvapandi5@gmail.com",
   phone: "+91 9159124796",
   github: "https://github.com/Yuvaraja-s",
@@ -386,7 +385,6 @@ export const education = {
   degree: "B.E. Mechanical Engineering",
   school: "Vickram College of Engineering",
   period: "2016 — 2020",
-  location: "Madurai",
   note: "Different domain, same rigor: engineering fundamentals that carried straight into systems thinking.",
 };
 

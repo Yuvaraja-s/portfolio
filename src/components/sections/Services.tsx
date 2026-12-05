@@ -15,7 +15,7 @@ const icons: Record<string, LucideIcon> = {
 
 const accents = ["#e4123a", "#a35bff", "#2fd38a", "#ff8a3d", "#4de3ff", "#1f6fff"];
 
-/** Glass service cards that float at different depths and speeds. */
+/** Floating service cards; each card is a multilayer parallax stack (icon, title, copy and tags at different depths). */
 export default function Services() {
   return (
     <section id="services" className="relative mx-auto max-w-7xl px-5 py-32 sm:px-8">
@@ -44,21 +44,21 @@ export default function Services() {
                 className="animate-hover"
                 style={{ animationDelay: `${-i * 1.3}s`, animationDuration: `${6 + (i % 3)}s` }}
               >
-                <TiltCard accent={accent} className="h-full p-7" max={10}>
-                  <div className="relative z-10 flex items-start justify-between">
+                <TiltCard accent={accent} className="h-full p-7" max={12} magnet={12}>
+                  <div className="flex items-start justify-between [transform-style:preserve-3d] [transform:translateZ(30px)]">
                     <span
-                      className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10"
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 shadow-[0_12px_30px_-10px_rgba(0,0,0,0.7)] [transform:translateZ(40px)]"
                       style={{ background: `linear-gradient(140deg, ${accent}40, transparent)` }}
                     >
                       <Icon size={22} style={{ color: accent }} />
                     </span>
-                    <span className="font-serif text-3xl italic text-paper/78">0{i + 1}</span>
+                    <span className="font-serif text-3xl italic text-paper/78 [transform:translateZ(-10px)]">0{i + 1}</span>
                   </div>
-                  <h3 className="relative z-10 mt-8 font-display text-2xl font-semibold tracking-tight text-paper">
+                  <h3 className="mt-8 font-display text-2xl font-semibold tracking-tight text-paper [transform:translateZ(45px)]">
                     {service.title}
                   </h3>
-                  <p className="relative z-10 mt-3 text-sm leading-relaxed text-paper/82">{service.copy}</p>
-                  <div className="relative z-10 mt-6 flex flex-wrap gap-2">
+                  <p className="mt-3 text-sm leading-relaxed text-paper/82 [transform:translateZ(25px)]">{service.copy}</p>
+                  <div className="mt-6 flex flex-wrap gap-2 [transform:translateZ(35px)]">
                     {service.tags.map((t) => (
                       <span key={t} className="chip">
                         {t}

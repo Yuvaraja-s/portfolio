@@ -3,6 +3,7 @@ import { profile, stats } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
 import StatCounter from "../ui/StatCounter";
 import TiltCard from "../ui/TiltCard";
+import GravityGrid from "../ui/GravityGrid";
 import Reveal from "../ui/Reveal";
 
 export default function About() {
@@ -40,7 +41,6 @@ export default function About() {
                   <p className="font-display text-lg font-semibold leading-none">{profile.first}</p>
                   <p className="font-serif text-lg italic leading-tight text-web-cyan">{profile.last}</p>
                 </div>
-                <span className="font-mono text-[10px] uppercase tracking-widest text-paper/80">{profile.location}</span>
               </div>
             </div>
           </TiltCard>
@@ -53,11 +53,11 @@ export default function About() {
               Currently building <span className="text-web-cyan">production Web3 and AI systems</span> at Thai
               Green Power Solutions, Coimbatore.
             </p>
-            <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <GravityGrid className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
               {stats.map((s) => (
                 <StatCounter key={s.label} value={s.value} label={s.label} />
               ))}
-            </div>
+            </GravityGrid>
           </div>
         </Reveal>
       </div>
