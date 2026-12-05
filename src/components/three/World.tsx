@@ -35,8 +35,8 @@ function StaticBackdrop() {
 function Scrim({ isMobile }: { isMobile: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const base = isMobile ? 0.3 : 0.18;
-    const max = isMobile ? 0.62 : 0.5;
+    const base = isMobile ? 0.2 : 0.18;
+    const max = isMobile ? 0.5 : 0.5;
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -81,10 +81,10 @@ export default function World() {
 
         <CameraRig />
         <Suspense fallback={null}>
-          <ParticleField count={isMobile ? 550 : 1500} />
+          <ParticleField count={isMobile ? 900 : 1500} size={isMobile ? 21 : 15} />
           <Floaters count={isMobile ? 18 : 40} />
-          {/* The giant words sit behind headings on narrow screens: desktop only. */}
-          {!isMobile && <GiantType size={4.6} maxOpacity={0.32} />}
+          {/* On phones each word is scaled to fit the screen width and kept faint. */}
+          <GiantType size={4.6} maxOpacity={isMobile ? 0.4 : 0.32} fit={isMobile} />
           <MorphCore count={isMobile ? 2000 : 4200} compact={isMobile} />
         </Suspense>
       </Canvas>
