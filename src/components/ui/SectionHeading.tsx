@@ -64,7 +64,7 @@ export default function SectionHeading({ index, kicker, title, accent, descripti
             <span className="inline-block overflow-hidden pb-[0.12em] align-bottom">
               <motion.span
                 variants={word}
-                className="inline-block origin-bottom font-serif font-normal italic tracking-[-0.02em] text-accent-grad"
+                className="inline-block origin-bottom font-serif font-normal italic tracking-[-0.02em] text-web-cyan"
               >
                 {accent}
               </motion.span>

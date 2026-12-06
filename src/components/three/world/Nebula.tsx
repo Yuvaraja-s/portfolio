@@ -114,14 +114,14 @@ const fragment = /* glsl */ `
     float band = exp(-pow(d.y * 2.6 + sin(d.x * 1.6) * 0.25, 2.0));
     neb += uColorA * band * 0.035 * (0.6 + clouds);
 
-    vec3 base = vec3(0.004, 0.012, 0.01);
+    vec3 base = vec3(0.006, 0.008, 0.016);
     gl_FragColor = vec4(base + neb * (0.8 + uWarp * 0.7) * uDim, 1.0);
   }
 `;
 
 /** One cool palette for the whole trip: deep blue haze with an ice-blue lift. */
-const HAZE_A = new THREE.Color("#2c745e");
-const HAZE_B = new THREE.Color("#091411");
+const HAZE_A = new THREE.Color("#3a6dff");
+const HAZE_B = new THREE.Color("#0b1a4a");
 
 /**
  * The sky: a camera-centred sphere painted with a faint blue haze (baked once

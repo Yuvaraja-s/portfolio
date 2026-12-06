@@ -43,7 +43,7 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
         geometry.computeBoundingBox();
 
         const face = new THREE.MeshStandardMaterial({
-          color: "#091411",
+          color: "#080b15",
           metalness: 1,
           roughness: 0.25,
           envMapIntensity: 0.9,
