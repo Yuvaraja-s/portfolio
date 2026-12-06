@@ -65,7 +65,7 @@ export const stackLayers: StackLayer[] = [
   {
     key: "devops",
     label: "Security, Testing & DevOps",
-    color: "#ff6a1f",
+    color: "#e8232e",
     blurb: "The foundation: locked down, tested end to end, shipped in containers.",
     skills: ["JWT", "CSRF", "2FA (TOTP)", "Playwright", "Jest", "Docker", "Nginx", "AWS S3", "Git / GitHub"],
   },
@@ -79,7 +79,7 @@ export const stackLayers: StackLayer[] = [
   {
     key: "backend",
     label: "Backend",
-    color: "#ff6a1f",
+    color: "#e8232e",
     blurb: "APIs that stay fast and correct under real traffic.",
     skills: ["Node.js", "Express.js", "RESTful APIs", "Socket.IO", "Laravel (PHP)"],
   },
@@ -281,7 +281,7 @@ export const projects: Project[] = [
     title: "AI Office Assistant",
     period: "Oct 2026 — Present",
     kind: "professional",
-    accent: "#ff6a1f",
+    accent: "#e8232e",
     description: "Internal chat assistant that answers staff questions about company apps using live data.",
     stack: ["Claude API", "Ollama", "Qwen3", "React", "Express", "MongoDB", "MySQL"],
     points: [
@@ -295,7 +295,7 @@ export const projects: Project[] = [
     title: "Blockchain Integrated Laravel Application",
     period: "Jun 2024 — Dec 2024",
     kind: "professional",
-    accent: "#ff6a1f",
+    accent: "#e8232e",
     description: "Integrating blockchain transaction syncing into a Laravel application.",
     stack: ["Laravel", "PHP", "MySQL", "Blockchain"],
     points: [

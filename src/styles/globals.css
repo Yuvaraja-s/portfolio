@@ -55,7 +55,7 @@
     background: theme("colors.ink.950");
   }
   ::-webkit-scrollbar-thumb {
-    background: linear-gradient(theme("colors.web.red"), theme("colors.web.ember"));
+    background: linear-gradient(theme("colors.web.red"), theme("colors.web.red"));
     border-radius: 999px;
   }
 
@@ -185,9 +185,9 @@
     background-image: linear-gradient(
         115deg,
         transparent 22%,
-        rgba(255, 106, 31, 0.32) 34%,
+        rgba(232, 35, 46, 0.32) 34%,
         rgba(232, 35, 46, 0.32) 44%,
-        rgba(255, 214, 90, 0.26) 52%,
+        rgba(255, 194, 26, 0.26) 52%,
         rgba(232, 35, 46, 0.28) 60%,
         transparent 74%
       ),
@@ -418,7 +418,7 @@
   width: 16px;
   height: 16px;
   margin: -8px 0 0 -8px;
-  background: radial-gradient(circle at 35% 35%, #fff, #ffc21a 45%, #ff6a1f 80%);
+  background: radial-gradient(circle at 35% 35%, #fff, #ffc21a 45%, #e8232e 80%);
   box-shadow: 0 0 18px 4px rgba(255, 194, 26, 0.75), 0 0 50px 10px rgba(232, 35, 46, 0.35);
   transition: transform 0.18s ease;
 }
@@ -458,7 +458,7 @@
   height: 10px;
   margin: -5px 0 0 -5px;
   border-radius: 9999px;
-  background: radial-gradient(circle, #ffc21a, rgba(255, 106, 31, 0) 70%);
+  background: radial-gradient(circle, #ffc21a, rgba(232, 35, 46, 0) 70%);
 }
 
 .tour-ripple {
@@ -567,7 +567,7 @@ html.booting body {
 /* Moonlit storm, like the 3D world behind it: moon through the clouds,
    silver-lit cloud banks, dark swell along the bottom. */
 .boarding {
-  background: linear-gradient(#040202 0%, #141312 45%, #2a0505 66%, #0c0b0b 70%, #060505 100%);
+  background: linear-gradient(#040202 0%, #141312 45%, #160404 66%, #0c0b0b 70%, #060505 100%);
 }
 .boarding-sky {
   background:
@@ -763,10 +763,10 @@ main section svg text {
    whose direction (--ex / --ey) follows the pointer. */
 main section .hero-3d {
   text-shadow:
-    calc(var(--ex, 1) * 1px) calc(var(--ey, 1) * 1px) 0 #ffd23f,
-    calc(var(--ex, 1) * 2px) calc(var(--ey, 1) * 2px) 0 #ffb21a,
-    calc(var(--ex, 1) * 3px) calc(var(--ey, 1) * 3px) 0 #ff8a1f,
-    calc(var(--ex, 1) * 4px) calc(var(--ey, 1) * 4px) 0 #f2602a,
+    calc(var(--ex, 1) * 1px) calc(var(--ey, 1) * 1px) 0 #ff4d55,
+    calc(var(--ex, 1) * 2px) calc(var(--ey, 1) * 2px) 0 #f2333d,
+    calc(var(--ex, 1) * 3px) calc(var(--ey, 1) * 3px) 0 #e8232e,
+    calc(var(--ex, 1) * 4px) calc(var(--ey, 1) * 4px) 0 #d01d27,
     calc(var(--ex, 1) * 5px) calc(var(--ey, 1) * 5px) 0 #e8232e,
     calc(var(--ex, 1) * 6px) calc(var(--ey, 1) * 6px) 0 #c41c26,
     calc(var(--ex, 1) * 7px) calc(var(--ey, 1) * 7px) 0 #a1161f,
@@ -803,7 +803,7 @@ main section .section-3d {
      heavy for iOS Safari to paint on letters this large. */
   main section .hero-3d {
     text-shadow:
-      0.6px 0.7px 0 #ffd23f, 1.2px 1.4px 0 #ffb21a, 1.8px 2.1px 0 #ff8a1f, 2.4px 2.8px 0 #f2602a, 3.0px 3.5px 0 #e8232e, 3.6px 4.2px 0 #c41c26, 4.2px 4.9px 0 #a1161f;
+      0.6px 0.7px 0 #ff4d55, 1.2px 1.4px 0 #f2333d, 1.8px 2.1px 0 #e8232e, 2.4px 2.8px 0 #d01d27, 3.0px 3.5px 0 #e8232e, 3.6px 4.2px 0 #c41c26, 4.2px 4.9px 0 #a1161f;
   }
 
   main section .section-3d {

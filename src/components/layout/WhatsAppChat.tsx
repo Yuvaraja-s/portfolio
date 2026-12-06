@@ -118,7 +118,7 @@ export default function WhatsAppChat() {
                 type="submit"
                 aria-label="Send on WhatsApp"
                 disabled={!text.trim()}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#ffc21a] text-ink-950 transition-opacity disabled:opacity-40"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-web-red text-paper transition-opacity disabled:opacity-40"
               >
                 <Send size={17} />
               </button>
@@ -132,9 +132,9 @@ export default function WhatsAppChat() {
         aria-label={open ? "Close WhatsApp chat" : "Chat on WhatsApp"}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="relative grid h-14 w-14 place-items-center rounded-full bg-[#ffc21a] text-white shadow-[0_10px_30px_-6px_rgba(255,194,26,0.6)] transition-transform hover:scale-105"
+        className="relative grid h-14 w-14 place-items-center rounded-full bg-web-red text-paper shadow-[0_10px_30px_-6px_rgba(232,35,46,0.6)] transition-transform hover:scale-105"
       >
-        {!open && <span className="absolute inset-0 motion-safe:animate-ping rounded-full bg-[#ffc21a]/40" aria-hidden />}
+        {!open && <span className="absolute inset-0 motion-safe:animate-ping rounded-full bg-web-red/30" aria-hidden />}
         {open ? <X size={24} /> : <WhatsAppIcon />}
       </button>
     </div>

@@ -28,7 +28,7 @@ function StaticBackdrop() {
       style={{
         backgroundColor: BG,
         backgroundImage:
-          "radial-gradient(circle at 54% 14%, rgba(220,218,215,0.18), transparent 22%), linear-gradient(#040202, #2a0505 62%, #100e0d)",
+          "radial-gradient(circle at 54% 14%, rgba(220,218,215,0.18), transparent 22%), linear-gradient(#040202, #160404 62%, #100e0d)",
       }}
     >
       <Seascape />

@@ -9,24 +9,24 @@ import { stations } from "./stations";
 
 /** Share of the screen width a word may fill on phones. */
 const FIT = 0.84;
-/** Share of the sky band (header to name) the hero word may fill in height on phones. */
-const SKY_FILL = 0.7;
+/** The hero word may be at most this many times as tall as the name block on phones. */
+const NAME_FILL = 1.1;
 const tmp = new THREE.Vector3();
 
 /**
- * On phones the name and tagline fill the middle of the screen, so the hero
- * word goes in the open sky between the header and the name. Returns that
- * band in screen units (-1 bottom, 1 top), or null when there is no room.
+ * On phones the hero word sits right behind the name (first name and
+ * surname), clear of the tagline below. Returns the name block in screen
+ * units (-1 bottom, 1 top), or null before the hero exists.
  */
-function measureSky(): { center: number; height: number } | null {
-  const header = document.querySelector("header");
+function measureName(): { center: number; height: number } | null {
   const name = document.querySelector('[data-tour="hero-name"]');
-  if (!header || !name) return null;
-  const top = header.getBoundingClientRect().bottom;
-  // Page position, so the band is right even if measured after a scroll.
-  const bottom = name.getBoundingClientRect().top + window.scrollY;
+  if (!name) return null;
+  const r = name.getBoundingClientRect();
+  // Page position, so it is right even if measured after a scroll.
+  const top = r.top + window.scrollY;
+  const bottom = r.bottom + window.scrollY;
   const h = window.innerHeight;
-  if (bottom - top < 24) return null;
+  if (bottom - top < 12) return null;
   return { center: 1 - (top + bottom) / h, height: (2 * (bottom - top)) / h };
 }
 
@@ -46,12 +46,12 @@ type Props = {
 
 export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }: Props) {
   const group = useRef<THREE.Group>(null);
-  const sky = useRef<ReturnType<typeof measureSky>>(null);
+  const nameBox = useRef<ReturnType<typeof measureName>>(null);
 
   // Measure once the hero has laid out (fonts and the intro move it) and on resize.
   useEffect(() => {
     if (!fit) return;
-    const update = () => (sky.current = measureSky());
+    const update = () => (nameBox.current = measureName());
     update();
     const timers = [400, 1500, 4000].map((ms) => window.setTimeout(update, ms));
     window.addEventListener("resize", update);
@@ -140,17 +140,17 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
       let fitScale = fit
         ? Math.min(1, (cam.position.distanceTo(child.position) * widthPerDist * FIT) / words[i].width)
         : 1;
-      const band = i === 0 && fit ? sky.current : null;
+      const band = i === 0 && fit ? nameBox.current : null;
       if (band) {
-        // Lift the word into the sky band. The camera may look up or down,
-        // so a few refining steps land it on target rather than one guess.
+        // Move the word behind the name. The camera may look up or down, so
+        // a few refining steps land it on target rather than one guess.
         cam.updateMatrixWorld();
         for (let k = 0; k < 3; k++) {
           const ndcY = tmp.copy(child.position).project(cam).y;
           child.position.y += (band.center - ndcY) * cam.position.distanceTo(child.position) * tanHalf;
         }
-        // And keep it short enough to sit inside the band.
-        const unitsTall = cam.position.distanceTo(child.position) * tanHalf * band.height * SKY_FILL;
+        // And never taller than the name, so it can't reach the tagline.
+        const unitsTall = cam.position.distanceTo(child.position) * tanHalf * band.height * NAME_FILL;
         fitScale = Math.min(fitScale, unitsTall / words[i].height);
       }
       // Each word only exists around its own section, so the camera never
@@ -161,8 +161,8 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
       child.visible = fade > 0.01;
       const [face, side] = (child as THREE.Mesh).material as THREE.MeshStandardMaterial[];
       // A little fainter once you have settled in to read the section.
-      // The hero word sits near the name; keep it faint there.
-      const heroDim = i === 0 ? (band ? 0.55 : 0.22) : 1;
+      // The hero word sits behind the name; keep it faint so the name reads.
+      const heroDim = i === 0 ? (band ? 0.38 : 0.22) : 1;
       const o = fade * maxOpacity * heroDim * (1 - 0.4 * world.reading);
       face.opacity = o;
       side.opacity = o;

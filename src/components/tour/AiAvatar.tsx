@@ -75,7 +75,7 @@ export default function AiAvatar({ mode, gesture, speaking }: Props) {
 
   const m = useMemo(
     () => ({
-      skin: new THREE.MeshStandardMaterial({ color: "#ff6a1f", roughness: 0.62 }),
+      skin: new THREE.MeshStandardMaterial({ color: "#e8232e", roughness: 0.62 }),
       lip: new THREE.MeshStandardMaterial({ color: "#7c4340", roughness: 0.5 }),
       hair: new THREE.MeshStandardMaterial({ color: "#131212", roughness: 0.75 }),
       beard: new THREE.MeshStandardMaterial({ color: "#3d3735", roughness: 0.95 }),
@@ -314,7 +314,7 @@ export default function AiAvatar({ mode, gesture, speaking }: Props) {
       </mesh>
       <mesh rotation-x={-Math.PI / 2}>
         <circleGeometry args={[0.56, 48]} />
-        <meshBasicMaterial color="#ff6a1f" transparent opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial color="#e8232e" transparent opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
       <mesh position-y={1.2}>
         <cylinderGeometry args={[0.5, 0.58, 2.4, 32, 1, true]} />

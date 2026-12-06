@@ -8,7 +8,7 @@ import { stations } from "./stations";
 /** How far in front of the camera the icon floats: well in front of the giant words. */
 const DIST = 6;
 /** Icon size on screen, as a fraction of the screen height. */
-const SIZE_FRAC = 0.1;
+const SIZE_FRAC = 0.065;
 /** Stroke radius of the bright core, and of the soft glow around it. */
 const CORE_R = 0.065;
 const GLOW_R = 0.24;
@@ -140,8 +140,8 @@ const glowFragment = /* glsl */ `
   }
 `;
 
-const CORE = new THREE.Color("#ffe08a");
-const GLOW = new THREE.Color("#ff3b1f");
+const CORE = new THREE.Color("#fbf6ec");
+const GLOW = new THREE.Color("#e8232e");
 const tmpOffset = new THREE.Vector3();
 const tmpTarget = new THREE.Vector3();
 const tmpColor = new THREE.Color();
@@ -151,8 +151,8 @@ const smooth = (t: number) => {
 };
 
 /**
- * A small neon line icon in a bottom corner of the screen: a bright yellow
- * stroke in a soft red glow. It rides with the camera, swaps corners and
+ * A small neon line icon in a bottom corner of the screen: a white stroke
+ * in a soft red glow, like a neon sign. It rides with the camera, swaps corners and
  * turns into the next section's icon on the way there.
  */
 export default function MorphCore({ compact }: { compact: boolean }) {
@@ -214,7 +214,7 @@ export default function MorphCore({ compact }: { compact: boolean }) {
     // during a fast flight and drifts into the lens.
     tmpTarget.copy(tmpOffset).applyQuaternion(camera.quaternion).add(camera.position);
     g.position.copy(tmpTarget);
-    const scale = (halfH * 2 * SIZE_FRAC * (compact ? 1.2 : 1)) / 3.4;
+    const scale = (halfH * 2 * SIZE_FRAC) / 3.4;
     g.scale.setScalar(THREE.MathUtils.damp(g.scale.x, scale, 6, delta));
     g.quaternion.copy(camera.quaternion);
 
@@ -228,7 +228,7 @@ export default function MorphCore({ compact }: { compact: boolean }) {
     const wOut = same ? 1 : 1 - smooth(f * 2);
     const wIn = same ? 0 : smooth(f * 2 - 1);
 
-    // Accent from hovered project cards; otherwise yellow core, red glow.
+    // Accent from hovered project cards; otherwise white core, red glow.
     const accent = world.accent ? tmpColor.set(world.accent) : null;
     const k = 1 - Math.exp(-5 * delta);
 
@@ -240,8 +240,9 @@ export default function MorphCore({ compact }: { compact: boolean }) {
       child.rotation.y = (i === A.shape ? -1 : 1) * away * Math.PI * 0.5;
       child.scale.setScalar(0.7 + 0.3 * w);
       const { coreMat, glowMat } = icons[i];
-      coreMat.opacity = w;
-      glowMat.uniforms.uOpacity.value = w * 0.6;
+      // Kept quiet: a hint in the corner, not a second headline.
+      coreMat.opacity = w * 0.5;
+      glowMat.uniforms.uOpacity.value = w * 0.3;
       (glowMat.uniforms.uColor.value as THREE.Color).lerp(accent ?? GLOW, k);
     });
   });

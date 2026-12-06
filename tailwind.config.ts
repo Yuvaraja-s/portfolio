@@ -17,14 +17,11 @@ export default {
         web: {
           red: "#e8232e",
           "red-dim": "#8e1219",
-          ember: "#ff6a1f",
-          "ember-dim": "#8a3209",
           yellow: "#ffc21a",
         },
         /* Text: warm white for headings and key text, mist for paragraphs.
-           Accent roles, all neighbours on the colour wheel: red = buttons and
-           actions, yellow = labels, links and live data, ember (orange) = glow
-           and depth between the two. */
+           Matched to the boarding-pass loader: black and white with red for
+           buttons, actions and glow; yellow only for small labels and live data. */
         paper: "#fbf6ec",
         mist: "#c3c1be",
       },
@@ -38,7 +35,7 @@ export default {
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       boxShadow: {
-        glow: "0 0 24px rgba(232,35,46,0.45), 0 0 48px rgba(255,106,31,0.25)",
+        glow: "0 0 24px rgba(232,35,46,0.45), 0 0 48px rgba(232,35,46,0.25)",
         "glow-sm": "0 0 12px rgba(232,35,46,0.35)",
         glass: "0 1px 0 rgba(255,255,255,0.08) inset, 0 20px 60px -20px rgba(0,0,0,0.6)",
       },

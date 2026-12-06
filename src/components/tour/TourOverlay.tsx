@@ -314,7 +314,7 @@ function TourNudge() {
       onClick={() => tour.start()}
       className="glass fixed bottom-5 left-5 z-[120] hidden items-center gap-3 !rounded-full py-2 pl-2 pr-5 text-left sm:flex"
     >
-      <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-web-red to-web-ember">
+      <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-web-red to-web-red">
         <span className="absolute inset-0 animate-ping rounded-full bg-web-red/40" />
         <Play size={15} className="relative fill-paper text-paper" />
       </span>
