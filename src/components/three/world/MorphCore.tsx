@@ -308,6 +308,8 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
     mat.uniforms.uTo.value = B.shape;
     mat.uniforms.uMix.value = A.shape === B.shape ? 0 : f;
     mat.uniforms.uTime.value += delta;
+    // Bright in the hero and in flight, faint behind text you are reading.
+    mat.uniforms.uOpacity.value = (compact ? 0.32 : 0.6) * (1 - 0.78 * world.reading);
 
     // Camera-relative placement, interpolated between the two stations.
     const xScale = compact ? 0.15 : 1;
@@ -338,6 +340,7 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
     mat.uniforms.uColorB.value.lerp(accent ? tmpColor.clone().offsetHSL(0.08, 0, 0.15) : DEFAULT_B, k);
     if (glow.current) {
       (glow.current.material as THREE.SpriteMaterial).color.lerp(accent ?? DEFAULT_A, k);
+      (glow.current.material as THREE.SpriteMaterial).opacity = 0.32 * (1 - 0.8 * world.reading);
     }
   });
 

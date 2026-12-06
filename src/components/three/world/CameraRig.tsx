@@ -58,6 +58,9 @@ export default function CameraRig() {
     const frac = next - Math.floor(next);
     const travel = Math.sin(frac * Math.PI);
     world.warp = travel;
+    // Reading: settled on any section past the hero.
+    const settled = THREE.MathUtils.clamp(next * 2, 0, 1) * (1 - travel);
+    world.reading = THREE.MathUtils.damp(world.reading, settled, 3, delta);
     tmpDir.subVectors(tmpLook, tmpPos).normalize();
     tmpPos.addScaledVector(tmpDir, -travel * 5);
 
