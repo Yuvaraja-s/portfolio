@@ -7,7 +7,7 @@ import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { profile } from "../../data/resume";
 
 /** Check-in steps; the "charting" one genuinely waits for the 3D world to draw. */
-const STEPS = ["CHECKING IN", "LOADING MAP", "CHARTING ROUTE", "STAMPING PASSPORT", "NOW BOARDING"];
+const STEPS = ["CHECKING IN", "LOADING WORLD", "CHARTING ROUTE", "STAMPING PASSPORT", "NOW BOARDING"];
 const WORLD_STEP = 2;
 const STEP_MS = 620;
 const VIA = ["DXB", "CDG", "LHR", "JFK", "SFO", "HND", "SIN"];

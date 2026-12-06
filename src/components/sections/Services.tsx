@@ -3,6 +3,7 @@ import { Bot, Box, Gauge, Layers, LucideIcon, ShieldCheck, Wallet } from "lucide
 import { services } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
 import TiltCard from "../ui/TiltCard";
+import CollideItem from "../ui/CollideItem";
 
 const icons: Record<string, LucideIcon> = {
   fullstack: Layers,
@@ -27,13 +28,13 @@ export default function Services() {
         description="Six things I'm hired for, each one shipped to production more than once."
       />
 
-      <div className="grid gap-6 [perspective:1600px] sm:grid-cols-2 lg:grid-cols-3">
+      <div data-collide-grid className="grid gap-6 [perspective:1600px] sm:grid-cols-2 lg:grid-cols-3">
         {services.map((service, i) => {
           const Icon = icons[service.key] ?? Layers;
           const accent = accents[i % accents.length];
           return (
+            <CollideItem key={service.key} accent={accent}>
             <motion.div
-              key={service.key}
               data-tour={`service-${i}`}
               initial={{ opacity: 0, y: 80, rotateX: 35, z: -120 }}
               whileInView={{ opacity: 1, y: 0, rotateX: 0, z: 0 }}
@@ -69,6 +70,7 @@ export default function Services() {
                 </TiltCard>
               </div>
             </motion.div>
+            </CollideItem>
           );
         })}
       </div>

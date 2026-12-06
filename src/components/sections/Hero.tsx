@@ -88,17 +88,17 @@ export default function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={go ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.7, delay: 1.1 }}
-            className="font-mono text-xs uppercase leading-relaxed tracking-[0.25em] text-paper/80"
+            className="font-mono text-xs font-semibold uppercase leading-relaxed tracking-[0.25em] text-paper"
           >
             {profile.title}
             <br />
-            <span className="text-web-red">{profile.subtitle}</span>
+            <span className="text-web-red [text-shadow:0_0_14px_rgba(228,18,58,0.6),0_1px_2px_rgba(0,0,0,0.9)]">{profile.subtitle}</span>
           </motion.p>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={go ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.7, delay: 1.25 }}
-            className="max-w-md text-balance text-sm leading-relaxed text-paper/82 sm:text-base"
+            className="max-w-md text-balance text-sm leading-relaxed text-paper/95 sm:text-base"
           >
             {profile.tagline}
           </motion.p>
@@ -157,7 +157,7 @@ export default function Hero() {
         animate={go ? { opacity: 1 } : undefined}
         transition={{ duration: 0.6, delay: 2 }}
         aria-hidden
-        className="pointer-events-none absolute bottom-16 left-6 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-paper/70 sm:left-10 lg:flex"
+        className="pointer-events-none absolute bottom-16 left-6 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-paper/90 sm:left-10 lg:flex"
       >
         <span className="text-web-cyan">✦</span> Click empty space for a shockwave
       </motion.p>

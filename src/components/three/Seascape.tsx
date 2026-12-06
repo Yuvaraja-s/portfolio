@@ -23,7 +23,7 @@ export default function Seascape() {
       <path fill="#05080b" d="M150 300 L190 250 L215 262 L240 230 L290 300 Z" />
       {/* The sea, with the moon's path and swell lines */}
       <rect y="290" width="1440" height="210" fill="url(#sea)" />
-      <path fill="#dfe9ef" opacity="0.18" d="M690 296 L740 296 L790 500 L640 500 Z" />
+      <path fill="#a9b9c4" opacity="0.1" d="M690 296 L740 296 L790 500 L640 500 Z" />
       <g fill="none" stroke="#7f98a6" strokeWidth="1.2" opacity="0.28">
         <path d="M0 330 Q180 315 360 332 T720 328 T1080 334 T1440 326" />
         <path d="M0 370 Q200 350 400 372 T800 366 T1200 376 T1440 364" />
