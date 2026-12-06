@@ -229,13 +229,13 @@ const fragment = /* glsl */ `
   uniform float uOpacity;
   void main() {
     float d = length(gl_PointCoord - 0.5);
-    float a = smoothstep(0.5, 0.05, d);
-    gl_FragColor = vec4(vColor * (1.0 + (1.0 - d * 2.0) * 0.6), a * uOpacity);
+    float a = smoothstep(0.5, 0.3, d);
+    gl_FragColor = vec4(vColor, a * uOpacity);
   }
 `;
 
 const DEFAULT_A = new THREE.Color("#e4123a");
-const DEFAULT_B = new THREE.Color("#fff0d2");
+const DEFAULT_B = new THREE.Color("#4de3ff");
 const tmpOffset = new THREE.Vector3();
 const tmpTarget = new THREE.Vector3();
 const tmpColor = new THREE.Color();
@@ -270,7 +270,7 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
       uMix: { value: 0 },
       uTime: { value: 0 },
       uSize: { value: 1.6 * dpr },
-      uOpacity: { value: 0.6 },
+      uOpacity: { value: 0.55 },
       uColorA: { value: DEFAULT_A.clone() },
       uColorB: { value: DEFAULT_B.clone() },
     }),
@@ -301,7 +301,8 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
     const halfH = DIST * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
     const halfW = halfH * cam.aspect;
     const side = THREE.MathUtils.lerp(Math.sign(A.core[0]) || 1, Math.sign(B.core[0]) || 1, f);
-    tmpOffset.set(side * halfW * (compact ? 0.68 : 0.8), -halfH * (compact ? 0.62 : 0.56), -DIST);
+    // Higher and further in than the WhatsApp button and scroll bar on the right.
+    tmpOffset.set(side * halfW * (compact ? 0.6 : 0.7), -halfH * (compact ? 0.48 : 0.42), -DIST);
     // Locked to the camera (which is already smoothed) so it can never lag
     // behind during a fast flight and drift into the lens.
     tmpTarget.copy(tmpOffset).applyQuaternion(camera.quaternion).add(camera.position);
