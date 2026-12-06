@@ -52,9 +52,9 @@ function legPoint(i: number, t: number, out = new THREE.Vector3()) {
 
 /* ------------------------------ the paper ------------------------------ */
 
-const INK = "#8f6a33"; // night chart: gold ink on near-black paper
-const LAND = "#0f0c08";
-const PAPER = "#040404";
+const INK = "#3a887c"; // night chart: gold ink on near-black paper
+const LAND = "#090c13";
+const PAPER = "#030408";
 
 function landCanvas(w: number, h: number) {
   // 1° mask -> smooth, crisp coastline: upscale with smoothing, then threshold.
@@ -96,7 +96,7 @@ function tinted(src: HTMLCanvasElement, color: string, hatch = false) {
   if (hatch) {
     // Engraved-style diagonal hatching over the land.
     x.globalCompositeOperation = "source-atop";
-    x.strokeStyle = "rgba(170,130,70,0.14)";
+    x.strokeStyle = "rgba(78,163,150,0.14)";
     x.lineWidth = c.width / 2048;
     const step = c.width / 340;
     for (let d = -c.height; d < c.width; d += step) {
@@ -125,13 +125,13 @@ function paperTexture(w: number, h: number, maxAniso: number) {
     const r = (120 + Math.random() * 520) * k;
     const g = x.createRadialGradient(px, py, 0, px, py, r);
     const warm = Math.random() < 0.5;
-    g.addColorStop(0, warm ? "rgba(60,42,18,0.16)" : "rgba(0,0,0,0.3)");
+    g.addColorStop(0, warm ? "rgba(32,40,65,0.16)" : "rgba(0,0,0,0.3)");
     g.addColorStop(1, "rgba(0,0,0,0)");
     x.fillStyle = g;
     x.fillRect(px - r, py - r, r * 2, r * 2);
   }
   for (let i = 0; i < 26000 * k * k * 4; i++) {
-    x.fillStyle = Math.random() < 0.5 ? "rgba(255,230,190,0.025)" : "rgba(0,0,0,0.12)";
+    x.fillStyle = Math.random() < 0.5 ? "rgba(203,221,242,0.025)" : "rgba(0,0,0,0.12)";
     x.fillRect(Math.random() * w, Math.random() * h, 2 * k, 2 * k);
   }
 
@@ -144,7 +144,7 @@ function paperTexture(w: number, h: number, maxAniso: number) {
   x.drawImage(fill, 0, 0);
 
   // Graticule every 15°, finer dashes; equator and tropics a little stronger.
-  x.strokeStyle = "rgba(180,140,80,0.11)";
+  x.strokeStyle = "rgba(87,173,160,0.11)";
   x.lineWidth = 2 * k;
   x.setLineDash([10 * k, 8 * k]);
   for (let lon = 0; lon <= 360; lon += 15) {
@@ -156,7 +156,7 @@ function paperTexture(w: number, h: number, maxAniso: number) {
   }
   for (let lat = -75; lat <= 75; lat += 15) {
     const py = ((90 - lat) / 180) * h;
-    x.strokeStyle = lat === 0 ? "rgba(210,165,95,0.2)" : "rgba(180,140,80,0.11)";
+    x.strokeStyle = lat === 0 ? "rgba(104,201,187,0.2)" : "rgba(87,173,160,0.11)";
     x.beginPath();
     x.moveTo(0, py);
     x.lineTo(w, py);
@@ -165,7 +165,7 @@ function paperTexture(w: number, h: number, maxAniso: number) {
   x.setLineDash([]);
 
   // Old-map ocean names.
-  x.fillStyle = "rgba(200,160,100,0.28)";
+  x.fillStyle = "rgba(108,193,180,0.28)";
   x.textAlign = "center";
   x.font = `italic ${64 * k}px Georgia, "Times New Roman", serif`;
   const label = (t: string, lon: number, lat: number, rot = 0) => {
@@ -184,7 +184,7 @@ function paperTexture(w: number, h: number, maxAniso: number) {
   label("Mare  Glaciale", 0, 76);
 
   // Sea monsters are out of budget; little wave marks instead.
-  x.strokeStyle = "rgba(180,140,80,0.16)";
+  x.strokeStyle = "rgba(87,173,160,0.16)";
   x.lineWidth = 2.5 * k;
   const bits = Uint8Array.from(atob(LAND_MASK), (ch) => ch.charCodeAt(0));
   for (let i = 0; i < 220; i++) {
@@ -208,7 +208,7 @@ function paperTexture(w: number, h: number, maxAniso: number) {
   }
 
   // Top and bottom border bands (the sides tile, so no side borders).
-  x.strokeStyle = "rgba(200,160,100,0.32)";
+  x.strokeStyle = "rgba(108,193,180,0.32)";
   x.lineWidth = 6 * k;
   for (const yy of [40 * k, h - 40 * k]) {
     x.beginPath();
@@ -284,8 +284,8 @@ const routeFragment = /* glsl */ `
   void main() {
     float d = length(gl_PointCoord - 0.5);
     float a = smoothstep(0.5, 0.3, d);
-    vec3 ink = mix(vec3(0.95, 0.42, 0.22), vec3(1.0, 0.85, 0.5), vFresh);
-    vec3 col = vDrawn > 0.5 ? ink : vec3(0.75, 0.6, 0.4);
+    vec3 ink = mix(vec3(0.62, 0.47, 0.95), vec3(0.45, 0.95, 0.88), vFresh);
+    vec3 col = vDrawn > 0.5 ? ink : vec3(0.45, 0.58, 0.75);
     float alpha = vDrawn > 0.5 ? 0.95 : 0.22;
     gl_FragColor = vec4(col * (1.0 + vFresh), a * alpha * uDim);
   }
@@ -293,7 +293,7 @@ const routeFragment = /* glsl */ `
 
 /* -------------------------------- stamps -------------------------------- */
 
-const STAMP_INKS = ["#e0573a", "#d8bf8a", "#c8763c", "#e6b043"];
+const STAMP_INKS = ["#d44684", "#6ec4b7", "#977dd4", "#4fdac5"];
 
 function stampTexture(city: string, caption: string, index: number) {
   const s = 256;
@@ -476,7 +476,7 @@ function compassTexture() {
   c.width = c.height = s;
   const x = c.getContext("2d")!;
   x.translate(s / 2, s / 2);
-  const brass = "rgba(225,180,105,0.9)";
+  const brass = "rgba(95,211,193,0.9)";
   x.strokeStyle = brass;
   x.fillStyle = brass;
   x.lineWidth = 5;
@@ -499,14 +499,14 @@ function compassTexture() {
   const point = (a: number, len: number, w: number, light: boolean) => {
     x.save();
     x.rotate(a);
-    x.fillStyle = light ? "rgba(245,225,185,0.95)" : "rgba(170,120,60,0.95)";
+    x.fillStyle = light ? "rgba(190,230,241,0.95)" : "rgba(68,162,148,0.95)";
     x.beginPath();
     x.moveTo(0, -len);
     x.lineTo(w, 0);
     x.lineTo(0, 0);
     x.closePath();
     x.fill();
-    x.fillStyle = light ? "rgba(170,120,60,0.95)" : "rgba(245,225,185,0.95)";
+    x.fillStyle = light ? "rgba(68,162,148,0.95)" : "rgba(190,230,241,0.95)";
     x.beginPath();
     x.moveTo(0, -len);
     x.lineTo(-w, 0);
@@ -539,21 +539,21 @@ function needleTexture() {
   c.width = 64;
   c.height = 512;
   const x = c.getContext("2d")!;
-  x.fillStyle = "#e0573a";
+  x.fillStyle = "#d44684";
   x.beginPath();
   x.moveTo(32, 20);
   x.lineTo(50, 256);
   x.lineTo(14, 256);
   x.closePath();
   x.fill();
-  x.fillStyle = "#f3e3c0";
+  x.fillStyle = "#c4e7ef";
   x.beginPath();
   x.moveTo(14, 256);
   x.lineTo(50, 256);
   x.lineTo(32, 492);
   x.closePath();
   x.fill();
-  x.fillStyle = "#2a1d10";
+  x.fillStyle = "#181e31";
   x.beginPath();
   x.arc(32, 256, 10, 0, Math.PI * 2);
   x.fill();
@@ -618,10 +618,10 @@ export default function TravelMap({ compact = false }: { compact?: boolean }) {
   const landmarkMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#e2b46a",
+        color: "#5fd3c2",
         metalness: 0.75,
         roughness: 0.3,
-        emissive: "#7a4d1a",
+        emissive: "#217367",
         emissiveIntensity: 0.5,
       }),
     []
@@ -651,7 +651,7 @@ export default function TravelMap({ compact = false }: { compact?: boolean }) {
     const s = THREE.MathUtils.clamp(world.station, 0, stations.length - 1);
     const leg = Math.min(Math.floor(s), LEGS - 1);
     const t = s - leg;
-    const dim = 1 - 0.6 * world.reading;
+    const dim = 1 - 0.7 * world.reading;
     routeUniforms.uProgress.value = s;
     routeUniforms.uDim.value = dim;
     if (paperMat.current) {
@@ -779,7 +779,7 @@ export default function TravelMap({ compact = false }: { compact?: boolean }) {
             i === stations.length - 1 ? null : (
               <mesh key={s.city.name + i} position={[CITY_XY[i].x, CITY_XY[i].y, paperZ(CITY_XY[i].x, CITY_XY[i].y) + 0.08]}>
                 <circleGeometry args={[0.32, 24]} />
-                <meshBasicMaterial color="#f0b85a" fog={false} />
+                <meshBasicMaterial color="#51e1cc" fog={false} />
               </mesh>
             )
           )}
@@ -788,18 +788,18 @@ export default function TravelMap({ compact = false }: { compact?: boolean }) {
             <meshBasicMaterial map={shadowTex} transparent depthWrite={false} fog={false} />
           </mesh>
           <mesh ref={plane} geometry={planeGeo} scale={compact ? 0.75 : 1.15}>
-            <meshStandardMaterial color="#f6efe2" metalness={0.3} roughness={0.4} emissive="#ffe2b0" emissiveIntensity={0.12} />
+            <meshStandardMaterial color="#e2ebf6" metalness={0.3} roughness={0.4} emissive="#b6ecf9" emissiveIntensity={0.12} />
           </mesh>
         </group>
         {!compact && (
           <group position={[15, -3, 0.9]}>
             <mesh>
               <circleGeometry args={[3.2, 64]} />
-              <meshBasicMaterial map={compassTex} color="#8c7a5c" transparent opacity={0.75} depthWrite={false} fog={false} />
+              <meshBasicMaterial map={compassTex} color="#608882" transparent opacity={0.75} depthWrite={false} fog={false} />
             </mesh>
             <mesh ref={needle} position={[0, 0, 0.05]}>
               <planeGeometry args={[0.42, 3.4]} />
-              <meshBasicMaterial map={needleTex} color="#b0a088" transparent depthWrite={false} fog={false} />
+              <meshBasicMaterial map={needleTex} color="#87aba5" transparent depthWrite={false} fog={false} />
             </mesh>
           </group>
         )}

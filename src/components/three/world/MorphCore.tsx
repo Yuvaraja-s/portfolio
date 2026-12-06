@@ -228,8 +228,8 @@ const fragment = /* glsl */ `
   }
 `;
 
-const DEFAULT_A = new THREE.Color("#e9a94a");
-const DEFAULT_B = new THREE.Color("#fff0d2");
+const DEFAULT_A = new THREE.Color("#55ddc9");
+const DEFAULT_B = new THREE.Color("#dbe8f6");
 const tmpOffset = new THREE.Vector3();
 const tmpTarget = new THREE.Vector3();
 const tmpColor = new THREE.Color();
@@ -316,7 +316,7 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
 
   const glowTexture = useMemo(makeGlowTexture, []);
   const beamUniforms = useMemo(
-    () => ({ uColor: { value: new THREE.Color("#ffe1ad") }, uOpacity: { value: 0.22 } }),
+    () => ({ uColor: { value: new THREE.Color("#b3ebf9") }, uOpacity: { value: 0.22 } }),
     []
   );
 
@@ -338,7 +338,7 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
     mat.uniforms.uMix.value = A.shape === B.shape ? 0 : f;
     mat.uniforms.uTime.value += delta;
     // Bright in the hero and in flight, faint behind text you are reading.
-    mat.uniforms.uOpacity.value = (compact ? 0.32 : 0.6) * (1 - 0.78 * world.reading);
+    mat.uniforms.uOpacity.value = (compact ? 0.32 : 0.6) * (1 - 0.93 * world.reading);
 
     // Camera-relative placement, interpolated between the two stations.
     const xScale = compact ? 0.15 : 1;
@@ -369,10 +369,10 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
     mat.uniforms.uColorB.value.lerp(accent ? tmpColor.clone().offsetHSL(0.08, 0, 0.15) : DEFAULT_B, k);
     if (glow.current) {
       (glow.current.material as THREE.SpriteMaterial).color.lerp(accent ?? DEFAULT_A, k);
-      (glow.current.material as THREE.SpriteMaterial).opacity = 0.32 * (1 - 0.8 * world.reading);
+      (glow.current.material as THREE.SpriteMaterial).opacity = 0.32 * (1 - 0.93 * world.reading);
     }
     // The beam fades out in flight (the warp streaks take over) and while reading.
-    beamUniforms.uOpacity.value = (compact ? 0.14 : 0.22) * (1 - 0.85 * world.warp) * (1 - 0.6 * world.reading);
+    beamUniforms.uOpacity.value = (compact ? 0.14 : 0.22) * (1 - 0.85 * world.warp) * (1 - 0.9 * world.reading);
   });
 
   return (

@@ -60,7 +60,10 @@ function press(el: HTMLElement, x: number, y: number) {
  * explains it. One rAF loop writes positions straight to the DOM.
  */
 /** Candidate spots for the guide around the callout: [x, y] of its box. */
-function avatarSpots(c: Box, aw: number, ah: number): [number, number][] {
+function avatarSpots(c: Box, aw: number, ah: number, vw: number): [number, number][] {
+  // Phones: the callout spans the screen, so there is no room beside it. The
+  // guide stands in a column the callout keeps empty on its left (see CSS).
+  if (vw < 640) return [[c.x - aw * 0.24, c.y + c.h - ah * 0.98]];
   return [
     [c.x + c.w - aw * 0.22, c.y + c.h - ah * 0.96], // beside the callout, right
     [c.x - aw * 0.78, c.y + c.h - ah * 0.96], // beside the callout, left
@@ -303,7 +306,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
           // the least: never on top of the element being explained.
           const c = { x: s.callout.x, y: s.callout.y, w: card.offsetWidth, h: card.offsetHeight };
           // Clamp first, then score: a spot is judged where the guide would really end up.
-          const spots = avatarSpots(c, aw, ah).map(([x, y]) => clampAvatar(x, y, aw, ah, vw, vh));
+          const spots = avatarSpots(c, aw, ah, vw).map(([x, y]) => clampAvatar(x, y, aw, ah, vw, vh));
           const scores = spots.map(([x, y], i) => spotCost(x, y, aw, ah, box, c, vw, vh) + i * 40);
           let best = scores.indexOf(Math.min(...scores));
           // Stay put unless another spot is clearly better (no jitter as things settle).
@@ -411,7 +414,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
             <rect ref={holeRef} rx="22" fill="black" filter="url(#tour-feather)" />
           </mask>
         </defs>
-        <rect width="100%" height="100%" fill="rgba(4,4,4,0.72)" mask="url(#tour-hole)" />
+        <rect width="100%" height="100%" fill="rgba(3,4,8,0.72)" mask="url(#tour-hole)" />
       </svg>
 
       {/* target-lock frame */}

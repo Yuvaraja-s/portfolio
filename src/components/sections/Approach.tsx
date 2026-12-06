@@ -69,7 +69,7 @@ function FlipCard({ icon: Icon, title, back, index }: Principle & { index: numbe
         <div
           style={{
             transform: "rotateY(180deg)",
-            background: "linear-gradient(140deg, rgba(224, 168, 78,0.22), rgba(200, 118, 60,0.12))",
+            background: "linear-gradient(140deg, rgba(89, 213, 194,0.22), rgba(151, 125, 212,0.12))",
           }}
           className="glass absolute inset-0 flex items-center justify-center p-6 text-center [backface-visibility:hidden]"
         >

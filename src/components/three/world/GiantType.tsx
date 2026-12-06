@@ -43,7 +43,7 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
         geometry.computeBoundingBox();
 
         const face = new THREE.MeshStandardMaterial({
-          color: "#0e0c0a",
+          color: "#0a0c14",
           metalness: 1,
           roughness: 0.25,
           envMapIntensity: 0.9,
@@ -98,7 +98,7 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
       child.visible = fade > 0.01;
       const [face, side] = (child as THREE.Mesh).material as THREE.MeshStandardMaterial[];
       // Fainter once you have settled in to read the section.
-      const o = fade * maxOpacity * (1 - 0.6 * world.reading);
+      const o = fade * maxOpacity * (1 - 0.92 * world.reading);
       face.opacity = o;
       side.opacity = o;
       side.emissiveIntensity = 0.15 + fade * 0.3;

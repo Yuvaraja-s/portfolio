@@ -144,7 +144,7 @@ export default function Preloader() {
           {/* Night-map backdrop: faint graticule, drifting stars, the route arc. */}
           <div className="boarding-sky pointer-events-none absolute inset-0" aria-hidden />
           <svg className="pointer-events-none absolute inset-x-0 top-[12%] mx-auto h-40 w-[min(1100px,96vw)] opacity-60" viewBox="0 0 1000 160" aria-hidden>
-            <path d="M20 140 Q 500 -60 980 140" fill="none" stroke="rgba(224,168,78,0.35)" strokeWidth="1.5" strokeDasharray="2 9" />
+            <path d="M20 140 Q 500 -60 980 140" fill="none" stroke="rgba(89,213,194,0.35)" strokeWidth="1.5" strokeDasharray="2 9" />
           </svg>
 
           <div
@@ -174,8 +174,8 @@ export default function Preloader() {
               {/* The route: the plane flies it as the site loads. */}
               <div className="relative mt-6 flex items-end gap-4">
                 <div>
-                  <p className="font-display text-5xl font-bold leading-none text-paper sm:text-6xl">CJB</p>
-                  <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-paper/50">COIMBATORE</p>
+                  <p className="font-display text-5xl font-bold leading-none text-paper sm:text-6xl">YOU</p>
+                  <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-paper/50">VISITOR</p>
                 </div>
                 <div className="relative mb-6 h-8 flex-1">
                   <div className="absolute inset-x-0 top-1/2 border-t-2 border-dotted border-web-red/40" />
@@ -189,15 +189,15 @@ export default function Preloader() {
                     animate={{ left: `${progress * 100}%` }}
                     transition={{ duration: reduced ? 0 : 0.6, ease }}
                   >
-                    <Plane size={22} className="rotate-45 drop-shadow-[0_0_8px_rgba(224,168,78,0.8)]" fill="currentColor" />
+                    <Plane size={22} className="rotate-45 drop-shadow-[0_0_8px_rgba(89,213,194,0.8)]" fill="currentColor" />
                   </motion.span>
                   <p className="absolute inset-x-0 top-full mt-1 hidden whitespace-nowrap text-center font-mono text-[9px] tracking-[0.2em] text-paper/40 sm:block">
                     VIA {VIA.join(" · ")}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-display text-5xl font-bold leading-none text-paper sm:text-6xl">CJB</p>
-                  <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-paper/50">HOME</p>
+                  <p className="font-display text-5xl font-bold leading-none text-web-red sm:text-6xl">YUV</p>
+                  <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-paper/50">YUVARAJA · PORTFOLIO</p>
                 </div>
               </div>
 
@@ -234,7 +234,7 @@ export default function Preloader() {
                   >
                     <p className="text-[10px] tracking-[0.3em]">★ IMMIGRATION ★</p>
                     <p className="font-display text-2xl font-black tracking-[0.12em]">CLEARED</p>
-                    <p className="text-[9px] tracking-[0.25em]">{date} · CJB</p>
+                    <p className="text-[9px] tracking-[0.25em]">{date} · WELCOME</p>
                   </motion.div>
                   </div>
                 )}
@@ -249,7 +249,7 @@ export default function Preloader() {
                       onClick={() => enter(withSound)}
                       onFocus={() => setWithSound(true)}
                       onMouseEnter={() => setWithSound(true)}
-                      className="flex items-center gap-2 rounded-full bg-web-red px-5 py-2.5 font-display text-sm font-semibold text-ink-950 shadow-[0_0_30px_-6px_rgba(224,168,78,0.8)] transition-transform hover:scale-[1.03]"
+                      className="flex items-center gap-2 rounded-full bg-web-red px-5 py-2.5 font-display text-sm font-semibold text-ink-950 shadow-[0_0_30px_-6px_rgba(89,213,194,0.8)] transition-transform hover:scale-[1.03]"
                     >
                       <Volume2 size={15} /> Board with sound <span className="font-mono text-xs opacity-60">⏎</span>
                     </button>
@@ -283,8 +283,8 @@ export default function Preloader() {
             >
               <div className="pass-sheen pointer-events-none absolute inset-0" aria-hidden />
               <div className="relative grid grid-cols-3 gap-3 sm:grid-cols-1">
-                <Field label="FROM" value="CJB" />
-                <Field label="TO" value="THE WORLD" accent />
+                <Field label="FROM" value="YOU" />
+                <Field label="TO" value="YUVARAJA" accent />
                 <Field label="CLASS" value="FULL-STACK" />
               </div>
               <div className="relative text-paper/80">
