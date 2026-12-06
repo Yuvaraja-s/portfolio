@@ -6,12 +6,13 @@ import MagneticButton from "../ui/MagneticButton";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { tour } from "../../lib/tour";
+import { useEntered } from "../../lib/intro";
 
 const tiltSpring = { stiffness: 110, damping: 18, mass: 0.6 };
 
 const letters: Variants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.045, delayChildren: 0.9 } },
+  visible: { transition: { staggerChildren: 0.045, delayChildren: 0.3 } },
 };
 
 const letter: Variants = {
@@ -23,6 +24,8 @@ const marquee = stackLayers.flatMap((l) => l.skills).slice(0, 22);
 
 export default function Hero() {
   const isMobile = useIsMobile();
+  // Intro plays once the visitor has come through the boot loader.
+  const go = useEntered();
   const reducedMotion = usePrefersReducedMotion();
   const tiltEnabled = !isMobile && !reducedMotion;
 
@@ -58,7 +61,7 @@ export default function Hero() {
           <motion.span
             variants={letters}
             initial="hidden"
-            animate="visible"
+            animate={go ? "visible" : "hidden"}
             aria-label={profile.first}
             className="block font-display text-[clamp(3.6rem,14.5vw,13.5rem)] font-bold leading-[0.82] tracking-[-0.06em] text-paper [perspective:900px]"
           >
@@ -72,8 +75,8 @@ export default function Hero() {
           </motion.span>
           <motion.span
             initial={{ opacity: 0, x: -40, filter: "blur(14px)" }}
-            animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-            transition={{ duration: 1.2, delay: 1.45, ease: [0.16, 1, 0.3, 1] }}
+            animate={go ? { opacity: 1, x: 0, filter: "blur(0px)" } : undefined}
+            transition={{ duration: 1.2, delay: 0.85, ease: [0.16, 1, 0.3, 1] }}
             className="block pl-[0.06em] font-serif text-[clamp(2.8rem,10vw,9rem)] italic leading-[0.95] tracking-[-0.02em] text-web-cyan"
           >
             {profile.last}
@@ -83,8 +86,8 @@ export default function Hero() {
         <div className="mt-10 grid max-w-3xl gap-8 [transform:translateZ(30px)] md:grid-cols-[auto_1fr] md:items-start">
           <motion.p
             initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 1.7 }}
+            animate={go ? { opacity: 1, y: 0 } : undefined}
+            transition={{ duration: 0.7, delay: 1.1 }}
             className="font-mono text-xs uppercase leading-relaxed tracking-[0.25em] text-paper/80"
           >
             {profile.title}
@@ -93,8 +96,8 @@ export default function Hero() {
           </motion.p>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 1.85 }}
+            animate={go ? { opacity: 1, y: 0 } : undefined}
+            transition={{ duration: 0.7, delay: 1.25 }}
             className="max-w-md text-balance text-sm leading-relaxed text-paper/82 sm:text-base"
           >
             {profile.tagline}
@@ -103,8 +106,8 @@ export default function Hero() {
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 2 }}
+          animate={go ? { opacity: 1, y: 0 } : undefined}
+          transition={{ duration: 0.7, delay: 1.4 }}
           data-tour="hero-cta"
           className="mt-10 flex w-fit flex-wrap items-center gap-3 [transform:translateZ(40px)]"
         >
@@ -123,8 +126,8 @@ export default function Hero() {
       {/* tech marquee */}
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: 2.3 }}
+        animate={go ? { opacity: 1 } : undefined}
+        transition={{ duration: 1, delay: 1.7 }}
         className="absolute inset-x-0 bottom-6 flex items-center gap-6 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_15%,#000_85%,transparent)]"
         aria-hidden
       >
@@ -142,12 +145,22 @@ export default function Hero() {
         data-cursor-hover
         aria-label="Scroll to About section"
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 2.4 }}
+        animate={go ? { opacity: 1 } : undefined}
+        transition={{ duration: 0.6, delay: 1.8 }}
         className="absolute bottom-16 right-6 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-paper/88 transition-colors hover:text-paper sm:right-10 sm:flex"
       >
         Scroll to fly <ArrowDownRight size={14} />
       </motion.a>
+
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={go ? { opacity: 1 } : undefined}
+        transition={{ duration: 0.6, delay: 2 }}
+        aria-hidden
+        className="pointer-events-none absolute bottom-16 left-6 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-paper/70 sm:left-10 lg:flex"
+      >
+        <span className="text-web-cyan">✦</span> Grab the floating shapes · click empty space
+      </motion.p>
     </section>
   );
 }

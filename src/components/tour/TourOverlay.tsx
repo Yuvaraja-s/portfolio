@@ -6,6 +6,7 @@ import { chapters, firstStopOf, stops, tour, useTour } from "../../lib/tour";
 import { getLenis, scrollToY } from "../../hooks/useLenis";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import TourRig from "./TourRig";
+import { audio } from "../../lib/audio";
 
 /**
  * Scroll offset that frames an element with room for its callout. Uses layout
@@ -74,6 +75,7 @@ export default function TourOverlay() {
     const newChapter = lastChapter.current !== target.chapterIndex;
     lastChapter.current = target.chapterIndex;
     setWarpChapter(newChapter ? target.chapterIndex : null);
+    if (newChapter) audio.whoosh();
 
     const y = scrollTargetFor(el);
     const distance = Math.abs(window.scrollY - y);

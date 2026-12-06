@@ -3,6 +3,7 @@ import { Canvas } from "@react-three/fiber";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { bindPointer } from "../../lib/world";
+import { intro } from "../../lib/intro";
 import RoomEnv from "./RoomEnv";
 import CameraRig from "./world/CameraRig";
 import ParticleField from "./world/ParticleField";
@@ -62,6 +63,10 @@ export default function World() {
 
   useEffect(bindPointer, []);
 
+  useEffect(() => {
+    if (reducedMotion) intro.markWorldReady();
+  }, [reducedMotion]);
+
   if (reducedMotion) return <StaticBackdrop />;
 
   return (
@@ -70,6 +75,10 @@ export default function World() {
         dpr={[1, isMobile ? 1.25 : 1.75]}
         gl={{ antialias: !isMobile, powerPreference: "high-performance" }}
         camera={{ position: [0, 0, 9], fov: 55, near: 0.1, far: 140 }}
+        onCreated={() => {
+          // Two frames in, the scene (and its shaders) have actually drawn.
+          requestAnimationFrame(() => requestAnimationFrame(() => intro.markWorldReady()));
+        }}
       >
         <color attach="background" args={[BG]} />
         <fog attach="fog" args={[BG, 16, 62]} />

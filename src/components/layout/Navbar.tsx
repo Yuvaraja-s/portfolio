@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Download, Menu, Play, X } from "lucide-react";
 import { profile } from "../../data/resume";
 import { tour } from "../../lib/tour";
+import SoundToggle from "./SoundToggle";
 
 const links = [
   { href: "#about", label: "About" },
@@ -73,6 +74,7 @@ export default function Navbar() {
         </ul>
 
         <div className="flex shrink-0 items-center gap-3">
+          <SoundToggle />
           <motion.button
             type="button"
             onClick={() => tour.start()}

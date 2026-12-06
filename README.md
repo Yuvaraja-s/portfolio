@@ -24,7 +24,32 @@ A from-scratch 3D portfolio for a Full Stack Web Developer (MERN · Web3 · AI).
 | Animated background particles, floating geometric objects | `world/ParticleField.tsx`, `world/Floaters.tsx` |
 | Stack Lab: 360° rotation, material/colour switching, lighting presets, exploded view, scroll-driven assembly | `three/lab/StackEngine.tsx`, `sections/StackLab.tsx` |
 | Glowing project cards that tint the world on hover | `ui/TiltCard.tsx`, `sections/Projects.tsx` |
-| Guided tour: chapter warps, spotlight, a guide orb that touches cards, callouts | `src/components/tour/`, script in `src/lib/tour.ts` |
+| Guided tour: chapter warps, spotlight, a guide orb and 3D avatar that touch cards, narrated callouts | `src/components/tour/`, script in `src/lib/tour.ts` |
+| Terminal boot loader that waits for the WebGL world, then zooms through the screen | `layout/Preloader.tsx`, `src/lib/intro.ts` |
+| Sections as panels in 3D space: they rise from the depths, lie flat to read, fly past the camera | `layout/DepthScroll.tsx` |
+| Grab and throw the floating shapes; click empty space for a shockwave | `world/Floaters.tsx` |
+| Generated ambient music, sound effects and narration | `src/lib/audio.ts`, `layout/SoundToggle.tsx` |
+
+## Your 3D avatar
+
+The tour guide flies with the orb, stands on each callout and points at what it is explaining. Until you add a model it uses a built-in procedural 3D guide (`src/components/tour/AiAvatar.tsx`).
+
+To use a 3D model of yourself:
+
+1. Create a rigged, full-body avatar from a photo with an avatar or photo-to-3D tool that exports `.glb`.
+2. Add animations in [Mixamo](https://www.mixamo.com/) and combine them into one `.glb` (for example in Blender). Clip names are matched loosely, so a name only has to contain the word:
+   - `fly` or `walk`: travelling between stops
+   - `point`: touching an element
+   - `talk`: explaining
+   - `wave`: the welcome, and `celebrate` or `cheer` for the finale
+   - `idle`: the fallback for anything missing
+3. Save it as `public/avatar.glb`. It is detected automatically; no config change is needed.
+
+If the model has mouth blendshapes (`jawOpen`, `mouthOpen` or the `viseme_aa` family), the mouth moves while the guide speaks. Draco- and Meshopt-compressed files load fine; keep the file to a few MB so the tour starts quickly.
+
+## Sound
+
+Everything is generated in the browser, so there are no audio files: an ambient synth pad, effects (warps, touches, hover ticks, grab and shockwave) and narration through the browser's speech engine. Visitors choose sound on or off at the boot screen, and can toggle it with the equaliser button in the navbar. Narration quality depends on the voices installed on the visitor's device.
 
 ## Local development
 
@@ -53,7 +78,7 @@ src/
   components/
     layout/               navbar, footer, cursor, preloader, scroll progress
     three/                World (background scene) + world/ parts, lab/ Stack Lab engine
-    tour/                 TourOverlay (director + HUD), TourRig (spotlight, orb, callouts)
+    tour/                 TourOverlay (director + HUD), TourRig (spotlight, orb, avatar, callouts), AvatarStage, AiAvatar, GltfAvatar
     sections/             Hero, About, Services, StackLab, Experience, Projects, Approach, Education, Contact
     ui/                   TiltCard (glass + glow), Reveal, SectionHeading, MagneticButton, StatCounter
 public/

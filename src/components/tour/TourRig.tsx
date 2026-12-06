@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { chapters, stops, tour, type Stop, type TourPhase } from "../../lib/tour";
+import { chapters, stops, tour, type Gesture, type Stop, type TourPhase } from "../../lib/tour";
+import { audio, useAudio } from "../../lib/audio";
+
+const AvatarStage = lazy(() => import("./AvatarStage"));
 
 type Props = {
   stop: Stop;
@@ -66,6 +69,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
   const calloutRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
   const rippleRef = useRef<HTMLSpanElement>(null);
+  const avatarRef = useRef<HTMLDivElement>(null);
 
   const [touched, setTouched] = useState(false);
   const live = useRef({ stop, phase, touched: false, focusAt: 0 });
@@ -77,6 +81,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
     orb: { x: window.innerWidth / 2, y: window.innerHeight / 2, vx: 0, vy: 0 },
     trail: Array.from({ length: TRAIL }, () => ({ x: window.innerWidth / 2, y: window.innerHeight / 2 })),
     hole: { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight } as Box,
+    avatar: { x: window.innerWidth / 2, y: window.innerHeight, mirror: false },
     callout: null as { x: number; y: number } | null,
     side: "right" as "right" | "left" | "below" | "above",
     hovered: null as HTMLElement | null,
@@ -115,6 +120,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
         void rip.offsetWidth; // restart the CSS animation
         rip.classList.add("go");
       }
+      audio.touch();
       orbRef.current?.classList.add("pressed");
       window.setTimeout(() => orbRef.current?.classList.remove("pressed"), 380);
       setTouched(true);
@@ -246,6 +252,35 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
         lineRef.current?.parentElement?.classList.remove("on");
       }
 
+      // The guide avatar: trails the orb in flight, then stands on the callout facing the element.
+      const av = avatarRef.current;
+      if (av) {
+        const aw = av.offsetWidth;
+        const ah = av.offsetHeight;
+        let mirror = s.avatar.mirror;
+        let ax: number;
+        let ay: number;
+        if (s.callout && card && live.current.touched) {
+          const cw = card.offsetWidth;
+          mirror = o.x < s.callout.x + cw / 2; // the element is to the callout's left: face left
+          ax = mirror ? s.callout.x - aw * 0.28 : s.callout.x + cw - aw * 0.72;
+          ay = s.callout.y - ah * 0.9;
+        } else {
+          if (Math.abs(o.vx) > 0.8) mirror = o.vx < 0; // face the direction of travel
+          ax = o.x - aw / 2 + (mirror ? 70 : -70);
+          ay = o.y - ah * 0.72;
+        }
+        const edge = vw < 640 ? 0 : aw * 0.2; // on phones keep the whole guide on screen
+        ax = Math.min(Math.max(ax, -edge), vw - aw + edge);
+        ay = Math.min(Math.max(ay, safeTop() - ah * 0.15), vh - safeBottom() - ah * 0.9);
+        const k = reduced ? 1 : 0.075;
+        s.avatar.x += (ax - s.avatar.x) * k;
+        s.avatar.y += (ay - s.avatar.y) * k;
+        s.avatar.mirror = mirror;
+        av.style.transform = `translate3d(${s.avatar.x}px, ${s.avatar.y}px, 0)`;
+        av.classList.toggle("mirror", mirror);
+      }
+
       // While warping between chapters, scale the page around the middle of the screen.
       const main = document.querySelector("main");
       if (main) main.style.transformOrigin = `50% ${window.scrollY + vh / 2}px`;
@@ -255,7 +290,27 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
     return () => cancelAnimationFrame(raf);
   }, [reduced]);
 
-  // Reading timer, drawn as the bar under the callout; moves on when it fills.
+  // Narration: read the stop aloud once the guide has touched it.
+  const sound = useAudio();
+  const speech = useRef<Promise<void>>(Promise.resolve());
+  useEffect(() => {
+    if (!touched || phase !== "focus") return;
+    speech.current = audio.speak(`${stop.title}. ${stop.say ?? stop.text}`);
+    return () => audio.stopSpeaking();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [touched, phase, step]);
+
+  // Without a voice, the avatar still "talks" while the words appear.
+  const [revealing, setRevealing] = useState(false);
+  useEffect(() => {
+    if (!touched) return;
+    setRevealing(true);
+    const id = window.setTimeout(() => setRevealing(false), 500 + stop.text.split(" ").length * 60);
+    return () => window.clearTimeout(id);
+  }, [touched, step, stop.text]);
+
+  // Reading timer, drawn as the bar under the callout; moves on when it fills
+  // and the narration (if any) has finished.
   const anim = useRef<Animation | null>(null);
   useEffect(() => {
     if (!touched || phase !== "focus" || !barRef.current) return;
@@ -268,7 +323,10 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
     anim.current = a;
     if (!tour.get().playing) a.pause();
     a.onfinish = () => {
-      if (tour.get().step === step) tour.next();
+      speech.current.then(() => {
+        const now = tour.get();
+        if (now.step === step && now.phase === "focus" && now.playing) tour.next();
+      });
     };
     return () => {
       a.onfinish = null;
@@ -281,11 +339,18 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
     if (!anim.current) return;
     if (playing) anim.current.play();
     else anim.current.pause();
+    if ("speechSynthesis" in window) {
+      if (playing) speechSynthesis.resume();
+      else speechSynthesis.pause();
+    }
   }, [playing]);
 
   const chapter = chapters[stop.chapterIndex];
   const words = stop.text.split(" ");
   const isLast = step === stops.length - 1;
+  const gesture: Gesture = stop.gesture ?? (stop.action && stop.action !== "none" ? "point" : "talk");
+  const avatarMode = phase === "travel" ? "travel" : phase === "done" ? "done" : "talk";
+  const speaking = sound.speaking || (revealing && !sound.enabled);
 
   return (
     <>
@@ -331,6 +396,13 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
             aria-hidden
           />
         ))}
+      {!reduced && (
+        <div ref={avatarRef} className="tour-avatar" aria-hidden>
+          <Suspense fallback={null}>
+            <AvatarStage mode={avatarMode} gesture={gesture} speaking={speaking} />
+          </Suspense>
+        </div>
+      )}
       <span ref={rippleRef} className="tour-ripple" aria-hidden />
       <div ref={orbRef} className="tour-orb" aria-hidden>
         <span className="ring a" />

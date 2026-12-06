@@ -497,3 +497,105 @@
 @keyframes tour-warp-spin {
   to { transform: rotate(360deg) scale(1.05); }
 }
+
+/* ------------------------------------------------------------------ */
+/* Terminal boot loader                                                */
+/* ------------------------------------------------------------------ */
+html.booting,
+html.booting body {
+  overflow: hidden;
+}
+.boot-grid {
+  background-image: linear-gradient(rgba(77, 227, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(77, 227, 255, 0.07) 1px, transparent 1px);
+  background-size: 44px 44px;
+  transform: perspective(600px) rotateX(62deg) translateY(28%) scale(2.2);
+  transform-origin: center bottom;
+  mask-image: linear-gradient(to top, #000 10%, transparent 70%);
+  -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 70%);
+  animation: boot-grid-move 3s linear infinite;
+}
+@keyframes boot-grid-move {
+  to { background-position: 0 44px; }
+}
+.boot-screen {
+  transform-style: preserve-3d;
+}
+.boot-scanlines {
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px);
+  mix-blend-mode: overlay;
+  animation: boot-flicker 4s steps(60) infinite;
+}
+@keyframes boot-flicker {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.6; }
+}
+.boot-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: #4de3ff;
+  animation: boot-caret 1s steps(1) infinite;
+}
+@keyframes boot-caret {
+  50% { opacity: 0; }
+}
+
+/* Tour guide avatar: follows the orb, stands on the callout */
+.tour-avatar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 160;
+  width: 190px;
+  height: 260px;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6));
+}
+.tour-avatar > * {
+  transition: transform 0.35s ease;
+}
+.tour-avatar.mirror > * {
+  transform: scaleX(-1);
+}
+@media (max-width: 639px) {
+  .tour-avatar {
+    width: 118px;
+    height: 162px;
+  }
+}
+
+/* Sound toggle equaliser */
+.eq-bar {
+  height: 14px;
+  transform-origin: bottom;
+  animation: eq 0.9s ease-in-out infinite alternate;
+}
+@keyframes eq {
+  0% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+  100% { transform: scaleY(0.5); }
+}
+
+/* Grabbable 3D shapes: the cursor ring turns into a grab handle */
+html.can-grab div[data-hover] {
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: -2.25rem 0 0 -2.25rem;
+  border-color: rgba(228, 18, 58, 0.85);
+  border-style: dashed;
+  background-color: rgba(228, 18, 58, 0.08);
+}
+html.grabbing div[data-hover] {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: -1.25rem 0 0 -1.25rem;
+  border-style: solid;
+  border-color: #4de3ff;
+}
+html.grabbing,
+html.grabbing * {
+  user-select: none;
+}
