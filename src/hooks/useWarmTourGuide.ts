@@ -10,7 +10,9 @@ export function useWarmTourGuide() {
   const entered = useEntered();
   useEffect(() => {
     if (!entered) return;
-    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
+    const idle = window.requestIdleCallback
+      ? (cb: () => void) => window.requestIdleCallback(cb)
+      : (cb: () => void) => window.setTimeout(cb, 1500);
     const id = idle(() => {
       import("../components/tour/AvatarStage")
         .then((m) => m.checkAvatarModel(profile.avatarModelUrl))
