@@ -11,18 +11,24 @@ type Props = { mode: AvatarMode; gesture: Gesture; speaking: boolean };
 
 let glbCheck: Promise<boolean> | null = null;
 
+/** Starts the availability check (shared, so it only runs once). */
+export function checkAvatarModel(url: string) {
+  glbCheck ??= fetch(url, { method: "HEAD" })
+    .then((r) => r.ok && !(r.headers.get("content-type") ?? "").includes("text/html"))
+    .catch(() => false);
+  return glbCheck;
+}
+
 /**
- * True once we know public/avatar.glb really exists. Static hosts and the
- * dev server answer a missing file with an HTML page, so check the type.
+ * Whether public/avatar.glb really exists: null while we're still checking.
+ * Static hosts and the dev server answer a missing file with an HTML page,
+ * so check the type.
  */
 function useGlbAvailable(url: string) {
-  const [ok, setOk] = useState(false);
+  const [ok, setOk] = useState<boolean | null>(null);
   useEffect(() => {
-    glbCheck ??= fetch(url, { method: "HEAD" })
-      .then((r) => r.ok && !(r.headers.get("content-type") ?? "").includes("text/html"))
-      .catch(() => false);
     let alive = true;
-    glbCheck.then((v) => alive && setOk(v));
+    checkAvatarModel(url).then((v) => alive && setOk(v));
     return () => {
       alive = false;
     };
@@ -61,12 +67,16 @@ export default function AvatarStage({ mode, gesture, speaking }: Props) {
       {/* Sky fill + a cool rim so dark outfits still read against the night background. */}
       <hemisphereLight args={["#e6f7ff", "#2a1222", 1.1]} />
       <directionalLight position={[-2.5, 2.5, -3]} intensity={2.2} color="#7fe9ff" />
+      {/* Strong rim from behind: outlines the silhouette against the dark page. */}
+      <directionalLight position={[0.5, 2.2, -4]} intensity={4} color="#cfe6ff" />
       <directionalLight position={[1.5, 3.5, 4]} intensity={2.4} color="#fff4e8" />
       <pointLight position={[-2.2, 2, -0.5]} intensity={9} color="#e4123a" />
       <pointLight position={[2.2, 1.4, 1]} intensity={7} color="#4de3ff" />
-      {hasModel ? (
+      {/* Show nothing until we know which guide to use, and nothing while the
+          real model streams in: otherwise the built-in guide flashes first. */}
+      {hasModel === null ? null : hasModel ? (
         <ModelBoundary fallback={builtIn}>
-          <Suspense fallback={builtIn}>
+          <Suspense fallback={null}>
             <GltfAvatar url={profile.avatarModelUrl} mode={mode} gesture={gesture} speaking={speaking} />
           </Suspense>
         </ModelBoundary>

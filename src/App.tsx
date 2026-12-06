@@ -19,6 +19,7 @@ import WhatsAppChat from "./components/layout/WhatsAppChat";
 import { HoverTicks } from "./components/layout/SoundToggle";
 import DepthScroll from "./components/layout/DepthScroll";
 import { useLenis } from "./hooks/useLenis";
+import { useWarmTourGuide } from "./hooks/useWarmTourGuide";
 
 // The R3F world pulls in three.js — lazy-load it so it streams in behind the
 // preloader instead of blocking first paint of the page content.
@@ -26,6 +27,7 @@ const World = lazy(() => import("./components/three/World"));
 
 export default function App() {
   useLenis();
+  useWarmTourGuide();
 
   return (
     <MotionConfig reducedMotion="user">

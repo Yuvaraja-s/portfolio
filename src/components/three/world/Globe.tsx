@@ -464,7 +464,7 @@ export default function Globe({ dots = 16000, compact = false }: { dots?: number
         <sprite ref={pulse}>
           <spriteMaterial map={glow} color="#ffd38a" transparent depthWrite={false} blending={THREE.AdditiveBlending} />
         </sprite>
-        <sprite ref={label} scale={[0.6, 0.15, 1]} center={[0.5, -0.55]}>
+        <sprite ref={label} scale={[0.6, 0.15, 1]} center-x={0.5} center-y={-0.55}>
           <spriteMaterial transparent depthWrite={false} depthTest={false} />
         </sprite>
         <mesh ref={plane} geometry={planeGeo}>
