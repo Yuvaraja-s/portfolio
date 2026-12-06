@@ -40,7 +40,7 @@ export default function EducationCerts() {
         </motion.div>
         </CollideItem>
 
-        <CollideItem accent="#8f5e95">
+        <CollideItem accent="#b39ddb">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}

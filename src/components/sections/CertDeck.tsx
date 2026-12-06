@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Award, ChevronDown, ExternalLink } from "lucide-react";
 import { certifications } from "../../data/resume";
 
-const ACCENTS = ["#d7bdf0", "#8f5e95", "#8f5e95"];
+const ACCENTS = ["#d7bdf0", "#b39ddb", "#b39ddb"];
 
 /**
  * Certifications as a stacked deck: the cards sit on top of each other with

@@ -221,7 +221,7 @@ export const projects: Project[] = [
     title: "Multi-Brand Crypto Staking Platform",
     period: "Oct 2026 — Present",
     kind: "professional",
-    accent: "#8f5e95",
+    accent: "#b39ddb",
     description: "One backend serving three separately branded staking sites plus a shared admin panel.",
     stack: ["Express 5", "MongoDB", "React 19", "Vite", "wagmi", "viem", "WalletConnect", "Solidity", "Playwright", "Docker"],
     points: [
@@ -236,7 +236,7 @@ export const projects: Project[] = [
     title: "MERN Stack Decentralised Staking Platform",
     period: "2025 — Present",
     kind: "professional",
-    accent: "#8f5e95",
+    accent: "#b39ddb",
     description: "A full-stack decentralised staking platform built with the MERN stack and Web3 integration.",
     stack: ["React", "Vite", "Node.js", "Express", "MongoDB", "Redis", "Socket.IO", "Web3.js"],
     points: [
@@ -251,7 +251,7 @@ export const projects: Project[] = [
     title: "IEO: Token Sale",
     period: "Sep 2026 — Nov 2026",
     kind: "professional",
-    accent: "#8f5e95",
+    accent: "#b39ddb",
     description: "Token sale web app where users buy tokens with USDT and track a 24-month locked balance.",
     stack: ["React 19", "Tailwind v4", "Redux Toolkit", "Reown AppKit", "wagmi", "viem", "AWS S3", "Textract", "Docker", "Nginx"],
     points: [
@@ -281,7 +281,7 @@ export const projects: Project[] = [
     title: "AI Office Assistant",
     period: "Oct 2026 — Present",
     kind: "professional",
-    accent: "#8f5e95",
+    accent: "#b39ddb",
     description: "Internal chat assistant that answers staff questions about company apps using live data.",
     stack: ["Claude API", "Ollama", "Qwen3", "React", "Express", "MongoDB", "MySQL"],
     points: [
@@ -295,7 +295,7 @@ export const projects: Project[] = [
     title: "Blockchain Integrated Laravel Application",
     period: "Jun 2024 — Dec 2024",
     kind: "professional",
-    accent: "#8f5e95",
+    accent: "#b39ddb",
     description: "Integrating blockchain transaction syncing into a Laravel application.",
     stack: ["Laravel", "PHP", "MySQL", "Blockchain"],
     points: [
@@ -308,7 +308,7 @@ export const projects: Project[] = [
     title: "VISA Associates: 3D Website",
     period: "2026",
     kind: "open-source",
-    accent: "#8f5e95",
+    accent: "#b39ddb",
     description: "Interactive 3D website for a water-solutions and safety-products company, built without a UI framework.",
     stack: ["Three.js", "GLSL", "GSAP", "Vite", "Vanilla JS"],
     points: [
@@ -324,7 +324,7 @@ export const projects: Project[] = [
     title: "YuviTV: Live IPTV Player",
     period: "2026",
     kind: "open-source",
-    accent: "#8f5e95",
+    accent: "#b39ddb",
     description: "A free, open web player for ~9,800 live IPTV channels, filterable by language, country and category.",
     stack: ["React 19", "TypeScript", "Zustand", "hls.js", "TanStack Virtual", "R3F", "PWA"],
     points: [
@@ -340,7 +340,7 @@ export const projects: Project[] = [
     title: "AdMomentum Digital",
     period: "2026",
     kind: "open-source",
-    accent: "#8f5e95",
+    accent: "#b39ddb",
     description: "Marketing site for a creative and growth agency, with a 3D hero and WebGL scenes throughout.",
     stack: ["React 19", "TypeScript", "Tailwind v4", "Framer Motion", "R3F"],
     points: [
@@ -355,7 +355,7 @@ export const projects: Project[] = [
     title: "CLO Store Front-end",
     period: "2025",
     kind: "open-source",
-    accent: "#8f5e95",
+    accent: "#b39ddb",
     description: "Store page with keyword search, pricing filters, a price-range slider, sorting and infinite scroll.",
     stack: ["React", "Redux Toolkit", "Material UI", "Axios"],
     points: [

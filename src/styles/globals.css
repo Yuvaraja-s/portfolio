@@ -95,7 +95,7 @@
   .glow-card {
     --mx: 50%;
     --my: 50%;
-    --accent: #8f5e95;
+    --accent: #b39ddb;
     @apply glass overflow-hidden transition-[transform,box-shadow] duration-300;
   }
   .glow-card::before {
@@ -154,15 +154,15 @@
   }
   /* Card thickness: accent-tinted rims stacked behind the glass face. */
   .tilt-edge {
-    border: 1px solid color-mix(in srgb, var(--accent, #d7bdf0) 45%, #0b070d);
+    border: 1.5px solid color-mix(in srgb, var(--accent, #d7bdf0) 75%, #ffffff);
     background: transparent;
   }
   /* The glow under the card, set well back so it parallaxes as the card tilts. */
   .tilt-shadow {
     transform: translateZ(-70px) scale(0.92);
-    background: color-mix(in srgb, var(--accent, #d7bdf0) 30%, transparent);
+    background: color-mix(in srgb, var(--accent, #d7bdf0) 70%, transparent);
     filter: blur(40px);
-    opacity: 0.55;
+    opacity: 0.9;
   }
   .tilt-host {
     text-shadow: 0 1px 14px rgba(11,7,13, 0.65);
