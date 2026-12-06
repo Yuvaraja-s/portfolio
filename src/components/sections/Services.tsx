@@ -47,20 +47,20 @@ export default function Services() {
                 style={{ animationDelay: `${-i * 1.3}s`, animationDuration: `${6 + (i % 3)}s` }}
               >
                 <TiltCard accent={accent} className="h-full p-7" max={12} magnet={12}>
-                  <div className="flex items-start justify-between [transform-style:preserve-3d] [transform:translateZ(30px)]">
+                  <div className="flex items-start justify-between [transform-style:preserve-3d] [transform:translateZ(60px)]">
                     <span
-                      className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 shadow-[0_12px_30px_-10px_rgba(0,0,0,0.7)] [transform:translateZ(40px)]"
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 shadow-[0_12px_30px_-10px_rgba(0,0,0,0.7)] [transform:translateZ(50px)]"
                       style={{ background: `linear-gradient(140deg, ${accent}40, transparent)` }}
                     >
                       <Icon size={22} style={{ color: accent }} />
                     </span>
                     <span className="font-mono text-sm text-mist/70 [transform:translateZ(-10px)]">0{i + 1}</span>
                   </div>
-                  <h3 className="mt-8 font-display text-2xl font-semibold tracking-[0.02em] text-paper [transform:translateZ(45px)]">
+                  <h3 className="mt-8 font-display text-2xl font-semibold tracking-[0.02em] text-paper [transform:translateZ(95px)]">
                     {service.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-mist [transform:translateZ(25px)]">{service.copy}</p>
-                  <div className="mt-6 flex flex-wrap gap-2 [transform:translateZ(35px)]">
+                  <p className="mt-3 text-sm leading-relaxed text-mist [transform:translateZ(60px)]">{service.copy}</p>
+                  <div className="mt-6 flex flex-wrap gap-2 [transform:translateZ(75px)]">
                     {service.tags.map((t) => (
                       <span key={t} className="chip">
                         {t}

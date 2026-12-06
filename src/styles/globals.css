@@ -150,7 +150,27 @@
   /* Content floats above the glass, so it parallaxes against it as the card
      tilts. :where keeps this weaker than a child's own transform utility. */
   .tilt-host > :where(:not(.tilt-plate)) {
-    transform: translateZ(44px);
+    transform: translateZ(70px);
+  }
+  /* Card titles stand out of the card: extruded lavender-to-plum depth and a
+     soft shadow on the glass below, so they read as raised lettering. */
+  main section .tilt-host :is(h3, h4) {
+    text-shadow:
+      1px 1px 0 #c4aee6,
+      2px 2px 0 #b39ddb,
+      3px 3px 0 #8f5e95,
+      4px 4px 0 #643f69,
+      5px 5px 0 #432a47,
+      6px 6px 0 #241827,
+      8px 14px 16px rgba(0, 0, 0, 0.75),
+      0 0 24px rgba(179, 157, 219, 0.35);
+  }
+  /* Body copy and tags float too, with a drop shadow on the card face. */
+  main section .tilt-host :is(p, li, .chip) {
+    text-shadow: 0 6px 12px rgba(0, 0, 0, 0.8), 0 1px 2px rgba(0, 0, 0, 0.9);
+  }
+  .tilt-host .chip {
+    box-shadow: 0 10px 18px -8px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(179, 157, 219, 0.12);
   }
   /* Card thickness: accent-tinted rims stacked behind the glass face. */
   .tilt-edge {
