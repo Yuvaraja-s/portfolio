@@ -348,7 +348,8 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
     const xScale = compact ? 0.15 : 1;
     tmpOffset.set(
       THREE.MathUtils.lerp(A.core[0], B.core[0], f) * xScale,
-      THREE.MathUtils.lerp(A.core[1], B.core[1], f) + (compact ? 1.2 : 0),
+      // Kept low on screen, below the headings and copy.
+      THREE.MathUtils.lerp(A.core[1], B.core[1], f) - 1.9 + (compact ? 0.4 : 0),
       THREE.MathUtils.lerp(A.core[2], B.core[2], f) - (compact ? 1.5 : 0)
     );
     // Pushed back behind the giant words, and scaled up to match, so it holds
