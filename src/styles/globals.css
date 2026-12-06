@@ -192,9 +192,10 @@
     opacity: 0.85;
   }
   @media (hover: none) {
-    /* Static on phones: an endlessly animated colour-dodge layer is costly on iOS. */
+    /* Off on phones: a colour-dodge blend over the WebGL world, once per card,
+       ran iOS Safari out of memory in the Work section. */
     .holo-shine {
-      opacity: 0.3;
+      display: none;
     }
   }
   @keyframes holo-sweep {
@@ -683,6 +684,13 @@ html.booting body {
   .tour-callout {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
+  }
+  /* The 90px drop shadow is a large blurred layer per card; keep the rims. */
+  .glass,
+  .glow-card {
+    box-shadow:
+      inset 0 1px 0 rgba(210, 225, 235, 0.16),
+      inset 0 0 0 1px rgba(150, 180, 200, 0.05);
   }
 }
 

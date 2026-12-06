@@ -2,6 +2,7 @@ import { ReactNode, useRef } from "react";
 import { motion, useAnimationFrame, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { world } from "../../lib/world";
+import { isOff } from "../../lib/testSwitches";
 
 type Props = {
   children: ReactNode;
@@ -40,7 +41,7 @@ export default function TiltCard({
   holo = false,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const reducedMotion = usePrefersReducedMotion();
+  const reducedMotion = usePrefersReducedMotion() || isOff("cards");
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const tilt = max * 1.5;

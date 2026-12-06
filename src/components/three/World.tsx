@@ -4,6 +4,7 @@ import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { bindPointer } from "../../lib/world";
 import { intro } from "../../lib/intro";
+import { isOff } from "../../lib/testSwitches";
 import RoomEnv from "./RoomEnv";
 import CameraRig from "./world/CameraRig";
 import Starfield from "./world/Starfield";
@@ -73,10 +74,10 @@ export default function World() {
   useEffect(bindPointer, []);
 
   useEffect(() => {
-    if (reducedMotion) intro.markWorldReady();
+    if (reducedMotion || isOff("world")) intro.markWorldReady();
   }, [reducedMotion]);
 
-  if (reducedMotion) return <StaticBackdrop />;
+  if (reducedMotion || isOff("world")) return <StaticBackdrop />;
 
   return (
     <div className="fixed inset-0 -z-10" aria-hidden>

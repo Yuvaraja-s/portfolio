@@ -3,11 +3,15 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Boxes, Move3d, RotateCcw, Sparkles } from "lucide-react";
 import { stackLayers } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
+import { isOff } from "../../lib/testSwitches";
 import Reveal from "../ui/Reveal";
 import type { LabBridge, LabLighting, LabMaterial, LabSettings } from "../three/lab/StackEngine";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 
 const StackEngine = lazy(() => import("../three/lab/StackEngine"));
+
+/** Phones and tablets: same test as StackEngine's LITE (kept here so the lazy chunk isn't pulled in). */
+const LITE = typeof window !== "undefined" && window.matchMedia("(hover: none), (max-width: 767px)").matches;
 
 const MATERIALS: { key: LabMaterial; label: string }[] = [
   { key: "glass", label: "Glass" },
@@ -60,6 +64,10 @@ export default function StackLab() {
 
   const patch = (p: Partial<LabSettings>) => setS((prev) => ({ ...prev, ...p }));
 
+  // Phones only start the lab's 3D engine when tapped, and drop it once it
+  // scrolls away: a second WebGL engine next to the 3D world crashed iOS Safari.
+  const tapped = useRef(false);
+
   // Mount the canvas once it's near the viewport; only render frames while visible.
   useEffect(() => {
     const el = sectionRef.current;
@@ -67,16 +75,25 @@ export default function StackLab() {
     const io = new IntersectionObserver(
       ([entry]) => {
         setInView(entry.isIntersecting);
-        // Phones unmount it again once it scrolls away, which frees its graphics
-        // memory: iOS Safari crashed holding it next to the 3D world.
-        if (entry.isIntersecting) setMounted(true);
-        else if (window.matchMedia("(hover: none), (max-width: 767px)").matches) setMounted(false);
+        if (!LITE) {
+          if (entry.isIntersecting) setMounted(true);
+        } else if (!entry.isIntersecting) {
+          tapped.current = false;
+          setMounted(false);
+        }
       },
       { rootMargin: "300px 0px" }
     );
+    if (isOff("lab")) return;
     io.observe(el);
     return () => io.disconnect();
   }, []);
+
+  const startOnPhone = () => {
+    if (isOff("lab")) return;
+    tapped.current = true;
+    setMounted(true);
+  };
 
   useEffect(() => {
     if (reducedMotion) setS((prev) => ({ ...prev, scrollDriven: false, autoRotate: false, explode: 0.6 }));
@@ -98,6 +115,17 @@ export default function StackLab() {
         <Reveal variant="wipe">
           <div data-tour="stack-engine" className="glass relative h-[440px] overflow-hidden sm:h-[580px]">
             <div className="absolute inset-0">
+              {LITE && !mounted && (
+                <button
+                  type="button"
+                  onClick={startOnPhone}
+                  className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 text-paper"
+                >
+                  <Boxes size={40} className="text-web-cyan" />
+                  <span className="font-display text-lg font-semibold">Tap to load the 3D machine</span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-paper/72">Interactive · uses more battery</span>
+                </button>
+              )}
               {mounted && (
                 <Suspense fallback={null}>
                   <StackEngine
