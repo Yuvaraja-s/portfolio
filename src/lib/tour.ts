@@ -173,7 +173,7 @@ export const chapters: Chapter[] = [
       },
       {
         target: "project-2",
-        title: "FRECX token sale",
+        title: "Token sale",
         text: "An IEO with KYC and on-chain USDT payments, built end to end.",
         action: "hover",
         touch: [0.7, 0.3],
