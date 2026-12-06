@@ -26,22 +26,22 @@ export type Station = {
 
 export const SHAPES = ["code", "atom", "braces", "stack", "terminal", "git"] as const;
 
-// Night-chart inks: violet, lavender, fuchsia and moonlight.
-const VIOLET = "#9e5ff2";
-const LAVENDER = "#927cff";
-const FUCHSIA = "#f582f1";
-const MOON = "#d5c9f2";
+// Night-chart inks: emerald, mint, teal and moonlight.
+const EMERALD = "#15c188";
+const MINT = "#90ebc4";
+const TEAL = "#52e0cd";
+const MOON = "#c9f2df";
 
 const HOME: City = { name: "Coimbatore", lat: 11.02, lon: 76.96 };
 
 export const stations: Station[] = [
-  { pos: [0, 0, 9], look: [0, 0, 0], city: HOME, word: "DEVELOPER", edge: VIOLET, core: [2.7, -0.1, -7], coreScale: 1.15, shape: 0 },
-  { pos: [-7, 1.6, -16], look: [-2, 0, -28], city: { name: "Dubai", lat: 25.2, lon: 55.27 }, word: "ORIGIN", edge: LAVENDER, core: [-3.3, 0.3, -8], coreScale: 0.85, shape: 1 },
-  { pos: [6, -1, -40], look: [1.5, 0, -52], city: { name: "Paris", lat: 48.86, lon: 2.35 }, word: "SERVICES", edge: FUCHSIA, core: [3.5, 0.2, -8.5], coreScale: 0.85, shape: 2 },
+  { pos: [0, 0, 9], look: [0, 0, 0], city: HOME, word: "DEVELOPER", edge: EMERALD, core: [2.7, -0.1, -7], coreScale: 1.15, shape: 0 },
+  { pos: [-7, 1.6, -16], look: [-2, 0, -28], city: { name: "Dubai", lat: 25.2, lon: 55.27 }, word: "ORIGIN", edge: MINT, core: [-3.3, 0.3, -8], coreScale: 0.85, shape: 1 },
+  { pos: [6, -1, -40], look: [1.5, 0, -52], city: { name: "Paris", lat: 48.86, lon: 2.35 }, word: "SERVICES", edge: TEAL, core: [3.5, 0.2, -8.5], coreScale: 0.85, shape: 2 },
   { pos: [0, 3.5, -64], look: [0, 0, -76], city: { name: "London", lat: 51.51, lon: -0.13 }, word: "STACK", edge: MOON, core: [-3.8, 1.4, -10], coreScale: 0.7, shape: 3 },
-  { pos: [-6, 0, -88], look: [-1.5, -1, -100], city: { name: "New York", lat: 40.71, lon: -74.0 }, word: "MISSIONS", edge: VIOLET, core: [-3.4, -0.2, -8], coreScale: 0.85, shape: 4 },
-  { pos: [5, 2, -112], look: [0.5, 0, -124], city: { name: "San Francisco", lat: 37.77, lon: -122.42 }, word: "WORK", edge: LAVENDER, core: [3.7, 0.6, -9], coreScale: 0.85, shape: 5 },
-  { pos: [-4, -1.5, -136], look: [0, 0, -148], city: { name: "Tokyo", lat: 35.68, lon: 139.69 }, word: "PRINCIPLES", edge: FUCHSIA, core: [-3.3, 0, -8], coreScale: 0.85, shape: 2 },
+  { pos: [-6, 0, -88], look: [-1.5, -1, -100], city: { name: "New York", lat: 40.71, lon: -74.0 }, word: "MISSIONS", edge: EMERALD, core: [-3.4, -0.2, -8], coreScale: 0.85, shape: 4 },
+  { pos: [5, 2, -112], look: [0.5, 0, -124], city: { name: "San Francisco", lat: 37.77, lon: -122.42 }, word: "WORK", edge: MINT, core: [3.7, 0.6, -9], coreScale: 0.85, shape: 5 },
+  { pos: [-4, -1.5, -136], look: [0, 0, -148], city: { name: "Tokyo", lat: 35.68, lon: 139.69 }, word: "PRINCIPLES", edge: TEAL, core: [-3.3, 0, -8], coreScale: 0.85, shape: 2 },
   { pos: [4, 0.5, -160], look: [0, 0, -172], city: { name: "Singapore", lat: 1.35, lon: 103.82 }, word: "TRAINING", edge: MOON, core: [3.3, 0, -8], coreScale: 0.85, shape: 1 },
-  { pos: [0, 0, -184], look: [0, 0, -196], city: HOME, word: "CONTACT", edge: VIOLET, core: [3.4, 0.6, -8.5], coreScale: 0.9, shape: 0 },
+  { pos: [0, 0, -184], look: [0, 0, -196], city: HOME, word: "CONTACT", edge: EMERALD, core: [3.4, 0.6, -8.5], coreScale: 0.9, shape: 0 },
 ];

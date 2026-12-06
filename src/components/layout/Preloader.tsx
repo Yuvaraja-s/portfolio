@@ -144,7 +144,7 @@ export default function Preloader() {
           {/* Night-map backdrop: faint graticule, drifting stars, the route arc. */}
           <div className="boarding-sky pointer-events-none absolute inset-0" aria-hidden />
           <svg className="pointer-events-none absolute inset-x-0 top-[12%] mx-auto h-40 w-[min(1100px,96vw)] opacity-60" viewBox="0 0 1000 160" aria-hidden>
-            <path d="M20 140 Q 500 -60 980 140" fill="none" stroke="rgba(158,95,242,0.35)" strokeWidth="1.5" strokeDasharray="2 9" />
+            <path d="M20 140 Q 500 -60 980 140" fill="none" stroke="rgba(21,193,136,0.35)" strokeWidth="1.5" strokeDasharray="2 9" />
           </svg>
 
           <div
@@ -189,7 +189,7 @@ export default function Preloader() {
                     animate={{ left: `${progress * 100}%` }}
                     transition={{ duration: reduced ? 0 : 0.6, ease }}
                   >
-                    <Plane size={22} className="rotate-45 drop-shadow-[0_0_8px_rgba(158,95,242,0.8)]" fill="currentColor" />
+                    <Plane size={22} className="rotate-45 drop-shadow-[0_0_8px_rgba(21,193,136,0.8)]" fill="currentColor" />
                   </motion.span>
                   <p className="absolute inset-x-0 top-full mt-1 hidden whitespace-nowrap text-center font-mono text-[9px] tracking-[0.2em] text-paper/40 sm:block">
                     VIA {VIA.join(" · ")}
@@ -249,7 +249,7 @@ export default function Preloader() {
                       onClick={() => enter(withSound)}
                       onFocus={() => setWithSound(true)}
                       onMouseEnter={() => setWithSound(true)}
-                      className="flex items-center gap-2 rounded-full bg-web-red px-5 py-2.5 font-display text-sm font-semibold text-ink-950 shadow-[0_0_30px_-6px_rgba(158,95,242,0.8)] transition-transform hover:scale-[1.03]"
+                      className="flex items-center gap-2 rounded-full bg-web-red px-5 py-2.5 font-display text-sm font-semibold text-ink-950 shadow-[0_0_30px_-6px_rgba(21,193,136,0.8)] transition-transform hover:scale-[1.03]"
                     >
                       <Volume2 size={15} /> Board with sound <span className="font-mono text-xs opacity-60">⏎</span>
                     </button>

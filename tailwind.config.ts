@@ -6,20 +6,20 @@ export default {
     extend: {
       colors: {
         ink: {
-          950: "#050309",
-          900: "#0b0712",
-          800: "#140d20",
-          700: "#1f1431",
-          600: "#2e1e49",
+          950: "#030807",
+          900: "#07110e",
+          800: "#0c1e19",
+          700: "#132f26",
+          600: "#1d4539",
         },
         web: {
-          red: "#9e5ff2",
-          "red-dim": "#431f73",
-          blue: "#e968e5",
-          "blue-dim": "#e967e5",
-          cyan: "#b8abed",
+          red: "#15c188",
+          "red-dim": "#1f735a",
+          blue: "#52e0cd",
+          "blue-dim": "#52e0cd",
+          cyan: "#abedd0",
         },
-        paper: "#e6e0f3",
+        paper: "#e0f3ea",
       },
       fontFamily: {
         display: ["Space Grotesk", "system-ui", "sans-serif"],
@@ -28,15 +28,15 @@ export default {
         mono: ["JetBrains Mono", "monospace"],
       },
       boxShadow: {
-        glow: "0 0 24px rgba(158, 95, 242,0.45), 0 0 48px rgba(233, 104, 229,0.25)",
-        "glow-sm": "0 0 12px rgba(158, 95, 242,0.35)",
+        glow: "0 0 24px rgba(21, 193, 136,0.45), 0 0 48px rgba(82, 224, 205,0.25)",
+        "glow-sm": "0 0 12px rgba(21, 193, 136,0.35)",
         glass: "0 1px 0 rgba(255,255,255,0.08) inset, 0 20px 60px -20px rgba(0,0,0,0.6)",
       },
       backgroundImage: {
         halftone:
-          "radial-gradient(circle, rgba(230, 224, 243,0.5) 1px, transparent 1.4px)",
+          "radial-gradient(circle, rgba(224, 243, 234,0.5) 1px, transparent 1.4px)",
         "grid-fade":
-          "linear-gradient(to bottom, transparent, rgba(5, 3, 9,1) 85%)",
+          "linear-gradient(to bottom, transparent, rgba(3, 8, 7,1) 85%)",
       },
       backgroundSize: {
         halftone: "10px 10px",

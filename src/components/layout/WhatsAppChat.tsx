@@ -87,7 +87,7 @@ export default function WhatsAppChat() {
                     key={q}
                     type="button"
                     onClick={() => send(q)}
-                    className="rounded-full border border-violet-400/40 px-3 py-1.5 text-left text-xs text-violet-200 transition-colors hover:bg-violet-400/15"
+                    className="rounded-full border border-emerald-400/40 px-3 py-1.5 text-left text-xs text-emerald-200 transition-colors hover:bg-emerald-400/15"
                   >
                     {q}
                   </button>
@@ -112,7 +112,7 @@ export default function WhatsAppChat() {
                   }
                 }}
                 placeholder="Type a message…"
-                className="max-h-28 min-h-[2.5rem] flex-1 resize-none rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-base text-paper placeholder:text-paper/60 focus:border-violet-400/60 focus:outline-none sm:text-sm"
+                className="max-h-28 min-h-[2.5rem] flex-1 resize-none rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-base text-paper placeholder:text-paper/60 focus:border-emerald-400/60 focus:outline-none sm:text-sm"
               />
               <button
                 type="submit"
