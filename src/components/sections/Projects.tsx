@@ -16,6 +16,12 @@ const FILTERS: { key: Filter; label: string }[] = [
 
 const FLIP_EASE = [0.65, 0, 0.35, 1] as const;
 
+/**
+ * Phones skip the 3D flip: a hidden back face per card, held in 3D, was part
+ * of what ran iOS Safari out of memory in this section. They fade up instead.
+ */
+const FLIP = typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches;
+
 /** Back face shown before the card flips over to reveal the project. */
 function CardBack({ project }: { project: Project }) {
   return (
@@ -53,18 +59,20 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
     >
       <CollideItem accent={project.accent} className="h-full">
       <motion.div
-        initial={{ rotateY: -180, y: 30 }}
-        animate={seen ? { rotateY: 0, y: 0 } : undefined}
-        transition={{ duration: 0.9, delay, ease: FLIP_EASE }}
-        className="relative h-full [transform-style:preserve-3d]"
+        initial={FLIP ? { rotateY: -180, y: 30 } : { opacity: 0, y: 30 }}
+        animate={seen ? (FLIP ? { rotateY: 0, y: 0 } : { opacity: 1, y: 0 }) : undefined}
+        transition={{ duration: FLIP ? 0.9 : 0.6, delay, ease: FLIP_EASE }}
+        className={`relative h-full ${FLIP ? "[transform-style:preserve-3d]" : ""}`}
       >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]"
-      >
-        <CardBack project={project} />
-      </div>
-      <div className="h-full [backface-visibility:hidden]">
+      {FLIP && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]"
+        >
+          <CardBack project={project} />
+        </div>
+      )}
+      <div className={`h-full ${FLIP ? "[backface-visibility:hidden]" : ""}`}>
       <TiltCard accent={project.accent} tintWorld holo className="flex h-full flex-col p-6 sm:p-8" max={7} magnet={8}>
         <div>
           <div className="flex items-center justify-between gap-3">

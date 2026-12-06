@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { world } from "../../lib/world";
+import { isOff } from "../../lib/testSwitches";
 
 /**
  * Turns the page into panels floating in 3D space. A section rises out of
@@ -12,7 +13,7 @@ export default function DepthScroll() {
   const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || isOff("depth")) return;
     const main = document.querySelector("main");
     if (!main) return;
     const sections = Array.from(main.querySelectorAll<HTMLElement>(":scope > section"));
