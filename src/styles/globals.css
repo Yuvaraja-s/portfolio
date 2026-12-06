@@ -140,7 +140,19 @@
   /* Content floats above the glass, so it parallaxes against it as the card
      tilts. :where keeps this weaker than a child's own transform utility. */
   .tilt-host > :where(:not(.tilt-plate)) {
-    transform: translateZ(26px);
+    transform: translateZ(44px);
+  }
+  /* Card thickness: accent-tinted rims stacked behind the glass face. */
+  .tilt-edge {
+    border: 1px solid color-mix(in srgb, var(--accent, #4de3ff) 45%, #0a1218);
+    background: transparent;
+  }
+  /* The glow under the card, set well back so it parallaxes as the card tilts. */
+  .tilt-shadow {
+    transform: translateZ(-70px) scale(0.92);
+    background: color-mix(in srgb, var(--accent, #4de3ff) 30%, transparent);
+    filter: blur(40px);
+    opacity: 0.55;
   }
   .tilt-host {
     text-shadow: 0 1px 14px rgba(2, 6, 15, 0.65);

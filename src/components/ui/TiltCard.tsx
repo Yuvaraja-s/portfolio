@@ -1,5 +1,5 @@
 import { ReactNode, useRef } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, useAnimationFrame, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { world } from "../../lib/world";
 
@@ -20,6 +20,11 @@ type Props = {
 
 const spring = { stiffness: 200, damping: 20, mass: 0.4 };
 
+/** Glass thickness: edge layers stacked behind the face, 2.5px apart. */
+const EDGE_LAYERS = [1, 2, 3, 4, 5, 6, 7, 8];
+
+const canHover = typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches;
+
 /**
  * Magnetic 3D tilt card. The glass (or glow) surface is a separate backplate
  * so the card itself can keep `preserve-3d`: children given a translateZ
@@ -38,8 +43,20 @@ export default function TiltCard({
   const reducedMotion = usePrefersReducedMotion();
   const px = useMotionValue(0);
   const py = useMotionValue(0);
-  const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [max, -max]), spring);
-  const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-max, max]), spring);
+  const tilt = max * 1.5;
+  const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [tilt, -tilt]), spring);
+  const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-tilt, tilt]), spring);
+  const lift = useSpring(1, spring);
+  const hovering = useRef(false);
+  const seed = useRef(Math.random() * 10);
+
+  // Phones have no hover: let the card rock slowly on its own so its depth shows.
+  useAnimationFrame((t) => {
+    if (canHover || reducedMotion || hovering.current) return;
+    const s = t / 1000 + seed.current;
+    px.set(Math.sin(s * 0.7) * 0.28);
+    py.set(Math.cos(s * 0.55) * 0.22);
+  });
   const x = useSpring(useTransform(px, [-0.5, 0.5], [-magnet, magnet]), spring);
   const y = useSpring(useTransform(py, [-0.5, 0.5], [-magnet, magnet]), spring);
 
@@ -59,10 +76,14 @@ export default function TiltCard({
   };
 
   const onEnter = () => {
+    hovering.current = true;
+    lift.set(1.035);
     if (tintWorld && accent) world.accent = accent;
   };
 
   const onLeave = () => {
+    hovering.current = false;
+    lift.set(1);
     px.set(0);
     py.set(0);
     if (tintWorld) world.accent = null;
@@ -70,7 +91,7 @@ export default function TiltCard({
 
   const style: Record<string, unknown> = reducedMotion
     ? {}
-    : { rotateX, rotateY, x, y, transformPerspective: 1000 };
+    : { rotateX, rotateY, x, y, scale: lift, transformPerspective: 900 };
   if (accent) style["--accent"] = accent;
 
   return (
@@ -84,6 +105,21 @@ export default function TiltCard({
       style={style as never}
       className={`tilt-host ${className}`}
     >
+      {!reducedMotion && (
+        <>
+          {/* A soft glow floating under the card; it shifts as the card turns. */}
+          <div aria-hidden className="tilt-plate tilt-shadow" />
+          {/* The glass edge: layers stacked behind the face give the card thickness. */}
+          {EDGE_LAYERS.map((n) => (
+            <div
+              key={n}
+              aria-hidden
+              className="tilt-plate tilt-edge"
+              style={{ transform: `translateZ(${-n * 2.5}px)`, opacity: 1 - n * 0.08 }}
+            />
+          ))}
+        </>
+      )}
       <div aria-hidden className={`tilt-plate ${accent ? "glow-card" : "glass"}`} />
       {holo && <div aria-hidden className="tilt-plate holo-shine" />}
       {children}
