@@ -6,6 +6,7 @@ import { MapPin } from "lucide-react";
 import { experience } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
 import TiltCard from "../ui/TiltCard";
+import CollideItem from "../ui/CollideItem";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -102,6 +103,7 @@ export default function Experience() {
                 <span className="relative block h-4 w-4 rounded-full border-2 border-web-red bg-ink-950 shadow-[0_0_14px_rgba(228, 18, 58,0.8)]" />
               </span>
 
+              <CollideItem solo accent={i === 0 ? "#e4123a" : "#1f6fff"}>
               <TiltCard accent={i === 0 ? "#e4123a" : "#1f6fff"} className="p-6 sm:p-8" max={5}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-display text-2xl font-semibold tracking-tight text-paper sm:text-3xl">{item.role}</h3>
@@ -130,6 +132,7 @@ export default function Experience() {
                   ))}
                 </motion.ul>
               </TiltCard>
+              </CollideItem>
             </motion.div>
           ))}
         </div>

@@ -4,6 +4,7 @@ import { ArrowUpRight, ChevronDown, Github } from "lucide-react";
 import { Project, ProjectKind, projects } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
 import TiltCard from "../ui/TiltCard";
+import CollideItem from "../ui/CollideItem";
 
 type Filter = "all" | ProjectKind;
 
@@ -50,6 +51,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
       data-tour={`project-${index}`}
       className="relative [perspective:1400px]"
     >
+      <CollideItem accent={project.accent} className="h-full">
       <motion.div
         initial={{ rotateY: -180, y: 30 }}
         animate={seen ? { rotateY: 0, y: 0 } : undefined}
@@ -144,6 +146,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
       </TiltCard>
       </div>
       </motion.div>
+      </CollideItem>
     </motion.div>
   );
 }
@@ -187,7 +190,7 @@ export default function Projects() {
           ))}
         </div>
 
-        <motion.div layout className="grid gap-6 md:grid-cols-2">
+        <motion.div layout data-collide-grid className="grid gap-6 md:grid-cols-2">
           <AnimatePresence mode="popLayout">
             {shown.map((project, i) => (
               <ProjectCard key={project.key} project={project} index={i} />

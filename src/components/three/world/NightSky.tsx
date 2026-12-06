@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { HORIZON, MOON_COLOR, MOON_DIR, NOISE_GLSL, ZENITH } from "./seaTheme";
+import { HORIZON, MOON_COLOR, MOON_DIR, NOISE_GLSL, ZENITH, OUTPUT_GLSL } from "./seaTheme";
 
 const vertex = /* glsl */ `
   varying vec3 vDir;
@@ -36,17 +36,17 @@ const fragment = /* glsl */ `
 
     // Moon disc and halo, partly veiled where the clouds pass over it.
     float disc = smoothstep(0.99935, 0.99965, m);
-    col += uMoonColor * disc * (1.0 - c * 0.8);
-    col += vec3(0.55, 0.68, 0.78) * glow * 0.55 * (1.0 - c * 0.5);
+    col += uMoonColor * disc * 0.8 * (1.0 - c * 0.8);
+    col += vec3(0.4, 0.5, 0.58) * glow * 0.3 * (1.0 - c * 0.5);
     col += vec3(0.3, 0.4, 0.5) * pow(m, 6.0) * 0.12;
 
     // Clouds: dark slate bodies with silver edges near the moon.
     vec3 cloud = mix(vec3(0.035, 0.055, 0.07), vec3(0.11, 0.15, 0.18), smoothstep(0.0, 0.3, d.y));
     float rim = smoothstep(0.2, 0.7, c) * (1.0 - smoothstep(0.7, 1.0, c));
-    cloud += vec3(0.55, 0.66, 0.74) * (pow(m, 14.0) * 0.9 + glow * 0.6) * (0.35 + rim);
+    cloud += vec3(0.4, 0.48, 0.54) * (pow(m, 14.0) * 0.55 + glow * 0.35) * (0.35 + rim);
     col = mix(col, cloud, c * 0.92);
 
-    gl_FragColor = vec4(col, 1.0);
+    ${OUTPUT_GLSL}
   }
 `;
 

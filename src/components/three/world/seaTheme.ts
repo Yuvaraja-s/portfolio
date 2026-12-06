@@ -1,14 +1,21 @@
 import * as THREE from "three";
 
-/** Shared look of the moonlit storm: sky, sea and rocks all read from here. */
+/**
+ * Shared look of the moonlit storm: sky, sea and rocks all read from here.
+ *
+ * The sea shaders do their colour maths in display (sRGB) values, the way the
+ * colours are picked, and convert to linear at the end (see OUTPUT_GLSL), so
+ * the renderer's own sRGB output doesn't wash them out.
+ */
+const srgb = (hex: string) => new THREE.Color(hex).convertLinearToSRGB();
 
 /** Where the moon hangs: low and straight ahead of the flight path. */
 export const MOON_DIR = new THREE.Vector3(0.08, 0.3, -1).normalize();
-export const MOON_COLOR = new THREE.Color("#e8f0f5");
+export const MOON_COLOR = srgb("#c3d0d8");
 
 /** Sky overhead, and the haze band on the horizon everything melts into. */
-export const ZENITH = new THREE.Color("#04080b");
-export const HORIZON = new THREE.Color("#1a2830");
+export const ZENITH = srgb("#04080b");
+export const HORIZON = srgb("#1a2830");
 
 export const WATER_Y = -6;
 
@@ -17,6 +24,12 @@ export const HAZE_GLSL = /* glsl */ `
   vec3 applyHaze(vec3 col, vec3 haze, float d) {
     return mix(col, haze, smoothstep(30.0, 125.0, d) * 0.96);
   }
+`;
+
+/** Finish a fragment: display values to linear, then the renderer's output transform. */
+export const OUTPUT_GLSL = /* glsl */ `
+  gl_FragColor = vec4(pow(max(col, 0.0), vec3(2.2)), 1.0);
+  #include <colorspace_fragment>
 `;
 
 /** Value noise and fbm (GLSL). */

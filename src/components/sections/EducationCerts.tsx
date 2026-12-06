@@ -3,6 +3,7 @@ import { GraduationCap } from "lucide-react";
 import { education } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
 import TiltCard from "../ui/TiltCard";
+import CollideItem from "../ui/CollideItem";
 import CertDeck from "./CertDeck";
 
 export default function EducationCerts() {
@@ -16,7 +17,8 @@ export default function EducationCerts() {
         description="Engineering fundamentals first, then deliberate practice in full-stack and applied AI."
       />
 
-      <div className="grid items-start gap-8 md:grid-cols-2">
+      <div data-collide-grid className="grid items-start gap-8 md:grid-cols-2">
+        <CollideItem accent="#4de3ff">
         <motion.div
           initial={{ opacity: 0, rotateX: -80 }}
           whileInView={{ opacity: 1, rotateX: 0 }}
@@ -36,7 +38,9 @@ export default function EducationCerts() {
             <p className="mt-4 border-t border-paper/10 pt-4 text-sm text-paper/85">{education.note}</p>
           </TiltCard>
         </motion.div>
+        </CollideItem>
 
+        <CollideItem accent="#e4123a">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -45,6 +49,7 @@ export default function EducationCerts() {
         >
           <CertDeck />
         </motion.div>
+        </CollideItem>
       </div>
     </section>
   );

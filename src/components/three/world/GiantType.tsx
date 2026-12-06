@@ -52,7 +52,7 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
         const side = new THREE.MeshStandardMaterial({
           color: s.edge,
           emissive: s.edge,
-          emissiveIntensity: 0.5,
+          emissiveIntensity: 0.35,
           metalness: 0.4,
           roughness: 0.4,
           transparent: true,

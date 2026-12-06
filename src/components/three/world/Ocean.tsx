@@ -2,7 +2,7 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { world } from "../../../lib/world";
-import { HAZE_GLSL, HORIZON, MOON_COLOR, MOON_DIR, NOISE_GLSL, WATER_Y, ZENITH } from "./seaTheme";
+import { HAZE_GLSL, HORIZON, MOON_COLOR, MOON_DIR, NOISE_GLSL, WATER_Y, ZENITH, OUTPUT_GLSL } from "./seaTheme";
 
 const SIZE = 260;
 
@@ -78,25 +78,25 @@ const fragment = /* glsl */ `
 
     vec3 r = reflect(-v, n);
     vec3 skyRefl = mix(uHorizon, uZenith, clamp(r.y * 1.8, 0.0, 1.0));
-    vec3 deep = vec3(0.012, 0.022, 0.03);
-    vec3 col = mix(deep, skyRefl, 0.12 + 0.8 * fres);
+    vec3 deep = vec3(0.02, 0.035, 0.045);
+    vec3 col = mix(deep, skyRefl, 0.08 + 0.55 * fres);
 
     // Light through the crests: slate-teal where the water stands tall.
     float crest = smoothstep(0.6, 3.2, vHeight);
-    col += vec3(0.1, 0.16, 0.19) * crest * 0.9;
+    col += vec3(0.07, 0.11, 0.13) * crest;
 
     // Foam: streaks on the steep crests, broken up by noise.
     vec2 sp = uv * vec2(0.9, 0.35) + vec2(uTime * 0.18, -uTime * 0.08);
     float streak = vnoise(sp) * 0.6 + vnoise(sp * 2.3) * 0.4;
     float foam = smoothstep(1.7, 3.4, vHeight + streak * 1.6) * smoothstep(0.35, 0.75, streak + 0.25);
-    col = mix(col, vec3(0.58, 0.68, 0.74), foam * 0.75);
+    col = mix(col, vec3(0.5, 0.58, 0.62), foam * 0.55);
 
     // The moon's silver path across the water.
     float m = max(dot(r, uMoon), 0.0);
-    col += uMoonColor * (pow(m, 260.0) * 2.2 + pow(m, 40.0) * 0.35 + pow(m, 8.0) * 0.05);
+    col += uMoonColor * (pow(m, 260.0) * 0.7 + pow(m, 40.0) * 0.16 + pow(m, 8.0) * 0.03);
 
     col = applyHaze(col, uHorizon, d);
-    gl_FragColor = vec4(col, 1.0);
+    ${OUTPUT_GLSL}
   }
 `;
 

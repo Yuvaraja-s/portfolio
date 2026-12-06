@@ -7,7 +7,6 @@ import { intro } from "../../lib/intro";
 import RoomEnv from "./RoomEnv";
 import CameraRig from "./world/CameraRig";
 import Starfield from "./world/Starfield";
-import TravelMap from "./world/TravelMap";
 import Shockwave from "./world/Shockwave";
 import GiantType from "./world/GiantType";
 import MorphCore from "./world/MorphCore";
@@ -101,15 +100,14 @@ export default function World() {
         <CameraRig />
         <NightSky />
         <Ocean compact={isMobile} />
-        <SeaStacks />
+        <SeaStacks compact={isMobile} />
         <Starfield count={isMobile ? 2200 : 4500} />
         <WarpStreaks count={isMobile ? 350 : 800} />
         {!isMobile && <Bloom />}
         <Suspense fallback={null}>
           <Shockwave />
-          <TravelMap compact={isMobile} />
           {/* On phones each word is scaled to fit the screen width and kept faint. */}
-          <GiantType size={4.6} maxOpacity={isMobile ? 0.4 : 0.32} fit={isMobile} />
+          <GiantType size={4.6} maxOpacity={isMobile ? 0.3 : 0.22} fit={isMobile} />
           <MorphCore count={isMobile ? 2000 : 4200} compact={isMobile} />
         </Suspense>
       </Canvas>
