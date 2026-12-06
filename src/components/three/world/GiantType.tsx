@@ -33,8 +33,8 @@ function measureName(): { center: number; height: number } | null {
 const font = new FontLoader().parse(fontData as unknown as Parameters<FontLoader["parse"]>[0]);
 
 /**
- * Massive extruded words, one parked behind each section, in black chrome
- * that matches the background.
+ * Massive extruded words, one parked behind each section, glowing in the
+ * theme's lavender, lilac or mauve.
  */
 type Props = {
   size?: number;
@@ -76,20 +76,23 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
         geometry.center();
         geometry.computeBoundingBox();
 
-        // Black on black: the words match the background and read only by
-        // their soft chrome highlights.
+        // Faces lit in the station's theme colour, sides a deeper glow, so
+        // the word reads clearly against the black plum sky.
         const face = new THREE.MeshStandardMaterial({
-          color: "#000000",
-          metalness: 1,
-          roughness: 0.3,
-          envMapIntensity: 0.35,
+          color: "#1f1724",
+          emissive: s.edge,
+          emissiveIntensity: 0.55,
+          metalness: 0.6,
+          roughness: 0.35,
+          envMapIntensity: 0.6,
           transparent: true,
         });
         const side = new THREE.MeshStandardMaterial({
-          color: "#000000",
-          metalness: 0.6,
-          roughness: 0.5,
-          envMapIntensity: 0.25,
+          color: s.edge,
+          emissive: s.edge,
+          emissiveIntensity: 0.8,
+          metalness: 0.4,
+          roughness: 0.4,
           transparent: true,
         });
 
@@ -161,9 +164,10 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
       // A little fainter once you have settled in to read the section.
       // The hero word sits behind the name; keep it faint so the name reads.
       const heroDim = i === 0 ? (band ? 0.38 : 0.22) : 1;
-      const o = fade * maxOpacity * heroDim * (1 - 0.4 * world.reading);
+      const o = fade * maxOpacity * heroDim * (1 - 0.2 * world.reading);
       face.opacity = o;
       side.opacity = o;
+      side.emissiveIntensity = 0.45 + fade * 0.6;
       child.scale.setScalar((0.92 + fade * 0.08) * fitScale);
     });
   });
