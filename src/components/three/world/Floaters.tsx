@@ -7,7 +7,7 @@ import { audio } from "../../../lib/audio";
 /** Page elements that keep their own clicks; the floaters only take empty space. */
 const INTERACTIVE = "a, button, input, select, textarea, label, [role=button], [role=dialog], [data-tour], .glass, .glow-card, .tilt-host";
 
-const COLORS = ["#e4123a", "#1f6fff", "#4de3ff", "#a35bff", "#f4f1e8"];
+const COLORS = ["#e8ecf4", "#d6e2ff", "#f4f1ec", "#c9d6f0"];
 
 /** Tiny deterministic PRNG so the layout is identical on every visit. */
 function mulberry32(seed: number) {
@@ -33,7 +33,7 @@ type Item = {
 };
 
 /**
- * Glossy and wireframe polyhedra floating beside the camera path. They bob,
+ * A few chrome shapes floating beside the camera path. They bob,
  * spin, and lean toward the pointer, which sells the depth as you fly past.
  */
 export default function Floaters({ count }: { count: number }) {
@@ -51,23 +51,23 @@ export default function Floaters({ count }: { count: number }) {
     []
   );
 
-  const materials = useMemo(() => {
-    const solid = COLORS.map(
-      (c) =>
-        new THREE.MeshStandardMaterial({
-          color: c,
-          metalness: 0.85,
-          roughness: 0.18,
-          emissive: c,
-          emissiveIntensity: 0.12,
-          flatShading: true,
-        })
-    );
-    const wire = COLORS.map(
-      (c) => new THREE.MeshBasicMaterial({ color: c, wireframe: true, transparent: true, opacity: 0.55 })
-    );
-    return [...solid, ...wire];
-  }, []);
+  // Polished chrome, faintly tinted: they mirror the space around them
+  // instead of adding more colour to it.
+  const materials = useMemo(
+    () =>
+      COLORS.map(
+        (c) =>
+          new THREE.MeshStandardMaterial({
+            color: c,
+            metalness: 1,
+            roughness: 0.14,
+            envMapIntensity: 1.8,
+            emissive: "#1c2f66",
+            emissiveIntensity: 0.55,
+          })
+      ),
+    []
+  );
 
   const items = useMemo<Item[]>(() => {
     const rand = mulberry32(7);
