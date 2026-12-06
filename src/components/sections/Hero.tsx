@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { motion, useMotionValue, useSpring, useTransform, Variants } from "framer-motion";
+import { motion, useMotionValue, useMotionValueEvent, useSpring, useTransform, Variants } from "framer-motion";
 import { ArrowDownRight, Download, FolderGit2, Play } from "lucide-react";
 import { profile, stackLayers } from "../../data/resume";
 import MagneticButton from "../ui/MagneticButton";
@@ -34,6 +34,13 @@ export default function Hero() {
   const rotateX = useSpring(useTransform(rawY, [-0.5, 0.5], [8, -8]), tiltSpring);
   const rotateY = useSpring(useTransform(rawX, [-0.5, 0.5], [-10, 10]), tiltSpring);
   const wrapperRef = useRef<HTMLElement>(null);
+  // Which way the letters' extruded depth leans: it shifts with the pointer,
+  // as if you were looking round the side of the letters.
+  const ex = useSpring(useTransform(rawX, [-0.5, 0.5], [1.5, -0.3]), tiltSpring);
+  const ey = useSpring(useTransform(rawY, [-0.5, 0.5], [1.4, 0.4]), tiltSpring);
+  const nameRef = useRef<HTMLHeadingElement>(null);
+  useMotionValueEvent(ex, "change", (v) => nameRef.current?.style.setProperty("--ex", v.toFixed(3)));
+  useMotionValueEvent(ey, "change", (v) => nameRef.current?.style.setProperty("--ey", v.toFixed(3)));
 
   const onMouseMove = (e: React.MouseEvent) => {
     if (!tiltEnabled || !wrapperRef.current) return;
@@ -57,17 +64,25 @@ export default function Hero() {
         style={tiltEnabled ? { rotateX, rotateY } : undefined}
         className="mx-auto w-full max-w-7xl [transform-style:preserve-3d]"
       >
-        <h1 data-tour="hero-name" className="[transform:translateZ(60px)]">
+        <h1 ref={nameRef} data-tour="hero-name" className="[transform:translateZ(90px)]">
           <motion.span
             variants={letters}
             initial="hidden"
             animate={go ? "visible" : "hidden"}
             aria-label={profile.first}
-            className="block font-display text-[clamp(3.6rem,14.5vw,13.5rem)] font-bold leading-[0.82] tracking-[-0.06em] text-paper [perspective:900px]"
+            className="hero-3d block font-display text-[clamp(3.6rem,14.5vw,13.5rem)] font-bold leading-[0.82] tracking-[-0.06em] text-paper [perspective:900px]"
           >
             {profile.first.toUpperCase().split("").map((ch, i) => (
-              <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.04em] align-bottom">
-                <motion.span variants={letter} className="inline-block origin-bottom">
+              <span
+                key={i}
+                aria-hidden
+                className="-mb-[0.12em] -mr-[0.14em] -mt-[0.14em] inline-block overflow-hidden pb-[0.16em] pr-[0.14em] pt-[0.14em] align-bottom"
+              >
+                <motion.span
+                  variants={letter}
+                  whileHover={reducedMotion ? undefined : { y: "-0.08em", rotateX: 22, transition: { type: "spring", stiffness: 400, damping: 14 } }}
+                  className="inline-block origin-bottom"
+                >
                   {ch}
                 </motion.span>
               </span>
@@ -77,13 +92,13 @@ export default function Hero() {
             initial={{ opacity: 0, x: -40, filter: "blur(14px)" }}
             animate={go ? { opacity: 1, x: 0, filter: "blur(0px)" } : undefined}
             transition={{ duration: 1.2, delay: 0.85, ease: [0.16, 1, 0.3, 1] }}
-            className="block pl-[0.06em] font-serif text-[clamp(2.8rem,10vw,9rem)] italic leading-[0.95] tracking-[-0.02em] text-web-cyan"
+            className="hero-3d-cyan block pl-[0.06em] font-serif text-[clamp(2.8rem,10vw,9rem)] italic leading-[0.95] tracking-[-0.02em] text-web-cyan"
           >
             {profile.last}
           </motion.span>
         </h1>
 
-        <div className="mt-10 grid max-w-3xl gap-8 [transform:translateZ(30px)] md:grid-cols-[auto_1fr] md:items-start">
+        <div className="mt-10 grid max-w-3xl gap-8 [transform:translateZ(40px)] md:grid-cols-[auto_1fr] md:items-start">
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={go ? { opacity: 1, y: 0 } : undefined}
