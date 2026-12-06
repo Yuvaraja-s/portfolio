@@ -5,6 +5,7 @@ import { stackLayers } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
 import { isOff } from "../../lib/testSwitches";
 import Reveal from "../ui/Reveal";
+import SkillBoard from "./SkillBoard";
 import type { LabBridge, LabLighting, LabMaterial, LabSettings } from "../three/lab/StackEngine";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 
@@ -113,19 +114,13 @@ export default function StackLab() {
 
       <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr]">
         <Reveal variant="wipe">
-          <div data-tour="stack-engine" className="glass relative h-[440px] overflow-hidden sm:h-[580px]">
+          {LITE && !mounted ? (
+            <div data-tour="stack-engine" className="glass relative overflow-hidden">
+              <SkillBoard layers={stackLayers} onLoad={startOnPhone} />
+            </div>
+          ) : (
+          <div data-tour="stack-engine" data-cursor="Drag" className="glass relative h-[440px] overflow-hidden sm:h-[580px]">
             <div className="absolute inset-0">
-              {LITE && !mounted && (
-                <button
-                  type="button"
-                  onClick={startOnPhone}
-                  className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 text-paper"
-                >
-                  <Boxes size={40} className="text-web-cyan" />
-                  <span className="font-display text-lg font-semibold">Tap to load the 3D machine</span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-paper/72">Interactive · uses more battery</span>
-                </button>
-              )}
               {mounted && (
                 <Suspense fallback={null}>
                   <StackEngine
@@ -182,6 +177,7 @@ export default function StackLab() {
               </button>
             </div>
           </div>
+          )}
         </Reveal>
 
         <Reveal delay={0.15}>

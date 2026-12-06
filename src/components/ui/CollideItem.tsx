@@ -45,17 +45,43 @@ export default function CollideItem({ children, className = "", accent = "#4de3f
     return () => ro.disconnect();
   }, [solo]);
 
-  // 0 when the card's centre is 30% down the screen, 1 once it has left the top.
+  // Which side a card arrives from: its side of the grid, or alternating down a
+  // single column (phones), so the stack weaves through space like the camera.
+  const [side, setSide] = useState(1);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el?.parentElement) return;
+    if (dx !== 0) setSide(dx > 0 ? -1 : 1);
+    else setSide(Array.prototype.indexOf.call(el.parentElement.children, el) % 2 === 0 ? -1 : 1);
+  }, [dx]);
+
+  // Arrival: 1 while the card is just below the screen, easing to 0 as its top
+  // reaches 55% of the way up. It rises out of the depths, tilted, and lands flat.
+  const { scrollYProgress: q } = useScroll({ target: ref, offset: ["start end", "start 0.55"] });
+  const depth = useTransform(q, (v) => {
+    const t = 1 - Math.min(1, Math.max(0, v));
+    return t * t * (3 - 2 * t);
+  });
+
+  // Departure: 0 when the card's centre is 30% down the screen, 1 once it has left the top.
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ["center 0.3", "center -0.2"] });
 
-  const x = useTransform(p, [0, CONTACT, 0.58, 1], [0, dx * 0.5, dx * 0.36, dx * 0.2]);
-  const y = useTransform(p, [0, CONTACT, 1], [0, -10, -170]);
+  // Each card has its own perspective (transformPerspective below), so it can
+  // travel deep without the huge 3D layers whole tilted sections caused.
+  const z = useTransform(depth, (d) => -d * 560);
+  const xLeave = useTransform(p, [0, CONTACT, 0.58, 1], [0, dx * 0.5, dx * 0.36, dx * 0.2]);
+  const x = useTransform([xLeave, depth], ([xl, d]: number[]) => xl + side * d * 70);
+  const yLeave = useTransform(p, [0, CONTACT, 1], [0, -10, -170]);
+  const y = useTransform([yLeave, depth], ([yl, d]: number[]) => yl + d * 110);
   const scale = useTransform(p, [0, CONTACT, 0.5, 1], [1, 0.95, 0.97, 0.55]);
   const scaleY = useTransform(p, [CONTACT - 0.04, CONTACT, CONTACT + 0.08], [1, dx === 0 ? 0.9 : 1, 1]);
-  const rotateY = useTransform(p, [0, CONTACT, 1], [0, dx > 0 ? 10 : dx < 0 ? -10 : 0, 0]);
-  const rotateX = useTransform(p, [CONTACT, 1], [0, 38]);
+  const rotateYLeave = useTransform(p, [0, CONTACT, 1], [0, dx > 0 ? 10 : dx < 0 ? -10 : 0, 0]);
+  const rotateY = useTransform([rotateYLeave, depth], ([r, d]: number[]) => r - side * d * 24);
+  const rotateXLeave = useTransform(p, [CONTACT, 1], [0, 38]);
+  const rotateX = useTransform([rotateXLeave, depth], ([r, d]: number[]) => r + d * 38);
   const rotateZ = useTransform(p, [0.5, 1], [0, dx > 0 ? -8 : dx < 0 ? 8 : 0]);
-  const opacity = useTransform(p, [0, 0.62, 1], [1, 1, 0]);
+  const opacityLeave = useTransform(p, [0, 0.62, 1], [1, 1, 0]);
+  const opacity = useTransform([opacityLeave, depth], ([o, d]: number[]) => o * (1 - d * 0.7));
   const flash = useTransform(p, [CONTACT - 0.12, CONTACT, CONTACT + 0.16], [0, 1, 0]);
 
   // The moment of contact: one shockwave per row, only on the way down.
@@ -84,7 +110,7 @@ export default function CollideItem({ children, className = "", accent = "#4de3f
     <motion.div
       ref={ref}
       className={`relative ${className}`}
-      style={{ x, y, scale, scaleY, rotateX, rotateY, rotateZ, opacity, transformPerspective: 1200 }}
+      style={{ x, y, z, scale, scaleY, rotateX, rotateY, rotateZ, opacity, transformPerspective: 1200 }}
     >
       {children}
       {/* The contact flash: a glow round the card and a bright seam on the side that touches. */}

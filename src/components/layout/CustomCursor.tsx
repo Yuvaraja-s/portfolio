@@ -7,6 +7,7 @@ import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 export default function CustomCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
+  const label = useRef<HTMLSpanElement>(null);
   const isMobile = useIsMobile();
   const reducedMotion = usePrefersReducedMotion();
   const active = !isMobile && !reducedMotion;
@@ -29,9 +30,19 @@ export default function CustomCursor() {
       ringY(e.clientY);
     };
 
+    // The ring names what a click or drag will do: an element's data-cursor
+    // (e.g. "Drag"), "Open" for links that leave the site, or nothing.
     const onOver = (e: MouseEvent) => {
-      const target = (e.target as HTMLElement)?.closest("a, button, input, label, [data-cursor-hover]");
-      ring.dataset.hover = target ? "true" : "false";
+      const el = e.target as HTMLElement | null;
+      const named = el?.closest<HTMLElement>("[data-cursor]");
+      const target = el?.closest("a, button, input, label, [data-cursor-hover]");
+      const external = target?.matches("a[target=_blank]") ?? false;
+      // The nearest control wins: a button inside a card isn't the card.
+      const control = target && (!named || named.contains(target)) && target !== named;
+      const text = control ? (external ? "Open" : "") : named?.dataset.cursor ?? "";
+      ring.dataset.hover = target || text ? "true" : "false";
+      ring.dataset.label = text ? "true" : "false";
+      if (label.current && text && label.current.textContent !== text) label.current.textContent = text;
     };
 
     window.addEventListener("mousemove", onMove);
@@ -52,9 +63,15 @@ export default function CustomCursor() {
       <div
         ref={ringRef}
         data-hover="false"
+        data-label="false"
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[300] -ml-5 -mt-5 h-10 w-10 rounded-full border border-white/40 bg-white/[0.04] backdrop-blur-[2px] transition-[width,height,margin,border-color,background-color] duration-300 data-[hover=true]:-ml-8 data-[hover=true]:-mt-8 data-[hover=true]:h-16 data-[hover=true]:w-16 data-[hover=true]:border-web-cyan/80 data-[hover=true]:bg-web-cyan/10"
-      />
+        className="group/cursor pointer-events-none fixed left-0 top-0 z-[300] -ml-5 -mt-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/[0.04] backdrop-blur-[2px] transition-[width,height,margin,border-color,background-color] duration-300 data-[hover=true]:-ml-8 data-[hover=true]:-mt-8 data-[hover=true]:h-16 data-[hover=true]:w-16 data-[hover=true]:border-web-cyan/80 data-[hover=true]:bg-web-cyan/10 data-[label=true]:-ml-11 data-[label=true]:-mt-11 data-[label=true]:h-[5.5rem] data-[label=true]:w-[5.5rem] data-[label=true]:border-web-red/80 data-[label=true]:bg-ink-950/70"
+      >
+        <span
+          ref={label}
+          className="scale-75 font-mono text-[10px] font-semibold tracking-[0.18em] text-paper opacity-0 transition-[opacity,transform] duration-300 group-data-[label=true]/cursor:scale-100 group-data-[label=true]/cursor:opacity-100"
+        />
+      </div>
       <div
         ref={dotRef}
         aria-hidden
