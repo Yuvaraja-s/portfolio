@@ -33,9 +33,9 @@ export default function EducationCerts() {
               <span className="font-mono text-xs uppercase tracking-widest">Education</span>
             </div>
             <h3 className="mt-4 font-display text-3xl font-semibold tracking-tight text-paper">{education.degree}</h3>
-            <p className="mt-1 font-serif text-xl italic text-web-cyan">{education.school}</p>
-            <p className="mt-3 font-mono text-xs uppercase tracking-widest text-paper/85">{education.period}</p>
-            <p className="mt-4 border-t border-paper/10 pt-4 text-sm text-paper/85">{education.note}</p>
+            <p className="mt-1 text-lg font-medium text-mist">{education.school}</p>
+            <p className="mt-3 font-mono text-xs uppercase tracking-widest text-mist">{education.period}</p>
+            <p className="mt-4 border-t border-paper/10 pt-4 text-sm text-mist">{education.note}</p>
           </TiltCard>
         </motion.div>
         </CollideItem>

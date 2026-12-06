@@ -108,7 +108,7 @@ export default function FlightReadout() {
         </span>
         <span ref={to} className="flight-to font-semibold" />
       </div>
-      <span ref={line} className="mt-1 block font-mono text-[10px] tracking-[0.12em] text-paper/70" />
+      <span ref={line} className="mt-1 block font-mono text-[10px] tracking-[0.12em] text-mist" />
     </div>
   );
 }

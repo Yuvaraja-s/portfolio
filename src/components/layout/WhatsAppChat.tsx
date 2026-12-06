@@ -112,7 +112,7 @@ export default function WhatsAppChat() {
                   }
                 }}
                 placeholder="Type a message…"
-                className="max-h-28 min-h-[2.5rem] flex-1 resize-none rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-base text-paper placeholder:text-paper/60 focus:border-emerald-400/60 focus:outline-none sm:text-sm"
+                className="max-h-28 min-h-[2.5rem] flex-1 resize-none rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-base text-paper placeholder:text-mist/70 focus:border-emerald-400/60 focus:outline-none sm:text-sm"
               />
               <button
                 type="submit"

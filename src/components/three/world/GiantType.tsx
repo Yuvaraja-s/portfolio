@@ -43,7 +43,7 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
         geometry.computeBoundingBox();
 
         const face = new THREE.MeshStandardMaterial({
-          color: "#080b15",
+          color: "#0b141a",
           emissive: s.edge,
           emissiveIntensity: 0.12,
           metalness: 1,
@@ -116,7 +116,9 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
       child.visible = fade > 0.01;
       const [face, side] = (child as THREE.Mesh).material as THREE.MeshStandardMaterial[];
       // A little fainter once you have settled in to read the section.
-      const o = fade * maxOpacity * (1 - 0.4 * world.reading);
+      // The hero word sits right behind the name and tagline; keep it faint there.
+      const heroDim = i === 0 ? (fit ? 0.3 : 0.45) : 1;
+      const o = fade * maxOpacity * heroDim * (1 - 0.4 * world.reading);
       face.opacity = o;
       side.opacity = o;
       side.emissiveIntensity = 0.35 + fade * 0.6;

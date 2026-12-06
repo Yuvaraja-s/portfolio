@@ -34,7 +34,7 @@ export default function Footer() {
                 whileHover={{ rotateY: 180 }}
                 transition={{ duration: 0.5, ease: "easeInOut" }}
                 style={{ transformPerspective: 200 }}
-                className={`flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/5 text-paper/80 transition-colors ${hover}`}
+                className={`flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/5 text-mist transition-colors ${hover}`}
               >
                 <Icon size={18} />
               </motion.a>
@@ -43,13 +43,13 @@ export default function Footer() {
 
           <a
             href="#top"
-            className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-paper/88 transition-colors hover:text-paper"
+            className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-mist transition-colors hover:text-paper"
           >
             <ArrowUp size={14} /> Back to top
           </a>
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-white/10 pt-6 font-mono text-[11px] text-paper/82 sm:flex-row sm:justify-between">
+        <div className="flex flex-col gap-2 border-t border-white/10 pt-6 font-mono text-[11px] text-mist sm:flex-row sm:justify-between">
           <p>
             © {new Date().getFullYear()} {profile.name}
           </p>

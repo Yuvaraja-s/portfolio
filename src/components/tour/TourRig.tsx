@@ -479,7 +479,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
           <div key={step}>
             <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-web-cyan">
               {chapter.chapter} · {chapter.title}
-              <span className="text-paper/50">
+              <span className="text-mist/70">
                 {" "}
                 · {stop.beatIndex + 1}/{chapter.beats.length}
               </span>
@@ -492,7 +492,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
             >
               {stop.title}
             </motion.h3>
-            <p className="mt-2 text-sm leading-relaxed text-paper/85">
+            <p className="mt-2 text-sm leading-relaxed text-mist">
               {words.map((w, i) => (
                 <motion.span
                   key={i}
@@ -512,7 +512,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
               <button
                 type="button"
                 onClick={() => tour.next()}
-                className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-paper/80 transition-colors hover:text-web-cyan"
+                className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-mist transition-colors hover:text-web-cyan"
               >
                 {isLast ? "Finish" : "Next"} <ArrowRight size={12} />
               </button>

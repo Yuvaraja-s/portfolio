@@ -30,7 +30,7 @@ const LIGHTS: { key: LabLighting; label: string }[] = [
 
 const SWATCHES = [
   { name: "Graphite", hex: "#2a3550" },
-  { name: "Pearl", hex: "#e8e4da" },
+  { name: "Pearl", hex: "#d3dbe0" },
   { name: "Crimson", hex: "#e4123a" },
   { name: "Cobalt", hex: "#1f6fff" },
   { name: "Aurum", hex: "#e4123a" },
@@ -38,7 +38,7 @@ const SWATCHES = [
 
 const DEFAULTS: LabSettings = {
   material: "glass",
-  bodyColor: "#e8e4da",
+  bodyColor: "#d3dbe0",
   tintByLayer: true,
   lighting: "studio",
   lightAngle: 40,
@@ -50,7 +50,7 @@ const DEFAULTS: LabSettings = {
 };
 
 function Label({ children }: { children: string }) {
-  return <p className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.25em] text-paper/72">{children}</p>;
+  return <p className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.25em] text-mist">{children}</p>;
 }
 
 export default function StackLab() {
@@ -142,7 +142,7 @@ export default function StackLab() {
                   className="absolute left-0 top-0 flex items-center gap-1.5 whitespace-nowrap opacity-0 transition-opacity sm:gap-2"
                 >
                   <span className="h-px w-3 sm:w-6" style={{ background: l.color }} />
-                  <span className="glass-soft rounded-full px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-paper/90 sm:px-2.5 sm:py-1 sm:text-[10px]">
+                  <span className="glass-soft rounded-full px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-paper sm:px-2.5 sm:py-1 sm:text-[10px]">
                     <span className="sm:hidden">{l.label.split(/[ ,]/)[0]}</span>
                     <span className="hidden sm:inline">{l.label}</span>
                   </span>
@@ -150,7 +150,7 @@ export default function StackLab() {
               ))}
             </div>
 
-            <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-paper/78">
+            <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-mist">
               <Move3d size={14} /> Drag to rotate
             </div>
 
@@ -253,7 +253,7 @@ export default function StackLab() {
                   </button>
                 ))}
               </div>
-              <label className="mt-3 flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-paper/72">
+              <label className="mt-3 flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-mist">
                 Angle
                 <input
                   type="range"
@@ -287,7 +287,7 @@ export default function StackLab() {
                 aria-label="Explode amount"
                 onChange={(e) => patch({ scrollDriven: false, explode: Number(e.target.value) / 100 })}
               />
-              <label className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-paper/72">
+              <label className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-mist">
                 Rotate
                 <input
                   type="range"
@@ -334,7 +334,7 @@ export default function StackLab() {
                       <p className="font-display text-lg font-semibold" style={{ color: selected.color }}>
                         {selected.label}
                       </p>
-                      <p className="mt-1 text-sm text-paper/80">{selected.blurb}</p>
+                      <p className="mt-1 text-sm text-mist">{selected.blurb}</p>
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {selected.skills.map((sk) => (
                           <span key={sk} className="chip">
@@ -344,7 +344,7 @@ export default function StackLab() {
                       </div>
                     </>
                   ) : (
-                    <p className="text-sm text-paper/88">
+                    <p className="text-sm text-mist">
                       Pick a layer, or click one on the machine, to inspect its skills.
                     </p>
                   )}

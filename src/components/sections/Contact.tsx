@@ -1,6 +1,7 @@
 import { Download, Mail, MessageCircle, Phone, Play } from "lucide-react";
 import { profile } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
+import DepthCard from "../ui/DepthCard";
 import MagneticButton from "../ui/MagneticButton";
 import Reveal from "../ui/Reveal";
 import { tour } from "../../lib/tour";
@@ -25,6 +26,7 @@ export default function Contact() {
             style={{ animationDelay: "0.7s" }}
           />
         </div>
+        <DepthCard>
         <div className="glass p-8 sm:p-12">
           <p className="text-base text-paper sm:text-lg">
             Full-stack builds, Web3 integrations, AI assistants, or a system that needs hardening. Whatever it
@@ -43,7 +45,7 @@ export default function Contact() {
             </MagneticButton>
           </div>
 
-          <div className="mt-8 flex flex-col items-center gap-3 font-mono text-xs uppercase tracking-widest text-paper/95 sm:flex-row sm:justify-center sm:gap-6">
+          <div className="mt-8 flex flex-col items-center gap-3 font-mono text-xs uppercase tracking-widest text-paper sm:flex-row sm:justify-center sm:gap-6">
             <a
               href={`mailto:${profile.email}`}
               className="flex items-center gap-2 normal-case tracking-normal transition-colors hover:text-web-cyan"
@@ -61,11 +63,12 @@ export default function Contact() {
           <button
             type="button"
             onClick={() => tour.start()}
-            className="mt-8 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-paper/85 transition-colors hover:text-web-cyan"
+            className="mt-8 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-mist transition-colors hover:text-web-cyan"
           >
             <Play size={12} /> Replay the guided tour
           </button>
         </div>
+        </DepthCard>
       </Reveal>
     </section>
   );

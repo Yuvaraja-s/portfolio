@@ -66,7 +66,7 @@ export default function CertDeck() {
             >
               <span className="absolute inset-y-0 left-0 w-1" style={{ background: accent }} />
               <p className="font-display text-lg font-semibold leading-snug tracking-tight text-paper">{cert.title}</p>
-              <p className="mt-1 font-mono text-xs uppercase tracking-widest text-paper/85">
+              <p className="mt-1 font-mono text-xs uppercase tracking-widest text-mist">
                 {cert.issuer} · {cert.year}
               </p>
               <motion.div
@@ -74,7 +74,7 @@ export default function CertDeck() {
                 animate={{ opacity: open || i === 0 ? 1 : 0 }}
                 transition={{ duration: 0.25 }}
               >
-                <p className="mt-2 text-sm text-paper/85">{cert.note}</p>
+                <p className="mt-2 text-sm text-mist">{cert.note}</p>
                 {cert.certUrl && (
                   <a
                     href={cert.certUrl}
@@ -94,7 +94,7 @@ export default function CertDeck() {
         })}
       </div>
       {!open && (
-        <p className="mt-3 font-mono text-[10px] uppercase tracking-widest text-paper/72">Tap the stack to expand</p>
+        <p className="mt-3 font-mono text-[10px] uppercase tracking-widest text-mist">Tap the stack to expand</p>
       )}
     </div>
   );

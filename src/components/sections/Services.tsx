@@ -54,12 +54,12 @@ export default function Services() {
                     >
                       <Icon size={22} style={{ color: accent }} />
                     </span>
-                    <span className="font-serif text-3xl italic text-paper/78 [transform:translateZ(-10px)]">0{i + 1}</span>
+                    <span className="font-mono text-sm text-mist/70 [transform:translateZ(-10px)]">0{i + 1}</span>
                   </div>
                   <h3 className="mt-8 font-display text-2xl font-semibold tracking-tight text-paper [transform:translateZ(45px)]">
                     {service.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-paper/82 [transform:translateZ(25px)]">{service.copy}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-mist [transform:translateZ(25px)]">{service.copy}</p>
                   <div className="mt-6 flex flex-wrap gap-2 [transform:translateZ(35px)]">
                     {service.tags.map((t) => (
                       <span key={t} className="chip">

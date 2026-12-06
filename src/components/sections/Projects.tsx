@@ -34,7 +34,7 @@ function CardBack({ project }: { project: Project }) {
       <span className="font-mono text-5xl font-bold" style={{ color: project.accent }}>
         &lt;/&gt;
       </span>
-      <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-paper/80">
+      <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-mist">
         {project.kind === "professional" ? "Production build" : "Open source"}
       </span>
     </div>
@@ -82,13 +82,13 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             >
               {project.kind === "professional" ? "Production" : "Open source"}
             </span>
-            <span className="font-mono text-[11px] uppercase tracking-widest text-paper/72">{project.period}</span>
+            <span className="font-mono text-[11px] uppercase tracking-widest text-mist">{project.period}</span>
           </div>
 
           <h3 className="mt-5 font-display text-2xl font-semibold leading-tight tracking-tight text-paper sm:text-[1.7rem]">
             {project.title}
           </h3>
-          <p className="mt-3 text-sm leading-relaxed text-paper/82">{project.description}</p>
+          <p className="mt-3 text-sm leading-relaxed text-mist">{project.description}</p>
         </div>
 
         <div className="mt-5 flex flex-wrap gap-1.5">
@@ -110,7 +110,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             >
               <ul className="space-y-2.5 pt-5">
                 {project.points.map((point) => (
-                  <li key={point} className="flex gap-2.5 text-sm text-paper/88">
+                  <li key={point} className="flex gap-2.5 text-sm text-mist">
                     <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: project.accent }} />
                     {point}
                   </li>
@@ -191,7 +191,7 @@ export default function Projects() {
                 />
               )}
               {f.label}{" "}
-              <span className="text-paper/85">
+              <span className="text-mist">
                 {f.key === "all" ? projects.length : projects.filter((p) => p.kind === f.key).length}
               </span>
             </button>

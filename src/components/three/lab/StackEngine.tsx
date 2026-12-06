@@ -221,7 +221,7 @@ function Platform() {
       const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
       g.addColorStop(0, "rgba(77, 227, 255,0.55)");
       g.addColorStop(0.35, "rgba(31, 111, 255,0.22)");
-      g.addColorStop(1, "rgba(5, 7, 13,0)");
+      g.addColorStop(1, "rgba(10, 18, 24,0)");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, size, size);
     }
