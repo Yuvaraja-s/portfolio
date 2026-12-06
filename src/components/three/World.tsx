@@ -8,7 +8,8 @@ import RoomEnv from "./RoomEnv";
 import CameraRig from "./world/CameraRig";
 import Starfield from "./world/Starfield";
 import Floaters from "./world/Floaters";
-import MorphCore from "./world/MorphCore";
+import Globe from "./world/Globe";
+import FlightClouds from "./world/FlightClouds";
 import Nebula from "./world/Nebula";
 import WarpStreaks from "./world/WarpStreaks";
 import { Bloom } from "./world/PostFX";
@@ -94,10 +95,11 @@ export default function World() {
         <Nebula />
         <Starfield count={isMobile ? 2200 : 4500} />
         <WarpStreaks count={isMobile ? 350 : 800} />
+        <FlightClouds count={isMobile ? 30 : 60} />
         {!isMobile && <Bloom />}
         <Suspense fallback={null}>
           <Floaters count={isMobile ? 8 : 14} />
-          <MorphCore count={isMobile ? 2000 : 4200} compact={isMobile} />
+          <Globe dots={isMobile ? 9000 : 16000} compact={isMobile} />
         </Suspense>
       </Canvas>
       <Scrim isMobile={isMobile} />
