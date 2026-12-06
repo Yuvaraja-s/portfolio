@@ -108,12 +108,12 @@ export default function Preloader() {
             animate={{ opacity: 1, rotateX: 6, y: 0, scale: 1 }}
             exit={{ scale: 9, rotateX: 0, opacity: 0, filter: "blur(6px)" }}
             transition={{ duration: 0.9, ease: [0.7, 0, 0.84, 0] }}
-            className="boot-screen relative w-full max-w-[640px] overflow-hidden rounded-xl border border-web-cyan/25 bg-[#03060c]/95 shadow-[0_0_80px_-10px_rgba(77,227,255,0.35),0_40px_120px_-30px_rgba(0,0,0,0.9)]"
+            className="boot-screen relative w-full max-w-[640px] overflow-hidden rounded-xl border border-web-cyan/25 bg-[#03060c]/95 shadow-[0_0_80px_-10px_rgba(242, 212, 155,0.35),0_40px_120px_-30px_rgba(0,0,0,0.9)]"
           >
             <div className="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
               <span className="h-2.5 w-2.5 rounded-full bg-web-red" />
               <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+              <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
               <span className="ml-3 font-mono text-[11px] text-paper/60">guest@yuvaraja: ~/portfolio</span>
               <span className="ml-auto font-mono text-[11px] text-web-cyan">{progress}%</span>
             </div>
@@ -131,7 +131,7 @@ export default function Preloader() {
                     {waiting && <p className="pl-4 text-amber-300/90">compiling shaders… waiting for GPU</p>}
                     {!typing && (
                       <p className="pl-4 text-paper/55">
-                        <span className="text-emerald-400">✔</span> {l.out || "world rendered"}
+                        <span className="text-amber-400">✔</span> {l.out || "world rendered"}
                       </p>
                     )}
                   </div>
