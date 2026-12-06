@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { useEntered } from "../lib/intro";
 import { profile } from "../data/resume";
+import { LITE_DEVICE } from "../lib/device";
+import { preloadGuideSprites } from "../components/tour/GuideSprite";
 
 /**
  * Once the visitor is in, quietly fetch the tour guide's code and 3D model
@@ -14,6 +16,7 @@ export function useWarmTourGuide() {
       ? (cb: () => void) => window.requestIdleCallback(cb)
       : (cb: () => void) => window.setTimeout(cb, 1500);
     const id = idle(() => {
+      if (LITE_DEVICE) return preloadGuideSprites();
       import("../components/tour/AvatarStage")
         .then((m) => m.checkAvatarModel(profile.avatarModelUrl))
         .then((ok) => {

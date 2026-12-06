@@ -1,3 +1,5 @@
+import { LITE_DEVICE } from "../lib/device";
+
 // Career start (Full Stack Web Developer, Sep 2023).
 // Years-of-experience figures below are computed from this date at render time,
 // so they keep advancing on their own instead of needing manual edits.
@@ -7,17 +9,6 @@ function yearsSince(date: Date): number {
   const diffMs = Date.now() - date.getTime();
   return diffMs / (1000 * 60 * 60 * 24 * 365.25);
 }
-
-/**
- * Phones and tablets (iOS Safari above all) get a lighter guide model: same
- * avatar, 512px textures, about a quarter of the GPU memory. The full one
- * made iPhone Safari kill the page when the tour started.
- */
-const LITE_DEVICE =
-  typeof window !== "undefined" &&
-  (window.innerWidth < 900 ||
-    /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
-    (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)));
 
 export const yearsExperience = Math.max(1, Math.floor(yearsSince(CAREER_START)));
 

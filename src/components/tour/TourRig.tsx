@@ -5,6 +5,9 @@ import { ArrowRight } from "lucide-react";
 import { chapters, stops, tour, type Gesture, type Stop, type TourPhase } from "../../lib/tour";
 import { audio, useAudio } from "../../lib/audio";
 
+import { LITE_DEVICE } from "../../lib/device";
+import GuideSprite from "./GuideSprite";
+
 const AvatarStage = lazy(() => import("./AvatarStage"));
 
 type Props = {
@@ -411,7 +414,8 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
           </filter>
           <mask id="tour-hole">
             <rect width="100%" height="100%" fill="white" />
-            <rect ref={holeRef} rx="22" fill="black" filter="url(#tour-feather)" />
+            {/* Phones: no blur filter (re-blurring a full-screen mask every frame is heavy on iOS). */}
+            <rect ref={holeRef} rx="22" fill="black" filter={LITE_DEVICE ? undefined : "url(#tour-feather)"} />
           </mask>
         </defs>
         <rect width="100%" height="100%" fill="rgba(5,3,8,0.72)" mask="url(#tour-hole)" />
@@ -447,9 +451,13 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
         ))}
       {!reduced && (
         <div ref={avatarRef} className="tour-avatar" aria-hidden>
-          <Suspense fallback={null}>
-            <AvatarStage mode={avatarMode} gesture={gesture} speaking={speaking} />
-          </Suspense>
+          {LITE_DEVICE ? (
+            <GuideSprite mode={avatarMode} gesture={gesture} speaking={speaking} />
+          ) : (
+            <Suspense fallback={null}>
+              <AvatarStage mode={avatarMode} gesture={gesture} speaking={speaking} />
+            </Suspense>
+          )}
         </div>
       )}
       <span ref={rippleRef} className="tour-ripple" aria-hidden />
