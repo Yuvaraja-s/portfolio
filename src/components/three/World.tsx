@@ -6,6 +6,7 @@ import { bindPointer } from "../../lib/world";
 import { intro } from "../../lib/intro";
 import { isOff } from "../../lib/testSwitches";
 import RoomEnv from "./RoomEnv";
+import AdaptiveQuality from "./AdaptiveQuality";
 import CameraRig from "./world/CameraRig";
 import Starfield from "./world/Starfield";
 import Shockwave from "./world/Shockwave";
@@ -98,6 +99,7 @@ export default function World() {
         <pointLight position={[-10, 6, -60]} intensity={50} distance={70} color="#99ecff" />
         <pointLight position={[10, 6, -130]} intensity={50} distance={70} color="#ffffff" />
 
+        <AdaptiveQuality min={isMobile ? 0.75 : 1} max={isMobile ? 1.25 : 1.75} />
         <CameraRig />
         <NightSky />
         <Ocean compact={isMobile} />

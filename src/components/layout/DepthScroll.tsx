@@ -9,6 +9,11 @@ import { isOff } from "../../lib/testSwitches";
  * flies past the camera as you move on. Alternate sections swing in from
  * opposite sides. Works on layout offsets, so it never fights other effects.
  */
+/** Perspective distance set on <main>, in px. */
+const PERSPECTIVE = 1400;
+/** The furthest any part of a section may come toward the camera, in px. */
+const NEAREST = PERSPECTIVE - 900;
+
 export default function DepthScroll() {
   const reduced = usePrefersReducedMotion();
 
@@ -21,7 +26,7 @@ export default function DepthScroll() {
     let strength = 1;
     const last = new Map<HTMLElement, string>();
 
-    main.style.perspective = "1400px";
+    main.style.perspective = `${PERSPECTIVE}px`;
 
     const frame = () => {
       raf = requestAnimationFrame(frame);
@@ -42,14 +47,21 @@ export default function DepthScroll() {
         const side = i % 2 === 0 ? 1 : -1;
         let css = "";
         let opacity = 1;
+        // Tilting swings one edge toward the camera by h·sin(angle). A tall
+        // section (Work on a phone is ~8000px) would swing past the camera,
+        // and the projection then blows up to millions of px: blank space
+        // below the footer, and huge GPU layers that crashed iOS Safari.
+        // So cap the angle to keep that edge well in front of the camera.
+        const tilt = (deg: number, z: number) =>
+          Math.min(deg, (Math.asin(Math.min(1, Math.max(0, (NEAREST - z) / h))) * 180) / Math.PI);
         if (incoming > 0.001) {
           const a = incoming * strength;
-          css = `translate3d(0, ${a * 40}px, ${-a * 650}px) rotateX(${a * 24}deg) rotateY(${side * a * 14}deg)`;
+          css = `translate3d(0, ${a * 40}px, ${-a * 650}px) rotateX(${tilt(a * 24, -a * 650)}deg) rotateY(${side * a * 14}deg)`;
           opacity = 1 - Math.min(0.6, a * 0.55);
           el.style.transformOrigin = "50% 0%";
         } else if (leaving > 0.001) {
           const b = leaving * strength;
-          css = `translate3d(0, 0, ${b * 260}px) rotateX(${-b * 16}deg) rotateY(${-side * b * 8}deg)`;
+          css = `translate3d(0, 0, ${b * 260}px) rotateX(${-tilt(b * 16, b * 260)}deg) rotateY(${-side * b * 8}deg)`;
           opacity = 1 - Math.min(0.9, b * 0.85);
           el.style.transformOrigin = "50% 100%";
         }

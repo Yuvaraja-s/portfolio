@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { stackLayers } from "../../../data/resume";
 import RoomEnv from "../RoomEnv";
+import AdaptiveQuality from "../AdaptiveQuality";
 
 export type LabMaterial = "glass" | "chrome" | "matte" | "iridescent";
 export type LabLighting = "studio" | "neon" | "sunset" | "torch";
@@ -428,6 +429,7 @@ export default function StackEngine({
       gl={{ antialias: !LITE, alpha: true }}
       onPointerMissed={() => onSelect(null)}
     >
+      <AdaptiveQuality min={LITE ? 0.75 : 1} max={LITE ? 1.25 : 1.75} />
       <RoomEnv intensity={1} />
       <Lights settings={settings} />
       <Controls autoRotate={settings.autoRotate} />

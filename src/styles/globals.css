@@ -838,3 +838,25 @@ main section .section-3d .section-3d-cyan {
       4px 4.5px 0 #183c78, 4.8px 5.4px 0 #142d5a;
   }
 }
+
+/* Flight readout (FlightReadout.tsx): the leg being flown between sections. */
+.flight-readout {
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.9rem;
+  background: rgba(5, 9, 12, 0.62);
+  border: 1px solid rgba(195, 208, 216, 0.12);
+  transition: opacity 0.45s ease;
+}
+.flight-readout[data-flying="false"] .flight-route {
+  display: none;
+}
+.flight-readout[data-flying="false"] .flight-to {
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+/* Phones: only while flying, so it never sits on top of text you're reading. */
+@media (max-width: 639px) {
+  .flight-readout[data-flying="false"] {
+    opacity: 0;
+  }
+}

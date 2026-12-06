@@ -5,6 +5,7 @@ import Footer from "./components/layout/Footer";
 import Navbar from "./components/layout/Navbar";
 import Preloader from "./components/layout/Preloader";
 import ScrollProgress from "./components/layout/ScrollProgress";
+import FlightReadout from "./components/layout/FlightReadout";
 import Hero from "./components/sections/Hero";
 import About from "./components/sections/About";
 import Services from "./components/sections/Services";
@@ -34,6 +35,7 @@ export default function App() {
       <Preloader />
       <CustomCursor />
       <ScrollProgress />
+      <FlightReadout />
       <Suspense fallback={null}>
         <World />
       </Suspense>
