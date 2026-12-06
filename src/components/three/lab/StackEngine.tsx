@@ -40,10 +40,27 @@ const smooth = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/**
+ * Phones and tablets get a lighter engine. Real glass (transmission) renders
+ * the scene a second time into a full-size buffer, and alongside the 3D world
+ * behind the page it ran iOS Safari out of graphics memory.
+ */
+export const LITE =
+  typeof window !== "undefined" && window.matchMedia("(hover: none), (max-width: 767px)").matches;
+
 function makeBodyMaterial(kind: LabMaterial, color: string) {
   const base = { color: new THREE.Color(color) };
   switch (kind) {
     case "glass":
+      if (LITE)
+        return new THREE.MeshPhysicalMaterial({
+          ...base,
+          metalness: 0.1,
+          roughness: 0.08,
+          clearcoat: 1,
+          transparent: true,
+          opacity: 0.55,
+        });
       return new THREE.MeshPhysicalMaterial({
         ...base,
         metalness: 0,
@@ -406,9 +423,9 @@ export default function StackEngine({
   return (
     <Canvas
       frameloop={active ? "always" : "never"}
-      dpr={[1, 1.75]}
+      dpr={[1, LITE ? 1.25 : 1.75]}
       camera={{ position: [6.2, 4.2, 7.4], fov: 38, near: 0.1, far: 60 }}
-      gl={{ antialias: true, alpha: true }}
+      gl={{ antialias: !LITE, alpha: true }}
       onPointerMissed={() => onSelect(null)}
     >
       <RoomEnv intensity={1} />
