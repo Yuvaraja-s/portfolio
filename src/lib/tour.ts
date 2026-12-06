@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { yearsExperience } from "../data/resume";
 import type { SectionId } from "./world";
 import { world } from "./world";
+import { audio } from "./audio";
 
 /**
  * What the guide does when it reaches an element:
@@ -271,9 +272,11 @@ export const tour = {
     return () => listeners.delete(listener);
   },
   start(step = 0) {
+    audio.unlockVoice(); // this runs inside the click, so narration is allowed
     set({ active: true, step, playing: true, phase: "travel" });
   },
   stop() {
+    audio.stopSpeaking();
     set({ active: false, phase: "travel" });
   },
   go(step: number) {

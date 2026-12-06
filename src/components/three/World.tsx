@@ -97,7 +97,7 @@ export default function World() {
         <WarpStreaks count={isMobile ? 450 : 1100} />
         {!isMobile && <Bloom />}
         <Suspense fallback={null}>
-          <ParticleField count={isMobile ? 900 : 1500} size={isMobile ? 21 : 15} />
+          <ParticleField count={isMobile ? 420 : 750} size={isMobile ? 19 : 13} />
           <Floaters count={isMobile ? 18 : 40} />
           {/* On phones each word is scaled to fit the screen width and kept faint. */}
           <GiantType size={4.6} maxOpacity={isMobile ? 0.4 : 0.32} fit={isMobile} />

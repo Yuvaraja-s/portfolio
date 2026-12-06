@@ -8,10 +8,23 @@ import { world } from "./world";
  * browser's "needs a user gesture" rule for audio.
  */
 
-type AudioState = { enabled: boolean; speaking: boolean };
+/**
+ * enabled: music + effects (chosen at the boot screen / navbar toggle)
+ * voice:   the guide's narration during the tour, on by default and
+ *          separate from music, so the guide always explains unless muted
+ */
+type AudioState = { enabled: boolean; speaking: boolean; voice: boolean };
 
 const STORAGE_KEY = "ys-sound";
-let state: AudioState = { enabled: false, speaking: false };
+const VOICE_KEY = "ys-voice";
+const storedVoice = (() => {
+  try {
+    return localStorage.getItem(VOICE_KEY) !== "off";
+  } catch {
+    return true;
+  }
+})();
+let state: AudioState = { enabled: false, speaking: false, voice: storedVoice };
 const listeners = new Set<() => void>();
 const emit = (patch: Partial<AudioState>) => {
   state = { ...state, ...patch };
@@ -169,6 +182,12 @@ function pickVoice() {
   voice = voices[0];
 }
 
+// Voices load asynchronously (Chrome): pick one as soon as they arrive.
+if (typeof window !== "undefined" && "speechSynthesis" in window) {
+  pickVoice();
+  speechSynthesis.addEventListener?.("voiceschanged", pickVoice);
+}
+
 function duck(on: boolean) {
   if (musicBus && ctx) musicBus.gain.setTargetAtTime(on ? DUCKED : MUSIC_LEVEL, ctx.currentTime, 0.3);
 }
@@ -207,7 +226,6 @@ export const audio = {
 
   disable() {
     if (!state.enabled) return;
-    audio.stopSpeaking();
     if (ctx && master) master.gain.setTargetAtTime(0, ctx.currentTime, 0.2);
     stopMusic();
     emit({ enabled: false });
@@ -241,7 +259,7 @@ export const audio = {
   /** Reads a line aloud in the guide's voice; resolves when it finishes. */
   speak(text: string): Promise<void> {
     return new Promise((resolve) => {
-      if (!state.enabled || !("speechSynthesis" in window)) return resolve();
+      if (!state.voice || !("speechSynthesis" in window)) return resolve();
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       if (voice) u.voice = voice;
@@ -267,6 +285,30 @@ export const audio = {
       u.onerror = finish;
       speechSynthesis.speak(u);
     });
+  },
+
+  /** Narration on/off (remembered). Turning it off stops the current line. */
+  setVoice(on: boolean) {
+    if (!on) audio.stopSpeaking();
+    emit({ voice: on });
+    try {
+      localStorage.setItem(VOICE_KEY, on ? "on" : "off");
+    } catch {
+      /* private mode */
+    }
+    if (on) audio.unlockVoice();
+  },
+
+  /**
+   * Call from a click (e.g. starting the tour): mobile browsers only allow
+   * speech after speech has been started inside a user gesture.
+   */
+  unlockVoice() {
+    if (!state.voice || !("speechSynthesis" in window)) return;
+    pickVoice();
+    const u = new SpeechSynthesisUtterance(" ");
+    u.volume = 0;
+    speechSynthesis.speak(u);
   },
 
   stopSpeaking() {

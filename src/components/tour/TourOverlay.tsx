@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Mail, Pause, Play, RotateCcw, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Mail, MessageSquareOff, MessageSquareText, Pause, Play, RotateCcw, X } from "lucide-react";
 import { profile } from "../../data/resume";
 import { chapters, firstStopOf, stops, tour, useTour } from "../../lib/tour";
 import { getLenis, scrollToY } from "../../hooks/useLenis";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import TourRig from "./TourRig";
-import { audio } from "../../lib/audio";
+import { audio, useAudio } from "../../lib/audio";
 
 /**
  * Scroll offset that frames an element with room for its callout. Uses layout
@@ -34,6 +34,7 @@ function scrollTargetFor(el: HTMLElement): number {
  */
 export default function TourOverlay() {
   const t = useTour();
+  const { voice } = useAudio();
   const reduced = usePrefersReducedMotion();
   const stop = stops[t.step];
   const [everStarted, setEverStarted] = useState(false);
@@ -255,6 +256,16 @@ export default function TourOverlay() {
                 className="flex h-8 w-8 items-center justify-center rounded-full text-paper/85 transition-colors hover:text-web-cyan"
               >
                 <ChevronRight size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={() => audio.setVoice(!voice)}
+                aria-pressed={voice}
+                aria-label={voice ? "Mute narration" : "Turn narration on"}
+                title={voice ? "Narration on" : "Narration off"}
+                className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:text-web-cyan ${voice ? "text-web-cyan" : "text-paper/50"}`}
+              >
+                {voice ? <MessageSquareText size={15} /> : <MessageSquareOff size={15} />}
               </button>
               <button
                 type="button"

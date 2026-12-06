@@ -58,6 +58,9 @@ export default function AvatarStage({ mode, gesture, speaking }: Props) {
       onCreated={({ camera }) => camera.lookAt(0, 1.2, 0)}
     >
       <ambientLight intensity={0.75} />
+      {/* Sky fill + a cool rim so dark outfits still read against the night background. */}
+      <hemisphereLight args={["#e6f7ff", "#2a1222", 1.1]} />
+      <directionalLight position={[-2.5, 2.5, -3]} intensity={2.2} color="#7fe9ff" />
       <directionalLight position={[1.5, 3.5, 4]} intensity={2.4} color="#fff4e8" />
       <pointLight position={[-2.2, 2, -0.5]} intensity={9} color="#e4123a" />
       <pointLight position={[2.2, 1.4, 1]} intensity={7} color="#4de3ff" />
