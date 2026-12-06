@@ -48,7 +48,7 @@ export default function SkillBoard({ layers, onLoad }: Props) {
                 <motion.span
                   key={skill}
                   variants={tile}
-                  className="origin-top rounded-md border border-white/10 bg-black/40 px-2 py-1 font-mono text-[11px] text-paper/90"
+                  className="origin-top rounded-md border border-white/10 bg-black/40 px-2 py-1 font-mono text-[11px] text-paper"
                 >
                   {skill}
                 </motion.span>

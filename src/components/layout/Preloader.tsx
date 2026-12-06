@@ -61,7 +61,7 @@ function Barcode({ seed }: { seed: string }) {
 function Field({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div>
-      <p className="font-mono text-[9px] tracking-[0.25em] text-paper/45">{label}</p>
+      <p className="font-mono text-[9px] tracking-[0.25em] text-mist/70">{label}</p>
       <p className={`mt-0.5 font-display text-sm font-semibold tracking-wide sm:text-base ${accent ? "text-web-red" : "text-paper"}`}>
         {value}
       </p>
@@ -163,11 +163,11 @@ export default function Preloader() {
               <div className="pass-sheen pointer-events-none absolute inset-0" aria-hidden />
               <div className="relative flex items-center justify-between">
                 <p className="font-mono text-[10px] tracking-[0.35em] text-web-red">✦ BOARDING PASS ✦</p>
-                <p className="hidden font-mono text-[10px] tracking-[0.25em] text-paper/50 sm:block">YS AIRWAYS · ROUND THE WORLD</p>
+                <p className="hidden font-mono text-[10px] tracking-[0.25em] text-mist/70 sm:block">YS AIRWAYS · ROUND THE WORLD</p>
               </div>
 
               <div className="relative mt-5">
-                <p className="font-mono text-[9px] tracking-[0.25em] text-paper/45">PASSENGER</p>
+                <p className="font-mono text-[9px] tracking-[0.25em] text-mist/70">PASSENGER</p>
                 <p className="font-display text-xl font-bold tracking-wide text-paper sm:text-2xl">{name}</p>
               </div>
 
@@ -175,7 +175,7 @@ export default function Preloader() {
               <div className="relative mt-6 flex items-end gap-4">
                 <div>
                   <p className="font-display text-5xl font-bold leading-none text-paper sm:text-6xl">YOU</p>
-                  <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-paper/50">VISITOR</p>
+                  <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-mist/70">VISITOR</p>
                 </div>
                 <div className="relative mb-6 h-8 flex-1">
                   <div className="absolute inset-x-0 top-1/2 border-t-2 border-dotted border-web-red/40" />
@@ -191,13 +191,13 @@ export default function Preloader() {
                   >
                     <Plane size={22} className="rotate-45 drop-shadow-[0_0_8px_rgba(228,18,58,0.8)]" fill="currentColor" />
                   </motion.span>
-                  <p className="absolute inset-x-0 top-full mt-1 hidden whitespace-nowrap text-center font-mono text-[9px] tracking-[0.2em] text-paper/40 sm:block">
+                  <p className="absolute inset-x-0 top-full mt-1 hidden whitespace-nowrap text-center font-mono text-[9px] tracking-[0.2em] text-mist/70 sm:block">
                     VIA {VIA.join(" · ")}
                   </p>
                 </div>
                 <div className="text-right">
                   <p className="font-display text-5xl font-bold leading-none text-web-red sm:text-6xl">YUV</p>
-                  <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-paper/50">YUVARAJA · PORTFOLIO</p>
+                  <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-mist/70">YUVARAJA · PORTFOLIO</p>
                 </div>
               </div>
 
@@ -216,7 +216,7 @@ export default function Preloader() {
                   <SplitFlap text={STEPS[Math.min(step, STEPS.length - 1)]} width={17} />
                 </span>
                 {step === WORLD_STEP && !worldReady && (
-                  <span className="ml-auto hidden font-mono text-[10px] text-paper/40 sm:inline">waiting for the 3D world…</span>
+                  <span className="ml-auto hidden font-mono text-[10px] text-mist/70 sm:inline">waiting for the 3D world…</span>
                 )}
               </div>
 
@@ -258,12 +258,12 @@ export default function Preloader() {
                       onClick={() => enter(false)}
                       onFocus={() => setWithSound(false)}
                       onMouseEnter={() => setWithSound(false)}
-                      className="flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 font-display text-sm text-paper/75 transition-colors hover:border-web-red/60 hover:text-paper"
+                      className="flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 font-display text-sm text-mist transition-colors hover:border-web-red/60 hover:text-paper"
                     >
                       <VolumeX size={15} /> Board muted <span className="font-mono text-xs opacity-50">esc</span>
                     </button>
                   </div>
-                  <p className="mt-3 font-mono text-[10px] tracking-wide text-paper/40">
+                  <p className="mt-3 font-mono text-[10px] tracking-wide text-mist/70">
                     Sound: ambient music, effects and a narrated tour. Toggle anytime.
                   </p>
                 </motion.div>
@@ -287,9 +287,9 @@ export default function Preloader() {
                 <Field label="TO" value="YUVARAJA" accent />
                 <Field label="CLASS" value="FULL-STACK" />
               </div>
-              <div className="relative text-paper/80">
+              <div className="relative text-mist">
                 <Barcode seed={name + date} />
-                <p className="mt-1 text-center font-mono text-[9px] tracking-[0.3em] text-paper/40">YS001 · {date}</p>
+                <p className="mt-1 text-center font-mono text-[9px] tracking-[0.3em] text-mist/70">YS001 · {date}</p>
               </div>
             </motion.div>
           </div>

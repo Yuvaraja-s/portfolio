@@ -5,12 +5,14 @@ export default {
   theme: {
     extend: {
       colors: {
+        /* Storm slate: the colours of the 3D sea at night, so panels read as
+           part of the world. 950 is the page, 900 cards, 700 borders. */
         ink: {
-          950: "#05070d",
-          900: "#0a0e18",
-          800: "#101625",
-          700: "#1a2236",
-          600: "#2a3550",
+          950: "#0a1218",
+          900: "#111c23",
+          800: "#17242c",
+          700: "#24343e",
+          600: "#344854",
         },
         web: {
           red: "#e4123a",
@@ -19,13 +21,18 @@ export default {
           "blue-dim": "#123a8a",
           cyan: "#4de3ff",
         },
-        paper: "#f4f1e8",
+        /* Text: moonlight for headings and key text, mist for paragraphs.
+           Accent roles: red = actions, cyan = links and live data, blue = glow and depth. */
+        paper: "#d3dbe0",
+        mist: "#9fb0ba",
       },
+      /* Airport wayfinding: Archivo (widened for titles, see .font-display)
+         and IBM Plex Mono for flight data. */
       fontFamily: {
-        display: ["Space Grotesk", "system-ui", "sans-serif"],
-        serif: ["Instrument Serif", "Georgia", "serif"],
-        sans: ["Space Grotesk", "system-ui", "sans-serif"],
-        mono: ["JetBrains Mono", "monospace"],
+        display: ["Archivo Variable", "Archivo", "system-ui", "sans-serif"],
+        sans: ["Archivo Variable", "Archivo", "system-ui", "sans-serif"],
+        serif: ["Archivo Variable", "Archivo", "system-ui", "sans-serif"],
+        mono: ["IBM Plex Mono", "ui-monospace", "monospace"],
       },
       boxShadow: {
         glow: "0 0 24px rgba(228,18,58,0.45), 0 0 48px rgba(31,111,255,0.25)",
@@ -34,9 +41,9 @@ export default {
       },
       backgroundImage: {
         halftone:
-          "radial-gradient(circle, rgba(244,241,232,0.5) 1px, transparent 1.4px)",
+          "radial-gradient(circle, rgba(211, 219, 224,0.5) 1px, transparent 1.4px)",
         "grid-fade":
-          "linear-gradient(to bottom, transparent, rgba(5,7,13,1) 85%)",
+          "linear-gradient(to bottom, transparent, rgba(10, 18, 24,1) 85%)",
       },
       backgroundSize: {
         halftone: "10px 10px",

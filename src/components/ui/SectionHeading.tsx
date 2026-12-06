@@ -6,7 +6,7 @@ type Props = {
   index: string;
   kicker: string;
   title: string;
-  /** Word(s) set in italic serif after the title. */
+  /** Last word(s) of the title. */
   accent?: string;
   description?: string;
   align?: "left" | "center";
@@ -59,7 +59,8 @@ const lift = { y: "-0.08em", rotateX: 20, transition: { type: "spring" as const,
 
 /** Large editorial heading; each word rises out of a mask like a title card. */
 export default function SectionHeading({ index, kicker, title, accent, description, align = "left" }: Props) {
-  const words = title.split(" ");
+  // The accent is part of the title: same face and colour, no single-word highlight.
+  const words = (accent ? `${title} ${accent}` : title).split(" ");
   const centered = align === "center";
   const reduced = usePrefersReducedMotion();
   useEffect(bindHeadingDepth, []);
@@ -85,7 +86,7 @@ export default function SectionHeading({ index, kicker, title, accent, descripti
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-80px" }}
-          className="section-3d mt-4 font-display text-[clamp(2.6rem,8vw,6.5rem)] font-bold leading-[0.9] tracking-[-0.045em] text-paper [perspective:800px]"
+          className="section-3d mt-4 font-display text-[clamp(2.3rem,7.4vw,5.75rem)] font-bold leading-[0.92] tracking-[-0.03em] text-paper [perspective:800px]"
         >
           {words.map((w, i) => (
             <span
@@ -97,17 +98,6 @@ export default function SectionHeading({ index, kicker, title, accent, descripti
               </motion.span>
             </span>
           ))}
-          {accent && (
-            <span className="-mb-[0.06em] -mt-[0.12em] inline-block overflow-hidden pb-[0.18em] pr-[0.14em] pt-[0.12em] align-bottom">
-              <motion.span
-                variants={word}
-                whileHover={reduced ? undefined : lift}
-                className="section-3d-cyan inline-block origin-bottom font-serif font-normal italic tracking-[-0.02em] text-web-cyan"
-              >
-                {accent}
-              </motion.span>
-            </span>
-          )}
         </motion.h2>
       </div>
       {description && (
@@ -116,7 +106,7 @@ export default function SectionHeading({ index, kicker, title, accent, descripti
           whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.8, delay: 0.3 }}
-          className={`text-balance text-sm leading-relaxed text-paper/80 sm:text-base ${centered ? "max-w-xl" : ""}`}
+          className={`text-balance text-sm leading-relaxed text-mist sm:text-base ${centered ? "max-w-xl" : ""}`}
         >
           {description}
         </motion.p>

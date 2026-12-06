@@ -7,12 +7,43 @@ import { stations } from "./stations";
 const tmpPos = new THREE.Vector3();
 const tmpLook = new THREE.Vector3();
 const tmpDir = new THREE.Vector3();
+const tmpSide = new THREE.Vector3();
+const UP = new THREE.Vector3(0, 1, 0);
+
+/** Lowest the camera may dip: clear of the tallest storm crests (sea at y = -6). */
+const SKIM_FLOOR = -2.8;
+
+type Shot = {
+  /** Camera height change at mid-flight (+ up, - down). */
+  rise: number;
+  /** Look-target height change: negative looks down at the sea. */
+  tilt: number;
+  /** Sideways arc out of the path, for an orbiting move. */
+  swing: number;
+  /** Dolly back along the view line. */
+  pullBack: number;
+  /** Roll into the turn, in radians. */
+  bank: number;
+};
+
+/** One shot per leg, repeating every four sections. */
+const SHOTS: Shot[] = [
+  // Crane up and back off the hero, revealing the sea.
+  { rise: 3.2, tilt: -0.8, swing: 0, pullBack: 5, bank: 0.04 },
+  // Skim low over the waves, banking hard.
+  { rise: -2.2, tilt: -0.6, swing: 0, pullBack: 2.5, bank: 0.12 },
+  // Arc out to the side, orbiting the next word.
+  { rise: 0.8, tilt: 0, swing: 6, pullBack: 3, bank: 0.07 },
+  // High crane, looking down on the storm.
+  { rise: 5, tilt: -2, swing: 0, pullBack: 4, bank: 0.03 },
+];
 
 /**
  * Flies the camera along a spline through every section's station.
- * Scroll picks the point on the path, the pointer adds parallax, and the
- * speed of travel adds a zoom-out/zoom-in dolly, FOV push and roll so
- * moves between sections feel like cinematic camera zooms.
+ * Scroll picks the point on the path and the pointer adds parallax. Each
+ * flight between sections is a different shot (crane, skim, arc, high
+ * crane, see SHOTS), with a lens that widens mid-flight, so the trip plays
+ * like an edited sequence.
  */
 export default function CameraRig() {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
@@ -62,14 +93,29 @@ export default function CameraRig() {
     const settled = THREE.MathUtils.clamp(next * 2, 0, 1) * (1 - travel);
     world.reading = THREE.MathUtils.damp(world.reading, settled, 3, delta);
     tmpDir.subVectors(tmpLook, tmpPos).normalize();
-    tmpPos.addScaledVector(tmpDir, -travel * 5);
+
+    // Each leg of the trip is filmed as a different shot, so the flights read
+    // like an edited sequence rather than one repeated move. All of them are
+    // shaped by `travel`, so every shot starts and lands exactly on a station.
+    const legIndex = Math.floor(next);
+    const shot = SHOTS[legIndex % SHOTS.length];
+    const side = Math.floor(legIndex / SHOTS.length) % 2 === 0 ? 1 : -1;
+    tmpPos.y += shot.rise * travel;
+    tmpLook.y += shot.tilt * travel;
+    if (shot.swing) {
+      tmpSide.crossVectors(tmpDir, UP).normalize();
+      tmpPos.addScaledVector(tmpSide, shot.swing * side * travel);
+    }
+    tmpPos.addScaledVector(tmpDir, -travel * shot.pullBack);
+    // The skim dives toward the waves but never into a crest.
+    tmpPos.y = Math.max(tmpPos.y, SKIM_FLOOR);
 
     camera.position.copy(tmpPos);
     camera.lookAt(tmpLook);
 
-    // Roll into each move, alternating direction per leg of the journey.
-    const dir = Math.floor(next) % 2 === 0 ? 1 : -1;
-    camera.rotateZ(Math.sin(frac * Math.PI) * 0.07 * dir + mouse.current.x * -0.015);
+    // Bank into each move, alternating direction per leg of the journey.
+    const dir = legIndex % 2 === 0 ? 1 : -1;
+    camera.rotateZ(travel * shot.bank * dir + mouse.current.x * -0.015);
 
     // Wider lens mid-flight, a slight punch-in at rest, and a slow breathing zoom.
     const boost = Math.min(speed.current * 6, 9) + (world.touring ? 2 : 0);

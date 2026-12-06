@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Gauge, LucideIcon, Rocket, ShieldCheck, Zap } from "lucide-react";
 import SectionHeading from "../ui/SectionHeading";
+import DepthCard from "../ui/DepthCard";
 
 type Principle = {
   icon: LucideIcon;
@@ -62,7 +63,7 @@ function FlipCard({ icon: Icon, title, back, index }: Principle & { index: numbe
         <div className="glass absolute inset-0 flex flex-col items-start justify-between p-6 text-left [backface-visibility:hidden]">
           <Icon size={26} className="text-web-cyan" />
           <h3 className="font-display text-xl font-semibold leading-tight tracking-tight text-paper">{title}</h3>
-          <span className="font-mono text-[10px] uppercase tracking-widest text-paper/85">
+          <span className="font-mono text-[10px] uppercase tracking-widest text-mist">
             Tap to flip
           </span>
         </div>
@@ -73,7 +74,7 @@ function FlipCard({ icon: Icon, title, back, index }: Principle & { index: numbe
           }}
           className="glass absolute inset-0 flex items-center justify-center p-6 text-center [backface-visibility:hidden]"
         >
-          <p className="text-sm leading-relaxed text-paper/80">{back}</p>
+          <p className="text-sm leading-relaxed text-mist">{back}</p>
         </div>
       </motion.div>
     </motion.button>
@@ -93,7 +94,9 @@ export default function Approach() {
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {principles.map((principle, i) => (
-          <FlipCard key={principle.title} {...principle} index={i} />
+          <DepthCard key={principle.title} side={i % 2 === 0 ? -1 : 1}>
+            <FlipCard {...principle} index={i} />
+          </DepthCard>
         ))}
       </div>
     </section>

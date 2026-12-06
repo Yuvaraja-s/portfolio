@@ -70,7 +70,7 @@ export default function Hero() {
             initial="hidden"
             animate={go ? "visible" : "hidden"}
             aria-label={profile.first}
-            className="hero-3d block font-display text-[clamp(3.6rem,14.5vw,13.5rem)] font-bold leading-[0.82] tracking-[-0.06em] text-paper [perspective:900px]"
+            className="hero-3d block font-display text-[clamp(3rem,11.4vw,11.5rem)] font-extrabold leading-[0.86] tracking-[-0.035em] text-paper [font-stretch:125%] [perspective:900px]"
           >
             {profile.first.toUpperCase().split("").map((ch, i) => (
               <span
@@ -92,7 +92,7 @@ export default function Hero() {
             initial={{ opacity: 0, x: -40, filter: "blur(14px)" }}
             animate={go ? { opacity: 1, x: 0, filter: "blur(0px)" } : undefined}
             transition={{ duration: 1.2, delay: 0.85, ease: [0.16, 1, 0.3, 1] }}
-            className="hero-3d-cyan block pl-[0.06em] font-serif text-[clamp(2.8rem,10vw,9rem)] italic leading-[0.95] tracking-[-0.02em] text-web-cyan"
+            className="mt-2 block pl-[0.04em] font-display text-[clamp(1.9rem,7.2vw,6.25rem)] font-light leading-[0.95] tracking-[0.04em] text-mist [font-stretch:125%]"
           >
             {profile.last}
           </motion.span>
@@ -107,13 +107,13 @@ export default function Hero() {
           >
             {profile.title}
             <br />
-            <span className="text-web-red [text-shadow:0_0_14px_rgba(228,18,58,0.6),0_1px_2px_rgba(0,0,0,0.9)]">{profile.subtitle}</span>
+            <span className="text-web-cyan [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">{profile.subtitle}</span>
           </motion.p>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={go ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.7, delay: 1.25 }}
-            className="max-w-md text-balance text-sm leading-relaxed text-paper/95 sm:text-base"
+            className="max-w-md text-balance text-sm leading-relaxed text-paper sm:text-base"
           >
             {profile.tagline}
           </motion.p>
@@ -146,7 +146,7 @@ export default function Hero() {
         className="absolute inset-x-0 bottom-6 flex items-center gap-6 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_15%,#000_85%,transparent)]"
         aria-hidden
       >
-        <div className="flex shrink-0 animate-marquee gap-8 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.3em] text-paper/82">
+        <div className="flex shrink-0 animate-marquee gap-8 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.3em] text-mist">
           {[...marquee, ...marquee].map((s, i) => (
             <span key={i} className="flex items-center gap-8">
               {s} <span className="text-web-red">✦</span>
@@ -162,7 +162,7 @@ export default function Hero() {
         initial={{ opacity: 0 }}
         animate={go ? { opacity: 1 } : undefined}
         transition={{ duration: 0.6, delay: 1.8 }}
-        className="absolute bottom-16 right-6 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-paper/88 transition-colors hover:text-paper sm:right-10 sm:flex"
+        className="absolute bottom-16 right-6 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-mist transition-colors hover:text-paper sm:right-10 sm:flex"
       >
         Scroll to fly <ArrowDownRight size={14} />
       </motion.a>
@@ -172,7 +172,7 @@ export default function Hero() {
         animate={go ? { opacity: 1 } : undefined}
         transition={{ duration: 0.6, delay: 2 }}
         aria-hidden
-        className="pointer-events-none absolute bottom-16 left-6 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-paper/90 sm:left-10 lg:flex"
+        className="pointer-events-none absolute bottom-16 left-6 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-paper sm:left-10 lg:flex"
       >
         <span className="text-web-cyan">✦</span> Click empty space for a shockwave
       </motion.p>

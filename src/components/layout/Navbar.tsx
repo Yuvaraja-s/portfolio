@@ -59,7 +59,7 @@ export default function Navbar() {
           <span className={`hidden sm:inline ${scrolled ? "lg:hidden" : ""}`}>yuvaraja</span>
         </a>
 
-        <ul className="hidden shrink-0 items-center gap-5 font-mono text-xs uppercase tracking-[0.13em] text-paper/85 md:flex lg:gap-7">
+        <ul className="hidden shrink-0 items-center gap-5 font-mono text-xs uppercase tracking-[0.13em] text-mist md:flex lg:gap-7">
           {links.map((link) => (
             <li key={link.href}>
               <a
@@ -119,7 +119,7 @@ export default function Navbar() {
             transition={springy}
             className="absolute inset-x-3 top-[calc(100%+8px)] rounded-3xl border border-paper/10 bg-ink-950/95 px-5 pb-6 pt-4 shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:inset-x-6 md:hidden"
           >
-            <ul className="flex flex-col gap-1 font-mono text-sm uppercase tracking-widest text-paper/80">
+            <ul className="flex flex-col gap-1 font-mono text-sm uppercase tracking-widest text-mist">
               {links.map((link) => (
                 <li key={link.href}>
                   <a
