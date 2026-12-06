@@ -33,9 +33,8 @@ function measureName(): { center: number; height: number } | null {
 const font = new FontLoader().parse(fontData as unknown as Parameters<FontLoader["parse"]>[0]);
 
 /**
- * Massive extruded words, one parked behind each section. Faces are dark
- * chrome that picks up the environment; the extruded sides glow in the
- * station's edge colour so the letterforms read as neon outlines in depth.
+ * Massive extruded words, one parked behind each section, in black chrome
+ * that matches the background.
  */
 type Props = {
   size?: number;
@@ -77,21 +76,20 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
         geometry.center();
         geometry.computeBoundingBox();
 
+        // Black on black: the words match the background and read only by
+        // their soft chrome highlights.
         const face = new THREE.MeshStandardMaterial({
-          color: "#0e0c0b",
-          emissive: s.edge,
-          emissiveIntensity: 0.12,
+          color: "#000000",
           metalness: 1,
-          roughness: 0.25,
-          envMapIntensity: 0.9,
+          roughness: 0.3,
+          envMapIntensity: 0.35,
           transparent: true,
         });
         const side = new THREE.MeshStandardMaterial({
-          color: s.edge,
-          emissive: s.edge,
-          emissiveIntensity: 0.7,
-          metalness: 0.4,
-          roughness: 0.4,
+          color: "#000000",
+          metalness: 0.6,
+          roughness: 0.5,
+          envMapIntensity: 0.25,
           transparent: true,
         });
 
@@ -166,7 +164,6 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
       const o = fade * maxOpacity * heroDim * (1 - 0.4 * world.reading);
       face.opacity = o;
       side.opacity = o;
-      side.emissiveIntensity = 0.35 + fade * 0.6;
       child.scale.setScalar((0.92 + fade * 0.08) * fitScale);
     });
   });
