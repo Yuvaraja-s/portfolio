@@ -418,7 +418,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
             <rect ref={holeRef} rx="22" fill="black" filter={LITE_DEVICE ? undefined : "url(#tour-feather)"} />
           </mask>
         </defs>
-        <rect width="100%" height="100%" fill="rgba(5,3,8,0.72)" mask="url(#tour-hole)" />
+        <rect width="100%" height="100%" fill="rgba(3,8,6,0.72)" mask="url(#tour-hole)" />
       </svg>
 
       {/* target-lock frame */}

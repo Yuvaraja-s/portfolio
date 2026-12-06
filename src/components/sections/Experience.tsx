@@ -99,10 +99,10 @@ export default function Experience() {
                   transition={{ duration: 1.1, delay: i * 0.1 + 0.25, ease: "easeOut" }}
                   className="absolute inset-0 rounded-full border-2 border-web-cyan"
                 />
-                <span className="relative block h-4 w-4 rounded-full border-2 border-web-red bg-ink-950 shadow-[0_0_14px_rgba(158, 95, 242,0.8)]" />
+                <span className="relative block h-4 w-4 rounded-full border-2 border-web-red bg-ink-950 shadow-[0_0_14px_rgba(21, 193, 136,0.8)]" />
               </span>
 
-              <TiltCard accent={i === 0 ? "#9e5ff2" : "#e968e5"} className="p-6 sm:p-8" max={5}>
+              <TiltCard accent={i === 0 ? "#15c188" : "#52e0cd"} className="p-6 sm:p-8" max={5}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-display text-2xl font-semibold tracking-tight text-paper sm:text-3xl">{item.role}</h3>
                   <span className="font-mono text-xs uppercase tracking-widest text-web-cyan">

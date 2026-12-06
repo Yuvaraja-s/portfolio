@@ -65,42 +65,42 @@ export const stackLayers: StackLayer[] = [
   {
     key: "devops",
     label: "Security, Testing & DevOps",
-    color: "#e967e5",
+    color: "#52e0cd",
     blurb: "The foundation: locked down, tested end to end, shipped in containers.",
     skills: ["JWT", "CSRF", "2FA (TOTP)", "Playwright", "Jest", "Docker", "Nginx", "AWS S3", "Git / GitHub"],
   },
   {
     key: "data",
     label: "Databases",
-    color: "#9e5ff2",
+    color: "#15c188",
     blurb: "Schemas designed for the queries that matter, cached where it counts.",
     skills: ["MongoDB", "MySQL", "Redis", "Query Optimization", "Schema Design"],
   },
   {
     key: "backend",
     label: "Backend",
-    color: "#e968e5",
+    color: "#52e0cd",
     blurb: "APIs that stay fast and correct under real traffic.",
     skills: ["Node.js", "Express.js", "RESTful APIs", "Socket.IO", "Laravel (PHP)"],
   },
   {
     key: "web3",
     label: "Web3",
-    color: "#9e5ff2",
+    color: "#15c188",
     blurb: "Wallet sign-in, on-chain payments and contract calls wired into normal apps.",
     skills: ["Web3.js", "ethers.js", "viem", "wagmi", "WalletConnect", "MetaMask Auth", "Smart Contract Integration"],
   },
   {
     key: "frontend",
     label: "Frontend",
-    color: "#9e5ff2",
+    color: "#15c188",
     blurb: "Interfaces that feel instant, on every screen size.",
     skills: ["React.js", "Next.js", "Vite", "JavaScript (ES6+)", "Redux Toolkit", "TanStack Query", "Tailwind CSS", "Material UI", "Bootstrap", "Three.js"],
   },
   {
     key: "ai",
     label: "AI Tools",
-    color: "#b8abed",
+    color: "#abedd0",
     blurb: "LLMs as a working part of the product, not a demo.",
     skills: ["Claude API", "Ollama", "Claude Code", "Prompt Engineering"],
   },
@@ -221,7 +221,7 @@ export const projects: Project[] = [
     title: "Multi-Brand Crypto Staking Platform",
     period: "Oct 2026 — Present",
     kind: "professional",
-    accent: "#9e5ff2",
+    accent: "#15c188",
     description: "One backend serving three separately branded staking sites plus a shared admin panel.",
     stack: ["Express 5", "MongoDB", "React 19", "Vite", "wagmi", "viem", "WalletConnect", "Solidity", "Playwright", "Docker"],
     points: [
@@ -236,7 +236,7 @@ export const projects: Project[] = [
     title: "MERN Stack Decentralised Staking Platform",
     period: "2025 — Present",
     kind: "professional",
-    accent: "#9e5ff2",
+    accent: "#15c188",
     description: "A full-stack decentralised staking platform built with the MERN stack and Web3 integration.",
     stack: ["React", "Vite", "Node.js", "Express", "MongoDB", "Redis", "Socket.IO", "Web3.js"],
     points: [
@@ -251,7 +251,7 @@ export const projects: Project[] = [
     title: "IEO: FRECX Token Sale",
     period: "Sep 2026 — Nov 2026",
     kind: "professional",
-    accent: "#9e5ff2",
+    accent: "#15c188",
     description: "Token sale web app where users buy FRECX with USDT and track a 24-month locked balance.",
     stack: ["React 19", "Tailwind v4", "Redux Toolkit", "Reown AppKit", "wagmi", "viem", "AWS S3", "Textract", "Docker", "Nginx"],
     points: [
@@ -267,7 +267,7 @@ export const projects: Project[] = [
     title: "Frequency EV Showroom Inventory",
     period: "Dec 2025 — Nov 2026",
     kind: "professional",
-    accent: "#b8abed",
+    accent: "#abedd0",
     description: "Full-stack inventory system for an EV showroom, from vehicle arrival to sale and delivery.",
     stack: ["React", "Node.js", "Express", "MongoDB", "JWT", "Playwright"],
     points: [
@@ -281,7 +281,7 @@ export const projects: Project[] = [
     title: "AI Office Assistant",
     period: "Oct 2026 — Present",
     kind: "professional",
-    accent: "#e967e5",
+    accent: "#52e0cd",
     description: "Internal chat assistant that answers staff questions about company apps using live data.",
     stack: ["Claude API", "Ollama", "Qwen3", "React", "Express", "MongoDB", "MySQL"],
     points: [
@@ -295,7 +295,7 @@ export const projects: Project[] = [
     title: "Blockchain Integrated Laravel Application",
     period: "Jun 2024 — Dec 2024",
     kind: "professional",
-    accent: "#e968e5",
+    accent: "#52e0cd",
     description: "Integrating blockchain transaction syncing into a Laravel application.",
     stack: ["Laravel", "PHP", "MySQL", "Blockchain"],
     points: [
@@ -308,7 +308,7 @@ export const projects: Project[] = [
     title: "VISA Associates: 3D Website",
     period: "2026",
     kind: "open-source",
-    accent: "#9e5ff2",
+    accent: "#15c188",
     description: "Interactive 3D website for a water-solutions and safety-products company, built without a UI framework.",
     stack: ["Three.js", "GLSL", "GSAP", "Vite", "Vanilla JS"],
     points: [
@@ -324,7 +324,7 @@ export const projects: Project[] = [
     title: "YuviTV: Live IPTV Player",
     period: "2026",
     kind: "open-source",
-    accent: "#9e5ff2",
+    accent: "#15c188",
     description: "A free, open web player for ~9,800 live IPTV channels, filterable by language, country and category.",
     stack: ["React 19", "TypeScript", "Zustand", "hls.js", "TanStack Virtual", "R3F", "PWA"],
     points: [
@@ -340,7 +340,7 @@ export const projects: Project[] = [
     title: "AdMomentum Digital",
     period: "2026",
     kind: "open-source",
-    accent: "#9e5ff2",
+    accent: "#15c188",
     description: "Marketing site for a creative and growth agency, with a 3D hero and WebGL scenes throughout.",
     stack: ["React 19", "TypeScript", "Tailwind v4", "Framer Motion", "R3F"],
     points: [
@@ -355,7 +355,7 @@ export const projects: Project[] = [
     title: "CLO Store Front-end",
     period: "2025",
     kind: "open-source",
-    accent: "#9e5ff2",
+    accent: "#15c188",
     description: "Store page with keyword search, pricing filters, a price-range slider, sorting and infinite scroll.",
     stack: ["React", "Redux Toolkit", "Material UI", "Axios"],
     points: [
@@ -369,7 +369,7 @@ export const projects: Project[] = [
     title: "User Management Dashboard",
     period: "2025",
     kind: "open-source",
-    accent: "#b8abed",
+    accent: "#abedd0",
     description: "Login and user CRUD app with list views and add/edit modals.",
     stack: ["React 19", "Redux", "Redux Thunk", "React Router", "styled-components"],
     points: [

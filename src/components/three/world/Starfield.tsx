@@ -70,7 +70,7 @@ const fragment = /* glsl */ `
   }
 `;
 
-const STAR_COLORS = ["#ffffff", "#ffffff", "#ede8f9", "#ddd3f4", "#ccbcf3", "#e0d8f2", "#d3c6f1"];
+const STAR_COLORS = ["#ffffff", "#ffffff", "#e8f9f1", "#d3f4e5", "#c0efd9", "#d8f2e6", "#c6f1dd"];
 
 /**
  * Real 3D star field spread along the whole flight path. As the camera
