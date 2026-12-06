@@ -138,13 +138,13 @@ export default function Preloader() {
       {visible && (
         <motion.div
           key="boarding"
-          className="boarding fixed inset-0 z-[200] flex items-center justify-center overflow-hidden bg-ink-950 px-4"
+          className="boarding fixed inset-0 z-[200] flex items-center justify-center overflow-hidden px-4"
           exit={{ opacity: 0, transition: { duration: 0.5, delay: 0.55 } }}
         >
-          {/* Night-map backdrop: faint graticule, drifting stars, the route arc. */}
+          {/* Moonlit storm backdrop, with the route arc across the sky. */}
           <div className="boarding-sky pointer-events-none absolute inset-0" aria-hidden />
           <svg className="pointer-events-none absolute inset-x-0 top-[12%] mx-auto h-40 w-[min(1100px,96vw)] opacity-60" viewBox="0 0 1000 160" aria-hidden>
-            <path d="M20 140 Q 500 -60 980 140" fill="none" stroke="rgba(228,18,58,0.35)" strokeWidth="1.5" strokeDasharray="2 9" />
+            <path d="M20 140 Q 500 -60 980 140" fill="none" stroke="rgba(200,220,235,0.3)" strokeWidth="1.5" strokeDasharray="2 9" />
           </svg>
 
           <div
