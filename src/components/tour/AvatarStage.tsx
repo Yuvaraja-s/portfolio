@@ -1,5 +1,7 @@
-import { Component, Suspense, useEffect, useState, type ReactNode } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Component, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import type { Group } from "three";
+import { guide } from "../../lib/guide";
 import { profile } from "../../data/resume";
 import type { Gesture } from "../../lib/tour";
 import AiAvatar from "./AiAvatar";
@@ -50,10 +52,23 @@ class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode
   }
 }
 
+/** Faces the built-in guide the way TourRig says (the real model turns itself). */
+function Facing({ children }: { children: ReactNode }) {
+  const g = useRef<Group>(null);
+  useFrame(() => {
+    if (g.current) g.current.scale.x = guide.facing;
+  });
+  return <group ref={g}>{children}</group>;
+}
+
 /** Small transparent canvas that hosts the 3D tour guide. */
 export default function AvatarStage({ mode, gesture, speaking }: Props) {
   const hasModel = useGlbAvailable(profile.avatarModelUrl);
-  const builtIn = <AiAvatar mode={mode} gesture={gesture} speaking={speaking} />;
+  const builtIn = (
+    <Facing>
+      <AiAvatar mode={mode} gesture={gesture} speaking={speaking} />
+    </Facing>
+  );
 
   return (
     <Canvas

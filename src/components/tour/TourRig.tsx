@@ -1,3 +1,4 @@
+import { guide } from "../../lib/guide";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
@@ -323,7 +324,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
         s.avatar.y += (ay - s.avatar.y) * k;
         s.avatar.mirror = mirror;
         av.style.transform = `translate3d(${s.avatar.x}px, ${s.avatar.y}px, 0)`;
-        av.classList.toggle("mirror", mirror);
+        guide.facing = mirror ? -1 : 1; // the 3D avatar turns its body this way
       }
 
       // While warping between chapters, scale the page around the middle of the screen.

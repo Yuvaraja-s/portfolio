@@ -557,12 +557,6 @@ html.booting body {
   /* A cool outline + halo so a dark outfit still reads on the dark page. */
   filter: drop-shadow(0 0 1px rgba(190, 225, 255, 0.7)) drop-shadow(0 0 12px rgba(90, 160, 255, 0.45));
 }
-.tour-avatar > * {
-  transition: transform 0.35s ease;
-}
-.tour-avatar.mirror > * {
-  transform: scaleX(-1);
-}
 @media (max-width: 639px) {
   .tour-avatar {
     width: 118px;
