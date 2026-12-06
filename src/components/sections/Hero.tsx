@@ -159,7 +159,7 @@ export default function Hero() {
         aria-hidden
         className="pointer-events-none absolute bottom-16 left-6 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-paper/70 sm:left-10 lg:flex"
       >
-        <span className="text-web-cyan">✦</span> Grab the floating shapes · click empty space
+        <span className="text-web-cyan">✦</span> Click empty space for a shockwave
       </motion.p>
     </section>
   );
