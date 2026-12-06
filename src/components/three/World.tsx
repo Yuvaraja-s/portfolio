@@ -11,14 +11,14 @@ import TravelMap from "./world/TravelMap";
 import Shockwave from "./world/Shockwave";
 import GiantType from "./world/GiantType";
 import MorphCore from "./world/MorphCore";
-import Nebula from "./world/Nebula";
 import WarpStreaks from "./world/WarpStreaks";
-import Mountains3D from "./world/Mountains3D";
+import Ocean from "./world/Ocean";
+import SeaStacks from "./world/SeaStacks";
 import NightSky from "./world/NightSky";
-import Mountains from "./Mountains";
+import Seascape from "./Seascape";
 import { Bloom } from "./world/PostFX";
 
-const BG = "#06102a";
+const BG = "#0a1218";
 
 function StaticBackdrop() {
   return (
@@ -27,10 +27,10 @@ function StaticBackdrop() {
       style={{
         backgroundColor: BG,
         backgroundImage:
-          "radial-gradient(circle at 70% 30%, rgba(228,18,58,0.1), transparent 45%), radial-gradient(circle at 20% 80%, rgba(31,111,255,0.1), transparent 50%)",
+          "radial-gradient(circle at 54% 14%, rgba(200,220,235,0.18), transparent 22%), linear-gradient(#04080b, #1a2830 62%, #05090c)",
       }}
     >
-      <Mountains still />
+      <Seascape />
     </div>
   );
 }
@@ -64,7 +64,7 @@ function Scrim({ isMobile }: { isMobile: boolean }) {
       cancelAnimationFrame(raf);
     };
   }, [isMobile]);
-  return <div ref={ref} className="pointer-events-none absolute inset-0" style={{ background: "#040a1c" }} />;
+  return <div ref={ref} className="pointer-events-none absolute inset-0" style={{ background: "#05090c" }} />;
 }
 
 export default function World() {
@@ -91,7 +91,7 @@ export default function World() {
         }}
       >
         <color attach="background" args={[BG]} />
-        <fog attach="fog" args={["#0c1a45", 18, 70]} />
+        <fog attach="fog" args={["#121d24", 18, 70]} />
         <RoomEnv intensity={0.9} />
         <ambientLight intensity={0.3} />
         <directionalLight position={[6, 8, 4]} intensity={1.2} color="#ffffff" />
@@ -99,9 +99,9 @@ export default function World() {
         <pointLight position={[10, 6, -130]} intensity={50} distance={70} color="#ffffff" />
 
         <CameraRig />
-        <Nebula />
         <NightSky />
-        <Mountains3D compact={isMobile} />
+        <Ocean compact={isMobile} />
+        <SeaStacks />
         <Starfield count={isMobile ? 2200 : 4500} />
         <WarpStreaks count={isMobile ? 350 : 800} />
         {!isMobile && <Bloom />}

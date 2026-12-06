@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { HORIZON, MOON_DIR } from "./Mountains3D";
+import { HORIZON, MOON_COLOR, MOON_DIR, NOISE_GLSL, ZENITH } from "./seaTheme";
 
 const vertex = /* glsl */ `
   varying vec3 vDir;
@@ -15,38 +15,61 @@ const fragment = /* glsl */ `
   uniform vec3 uHorizon;
   uniform vec3 uZenith;
   uniform vec3 uMoon;
+  uniform vec3 uMoonColor;
+  uniform float uTime;
   varying vec3 vDir;
+  ${NOISE_GLSL}
   void main() {
     vec3 d = normalize(vDir);
-    // Clean night gradient: a lighter band at the horizon up to deep midnight.
-    float up = smoothstep(-0.08, 0.65, d.y);
-    vec3 col = mix(uHorizon, uZenith, pow(up, 0.7));
-    // The moon: a crisp disc in a wide, soft halo.
-    float m = dot(d, uMoon);
-    col += vec3(0.86, 0.92, 1.0) * smoothstep(0.9993, 0.9996, m);
-    col += vec3(0.35, 0.55, 1.0) * pow(max(m, 0.0), 60.0) * 0.35;
-    col += vec3(0.25, 0.4, 0.9) * pow(max(m, 0.0), 8.0) * 0.08;
+    float up = smoothstep(-0.05, 0.7, d.y);
+    vec3 col = mix(uHorizon, uZenith, pow(up, 0.6));
+
+    float m = max(dot(d, uMoon), 0.0);
+    float glow = pow(m, 30.0);
+
+    // Storm clouds on a dome above, drifting slowly.
+    vec2 uv = d.xz / (max(d.y, 0.0) + 0.18) * 0.9;
+    uv += vec2(uTime * 0.012, uTime * 0.004);
+    float c = fbm(uv * 1.3);
+    c = smoothstep(0.38, 0.78, c + 0.12 * fbm(uv * 4.0 - uTime * 0.02));
+    c *= smoothstep(-0.02, 0.12, d.y);
+
+    // Moon disc and halo, partly veiled where the clouds pass over it.
+    float disc = smoothstep(0.99935, 0.99965, m);
+    col += uMoonColor * disc * (1.0 - c * 0.8);
+    col += vec3(0.55, 0.68, 0.78) * glow * 0.55 * (1.0 - c * 0.5);
+    col += vec3(0.3, 0.4, 0.5) * pow(m, 6.0) * 0.12;
+
+    // Clouds: dark slate bodies with silver edges near the moon.
+    vec3 cloud = mix(vec3(0.035, 0.055, 0.07), vec3(0.11, 0.15, 0.18), smoothstep(0.0, 0.3, d.y));
+    float rim = smoothstep(0.2, 0.7, c) * (1.0 - smoothstep(0.7, 1.0, c));
+    cloud += vec3(0.55, 0.66, 0.74) * (pow(m, 14.0) * 0.9 + glow * 0.6) * (0.35 + rim);
+    col = mix(col, cloud, c * 0.92);
+
     gl_FragColor = vec4(col, 1.0);
   }
 `;
 
 /**
- * A sky dome that travels with the camera: midnight overhead, a soft glow on
- * the horizon behind the mountains, and the moon that lights them.
+ * A storm sky that travels with the camera: low cloud bands, a bright moon
+ * breaking through them and a pale haze on the horizon.
  */
 export default function NightSky() {
   const ref = useRef<THREE.Mesh>(null);
   const uniforms = useMemo(
     () => ({
       uHorizon: { value: HORIZON },
-      uZenith: { value: new THREE.Color("#02060f") },
+      uZenith: { value: ZENITH },
       uMoon: { value: MOON_DIR },
+      uMoonColor: { value: MOON_COLOR },
+      uTime: { value: 0 },
     }),
     []
   );
 
-  useFrame(({ camera }) => {
+  useFrame(({ camera, clock }) => {
     ref.current?.position.copy(camera.position);
+    uniforms.uTime.value = clock.elapsedTime;
   });
 
   return (
