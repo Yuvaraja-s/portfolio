@@ -85,7 +85,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             <span className="font-mono text-[11px] uppercase tracking-widest text-mist">{project.period}</span>
           </div>
 
-          <h3 className="mt-5 font-display text-2xl font-semibold leading-tight tracking-tight text-paper sm:text-[1.7rem]">
+          <h3 className="mt-5 font-display text-2xl font-semibold leading-tight tracking-[0.02em] text-paper sm:text-[1.7rem]">
             {project.title}
           </h3>
           <p className="mt-3 text-sm leading-relaxed text-mist">{project.description}</p>
@@ -135,7 +135,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               href={project.live}
               target="_blank"
               rel="noreferrer"
-              className="seg flex items-center gap-1.5 hover:border-web-cyan/60"
+              className="seg flex items-center gap-1.5 hover:border-web-yellow/60"
             >
               Live <ArrowUpRight size={12} />
             </a>
@@ -145,7 +145,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               href={project.repo}
               target="_blank"
               rel="noreferrer"
-              className="seg flex items-center gap-1.5 hover:border-web-cyan/60"
+              className="seg flex items-center gap-1.5 hover:border-web-yellow/60"
             >
               <Github size={12} /> Code
             </a>

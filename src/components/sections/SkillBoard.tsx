@@ -61,9 +61,9 @@ export default function SkillBoard({ layers, onLoad }: Props) {
       <button
         type="button"
         onClick={onLoad}
-        className="flex items-center justify-center gap-2 rounded-full border border-web-cyan/50 bg-web-cyan/10 px-5 py-3 font-display text-sm font-semibold text-paper"
+        className="flex items-center justify-center gap-2 rounded-full border border-web-yellow/50 bg-web-yellow/10 px-5 py-3 font-display text-sm font-semibold text-paper"
       >
-        <Boxes size={16} className="text-web-cyan" />
+        <Boxes size={16} className="text-web-yellow" />
         Load the 3D machine
       </button>
     </div>

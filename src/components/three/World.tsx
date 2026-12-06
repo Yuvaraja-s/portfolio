@@ -19,7 +19,7 @@ import NightSky from "./world/NightSky";
 import Seascape from "./Seascape";
 import { Bloom } from "./world/PostFX";
 
-const BG = "#0a1218";
+const BG = "#090808";
 
 function StaticBackdrop() {
   return (
@@ -28,7 +28,7 @@ function StaticBackdrop() {
       style={{
         backgroundColor: BG,
         backgroundImage:
-          "radial-gradient(circle at 54% 14%, rgba(200,220,235,0.18), transparent 22%), linear-gradient(#04080b, #1a2830 62%, #05090c)",
+          "radial-gradient(circle at 54% 14%, rgba(220,218,215,0.18), transparent 22%), linear-gradient(#040202, #2a0505 62%, #100e0d)",
       }}
     >
       <Seascape />
@@ -47,8 +47,8 @@ function StaticBackdrop() {
 function Scrim({ isMobile }: { isMobile: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const base = isMobile ? 0.14 : 0.08;
-    const max = isMobile ? 0.36 : 0.3;
+    const base = isMobile ? 0.1 : 0.05;
+    const max = isMobile ? 0.28 : 0.22;
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -65,7 +65,7 @@ function Scrim({ isMobile }: { isMobile: boolean }) {
       cancelAnimationFrame(raf);
     };
   }, [isMobile]);
-  return <div ref={ref} className="pointer-events-none absolute inset-0" style={{ background: "#05090c" }} />;
+  return <div ref={ref} className="pointer-events-none absolute inset-0" style={{ background: "#100e0d" }} />;
 }
 
 export default function World() {
@@ -92,11 +92,11 @@ export default function World() {
         }}
       >
         <color attach="background" args={[BG]} />
-        <fog attach="fog" args={["#121d24", 18, 70]} />
+        <fog attach="fog" args={["#140505", 18, 70]} />
         <RoomEnv intensity={0.9} />
         <ambientLight intensity={0.3} />
         <directionalLight position={[6, 8, 4]} intensity={1.2} color="#ffffff" />
-        <pointLight position={[-10, 6, -60]} intensity={50} distance={70} color="#99ecff" />
+        <pointLight position={[-10, 6, -60]} intensity={50} distance={70} color="#d2cec6" />
         <pointLight position={[10, 6, -130]} intensity={50} distance={70} color="#ffffff" />
 
         <AdaptiveQuality min={isMobile ? 0.75 : 1} max={isMobile ? 1.25 : 1.75} />
@@ -111,7 +111,7 @@ export default function World() {
           <Shockwave />
           {/* On phones each word is scaled to fit the screen width and kept faint. */}
           <GiantType size={4.6} maxOpacity={isMobile ? 0.6 : 0.7} fit={isMobile} />
-          <MorphCore count={isMobile ? 650 : 900} compact={isMobile} />
+          <MorphCore compact={isMobile} />
         </Suspense>
       </Canvas>
       <Scrim isMobile={isMobile} />

@@ -99,7 +99,7 @@ export default function FlightReadout() {
       className="flight-readout pointer-events-none fixed left-4 top-[7.25rem] z-[80] sm:bottom-6 sm:left-6 sm:top-auto"
     >
       <div className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.14em] text-paper">
-        <span ref={from} className="font-semibold text-web-cyan" />
+        <span ref={from} className="font-semibold text-web-yellow" />
         <span className="flight-route relative block h-px w-16 bg-white/20 sm:w-24">
           <span ref={track} className="absolute inset-0 origin-left bg-web-red" />
           <span ref={plane} className="absolute top-1/2 -ml-[7px] -mt-[7px] text-web-red">

@@ -86,7 +86,7 @@ export default function SectionHeading({ index, kicker, title, accent, descripti
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-80px" }}
-          className="section-3d mt-4 font-display text-[clamp(2.3rem,7.4vw,5.75rem)] font-bold leading-[0.92] tracking-[-0.03em] text-paper [perspective:800px]"
+          className="section-3d mt-4 font-display text-[clamp(3rem,11vw,8rem)] leading-[0.88] tracking-[0.01em] text-paper [perspective:800px]"
         >
           {words.map((w, i) => (
             <span

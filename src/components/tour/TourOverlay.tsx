@@ -140,7 +140,7 @@ export default function TourOverlay() {
               initial={{ opacity: 0, letterSpacing: "0.8em" }}
               animate={{ opacity: 1, letterSpacing: "0.4em" }}
               transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-              className="font-mono text-xs uppercase text-web-cyan"
+              className="font-mono text-xs uppercase text-web-yellow"
             >
               {chapters[warpChapter].chapter}
             </motion.span>
@@ -149,7 +149,7 @@ export default function TourOverlay() {
                 initial={{ y: "110%" }}
                 animate={{ y: "0%" }}
                 transition={{ duration: 1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                className="block font-display text-[clamp(3rem,10.5vw,8.5rem)] font-bold leading-none text-paper [font-stretch:125%] drop-shadow-[0_4px_40px_rgba(0,0,0,0.8)]"
+                className="block font-display text-[clamp(3.5rem,14vw,10rem)] leading-none text-paper drop-shadow-[0_4px_40px_rgba(0,0,0,0.8)]"
               >
                 {chapters[warpChapter].title}
               </motion.span>
@@ -173,7 +173,7 @@ export default function TourOverlay() {
               transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
               className="glass max-w-md p-7 text-center"
             >
-              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-web-cyan">Tour complete</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-web-yellow">Tour complete</p>
               <p className="mt-3 font-display text-3xl font-semibold leading-tight text-paper">Thanks for flying with me.</p>
               <div className="mt-6 flex flex-wrap justify-center gap-2">
                 <a href={`mailto:${profile.email}`} className="seg flex items-center gap-1.5" onClick={() => tour.stop()}>
@@ -222,7 +222,7 @@ export default function TourOverlay() {
                     <span
                       className={`block h-1 rounded-full transition-all duration-500 ${
                         i === stop.chapterIndex
-                          ? "w-6 bg-web-cyan"
+                          ? "w-6 bg-web-yellow"
                           : i < stop.chapterIndex
                             ? "w-2 bg-paper/60 group-hover:bg-paper"
                             : "w-2 bg-paper/20 group-hover:bg-paper/50"
@@ -237,7 +237,7 @@ export default function TourOverlay() {
                 onClick={() => tour.prev()}
                 disabled={t.step === 0}
                 aria-label="Previous stop"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-mist transition-colors hover:text-web-cyan disabled:opacity-30"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-mist transition-colors hover:text-web-yellow disabled:opacity-30"
               >
                 <ChevronLeft size={15} />
               </button>
@@ -253,7 +253,7 @@ export default function TourOverlay() {
                 type="button"
                 onClick={() => tour.next()}
                 aria-label="Next stop"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-mist transition-colors hover:text-web-cyan"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-mist transition-colors hover:text-web-yellow"
               >
                 <ChevronRight size={15} />
               </button>
@@ -263,7 +263,7 @@ export default function TourOverlay() {
                 aria-pressed={voice}
                 aria-label={voice ? "Mute narration" : "Turn narration on"}
                 title={voice ? "Narration on" : "Narration off"}
-                className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:text-web-cyan ${voice ? "text-web-cyan" : "text-mist/70"}`}
+                className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:text-web-yellow ${voice ? "text-web-yellow" : "text-mist/70"}`}
               >
                 {voice ? <MessageSquareText size={15} /> : <MessageSquareOff size={15} />}
               </button>
@@ -314,7 +314,7 @@ function TourNudge() {
       onClick={() => tour.start()}
       className="glass fixed bottom-5 left-5 z-[120] hidden items-center gap-3 !rounded-full py-2 pl-2 pr-5 text-left sm:flex"
     >
-      <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-web-red to-web-blue">
+      <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-web-red to-web-ember">
         <span className="absolute inset-0 animate-ping rounded-full bg-web-red/40" />
         <Play size={15} className="relative fill-paper text-paper" />
       </span>

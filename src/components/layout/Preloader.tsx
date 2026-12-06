@@ -144,7 +144,7 @@ export default function Preloader() {
           {/* Moonlit storm backdrop, with the route arc across the sky. */}
           <div className="boarding-sky pointer-events-none absolute inset-0" aria-hidden />
           <svg className="pointer-events-none absolute inset-x-0 top-[12%] mx-auto h-40 w-[min(1100px,96vw)] opacity-60" viewBox="0 0 1000 160" aria-hidden>
-            <path d="M20 140 Q 500 -60 980 140" fill="none" stroke="rgba(200,220,235,0.3)" strokeWidth="1.5" strokeDasharray="2 9" />
+            <path d="M20 140 Q 500 -60 980 140" fill="none" stroke="rgba(220,218,215,0.3)" strokeWidth="1.5" strokeDasharray="2 9" />
           </svg>
 
           <div
@@ -189,7 +189,7 @@ export default function Preloader() {
                     animate={{ left: `${progress * 100}%` }}
                     transition={{ duration: reduced ? 0 : 0.6, ease }}
                   >
-                    <Plane size={22} className="rotate-45 drop-shadow-[0_0_8px_rgba(228,18,58,0.8)]" fill="currentColor" />
+                    <Plane size={22} className="rotate-45 drop-shadow-[0_0_8px_rgba(232,35,46,0.8)]" fill="currentColor" />
                   </motion.span>
                   <p className="absolute inset-x-0 top-full mt-1 hidden whitespace-nowrap text-center font-mono text-[9px] tracking-[0.2em] text-mist/70 sm:block">
                     VIA {VIA.join(" · ")}
@@ -211,8 +211,8 @@ export default function Preloader() {
 
               {/* Departure-board status line. */}
               <div className="relative mt-6 flex items-center gap-3 rounded-xl border border-white/10 bg-black/40 px-3 py-2.5" aria-live="polite">
-                <span className={`h-2 w-2 rounded-full ${cleared ? "bg-web-red" : "animate-pulse bg-web-cyan"}`} />
-                <span className="font-mono text-[12px] text-web-cyan sm:text-[13px]">
+                <span className={`h-2 w-2 rounded-full ${cleared ? "bg-web-red" : "animate-pulse bg-web-yellow"}`} />
+                <span className="font-mono text-[12px] text-web-yellow sm:text-[13px]">
                   <SplitFlap text={STEPS[Math.min(step, STEPS.length - 1)]} width={17} />
                 </span>
                 {step === WORLD_STEP && !worldReady && (
@@ -249,7 +249,7 @@ export default function Preloader() {
                       onClick={() => enter(withSound)}
                       onFocus={() => setWithSound(true)}
                       onMouseEnter={() => setWithSound(true)}
-                      className="flex items-center gap-2 rounded-full bg-web-red px-5 py-2.5 font-display text-sm font-semibold text-ink-950 shadow-[0_0_30px_-6px_rgba(228,18,58,0.8)] transition-transform hover:scale-[1.03]"
+                      className="flex items-center gap-2 rounded-full bg-web-red px-5 py-2.5 font-display text-sm font-semibold text-ink-950 shadow-[0_0_30px_-6px_rgba(232,35,46,0.8)] transition-transform hover:scale-[1.03]"
                     >
                       <Volume2 size={15} /> Board with sound <span className="font-mono text-xs opacity-60">⏎</span>
                     </button>

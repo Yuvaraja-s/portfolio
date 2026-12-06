@@ -14,7 +14,7 @@ const icons: Record<string, LucideIcon> = {
   "3d": Box,
 };
 
-const accents = ["#e4123a", "#e4123a", "#e4123a", "#1f6fff", "#4de3ff", "#1f6fff"];
+const accents = ["#e8232e", "#e8232e", "#e8232e", "#ff6a1f", "#ffc21a", "#ff6a1f"];
 
 /** Floating service cards; each card is a multilayer parallax stack (icon, title, copy and tags at different depths). */
 export default function Services() {
@@ -56,7 +56,7 @@ export default function Services() {
                     </span>
                     <span className="font-mono text-sm text-mist/70 [transform:translateZ(-10px)]">0{i + 1}</span>
                   </div>
-                  <h3 className="mt-8 font-display text-2xl font-semibold tracking-tight text-paper [transform:translateZ(45px)]">
+                  <h3 className="mt-8 font-display text-2xl font-semibold tracking-[0.02em] text-paper [transform:translateZ(45px)]">
                     {service.title}
                   </h3>
                   <p className="mt-3 text-sm leading-relaxed text-mist [transform:translateZ(25px)]">{service.copy}</p>

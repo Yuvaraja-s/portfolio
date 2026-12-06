@@ -60,7 +60,7 @@ export default function WhatsAppChat() {
             transition={{ duration: 0.22, ease: "easeOut" }}
             className="w-[min(22rem,calc(100vw-2rem))] origin-bottom-right overflow-hidden rounded-2xl border border-white/10 bg-ink-900/95 shadow-2xl backdrop-blur-xl"
           >
-            <div className="flex items-center gap-3 bg-[#075e54] px-4 py-3">
+            <div className="flex items-center gap-3 bg-[#252118] px-4 py-3">
               <img src={profile.photoUrl} alt="" className="h-10 w-10 rounded-full object-cover ring-2 ring-white/30" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-display text-sm font-semibold text-white">{profile.name}</p>
@@ -118,7 +118,7 @@ export default function WhatsAppChat() {
                 type="submit"
                 aria-label="Send on WhatsApp"
                 disabled={!text.trim()}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#25d366] text-ink-950 transition-opacity disabled:opacity-40"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#ffc21a] text-ink-950 transition-opacity disabled:opacity-40"
               >
                 <Send size={17} />
               </button>
@@ -132,9 +132,9 @@ export default function WhatsAppChat() {
         aria-label={open ? "Close WhatsApp chat" : "Chat on WhatsApp"}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="relative grid h-14 w-14 place-items-center rounded-full bg-[#25d366] text-white shadow-[0_10px_30px_-6px_rgba(37,211,102,0.6)] transition-transform hover:scale-105"
+        className="relative grid h-14 w-14 place-items-center rounded-full bg-[#ffc21a] text-white shadow-[0_10px_30px_-6px_rgba(255,194,26,0.6)] transition-transform hover:scale-105"
       >
-        {!open && <span className="absolute inset-0 motion-safe:animate-ping rounded-full bg-[#25d366]/40" aria-hidden />}
+        {!open && <span className="absolute inset-0 motion-safe:animate-ping rounded-full bg-[#ffc21a]/40" aria-hidden />}
         {open ? <X size={24} /> : <WhatsAppIcon />}
       </button>
     </div>

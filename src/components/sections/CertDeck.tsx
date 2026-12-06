@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Award, ChevronDown, ExternalLink } from "lucide-react";
 import { certifications } from "../../data/resume";
 
-const ACCENTS = ["#4de3ff", "#e4123a", "#e4123a"];
+const ACCENTS = ["#ffc21a", "#e8232e", "#e8232e"];
 
 /**
  * Certifications as a stacked deck: the cards sit on top of each other with
@@ -15,7 +15,7 @@ export default function CertDeck() {
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-3 text-web-cyan">
+      <div className="flex items-center justify-between gap-3 text-web-yellow">
         <span className="flex items-center gap-3">
           <Award size={22} />
           <span className="font-mono text-xs uppercase tracking-widest">Certifications · {n}</span>
@@ -65,7 +65,7 @@ export default function CertDeck() {
               aria-hidden={!open && i > 0 ? true : undefined}
             >
               <span className="absolute inset-y-0 left-0 w-1" style={{ background: accent }} />
-              <p className="font-display text-lg font-semibold leading-snug tracking-tight text-paper">{cert.title}</p>
+              <p className="font-display text-lg font-semibold leading-snug tracking-[0.02em] text-paper">{cert.title}</p>
               <p className="mt-1 font-mono text-xs uppercase tracking-widest text-mist">
                 {cert.issuer} · {cert.year}
               </p>
@@ -83,7 +83,7 @@ export default function CertDeck() {
                     data-cursor-hover
                     tabIndex={open || i === 0 ? undefined : -1}
                     onClick={(e) => e.stopPropagation()}
-                    className="mt-2 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-web-cyan transition-colors hover:text-web-red"
+                    className="mt-2 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-web-yellow transition-colors hover:text-web-red"
                   >
                     View Certificate <ExternalLink size={12} />
                   </a>

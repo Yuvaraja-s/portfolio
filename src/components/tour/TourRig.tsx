@@ -418,7 +418,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
             <rect ref={holeRef} rx="22" fill="black" filter={LITE_DEVICE ? undefined : "url(#tour-feather)"} />
           </mask>
         </defs>
-        <rect width="100%" height="100%" fill="rgba(3,4,8,0.72)" mask="url(#tour-hole)" />
+        <rect width="100%" height="100%" fill="rgba(6,5,5,0.72)" mask="url(#tour-hole)" />
       </svg>
 
       {/* target-lock frame */}
@@ -477,7 +477,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
       >
         {touched && phase === "focus" && (
           <div key={step}>
-            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-web-cyan">
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-web-yellow">
               {chapter.chapter} · {chapter.title}
               <span className="text-mist/70">
                 {" "}
@@ -488,7 +488,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
               initial={{ opacity: 0, y: 10, filter: "blur(8px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-2 font-display text-xl font-semibold leading-tight tracking-tight text-paper"
+              className="mt-2 font-display text-xl font-semibold leading-tight tracking-[0.02em] text-paper"
             >
               {stop.title}
             </motion.h3>
@@ -507,12 +507,12 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
             </p>
             <div className="mt-4 flex items-center gap-3">
               <span className="relative h-[2px] flex-1 overflow-hidden rounded-full bg-white/10">
-                <span ref={barRef} className="absolute inset-0 origin-left scale-x-0 bg-gradient-to-r from-web-red to-web-cyan" />
+                <span ref={barRef} className="absolute inset-0 origin-left scale-x-0 bg-gradient-to-r from-web-red to-web-yellow" />
               </span>
               <button
                 type="button"
                 onClick={() => tour.next()}
-                className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-mist transition-colors hover:text-web-cyan"
+                className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-mist transition-colors hover:text-web-yellow"
               >
                 {isLast ? "Finish" : "Next"} <ArrowRight size={12} />
               </button>

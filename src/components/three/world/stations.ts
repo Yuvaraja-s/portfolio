@@ -28,10 +28,10 @@ export type Station = {
 export const SHAPES = ["code", "atom", "braces", "stack", "terminal", "git"] as const;
 
 // The site's own accents: cyan, blue, red, plus a moonlit silver.
-const CYAN = "#4de3ff";
-const BLUE = "#1f6fff";
-const RED = "#e4123a";
-const SILVER = "#c3d0d8";
+const CYAN = "#ffc21a";
+const BLUE = "#ff6a1f";
+const RED = "#e8232e";
+const SILVER = "#ffe2a6";
 
 const HOME: City = { name: "Coimbatore", code: "CJB", tz: "Asia/Kolkata", lat: 11.02, lon: 76.96 };
 

@@ -70,7 +70,7 @@ export default function Hero() {
             initial="hidden"
             animate={go ? "visible" : "hidden"}
             aria-label={profile.first}
-            className="hero-3d block font-display text-[clamp(3rem,11.4vw,11.5rem)] font-extrabold leading-[0.86] tracking-[-0.035em] text-paper [font-stretch:125%] [perspective:900px]"
+            className="hero-3d block whitespace-nowrap font-hero text-[clamp(2.3rem,10.6vw,9.5rem)] font-black leading-[0.95] tracking-[-0.015em] text-paper [perspective:900px]"
           >
             {profile.first.toUpperCase().split("").map((ch, i) => (
               <span
@@ -92,7 +92,7 @@ export default function Hero() {
             initial={{ opacity: 0, x: -40, filter: "blur(14px)" }}
             animate={go ? { opacity: 1, x: 0, filter: "blur(0px)" } : undefined}
             transition={{ duration: 1.2, delay: 0.85, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-2 block pl-[0.04em] font-display text-[clamp(1.9rem,7.2vw,6.25rem)] font-light leading-[0.95] tracking-[0.04em] text-mist [font-stretch:125%]"
+            className="mt-3 block pl-[0.06em] font-hero text-[clamp(0.85rem,3.6vw,2rem)] font-light uppercase leading-none tracking-[0.42em] text-mist"
           >
             {profile.last}
           </motion.span>
@@ -107,7 +107,7 @@ export default function Hero() {
           >
             {profile.title}
             <br />
-            <span className="text-web-cyan [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">{profile.subtitle}</span>
+            <span className="text-web-yellow [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">{profile.subtitle}</span>
           </motion.p>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
@@ -174,7 +174,7 @@ export default function Hero() {
         aria-hidden
         className="pointer-events-none absolute bottom-16 left-6 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-paper sm:left-10 lg:flex"
       >
-        <span className="text-web-cyan">✦</span> Click empty space for a shockwave
+        <span className="text-web-yellow">✦</span> Click empty space for a shockwave
       </motion.p>
     </section>
   );

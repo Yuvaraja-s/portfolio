@@ -1,6 +1,7 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { world } from "../../../lib/world";
 import { stations } from "./stations";
 
@@ -8,281 +9,191 @@ import { stations } from "./stations";
 const DIST = 6;
 /** Icon size on screen, as a fraction of the screen height. */
 const SIZE_FRAC = 0.1;
+/** Stroke radius of the bright core, and of the soft glow around it. */
+const CORE_R = 0.065;
+const GLOW_R = 0.24;
 
 /* ------------------------------------------------------------------ */
-/* Shape samplers. Each returns `count` points around the origin, ~r=1.6 */
+/* Icons as strokes, drawn in a box about 3.4 wide around the origin.  */
 /* ------------------------------------------------------------------ */
 
-function sphere(count: number) {
-  const out = new Float32Array(count * 3);
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < count; i++) {
-    const y = 1 - (i / (count - 1)) * 2;
-    const r = Math.sqrt(1 - y * y);
-    const th = golden * i;
-    const shell = 1.6 + (Math.random() - 0.5) * 0.08;
-    out.set([Math.cos(th) * r * shell, y * shell, Math.sin(th) * r * shell], i * 3);
-  }
-  return out;
-}
+type P = [number, number];
+type Stroke = { pts: P[]; closed?: boolean; smooth?: boolean };
+type Icon = { strokes: Stroke[]; dots?: [number, number, number][] };
 
-/** Stacked hexagonal rings, echoing the Stack Lab engine. */
-function stack(count: number) {
-  const out = new Float32Array(count * 3);
-  const layers = 6;
-  for (let i = 0; i < count; i++) {
-    const layer = i % layers;
-    const y = -1.5 + (layer / (layers - 1)) * 3;
-    const side = Math.floor(Math.random() * 6);
-    const f = Math.random();
-    const a1 = (side / 6) * Math.PI * 2;
-    const a2 = ((side + 1) / 6) * Math.PI * 2;
-    const r = 1.5 - layer * 0.08;
-    const x = THREE.MathUtils.lerp(Math.cos(a1), Math.cos(a2), f) * r;
-    const z = THREE.MathUtils.lerp(Math.sin(a1), Math.sin(a2), f) * r;
-    out.set([x, y + (Math.random() - 0.5) * 0.18, z], i * 3);
-  }
-  return out;
-}
+const ellipse = (rx: number, ry: number, rot = 0, n = 72): P[] =>
+  Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    const [x, y] = [Math.cos(a) * rx, Math.sin(a) * ry];
+    return [x * Math.cos(rot) - y * Math.sin(rot), x * Math.sin(rot) + y * Math.cos(rot)];
+  });
+const ring = (cx: number, cy: number, r: number): Stroke => ({
+  pts: ellipse(r, r, 0, 28).map(([x, y]) => [x + cx, y + cy]),
+  closed: true,
+  smooth: true,
+});
+const mirror = (pts: P[]): P[] => pts.map(([x, y]) => [-x, y]);
 
-/** Points sampled from text drawn on a canvas, extruded slightly for depth. */
-function textShape(text: string, count: number, width = 3.4) {
-  const W = 360;
-  const H = 160;
-  const canvas = document.createElement("canvas");
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext("2d");
-  const out = new Float32Array(count * 3);
-  if (!ctx) return sphere(count);
-  ctx.fillStyle = "#fff";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = `700 ${text.length > 3 ? 104 : 132}px ui-monospace, Consolas, "Courier New", monospace`;
-  // Outline only: a crisp neon contour reads better than a dense filled blob.
-  ctx.strokeStyle = "#fff";
-  ctx.lineWidth = 5;
-  ctx.lineJoin = "round";
-  ctx.strokeText(text, W / 2, H / 2 + 6);
-  const data = ctx.getImageData(0, 0, W, H).data;
-  const filled: number[] = [];
-  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (data[(y * W + x) * 4 + 3] > 128) filled.push(x, y);
-  const n = filled.length / 2;
-  if (!n) return sphere(count);
-  const s = width / W;
-  for (let i = 0; i < count; i++) {
-    const j = Math.floor(Math.random() * n) * 2;
-    const x = (filled[j] + Math.random() * 2 - W / 2) * s;
-    const y = -(filled[j + 1] + Math.random() * 2 - H / 2) * s;
-    // Solid depth: points sit on stacked slices, like an extruded block.
-    out.set([x, y, (Math.floor(Math.random() * 6) / 5 - 0.5) * 0.9], i * 3);
-  }
-  return out;
-}
+const leftBrace: P[] = [[-0.5, 1.15], [-0.92, 1.02], [-0.98, 0.38], [-1.32, 0], [-0.98, -0.38], [-0.92, -1.02], [-0.5, -1.15]];
+const chevron = (y: number): P[] => [[-1.6, y], [0, y - 0.6], [1.6, y]];
 
-const codeTag = (count: number) => textShape("</>", count, 3.9);
-const braces = (count: number) => textShape("{ }", count, 3.6);
+// One icon per station.shape: hero, about/training, services/principles, stack, experience, work.
+const ICONS: Icon[] = [
+  // </>
+  {
+    strokes: [
+      { pts: [[-0.75, 0.85], [-1.65, 0], [-0.75, -0.85]] },
+      { pts: [[0.75, 0.85], [1.65, 0], [0.75, -0.85]] },
+      { pts: [[0.4, 1.05], [-0.4, -1.05]] },
+    ],
+  },
+  // React-style atom
+  {
+    strokes: [0, Math.PI / 3, -Math.PI / 3].map((rot) => ({ pts: ellipse(1.7, 0.6, rot), closed: true, smooth: true })),
+    dots: [[0, 0, 0.2]],
+  },
+  // { … }
+  {
+    strokes: [
+      { pts: leftBrace, smooth: true },
+      { pts: mirror(leftBrace), smooth: true },
+    ],
+    dots: [[-0.34, 0, 0.085], [0, 0, 0.085], [0.34, 0, 0.085]],
+  },
+  // Layers: a stack of services
+  {
+    strokes: [
+      { pts: [[-1.6, 0.55], [0, 1.15], [1.6, 0.55], [0, -0.05]], closed: true },
+      { pts: chevron(0) },
+      { pts: chevron(-0.55) },
+    ],
+  },
+  // Terminal window with a prompt
+  {
+    strokes: [
+      { pts: [[-1.8, 1.2], [1.8, 1.2], [1.8, -1.2], [-1.8, -1.2]], closed: true },
+      { pts: [[-1.8, 0.72], [1.8, 0.72]] },
+      { pts: [[-1.25, 0.3], [-0.7, -0.1], [-1.25, -0.5]] },
+      { pts: [[-0.45, -0.55], [0.45, -0.55]] },
+    ],
+    dots: [[-1.45, 0.97, 0.08], [-1.15, 0.97, 0.08], [-0.85, 0.97, 0.08]],
+  },
+  // Git graph: main line, a branch that forks and merges back
+  {
+    strokes: [
+      ring(-1.5, -0.5, 0.22),
+      ring(0, -0.5, 0.22),
+      ring(1.5, -0.5, 0.22),
+      ring(0, 0.8, 0.22),
+      { pts: [[-1.28, -0.5], [-0.22, -0.5]] },
+      { pts: [[0.22, -0.5], [1.28, -0.5]] },
+      { pts: [[-1.5, -0.28], [-1.3, 0.45], [-0.75, 0.78], [-0.22, 0.8]], smooth: true },
+      { pts: [[0.22, 0.8], [0.75, 0.78], [1.3, 0.45], [1.5, -0.28]], smooth: true },
+    ],
+  },
+];
 
-/** React-style atom: three tilted electron orbits around a nucleus. */
-function atom(count: number) {
-  const out = new Float32Array(count * 3);
-  const v = new THREE.Vector3();
-  const tilts = [0, Math.PI / 3, -Math.PI / 3].map((a) => new THREE.Matrix4().makeRotationZ(a));
-  for (let i = 0; i < count; i++) {
-    if (i % 9 === 0) {
-      const r = Math.random() * 0.28;
-      v.randomDirection().multiplyScalar(r);
+const v3 = ([x, y]: P) => new THREE.Vector3(x, y, 0);
+
+/** Every stroke of an icon as round-capped tubes of radius r, merged into one geometry. */
+function buildIcon(icon: Icon, r: number) {
+  const parts: THREE.BufferGeometry[] = [];
+  const joint = (p: THREE.Vector3, radius = r) => parts.push(new THREE.SphereGeometry(radius, 10, 8).translate(p.x, p.y, p.z));
+  for (const s of icon.strokes) {
+    const pts = s.pts.map(v3);
+    if (s.smooth) {
+      const curve = new THREE.CatmullRomCurve3(pts, !!s.closed, "centripetal");
+      parts.push(new THREE.TubeGeometry(curve, s.closed ? 96 : 48, r, 8, !!s.closed));
+      if (!s.closed) [pts[0], pts[pts.length - 1]].forEach((p) => joint(p));
     } else {
-      const a = Math.random() * Math.PI * 2;
-      v.set(Math.cos(a) * 1.75, Math.sin(a) * 0.62, 0);
-      v.x += (Math.random() - 0.5) * 0.06;
-      v.y += (Math.random() - 0.5) * 0.06;
-      v.z += (Math.random() - 0.5) * 0.06;
-      v.applyMatrix4(tilts[i % 3]);
+      const loop = s.closed ? [...pts, pts[0]] : pts;
+      for (let i = 0; i < loop.length - 1; i++) parts.push(new THREE.TubeGeometry(new THREE.LineCurve3(loop[i], loop[i + 1]), 1, r, 8, false));
+      // Round joints and caps keep corners clean.
+      pts.forEach((p) => joint(p));
     }
-    v.toArray(out, i * 3);
   }
-  return out;
+  icon.dots?.forEach(([x, y, d]) => joint(new THREE.Vector3(x, y, 0), Math.max(d, r) + (r - CORE_R)));
+  const merged = mergeGeometries(parts.map((g) => g.toNonIndexed()));
+  parts.forEach((g) => g.dispose());
+  return merged;
 }
 
-/** A terminal window: frame, title-bar dots and a ">_" prompt. */
-function terminal(count: number) {
-  const out = new Float32Array(count * 3);
-  const prompt = textShape(">_", count, 2.2);
-  const w = 1.9;
-  const h = 1.3;
-  for (let i = 0; i < count; i++) {
-    const r = i % 10;
-    let x: number, y: number;
-    if (r < 4) {
-      // frame
-      const d = Math.random() * (4 * w + 4 * h);
-      if (d < 2 * w) [x, y] = [-w + d, h];
-      else if (d < 2 * w + 2 * h) [x, y] = [w, h - (d - 2 * w)];
-      else if (d < 4 * w + 2 * h) [x, y] = [w - (d - 2 * w - 2 * h), -h];
-      else [x, y] = [-w, -h + (d - 4 * w - 2 * h)];
-    } else if (r < 5) {
-      // title bar line and three dots
-      if (Math.random() < 0.6) [x, y] = [-w + Math.random() * 2 * w, h - 0.32];
-      else {
-        const k = Math.floor(Math.random() * 3);
-        const a = Math.random() * Math.PI * 2;
-        const rr = Math.random() * 0.07;
-        [x, y] = [-w + 0.25 + k * 0.22 + Math.cos(a) * rr, h - 0.16 + Math.sin(a) * rr];
-      }
-    } else {
-      x = prompt[i * 3] * 0.8 - 0.55;
-      y = prompt[i * 3 + 1] * 0.8 - 0.2;
-    }
-    out.set([x, y, (Math.random() - 0.5) * 0.2], i * 3);
-  }
-  return out;
-}
-
-/** A git graph: main line, a feature branch that forks and merges back. */
-function gitGraph(count: number) {
-  const out = new Float32Array(count * 3);
-  const nodes: [number, number][] = [
-    [-1.8, 0], [-0.9, 0], [0, 0], [0.9, 0], [1.8, 0],
-    [-0.45, 0.95], [0.45, 0.95],
-  ];
-  const branch = (t: number): [number, number] => {
-    // fork at -0.9 → up → across → merge at 0.9
-    if (t < 0.25) return [-0.9 + t * 1.8, Math.sin((t / 0.25) * Math.PI / 2) * 0.95];
-    if (t < 0.75) return [-0.45 + (t - 0.25) * 1.8, 0.95];
-    return [0.45 + (t - 0.75) * 1.8, Math.cos(((t - 0.75) / 0.25) * Math.PI / 2) * 0.95];
-  };
-  for (let i = 0; i < count; i++) {
-    const r = i % 10;
-    let x: number, y: number;
-    if (r < 3) [x, y] = [-1.8 + Math.random() * 3.6, 0];
-    else if (r < 5) [x, y] = branch(Math.random());
-    else {
-      const [nx, ny] = nodes[i % nodes.length];
-      const a = Math.random() * Math.PI * 2;
-      const rr = 0.16 + (Math.random() - 0.5) * 0.04;
-      [x, y] = [nx + Math.cos(a) * rr, ny + Math.sin(a) * rr];
-    }
-    out.set([x + (Math.random() - 0.5) * 0.04, y - 0.45 + (Math.random() - 0.5) * 0.04, (Math.random() - 0.5) * 0.15], i * 3);
-  }
-  return out;
-}
-
-// One formation per station.shape: hero, about/training, services/principles, stack, experience, work.
-const SAMPLERS = [codeTag, atom, braces, stack, terminal, gitGraph];
-
-/* ------------------------------------------------------------------ */
-
-const vertex = /* glsl */ `
-  attribute vec3 aS0;
-  attribute vec3 aS1;
-  attribute vec3 aS2;
-  attribute vec3 aS3;
-  attribute vec3 aS4;
-  attribute vec3 aS5;
-  attribute float aRand;
-  uniform int uFrom;
-  uniform int uTo;
-  uniform float uMix;
-  uniform float uTime;
-  uniform float uSize;
-  uniform vec3 uColorA;
-  uniform vec3 uColorB;
-  varying vec3 vColor;
-  varying float vRand;
-
-  vec3 pick(int i) {
-    if (i == 0) return aS0;
-    if (i == 1) return aS1;
-    if (i == 2) return aS2;
-    if (i == 3) return aS3;
-    if (i == 4) return aS4;
-    return aS5;
-  }
-
+/* Soft glow: brightest where the tube faces you, fading to nothing at its edge. */
+const glowVertex = /* glsl */ `
+  varying vec3 vN;
+  varying vec3 vV;
   void main() {
-    vec3 a = pick(uFrom);
-    vec3 b = pick(uTo);
-    // Staggered morph: each particle leaves at a slightly different moment.
-    float m = clamp(uMix * 1.5 - aRand * 0.5, 0.0, 1.0);
-    m = m * m * (3.0 - 2.0 * m);
-    vec3 p = mix(a, b, m);
-    float burst = sin(m * 3.14159);
-    p += normalize(p + 0.0001) * burst * (0.25 + aRand * 0.45);
-    p += vec3(
-      sin(uTime * 0.9 + aRand * 20.0),
-      cos(uTime * 0.7 + aRand * 15.0),
-      sin(uTime * 0.6 + aRand * 9.0)
-    ) * 0.035;
-
-    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vN = normalize(normalMatrix * normal);
+    vV = normalize(-mv.xyz);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = min(uSize * (0.55 + aRand * 0.9) * (9.0 / -mv.z), 22.0);
-    vColor = mix(uColorA, uColorB, clamp(aRand * 0.8 + p.y * 0.18 + 0.2, 0.0, 1.0));
-    vRand = aRand;
   }
 `;
-
-const fragment = /* glsl */ `
-  varying vec3 vColor;
-  varying float vRand;
+const glowFragment = /* glsl */ `
+  uniform vec3 uColor;
   uniform float uOpacity;
+  varying vec3 vN;
+  varying vec3 vV;
   void main() {
-    float d = length(gl_PointCoord - 0.5);
-    float a = smoothstep(0.5, 0.3, d);
-    gl_FragColor = vec4(vColor, a * uOpacity);
+    float f = pow(abs(dot(normalize(vN), normalize(vV))), 2.5);
+    gl_FragColor = vec4(uColor, f * uOpacity);
   }
 `;
 
-const DEFAULT_A = new THREE.Color("#e4123a");
-const DEFAULT_B = new THREE.Color("#4de3ff");
+const CORE = new THREE.Color("#ffe08a");
+const GLOW = new THREE.Color("#ff3b1f");
 const tmpOffset = new THREE.Vector3();
 const tmpTarget = new THREE.Vector3();
 const tmpColor = new THREE.Color();
+const smooth = (t: number) => {
+  const c = THREE.MathUtils.clamp(t, 0, 1);
+  return c * c * (3 - 2 * c);
+};
 
 /**
- * A small solid particle icon in a bottom corner of the screen. It rides with
- * the camera, swaps corners and morphs into a new formation at every section.
+ * A small neon line icon in a bottom corner of the screen: a bright yellow
+ * stroke in a soft red glow. It rides with the camera, swaps corners and
+ * turns into the next section's icon on the way there.
  */
-export default function MorphCore({ count, compact }: { count: number; compact: boolean }) {
+export default function MorphCore({ compact }: { compact: boolean }) {
   const camera = useThree((s) => s.camera);
-  const dpr = useThree((s) => s.viewport.dpr);
   const group = useRef<THREE.Group>(null);
   const inner = useRef<THREE.Group>(null);
-  const material = useRef<THREE.ShaderMaterial>(null);
 
-  const geometry = useMemo(() => {
-    const g = new THREE.BufferGeometry();
-    const base = SAMPLERS[0](count);
-    g.setAttribute("position", new THREE.BufferAttribute(base, 3));
-    SAMPLERS.forEach((fn, i) => g.setAttribute(`aS${i}`, new THREE.BufferAttribute(i === 0 ? base : fn(count), 3)));
-    const rand = new Float32Array(count);
-    for (let i = 0; i < count; i++) rand[i] = Math.random();
-    g.setAttribute("aRand", new THREE.BufferAttribute(rand, 1));
-    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 4);
-    return g;
-  }, [count]);
-
-  const uniforms = useMemo(
-    () => ({
-      uFrom: { value: 0 },
-      uTo: { value: 0 },
-      uMix: { value: 0 },
-      uTime: { value: 0 },
-      uSize: { value: 1.6 * dpr },
-      uOpacity: { value: 0.55 },
-      uColorA: { value: DEFAULT_A.clone() },
-      uColorB: { value: DEFAULT_B.clone() },
-    }),
-    [dpr, compact]
+  const icons = useMemo(
+    () =>
+      ICONS.map((icon) => ({
+        core: buildIcon(icon, CORE_R),
+        glow: buildIcon(icon, GLOW_R),
+        coreMat: new THREE.MeshBasicMaterial({ color: CORE.clone(), transparent: true, toneMapped: false, depthWrite: false }),
+        glowMat: new THREE.ShaderMaterial({
+          vertexShader: glowVertex,
+          fragmentShader: glowFragment,
+          uniforms: { uColor: { value: GLOW.clone() }, uOpacity: { value: 0 } },
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        }),
+      })),
+    []
   );
 
+  useEffect(
+    () => () =>
+      icons.forEach((i) => {
+        i.core.dispose();
+        i.glow.dispose();
+        i.coreMat.dispose();
+        i.glowMat.dispose();
+      }),
+    [icons]
+  );
 
   useFrame((state, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
     const g = group.current;
-    const mat = material.current;
-    if (!g || !mat) return;
+    const holder = inner.current;
+    if (!g || !holder) return;
 
     const s = THREE.MathUtils.clamp(world.station, 0, stations.length - 1);
     const i0 = Math.floor(s);
@@ -291,10 +202,6 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
     const A = stations[i0];
     const B = stations[i1];
 
-    mat.uniforms.uFrom.value = A.shape;
-    mat.uniforms.uTo.value = B.shape;
-    mat.uniforms.uMix.value = A.shape === B.shape ? 0 : f;
-    mat.uniforms.uTime.value += delta;
     // Bottom corner of the screen, in front of the giant words. Each section
     // takes the side its station names, so the icon swaps corners as you go.
     const cam = camera as THREE.PerspectiveCamera;
@@ -303,42 +210,51 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
     const side = THREE.MathUtils.lerp(Math.sign(A.core[0]) || 1, Math.sign(B.core[0]) || 1, f);
     // Higher and further in than the WhatsApp button and scroll bar on the right.
     tmpOffset.set(side * halfW * (compact ? 0.6 : 0.7), -halfH * (compact ? 0.48 : 0.42), -DIST);
-    // Locked to the camera (which is already smoothed) so it can never lag
-    // behind during a fast flight and drift into the lens.
+    // Locked to the camera (which is already smoothed) so it never lags behind
+    // during a fast flight and drifts into the lens.
     tmpTarget.copy(tmpOffset).applyQuaternion(camera.quaternion).add(camera.position);
     g.position.copy(tmpTarget);
     const scale = (halfH * 2 * SIZE_FRAC * (compact ? 1.2 : 1)) / 3.4;
     g.scale.setScalar(THREE.MathUtils.damp(g.scale.x, scale, 6, delta));
     g.quaternion.copy(camera.quaternion);
 
-    if (inner.current) {
-      const t = state.clock.elapsedTime;
-      // A wide sway turns the solid shapes far enough to show their depth.
-      inner.current.rotation.y = Math.sin(t * 0.5) * 0.85 + world.pointer.x * 0.3;
-      inner.current.rotation.x = Math.sin(t * 0.33) * 0.3 - world.pointer.y * 0.2;
-    }
+    const t = state.clock.elapsedTime;
+    holder.rotation.y = Math.sin(t * 0.5) * 0.6 + world.pointer.x * 0.3;
+    holder.rotation.x = Math.sin(t * 0.33) * 0.2 - world.pointer.y * 0.2;
 
-    // Accent from hovered project cards; fall back to the brand duotone.
+    // Hand over between the two icons: the old one turns away and fades out,
+    // then the new one turns in.
+    const same = A.shape === B.shape;
+    const wOut = same ? 1 : 1 - smooth(f * 2);
+    const wIn = same ? 0 : smooth(f * 2 - 1);
+
+    // Accent from hovered project cards; otherwise yellow core, red glow.
     const accent = world.accent ? tmpColor.set(world.accent) : null;
     const k = 1 - Math.exp(-5 * delta);
-    mat.uniforms.uColorA.value.lerp(accent ?? DEFAULT_A, k);
-    mat.uniforms.uColorB.value.lerp(accent ? tmpColor.clone().offsetHSL(0.08, 0, 0.15) : DEFAULT_B, k);
+
+    holder.children.forEach((child, i) => {
+      const w = i === A.shape ? wOut : i === B.shape ? wIn : 0;
+      child.visible = w > 0.01;
+      if (!child.visible) return;
+      const away = 1 - w;
+      child.rotation.y = (i === A.shape ? -1 : 1) * away * Math.PI * 0.5;
+      child.scale.setScalar(0.7 + 0.3 * w);
+      const { coreMat, glowMat } = icons[i];
+      coreMat.opacity = w;
+      glowMat.uniforms.uOpacity.value = w * 0.6;
+      (glowMat.uniforms.uColor.value as THREE.Color).lerp(accent ?? GLOW, k);
+    });
   });
 
   return (
     <group ref={group}>
       <group ref={inner}>
-        <points geometry={geometry}>
-          <shaderMaterial
-            ref={material}
-            vertexShader={vertex}
-            fragmentShader={fragment}
-            uniforms={uniforms}
-            transparent
-            depthWrite={false}
-            blending={THREE.AdditiveBlending}
-          />
-        </points>
+        {icons.map((icon, i) => (
+          <group key={i} visible={false}>
+            <mesh geometry={icon.glow} material={icon.glowMat} renderOrder={1} />
+            <mesh geometry={icon.core} material={icon.coreMat} renderOrder={2} />
+          </group>
+        ))}
       </group>
     </group>
   );

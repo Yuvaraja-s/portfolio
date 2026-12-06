@@ -78,18 +78,18 @@ const fragment = /* glsl */ `
 
     vec3 r = reflect(-v, n);
     vec3 skyRefl = mix(uHorizon, uZenith, clamp(r.y * 1.8, 0.0, 1.0));
-    vec3 deep = vec3(0.02, 0.035, 0.045);
+    vec3 deep = vec3(0.016, 0.014, 0.014);
     vec3 col = mix(deep, skyRefl, 0.08 + 0.55 * fres);
 
     // Light through the crests: slate-teal where the water stands tall.
     float crest = smoothstep(0.6, 3.2, vHeight);
-    col += vec3(0.07, 0.11, 0.13) * crest;
+    col += vec3(0.08, 0.074, 0.072) * crest;
 
     // Foam: streaks on the steep crests, broken up by noise.
     vec2 sp = uv * vec2(0.9, 0.35) + vec2(uTime * 0.18, -uTime * 0.08);
     float streak = vnoise(sp) * 0.6 + vnoise(sp * 2.3) * 0.4;
     float foam = smoothstep(1.7, 3.4, vHeight + streak * 1.6) * smoothstep(0.35, 0.75, streak + 0.25);
-    col = mix(col, vec3(0.5, 0.58, 0.62), foam * 0.55);
+    col = mix(col, vec3(0.56, 0.53, 0.5), foam * 0.55);
 
     // The moon's silver path across the water.
     float m = max(dot(r, uMoon), 0.0);
