@@ -11,6 +11,9 @@ import { world } from "./world";
  */
 export type TouchAction = "hover" | "click" | "none";
 
+/** Body language for the guide avatar at a stop. */
+export type Gesture = "wave" | "talk" | "point" | "think" | "celebrate";
+
 export type Beat = {
   /** Value of the element's data-tour attribute. */
   target: string;
@@ -19,6 +22,10 @@ export type Beat = {
   action?: TouchAction;
   /** Where on the element the guide touches, as fractions of its box. */
   touch?: [number, number];
+  /** Defaults to "point" when the guide touches something, else "talk". */
+  gesture?: Gesture;
+  /** What the voice says, when it should differ from the text (symbols, etc.). */
+  say?: string;
 };
 
 export type Chapter = {
@@ -39,11 +46,13 @@ export const chapters: Chapter[] = [
         target: "hero-name",
         title: "Yuvaraja Selvapandi",
         text: "Full stack developer for MERN, Web3 and AI. I'll fly you through the site and show you what's here.",
+        gesture: "wave",
       },
       {
         target: "hero-cta",
         title: "Your controls",
         text: "Use ← → to jump between stops, space to pause, and Esc to explore on your own.",
+        say: "Use the arrow keys to jump between stops, space to pause, and escape to explore on your own.",
         touch: [0.12, 0.5],
       },
     ],
@@ -179,6 +188,7 @@ export const chapters: Chapter[] = [
         target: "principle-0",
         title: "Rule one",
         text: "Ship fast, break nothing. Flip any card to read the rule behind it.",
+        gesture: "think",
         action: "hover",
       },
       {
@@ -219,6 +229,7 @@ export const chapters: Chapter[] = [
         target: "contact-actions",
         title: "Your move",
         text: "If you have a system worth building, email or WhatsApp me. I reply to every message myself.",
+        gesture: "celebrate",
         touch: [0.2, 0.5],
       },
     ],

@@ -1,0 +1,281 @@
+import { useSyncExternalStore } from "react";
+import { world } from "./world";
+
+/**
+ * All sound on the site, generated in the browser: an ambient synth pad,
+ * small sound effects, and the guide's voice (speech synthesis). Nothing
+ * plays until the visitor turns sound on, which also satisfies the
+ * browser's "needs a user gesture" rule for audio.
+ */
+
+type AudioState = { enabled: boolean; speaking: boolean };
+
+const STORAGE_KEY = "ys-sound";
+let state: AudioState = { enabled: false, speaking: false };
+const listeners = new Set<() => void>();
+const emit = (patch: Partial<AudioState>) => {
+  state = { ...state, ...patch };
+  listeners.forEach((l) => l());
+};
+
+let ctx: AudioContext | null = null;
+let master: GainNode | null = null;
+let musicBus: GainNode | null = null;
+let sfxBus: GainNode | null = null;
+let padFilter: BiquadFilterNode | null = null;
+let noiseBuffer: AudioBuffer | null = null;
+let musicTimer = 0;
+let warpRaf = 0;
+
+const MUSIC_LEVEL = 0.22;
+const DUCKED = 0.08;
+
+/** A minor-key loop, low and slow: Am – F – C – G (root + fifth + tenth). */
+const CHORDS = [
+  [110.0, 164.81, 261.63],
+  [87.31, 130.81, 220.0],
+  [130.81, 196.0, 329.63],
+  [98.0, 146.83, 246.94],
+];
+const CHORD_SECONDS = 8;
+
+function ensureContext() {
+  if (ctx) return ctx;
+  const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  ctx = new AC();
+  master = ctx.createGain();
+  master.gain.value = 0;
+  master.connect(ctx.destination);
+
+  musicBus = ctx.createGain();
+  musicBus.gain.value = MUSIC_LEVEL;
+  padFilter = ctx.createBiquadFilter();
+  padFilter.type = "lowpass";
+  padFilter.frequency.value = 700;
+  padFilter.Q.value = 2;
+  musicBus.connect(padFilter).connect(master);
+
+  sfxBus = ctx.createGain();
+  sfxBus.gain.value = 0.5;
+  sfxBus.connect(master);
+
+  noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const data = noiseBuffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  return ctx;
+}
+
+/** One chord: detuned saws swelling in and out, so the pad never sits still. */
+function playChord(index: number) {
+  if (!ctx || !musicBus) return;
+  const now = ctx.currentTime;
+  const dur = CHORD_SECONDS + 3;
+  for (const freq of CHORDS[index % CHORDS.length]) {
+    for (const detune of [-7, 6]) {
+      const osc = ctx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.value = freq;
+      osc.detune.value = detune;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, now);
+      g.gain.linearRampToValueAtTime(0.05, now + 2.5);
+      g.gain.setValueAtTime(0.05, now + dur - 3);
+      g.gain.linearRampToValueAtTime(0, now + dur);
+      osc.connect(g).connect(musicBus);
+      osc.start(now);
+      osc.stop(now + dur + 0.1);
+    }
+  }
+  // A soft high bell on the chord's top note.
+  const bell = ctx.createOscillator();
+  bell.type = "sine";
+  bell.frequency.value = CHORDS[index % CHORDS.length][2] * 2;
+  const bg = ctx.createGain();
+  bg.gain.setValueAtTime(0, now + 1);
+  bg.gain.linearRampToValueAtTime(0.03, now + 1.05);
+  bg.gain.exponentialRampToValueAtTime(0.0001, now + 5);
+  bell.connect(bg).connect(musicBus);
+  bell.start(now + 1);
+  bell.stop(now + 5.2);
+}
+
+function startMusic() {
+  let i = 0;
+  playChord(i++);
+  musicTimer = window.setInterval(() => playChord(i++), CHORD_SECONDS * 1000);
+  // The pad opens up while the camera flies between sections.
+  const tick = () => {
+    warpRaf = requestAnimationFrame(tick);
+    if (padFilter && ctx) padFilter.frequency.setTargetAtTime(600 + world.warp * 1800, ctx.currentTime, 0.2);
+  };
+  tick();
+}
+
+function stopMusic() {
+  window.clearInterval(musicTimer);
+  cancelAnimationFrame(warpRaf);
+}
+
+function noise(duration: number, from: number, to: number, level: number, q = 1.2) {
+  if (!ctx || !sfxBus || !noiseBuffer || !state.enabled) return;
+  const now = ctx.currentTime;
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuffer;
+  const f = ctx.createBiquadFilter();
+  f.type = "bandpass";
+  f.Q.value = q;
+  f.frequency.setValueAtTime(from, now);
+  f.frequency.exponentialRampToValueAtTime(to, now + duration);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, now);
+  g.gain.linearRampToValueAtTime(level, now + duration * 0.4);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  src.connect(f).connect(g).connect(sfxBus);
+  src.start(now);
+  src.stop(now + duration + 0.05);
+}
+
+function tone(freq: number, duration: number, level: number, type: OscillatorType = "sine", delay = 0) {
+  if (!ctx || !sfxBus || !state.enabled) return;
+  const now = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  osc.type = type;
+  osc.frequency.value = freq;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, now);
+  g.gain.linearRampToValueAtTime(level, now + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.connect(g).connect(sfxBus);
+  osc.start(now);
+  osc.stop(now + duration + 0.05);
+}
+
+/* ---------------------------- narration ---------------------------- */
+
+let voice: SpeechSynthesisVoice | null = null;
+const PREFERRED = [/Google UK English Male/i, /Microsoft (Guy|Ryan|Andrew|Brian).*Natural/i, /Daniel/i, /en-IN/i, /Google US English/i];
+
+function pickVoice() {
+  if (!("speechSynthesis" in window)) return;
+  const voices = speechSynthesis.getVoices().filter((v) => v.lang.startsWith("en"));
+  if (!voices.length) return;
+  for (const re of PREFERRED) {
+    const v = voices.find((x) => re.test(x.name) || re.test(x.lang));
+    if (v) {
+      voice = v;
+      return;
+    }
+  }
+  voice = voices[0];
+}
+
+function duck(on: boolean) {
+  if (musicBus && ctx) musicBus.gain.setTargetAtTime(on ? DUCKED : MUSIC_LEVEL, ctx.currentTime, 0.3);
+}
+
+export const audio = {
+  get: () => state,
+  subscribe(l: () => void) {
+    listeners.add(l);
+    return () => listeners.delete(l);
+  },
+  /** Was sound on last visit? (Still needs a click to actually start.) */
+  remembered: () => {
+    try {
+      return localStorage.getItem(STORAGE_KEY) === "on";
+    } catch {
+      return false;
+    }
+  },
+
+  /** Must be called from a click or key handler. */
+  enable() {
+    const c = ensureContext();
+    void c.resume();
+    if (state.enabled) return;
+    emit({ enabled: true });
+    master?.gain.setTargetAtTime(0.9, c.currentTime, 0.6);
+    startMusic();
+    pickVoice();
+    if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = pickVoice;
+    try {
+      localStorage.setItem(STORAGE_KEY, "on");
+    } catch {
+      /* private mode */
+    }
+  },
+
+  disable() {
+    if (!state.enabled) return;
+    audio.stopSpeaking();
+    if (ctx && master) master.gain.setTargetAtTime(0, ctx.currentTime, 0.2);
+    stopMusic();
+    emit({ enabled: false });
+    try {
+      localStorage.setItem(STORAGE_KEY, "off");
+    } catch {
+      /* private mode */
+    }
+  },
+
+  toggle() {
+    if (state.enabled) audio.disable();
+    else audio.enable();
+  },
+
+  /* sound effects */
+  whoosh: () => noise(1.4, 300, 3200, 0.35, 0.8),
+  touch: () => {
+    tone(880, 0.6, 0.12);
+    tone(1318.5, 0.9, 0.08, "sine", 0.07);
+  },
+  tick: () => tone(2400, 0.04, 0.04, "square"),
+  blip: () => tone(600 + Math.random() * 500, 0.05, 0.03, "square"),
+  boot: () => {
+    tone(220, 0.25, 0.1, "triangle");
+    tone(440, 0.3, 0.1, "triangle", 0.12);
+    tone(880, 0.6, 0.1, "triangle", 0.24);
+    noise(1.2, 200, 4000, 0.3, 0.6);
+  },
+
+  /** Reads a line aloud in the guide's voice; resolves when it finishes. */
+  speak(text: string): Promise<void> {
+    return new Promise((resolve) => {
+      if (!state.enabled || !("speechSynthesis" in window)) return resolve();
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      if (voice) u.voice = voice;
+      u.rate = 1.02;
+      u.pitch = 0.95;
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        window.clearTimeout(guard);
+        duck(false);
+        emit({ speaking: false });
+        resolve();
+      };
+      // Some engines accept the request but never report the end: don't wait forever.
+      const words = text.split(/\s+/).length;
+      const guard = window.setTimeout(finish, 2500 + words * 520);
+      u.onstart = () => {
+        duck(true);
+        emit({ speaking: true });
+      };
+      u.onend = finish;
+      u.onerror = finish;
+      speechSynthesis.speak(u);
+    });
+  },
+
+  stopSpeaking() {
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    duck(false);
+    if (state.speaking) emit({ speaking: false });
+  },
+};
+
+export function useAudio(): AudioState {
+  return useSyncExternalStore(audio.subscribe, audio.get, audio.get);
+}
