@@ -350,7 +350,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
   const isLast = step === stops.length - 1;
   const gesture: Gesture = stop.gesture ?? (stop.action && stop.action !== "none" ? "point" : "talk");
   const avatarMode = phase === "travel" ? "travel" : phase === "done" ? "done" : "talk";
-  const speaking = sound.speaking || (revealing && !sound.enabled);
+  const speaking = sound.speaking || (revealing && !sound.voice);
 
   return (
     <>

@@ -44,6 +44,7 @@ const vertex = /* glsl */ `
   uniform vec2 uPointer;
   uniform float uAspect;
   uniform vec3 uShock; // xy: NDC origin, z: age in seconds
+  uniform float uDim;
   varying vec3 vColor;
   varying float vAlpha;
   varying float vGlyph;
@@ -84,7 +85,7 @@ const vertex = /* glsl */ `
     // Glyphs swell as the camera zooms between sections.
     gl_PointSize = min(uSize * (0.6 + aSeed * 0.8) * (1.0 + uWarp * 0.9) * (40.0 / -mv.z), 72.0);
     vColor = aColor;
-    vAlpha = (pulse + ring * 1.5) * smoothstep(95.0, 12.0, -mv.z) * smoothstep(0.8, 4.0, -mv.z);
+    vAlpha = (pulse * uDim + ring * 1.2) * smoothstep(95.0, 12.0, -mv.z) * smoothstep(0.8, 4.0, -mv.z);
     vGlyph = aGlyph;
   }
 `;
@@ -146,6 +147,7 @@ export default function ParticleField({ count, size = 15 }: { count: number; siz
       uPointer: { value: new THREE.Vector2(9, 9) },
       uAspect: { value: 1 },
       uShock: { value: new THREE.Vector3(0, 0, 99) },
+      uDim: { value: 0.5 },
     }),
     [dpr, atlas, size]
   );
@@ -155,6 +157,8 @@ export default function ParticleField({ count, size = 15 }: { count: number; siz
     material.current.uniforms.uTime.value += delta;
     const u = material.current.uniforms;
     u.uWarp.value = world.warp;
+    // Quiet by default, quieter still behind text you are reading.
+    u.uDim.value = 0.5 * (1 - 0.55 * world.reading);
     u.uAspect.value = window.innerWidth / Math.max(1, window.innerHeight);
     // Follow the cursor softly; park it off-screen during the tour.
     const px = world.touring ? 9 : world.pointer.x;

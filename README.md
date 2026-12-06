@@ -48,6 +48,8 @@ To use a 3D model of yourself:
    - `idle`: the fallback for anything missing
 3. Save it as `public/avatar.glb`. It is detected automatically; no config change is needed.
 
+Animation clips are optional: a model with a standard humanoid skeleton (bones named like `LeftArm`, `LeftForeArm`, `Spine`, `Head`) and no clips is posed in code for each gesture. Big exports can be slimmed with [glTF Transform](https://gltf-transform.dev/) (Meshopt geometry, WebP textures, unused face shapes removed); the current avatar went from 16.8 MB to 3.1 MB that way.
+
 If the model has mouth blendshapes (`jawOpen`, `mouthOpen` or the `viseme_aa` family), the mouth moves while the guide speaks. Draco- and Meshopt-compressed files load fine; keep the file to a few MB so the tour starts quickly.
 
 ## Sound
