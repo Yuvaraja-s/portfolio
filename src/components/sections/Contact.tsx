@@ -31,7 +31,7 @@ export default function Contact() {
             is, let's talk.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div data-tour="contact-actions" className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <MagneticButton href={`mailto:${profile.email}`}>
               <Mail size={16} /> Email me
             </MagneticButton>

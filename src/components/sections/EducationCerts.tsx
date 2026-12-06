@@ -23,6 +23,7 @@ export default function EducationCerts() {
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           style={{ transformPerspective: 1000, transformOrigin: "top center" }}
+          data-tour="education-card"
         >
           <TiltCard className="p-7" holo>
             <div className="flex items-center gap-3 text-web-cyan">

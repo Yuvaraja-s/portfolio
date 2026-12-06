@@ -30,7 +30,7 @@ export const world = {
   accent: null as string | null,
   /** 0 at rest on a section, 1 mid-flight between two: drives zoom effects. */
   warp: 0,
-  /** True while the guided avatar tour is running. */
+  /** True while the guided tour is running. */
   touring: false,
 };
 

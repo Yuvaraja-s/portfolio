@@ -43,7 +43,13 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   // Each face hides its own back, so only the side facing the viewer shows.
 
   return (
-    <motion.div ref={ref} layout exit={{ opacity: 0, scale: 0.92 }} className="relative [perspective:1400px]">
+    <motion.div
+      ref={ref}
+      layout
+      exit={{ opacity: 0, scale: 0.92 }}
+      data-tour={`project-${index}`}
+      className="relative [perspective:1400px]"
+    >
       <motion.div
         initial={{ rotateY: -180, y: 30 }}
         animate={seen ? { rotateY: 0, y: 0 } : undefined}
@@ -157,7 +163,7 @@ export default function Projects() {
       />
 
       <LayoutGroup>
-        <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter projects">
+        <div data-tour="project-filters" className="mb-8 flex w-fit flex-wrap gap-2" role="group" aria-label="Filter projects">
           {FILTERS.map((f) => (
             <button
               key={f.key}

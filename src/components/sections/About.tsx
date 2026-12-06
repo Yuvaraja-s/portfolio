@@ -24,6 +24,7 @@ export default function About() {
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
           style={{ transformPerspective: 1400, transformOrigin: "right center" }}
+          data-tour="about-photo"
           className="mx-auto w-full max-w-xs"
         >
           <TiltCard accent="#4de3ff" className="p-2.5" max={12}>
@@ -53,11 +54,13 @@ export default function About() {
               Currently building <span className="text-web-cyan">production Web3 and AI systems</span> at Thai
               Green Power Solutions, Coimbatore.
             </p>
-            <GravityGrid className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {stats.map((s) => (
-                <StatCounter key={s.label} value={s.value} label={s.label} />
-              ))}
-            </GravityGrid>
+            <div data-tour="about-stats" className="mt-8">
+              <GravityGrid className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {stats.map((s) => (
+                  <StatCounter key={s.label} value={s.value} label={s.label} />
+                ))}
+              </GravityGrid>
+            </div>
           </div>
         </Reveal>
       </div>

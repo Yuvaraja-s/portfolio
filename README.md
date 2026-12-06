@@ -1,6 +1,6 @@
 # Portfolio — Yuvaraja Selvapandi
 
-A from-scratch 3D portfolio for a Full Stack Web Developer (MERN · Web3 · AI). The page sits in front of a WebGL world: scrolling flies the camera from section to section, an avatar guide can give visitors a narrated tour, and the skills section is an interactive 3D product configurator.
+A from-scratch 3D portfolio for a Full Stack Web Developer (MERN · Web3 · AI). The page sits in front of a WebGL world: scrolling flies the camera from section to section, a guided tour flies visitors through the page, landing on and interacting with each piece of content, and the skills section is an interactive 3D product configurator.
 
 **Live:** https://yuvaraja-s.github.io/portfolio/
 
@@ -24,21 +24,7 @@ A from-scratch 3D portfolio for a Full Stack Web Developer (MERN · Web3 · AI).
 | Animated background particles, floating geometric objects | `world/ParticleField.tsx`, `world/Floaters.tsx` |
 | Stack Lab: 360° rotation, material/colour switching, lighting presets, exploded view, scroll-driven assembly | `three/lab/StackEngine.tsx`, `sections/StackLab.tsx` |
 | Glowing project cards that tint the world on hover | `ui/TiltCard.tsx`, `sections/Projects.tsx` |
-| Guided avatar tour: letterbox, chapter cards, narration | `src/components/tour/`, script in `src/lib/tour.ts` |
-
-## Using your own 3D avatar
-
-The tour guide is a procedural 3D AI avatar (`src/components/tour/AiAvatar.tsx`). To use a rigged 3D likeness instead:
-
-1. Generate a 3D model from a photo with any photo-to-3D or avatar-creator tool that exports `.glb`.
-2. Rig it and add animations in [Mixamo](https://www.mixamo.com/). Export clips named **Idle**, **Walk** and **Wave**, then combine them into one `.glb` (for example in Blender).
-3. Put the file at `public/avatar.glb` and in `src/data/resume.ts` set:
-
-   ```ts
-   avatarModelUrl: `${BASE}avatar.glb`,
-   ```
-
-The loader scales the model to fit and cross-fades between clips as the guide walks and talks. Keep the file small (a few MB, Draco-compressed) so the tour starts quickly.
+| Guided tour: chapter warps, spotlight, a guide orb that touches cards, callouts | `src/components/tour/`, script in `src/lib/tour.ts` |
 
 ## Local development
 
@@ -63,11 +49,11 @@ One-time setup: in the repo's **Settings → Pages**, set **Source** to **GitHub
 src/
   data/resume.ts          typed résumé content — the single source every section reads from
   lib/world.ts            shared 3D state (pointer, scroll station, hover accent) + section order
-  lib/tour.ts             tour store and narration script
+  lib/tour.ts             tour store and script: chapters of stops on data-tour elements
   components/
     layout/               navbar, footer, cursor, preloader, scroll progress
     three/                World (background scene) + world/ parts, lab/ Stack Lab engine
-    tour/                 TourOverlay, AvatarStage, AiAvatar, GltfAvatar
+    tour/                 TourOverlay (director + HUD), TourRig (spotlight, orb, callouts)
     sections/             Hero, About, Services, StackLab, Experience, Projects, Approach, Education, Contact
     ui/                   TiltCard (glass + glow), Reveal, SectionHeading, MagneticButton, StatCounter
 public/

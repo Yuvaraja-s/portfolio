@@ -27,12 +27,6 @@ export const profile = {
   whatsapp: "https://wa.me/919159124796",
   resumeUrl: `${BASE}resume.pdf`,
   photoUrl: `${BASE}profile.jpg`,
-  /**
-   * Optional rigged 3D avatar for the guided tour (a .glb in /public).
-   * Leave undefined to use the built-in procedural guide. Clips named
-   * "Idle", "Walk" and "Wave" are picked up automatically if present.
-   */
-  avatarModelUrl: undefined as string | undefined,
   tagline:
     "I build production MERN and Web3 systems end to end — from database design and REST APIs to React frontends, wallet integration and Docker deployment.",
   summary: `Full Stack Web Developer with ${yearsExperience}+ years building and shipping production MERN and Web3 applications end to end. I've built a 13-module decentralised staking platform, a multi-brand staking system with stake NFTs, an IEO token sale with KYC and on-chain USDT payments, an EV showroom inventory system, and an internal AI assistant running on Ollama and the Claude API. I care most about the parts users never see: security hardening (CSRF, JWT, admin 2FA), Redis performance tuning and Playwright end-to-end testing.`,

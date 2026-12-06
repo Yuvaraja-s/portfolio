@@ -93,7 +93,7 @@ export default function StackLab() {
 
       <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr]">
         <Reveal variant="wipe">
-          <div className="glass relative h-[440px] overflow-hidden sm:h-[580px]">
+          <div data-tour="stack-engine" className="glass relative h-[440px] overflow-hidden sm:h-[580px]">
             <div className="absolute inset-0">
               {mounted && (
                 <Suspense fallback={null}>
@@ -154,7 +154,7 @@ export default function StackLab() {
         </Reveal>
 
         <Reveal delay={0.15}>
-          <div className="glass flex h-full flex-col gap-6 p-6 sm:p-7">
+          <div data-tour="stack-controls" className="glass flex h-full flex-col gap-6 p-6 sm:p-7">
             <div>
               <Label>Material</Label>
               <div className="flex flex-wrap gap-2">
@@ -282,6 +282,7 @@ export default function StackLab() {
                     <button
                       key={l.key}
                       type="button"
+                      data-tour={`stack-layer-${l.key}`}
                       className="seg flex items-center gap-1.5"
                       aria-pressed={s.selected === i}
                       onClick={() => patch({ selected: s.selected === i ? null : i })}

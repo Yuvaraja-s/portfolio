@@ -3,84 +3,239 @@ import { yearsExperience } from "../data/resume";
 import type { SectionId } from "./world";
 import { world } from "./world";
 
-export type Gesture = "wave" | "talk" | "point" | "think" | "celebrate";
+/**
+ * What the guide does when it reaches an element:
+ * - hover: rests on it like a cursor (tilts cards, tints the world, flips cards)
+ * - click: presses it (selects a stack layer, opens the cert deck)
+ * - none:  just locks on and explains
+ */
+export type TouchAction = "hover" | "click" | "none";
 
-export type TourStep = {
+export type Beat = {
+  /** Value of the element's data-tour attribute. */
+  target: string;
+  title: string;
+  text: string;
+  action?: TouchAction;
+  /** Where on the element the guide touches, as fractions of its box. */
+  touch?: [number, number];
+};
+
+export type Chapter = {
   id: SectionId;
   chapter: string;
   title: string;
-  line: string;
-  gesture: Gesture;
+  beats: Beat[];
 };
 
-/** The guided tour script. The avatar narrates in first person. */
-export const tourSteps: TourStep[] = [
+/** The guided tour: chapters of the page, each with stops on real elements. */
+export const chapters: Chapter[] = [
   {
     id: "top",
     chapter: "Prologue",
     title: "Welcome in",
-    line: "Hey, I'm Yuvaraja. I'll be your guide. Sit back and I'll fly you through everything I build, or use the arrows to jump around.",
-    gesture: "wave",
+    beats: [
+      {
+        target: "hero-name",
+        title: "Yuvaraja Selvapandi",
+        text: "Full stack developer for MERN, Web3 and AI. I'll fly you through the site and show you what's here.",
+      },
+      {
+        target: "hero-cta",
+        title: "Your controls",
+        text: "Use ← → to jump between stops, space to pause, and Esc to explore on your own.",
+        touch: [0.12, 0.5],
+      },
+    ],
   },
   {
     id: "about",
     chapter: "Chapter 01",
     title: "Origin",
-    line: `${yearsExperience}+ years shipping MERN and Web3 apps to production. I started in mechanical engineering, and that habit of building things that don't break followed me into code.`,
-    gesture: "talk",
+    beats: [
+      {
+        target: "about-photo",
+        title: "That's me",
+        text: "I started in mechanical engineering. The habit of building things that don't break came with me into code.",
+        action: "hover",
+        touch: [0.7, 0.3],
+      },
+      {
+        target: "about-stats",
+        title: "By the numbers",
+        text: `${yearsExperience}+ years in production, 13 modules on one platform, and API responses up to 70% faster after Redis and Mongo tuning.`,
+        action: "hover",
+      },
+    ],
   },
   {
     id: "services",
     chapter: "Chapter 02",
     title: "What I build",
-    line: "Full-stack products, Web3 integration, security hardening, performance tuning, AI assistants, and 3D experiences like this one.",
-    gesture: "point",
+    beats: [
+      {
+        target: "service-0",
+        title: "Full-stack products",
+        text: "From database schema to React UI, I build and ship the whole product.",
+        action: "hover",
+        touch: [0.75, 0.25],
+      },
+      {
+        target: "service-1",
+        title: "Web3 integration",
+        text: "Wallets, smart contracts, staking and on-chain payments, all connected to a normal web app.",
+        action: "hover",
+        touch: [0.75, 0.25],
+      },
+      {
+        target: "service-5",
+        title: "3D web experiences",
+        text: "Like the one you're flying through right now.",
+        action: "hover",
+        touch: [0.75, 0.25],
+      },
+    ],
   },
   {
     id: "stack",
     chapter: "Chapter 03",
     title: "The stack",
-    line: "This is my stack as a machine. Drag to spin it 360°, explode it into layers, and swap the materials and lighting. Click any layer to see what's inside.",
-    gesture: "point",
+    beats: [
+      {
+        target: "stack-engine",
+        title: "My stack as a machine",
+        text: "Each layer is a part of the stack I work with. Drag it to spin it 360°.",
+        touch: [0.5, 0.45],
+      },
+      {
+        target: "stack-layer-web3",
+        title: "Pressing the Web3 layer",
+        text: "Click any layer and the machine highlights it and lists the tools inside.",
+        action: "click",
+      },
+      {
+        target: "stack-controls",
+        title: "Make it yours",
+        text: "Explode it into layers, then change the material, colour and lighting to try your own setup.",
+        touch: [0.3, 0.2],
+      },
+    ],
   },
   {
     id: "experience",
     chapter: "Chapter 04",
     title: "Missions",
-    line: "At Thai Green Power Solutions I built a 13-module staking platform, cut API response times by up to 70% with Redis, and fixed 10+ security issues before launch.",
-    gesture: "talk",
+    beats: [
+      {
+        target: "job-0",
+        title: "Thai Green Power Solutions",
+        text: "I built a 13-module staking platform, cut API response times by up to 70% with Redis, and fixed 10+ security issues before launch.",
+        action: "hover",
+        touch: [0.8, 0.2],
+      },
+      {
+        target: "job-1",
+        title: "Before code",
+        text: "At Personiv I validated 4,000+ records a month at 99%+ accuracy. That's where I learned to be careful with details.",
+        action: "hover",
+        touch: [0.8, 0.2],
+      },
+    ],
   },
   {
     id: "projects",
     chapter: "Chapter 05",
     title: "The work",
-    line: "Staking platforms, a token sale with on-chain USDT payments, an EV inventory system, an AI office assistant, and my open-source repos. Hover a card and watch the world change colour.",
-    gesture: "point",
+    beats: [
+      {
+        target: "project-filters",
+        title: "Filter the work",
+        text: "Switch between production builds and open-source repos from my GitHub.",
+        action: "click",
+        touch: [0.1, 0.5],
+      },
+      {
+        target: "project-0",
+        title: "Touch a card…",
+        text: "…and the whole 3D world takes on its colour. This one is a multi-brand staking system with stake NFTs.",
+        action: "hover",
+        touch: [0.7, 0.3],
+      },
+      {
+        target: "project-2",
+        title: "FRECX token sale",
+        text: "An IEO with KYC and on-chain USDT payments, built end to end.",
+        action: "hover",
+        touch: [0.7, 0.3],
+      },
+    ],
   },
   {
     id: "approach",
     chapter: "Chapter 06",
     title: "Field manual",
-    line: "Four rules I hold every release to: ship fast without breaking things, secure by default, real-time first, and measure before optimizing.",
-    gesture: "think",
+    beats: [
+      {
+        target: "principle-0",
+        title: "Rule one",
+        text: "Ship fast, break nothing. Flip any card to read the rule behind it.",
+        action: "hover",
+      },
+      {
+        target: "principle-1",
+        title: "Rule two",
+        text: "Security is part of the first commit, not something added after launch.",
+        action: "hover",
+      },
+    ],
   },
   {
     id: "education",
     chapter: "Chapter 07",
     title: "Training",
-    line: "A mechanical engineering degree, then full-stack, MERN with GenAI, and applied AI courses. I keep learning on purpose.",
-    gesture: "talk",
+    beats: [
+      {
+        target: "education-card",
+        title: "Engineering roots",
+        text: "B.E. in Mechanical Engineering, where I learned to think in systems.",
+        action: "hover",
+        touch: [0.75, 0.3],
+      },
+      {
+        target: "cert-deck",
+        title: "Opening the deck",
+        text: "Then full-stack, MERN with GenAI, and applied AI courses. I keep learning on purpose.",
+        action: "click",
+        touch: [0.5, 0.35],
+      },
+    ],
   },
   {
     id: "contact",
     chapter: "Finale",
     title: "Let's build",
-    line: "That's the tour. If you've got a system worth building, I'd love to hear about it. Email or WhatsApp, and I reply myself.",
-    gesture: "celebrate",
+    beats: [
+      {
+        target: "contact-actions",
+        title: "Your move",
+        text: "If you have a system worth building, email or WhatsApp me. I reply to every message myself.",
+        touch: [0.2, 0.5],
+      },
+    ],
   },
 ];
 
-export type TourPhase = "travel" | "talk" | "done";
+export type Stop = Beat & { chapterIndex: number; beatIndex: number };
+
+/** Every beat in order, flattened: the tour walks this list. */
+export const stops: Stop[] = chapters.flatMap((c, chapterIndex) =>
+  c.beats.map((b, beatIndex) => ({ ...b, chapterIndex, beatIndex }))
+);
+
+export const firstStopOf = (chapterIndex: number) => stops.findIndex((s) => s.chapterIndex === chapterIndex);
+
+/** travel: flying to the stop · focus: locked on and explaining · done: finished */
+export type TourPhase = "travel" | "focus" | "done";
 
 type TourState = {
   active: boolean;
@@ -111,18 +266,18 @@ export const tour = {
     set({ active: false, phase: "travel" });
   },
   go(step: number) {
-    if (step < 0 || step >= tourSteps.length) return;
+    if (step < 0 || step >= stops.length) return;
     set({ step, phase: "travel" });
   },
   next() {
-    if (state.step >= tourSteps.length - 1) set({ phase: "done" });
+    if (state.step >= stops.length - 1) set({ phase: "done" });
     else tour.go(state.step + 1);
   },
   prev() {
     tour.go(state.step - 1);
   },
   arrived() {
-    set({ phase: "talk" });
+    set({ phase: "focus" });
   },
   togglePlay() {
     set({ playing: !state.playing });

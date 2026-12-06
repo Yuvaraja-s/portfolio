@@ -35,6 +35,7 @@ export default function CertDeck() {
         className={`mt-5 ${open ? "flex flex-col gap-4" : "grid cursor-pointer [&>*]:[grid-area:1/1]"}`}
         style={{ paddingBottom: open ? 0 : (n - 1) * 18 }}
         onClick={() => !open && setOpen(true)}
+        data-tour="cert-deck"
         role={open ? undefined : "button"}
         tabIndex={open ? undefined : 0}
         aria-label={open ? undefined : "Expand certifications"}
