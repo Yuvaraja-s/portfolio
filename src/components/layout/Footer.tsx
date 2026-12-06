@@ -3,11 +3,11 @@ import { ArrowUp, Facebook, Github, Instagram, Linkedin, Mail, MessageCircle } f
 import { profile } from "../../data/resume";
 
 const socials = [
-  { href: `mailto:${profile.email}`, label: "Email", icon: Mail, hover: "hover:border-web-red hover:text-web-red" },
+  { href: `mailto:${profile.email}`, label: "Email", icon: Mail, hover: "hover:border-web-mauve hover:text-web-mauve" },
   { href: profile.whatsapp, label: "WhatsApp", icon: MessageCircle, hover: "hover:border-emerald-400 hover:text-emerald-400", external: true },
-  { href: profile.github, label: "GitHub", icon: Github, hover: "hover:border-web-red hover:text-web-red", external: true },
-  { href: profile.linkedin, label: "LinkedIn", icon: Linkedin, hover: "hover:border-web-yellow hover:text-web-yellow", external: true },
-  { href: profile.instagram, label: "Instagram", icon: Instagram, hover: "hover:border-pink-400 hover:text-pink-400", external: true },
+  { href: profile.github, label: "GitHub", icon: Github, hover: "hover:border-web-mauve hover:text-web-mauve", external: true },
+  { href: profile.linkedin, label: "LinkedIn", icon: Linkedin, hover: "hover:border-web-lilac hover:text-web-lilac", external: true },
+  { href: profile.instagram, label: "Instagram", icon: Instagram, hover: "hover:border-web-lilac hover:text-web-lilac", external: true },
   { href: profile.facebook, label: "Facebook", icon: Facebook, hover: "hover:border-sky-400 hover:text-sky-400", external: true },
 ];
 

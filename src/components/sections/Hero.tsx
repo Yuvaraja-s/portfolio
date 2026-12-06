@@ -107,7 +107,7 @@ export default function Hero() {
           >
             {profile.title}
             <br />
-            <span className="text-web-yellow [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">{profile.subtitle}</span>
+            <span className="text-web-lilac [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">{profile.subtitle}</span>
           </motion.p>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
@@ -149,7 +149,7 @@ export default function Hero() {
         <div className="flex shrink-0 animate-marquee gap-8 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.3em] text-mist">
           {[...marquee, ...marquee].map((s, i) => (
             <span key={i} className="flex items-center gap-8">
-              {s} <span className="text-web-red">✦</span>
+              {s} <span className="text-web-mauve">✦</span>
             </span>
           ))}
         </div>
@@ -174,7 +174,7 @@ export default function Hero() {
         aria-hidden
         className="pointer-events-none absolute bottom-16 left-6 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-paper sm:left-10 lg:flex"
       >
-        <span className="text-web-yellow">✦</span> Click empty space for a shockwave
+        <span className="text-web-lilac">✦</span> Click empty space for a shockwave
       </motion.p>
     </section>
   );

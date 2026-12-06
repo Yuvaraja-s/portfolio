@@ -79,7 +79,7 @@ export default function SectionHeading({ index, kicker, title, accent, descripti
           transition={{ duration: 0.6 }}
           className="eyebrow-tag"
         >
-          <span className="text-web-red">({index})</span> {kicker}
+          <span className="text-web-mauve">({index})</span> {kicker}
         </motion.span>
         <motion.h2
           variants={container}

@@ -15,7 +15,7 @@ export const MOON_COLOR = srgb("#f2efe8");
 
 /** Sky overhead, and the haze band on the horizon everything melts into. */
 export const ZENITH = srgb("#000000");
-export const HORIZON = srgb("#0a0a0a");
+export const HORIZON = srgb("#120a15");
 
 export const WATER_Y = -6;
 

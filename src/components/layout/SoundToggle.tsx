@@ -12,12 +12,12 @@ export default function SoundToggle() {
       aria-label={enabled ? "Turn sound off" : "Turn sound on"}
       title={enabled ? "Sound on" : "Sound off"}
       data-cursor-hover
-      className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-[3px] rounded-full border border-white/25 bg-white/5 transition-colors hover:border-web-yellow"
+      className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-[3px] rounded-full border border-white/25 bg-white/5 transition-colors hover:border-web-lilac"
     >
       {[0, 1, 2, 3].map((i) => (
         <span
           key={i}
-          className={`eq-bar w-[3px] rounded-full ${enabled ? "bg-web-yellow" : "bg-paper/50"}`}
+          className={`eq-bar w-[3px] rounded-full ${enabled ? "bg-web-lilac" : "bg-paper/50"}`}
           style={{ animationDelay: `${-i * 0.27}s`, animationPlayState: enabled ? "running" : "paused", height: enabled ? undefined : 4 }}
         />
       ))}

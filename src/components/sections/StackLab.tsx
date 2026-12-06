@@ -15,7 +15,7 @@ const LITE = typeof window !== "undefined" && window.matchMedia("(hover: none), 
 
 const DEFAULTS: LabSettings = {
   material: "glass",
-  bodyColor: "#fbf6ec",
+  bodyColor: "#ffffff",
   tintByLayer: true,
   lighting: "studio",
   lightAngle: 40,

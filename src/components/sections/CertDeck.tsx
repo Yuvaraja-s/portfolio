@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Award, ChevronDown, ExternalLink } from "lucide-react";
 import { certifications } from "../../data/resume";
 
-const ACCENTS = ["#ffc21a", "#e8232e", "#e8232e"];
+const ACCENTS = ["#d7bdf0", "#8f5e95", "#8f5e95"];
 
 /**
  * Certifications as a stacked deck: the cards sit on top of each other with
@@ -15,7 +15,7 @@ export default function CertDeck() {
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-3 text-web-yellow">
+      <div className="flex items-center justify-between gap-3 text-web-lilac">
         <span className="flex items-center gap-3">
           <Award size={22} />
           <span className="font-mono text-xs uppercase tracking-widest">Certifications · {n}</span>
@@ -83,7 +83,7 @@ export default function CertDeck() {
                     data-cursor-hover
                     tabIndex={open || i === 0 ? undefined : -1}
                     onClick={(e) => e.stopPropagation()}
-                    className="mt-2 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-web-yellow transition-colors hover:text-web-red"
+                    className="mt-2 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-web-lilac transition-colors hover:text-web-mauve"
                   >
                     View Certificate <ExternalLink size={12} />
                   </a>

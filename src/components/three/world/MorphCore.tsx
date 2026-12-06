@@ -140,8 +140,8 @@ const glowFragment = /* glsl */ `
   }
 `;
 
-const CORE = new THREE.Color("#fbf6ec");
-const GLOW = new THREE.Color("#e8232e");
+const CORE = new THREE.Color("#ffffff");
+const GLOW = new THREE.Color("#b39ddb");
 const tmpOffset = new THREE.Vector3();
 const tmpTarget = new THREE.Vector3();
 const tmpColor = new THREE.Color();
@@ -152,7 +152,7 @@ const smooth = (t: number) => {
 
 /**
  * A small neon line icon in a bottom corner of the screen: a white stroke
- * in a soft red glow, like a neon sign. It rides with the camera, swaps corners and
+ * in a soft lavender glow, like a neon sign. It rides with the camera, swaps corners and
  * turns into the next section's icon on the way there.
  */
 export default function MorphCore({ compact }: { compact: boolean }) {
@@ -228,7 +228,7 @@ export default function MorphCore({ compact }: { compact: boolean }) {
     const wOut = same ? 1 : 1 - smooth(f * 2);
     const wIn = same ? 0 : smooth(f * 2 - 1);
 
-    // Accent from hovered project cards; otherwise white core, red glow.
+    // Accent from hovered project cards; otherwise white core, lavender glow.
     const accent = world.accent ? tmpColor.set(world.accent) : null;
     const k = 1 - Math.exp(-5 * delta);
 

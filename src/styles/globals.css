@@ -39,12 +39,12 @@
   }
 
   ::selection {
-    background: theme("colors.web.red");
+    background: theme("colors.web.mauve");
     color: theme("colors.paper");
   }
 
   :focus-visible {
-    outline: 2px solid theme("colors.web.yellow");
+    outline: 2px solid theme("colors.web.lilac");
     outline-offset: 3px;
   }
 
@@ -55,7 +55,7 @@
     background: theme("colors.ink.950");
   }
   ::-webkit-scrollbar-thumb {
-    background: linear-gradient(theme("colors.web.red"), theme("colors.web.red"));
+    background: linear-gradient(theme("colors.web.mauve"), theme("colors.web.mauve"));
     border-radius: 999px;
   }
 
@@ -65,7 +65,7 @@
   }
 
   input[type="range"] {
-    accent-color: theme("colors.web.yellow");
+    accent-color: theme("colors.web.lilac");
   }
 }
 
@@ -76,16 +76,16 @@
     /* Tinted glass: the 3D world shows through. Backdrop blur is off inside
        3D-tilted cards, so the tint and a soft text shadow keep copy readable. */
     background:
-      linear-gradient(180deg, rgba(226, 223, 219, 0.07), transparent 28%),
-      linear-gradient(140deg, rgba(29, 27, 26, 0.72), rgba(18, 16, 15, 0.66) 45%, rgba(26, 24, 23, 0.72));
+      linear-gradient(180deg, rgba(228,220,238, 0.07), transparent 28%),
+      linear-gradient(140deg, rgba(31,22,36, 0.72), rgba(22,14,25, 0.66) 45%, rgba(28,20,33, 0.72));
     box-shadow:
-      inset 0 1px 0 rgba(245, 236, 220, 0.16),
-      inset 0 0 0 1px rgba(204, 199, 191, 0.05),
+      inset 0 1px 0 rgba(240,232,250, 0.16),
+      inset 0 0 0 1px rgba(205,196,218, 0.05),
       0 40px 90px -40px rgba(0, 0, 0, 0.9);
   }
   .glass-soft {
     @apply relative rounded-2xl border border-white/10 backdrop-blur-xl;
-    background: rgba(18, 17, 17, 0.78);
+    background: rgba(22,14,25, 0.78);
   }
 
   /*
@@ -95,7 +95,7 @@
   .glow-card {
     --mx: 50%;
     --my: 50%;
-    --accent: #e8232e;
+    --accent: #8f5e95;
     @apply glass overflow-hidden transition-[transform,box-shadow] duration-300;
   }
   .glow-card::before {
@@ -154,18 +154,18 @@
   }
   /* Card thickness: accent-tinted rims stacked behind the glass face. */
   .tilt-edge {
-    border: 1px solid color-mix(in srgb, var(--accent, #ffc21a) 45%, #090808);
+    border: 1px solid color-mix(in srgb, var(--accent, #d7bdf0) 45%, #0b070d);
     background: transparent;
   }
   /* The glow under the card, set well back so it parallaxes as the card tilts. */
   .tilt-shadow {
     transform: translateZ(-70px) scale(0.92);
-    background: color-mix(in srgb, var(--accent, #ffc21a) 30%, transparent);
+    background: color-mix(in srgb, var(--accent, #d7bdf0) 30%, transparent);
     filter: blur(40px);
     opacity: 0.55;
   }
   .tilt-host {
-    text-shadow: 0 1px 14px rgba(9, 8, 8, 0.65);
+    text-shadow: 0 1px 14px rgba(11,7,13, 0.65);
   }
   .tilt-plate {
     position: absolute;
@@ -185,10 +185,10 @@
     background-image: linear-gradient(
         115deg,
         transparent 22%,
-        rgba(232, 35, 46, 0.32) 34%,
-        rgba(232, 35, 46, 0.32) 44%,
-        rgba(255, 194, 26, 0.26) 52%,
-        rgba(232, 35, 46, 0.28) 60%,
+        rgba(179,157,219, 0.32) 34%,
+        rgba(179,157,219, 0.32) 44%,
+        rgba(215,189,240, 0.26) 52%,
+        rgba(179,157,219, 0.28) 60%,
         transparent 74%
       ),
       repeating-linear-gradient(60deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 4px);
@@ -231,12 +231,12 @@
     @apply rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-mist transition-colors duration-200;
   }
   .chip:hover {
-    @apply border-web-yellow/50 bg-web-yellow/10;
+    @apply border-web-lilac/50 bg-web-lilac/10;
   }
 
   .btn-primary {
     @apply relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-paper px-6 py-3 font-sans text-sm font-semibold text-ink-950 transition-transform duration-200 ease-out;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 12px 40px -10px rgba(232, 35, 46, 0.7);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 12px 40px -10px rgba(179,157,219, 0.7);
   }
   .btn-primary:hover {
     transform: translateY(-2px);
@@ -246,14 +246,14 @@
     @apply relative inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-3 font-sans text-sm font-semibold text-paper backdrop-blur-md transition-colors duration-200;
   }
   .btn-ghost:hover {
-    @apply border-web-yellow/60 text-web-yellow;
+    @apply border-web-lilac/60 text-web-lilac;
   }
 
   .seg {
     @apply rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-mist transition-colors;
   }
   .seg[aria-pressed="true"] {
-    @apply border-web-yellow/60 bg-web-yellow/15 text-paper;
+    @apply border-web-lilac/60 bg-web-lilac/15 text-paper;
   }
   .seg:hover {
     @apply text-paper;
@@ -261,7 +261,7 @@
 
   /* Editorial outline type */
   .text-outline {
-    -webkit-text-stroke: 1px rgba(251, 246, 236, 0.55);
+    -webkit-text-stroke: 1px rgba(255,255,255, 0.55);
     color: transparent;
   }
 }
@@ -332,7 +332,7 @@
   position: absolute;
   inset: 0;
   border-radius: 22px;
-  box-shadow: 0 0 0 1px rgba(255, 194, 26, 0.18), 0 0 60px -10px rgba(255, 194, 26, 0.35);
+  box-shadow: 0 0 0 1px rgba(215,189,240, 0.18), 0 0 60px -10px rgba(215,189,240, 0.35);
   animation: tour-lock 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
   overflow: hidden;
 }
@@ -340,9 +340,9 @@
   position: absolute;
   width: 22px;
   height: 22px;
-  border-color: #ffc21a;
+  border-color: #d7bdf0;
   border-style: solid;
-  filter: drop-shadow(0 0 6px rgba(255, 194, 26, 0.9));
+  filter: drop-shadow(0 0 6px rgba(215,189,240, 0.9));
 }
 .tour-frame-inner .tl { left: 0; top: 0; border-width: 2px 0 0 2px; border-top-left-radius: 14px; }
 .tour-frame-inner .tr { right: 0; top: 0; border-width: 2px 2px 0 0; border-top-right-radius: 14px; }
@@ -354,7 +354,7 @@
   right: 0;
   top: 0;
   height: 40%;
-  background: linear-gradient(180deg, transparent, rgba(255, 194, 26, 0.14) 85%, rgba(255, 194, 26, 0.6));
+  background: linear-gradient(180deg, transparent, rgba(215,189,240, 0.14) 85%, rgba(215,189,240, 0.6));
   animation: tour-scan 1.3s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both;
 }
 @keyframes tour-lock {
@@ -380,14 +380,14 @@
   opacity: 1;
 }
 .tour-line line {
-  stroke: #ffc21a;
+  stroke: #d7bdf0;
   stroke-width: 1.2;
   stroke-dasharray: 4 5;
   animation: tour-dash 0.8s linear infinite;
-  filter: drop-shadow(0 0 4px rgba(255, 194, 26, 0.8));
+  filter: drop-shadow(0 0 4px rgba(215,189,240, 0.8));
 }
 .tour-line circle {
-  fill: #ffc21a;
+  fill: #d7bdf0;
 }
 @keyframes tour-dash {
   to { stroke-dashoffset: -18; }
@@ -418,24 +418,24 @@
   width: 16px;
   height: 16px;
   margin: -8px 0 0 -8px;
-  background: radial-gradient(circle at 35% 35%, #fff, #ffc21a 45%, #e8232e 80%);
-  box-shadow: 0 0 18px 4px rgba(255, 194, 26, 0.75), 0 0 50px 10px rgba(232, 35, 46, 0.35);
+  background: radial-gradient(circle at 35% 35%, #fff, #d7bdf0 45%, #8f5e95 80%);
+  box-shadow: 0 0 18px 4px rgba(215,189,240, 0.75), 0 0 50px 10px rgba(179,157,219, 0.35);
   transition: transform 0.18s ease;
 }
 .tour-orb .ring {
   width: 44px;
   height: 44px;
   margin: -22px 0 0 -22px;
-  border: 1.5px solid rgba(255, 194, 26, 0.75);
+  border: 1.5px solid rgba(215,189,240, 0.75);
   transition: width 0.3s, height 0.3s, margin 0.3s;
 }
 .tour-orb .ring.a { animation: tour-ring-a 2.4s linear infinite; }
-.tour-orb .ring.b { border-color: rgba(232, 35, 46, 0.8); animation: tour-ring-b 3.1s linear infinite; }
+.tour-orb .ring.b { border-color: rgba(179,157,219, 0.8); animation: tour-ring-b 3.1s linear infinite; }
 .tour-orb .ring.c {
   width: 30px;
   height: 30px;
   margin: -15px 0 0 -15px;
-  border-color: rgba(251, 246, 236, 0.5);
+  border-color: rgba(255,255,255, 0.5);
   animation: tour-ring-c 1.9s linear infinite;
 }
 .tour-orb.pressed .core { transform: scale(0.55); }
@@ -458,7 +458,7 @@
   height: 10px;
   margin: -5px 0 0 -5px;
   border-radius: 9999px;
-  background: radial-gradient(circle, #ffc21a, rgba(232, 35, 46, 0) 70%);
+  background: radial-gradient(circle, #d7bdf0, rgba(179,157,219, 0) 70%);
 }
 
 .tour-ripple {
@@ -474,11 +474,11 @@
   width: 80px;
   height: 80px;
   border-radius: 9999px;
-  border: 2px solid #ffc21a;
+  border: 2px solid #d7bdf0;
   opacity: 0;
 }
 .tour-ripple::after {
-  border-color: #e8232e;
+  border-color: #8f5e95;
 }
 .tour-ripple.go::before { animation: tour-ripple 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
 .tour-ripple.go::after { animation: tour-ripple 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.12s; }
@@ -496,7 +496,7 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s ease;
-  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 194, 26, 0.15);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(215,189,240, 0.15);
 }
 @media (max-width: 639px) {
   /* Room for the guide, who stands inside the callout on phones. */
@@ -539,7 +539,7 @@
   background: repeating-conic-gradient(
     from 0deg,
     transparent 0deg,
-    rgba(255, 194, 26, 0.22) 0.35deg,
+    rgba(215,189,240, 0.22) 0.35deg,
     transparent 0.7deg,
     transparent 7deg
   );
@@ -567,15 +567,15 @@ html.booting body {
 /* Moonlit storm, like the 3D world behind it: moon through the clouds,
    silver-lit cloud banks, dark swell along the bottom. */
 .boarding {
-  background: linear-gradient(#000000 0%, #0a0a0a 45%, #0a0a0a 66%, #050505 70%, #000000 100%);
+  background: linear-gradient(#000000 0%, #120a15 45%, #120a15 66%, #0b070d 70%, #000000 100%);
 }
 .boarding-sky {
   background:
     radial-gradient(circle at 52% 16%, #b8b7b5 0 26px, rgba(184, 183, 181, 0) 28px),
     radial-gradient(circle at 52% 16%, rgba(172, 169, 168, 0.18), transparent 16%),
     radial-gradient(ellipse 60% 14% at 50% 20%, rgba(148, 137, 132, 0.22), transparent 70%),
-    radial-gradient(ellipse 45% 10% at 30% 11%, rgba(54, 52, 51, 0.85), transparent 70%),
-    radial-gradient(ellipse 40% 9% at 74% 24%, rgba(43, 41, 40, 0.85), transparent 70%),
+    radial-gradient(ellipse 45% 10% at 30% 11%, rgba(61,51,70, 0.85), transparent 70%),
+    radial-gradient(ellipse 40% 9% at 74% 24%, rgba(46,37,54, 0.85), transparent 70%),
     radial-gradient(ellipse 70% 8% at 50% 72%, rgba(172, 169, 168, 0.12), transparent 70%),
     repeating-linear-gradient(176deg, rgba(172, 169, 168, 0) 0 22px, rgba(172, 169, 168, 0.05) 23px 24px);
   animation: boarding-drift 14s ease-in-out infinite alternate;
@@ -587,7 +587,7 @@ html.booting body {
 /* The pass itself: slate card stock with a silver hairline. */
 .pass {
   background: linear-gradient(150deg, #1b1a19 0%, #0d0c0c 55%, #161514 100%);
-  border: 1px solid rgba(226, 223, 219, 0.2);
+  border: 1px solid rgba(228,220,238, 0.2);
   box-shadow: inset 0 1px 0 rgba(235, 231, 225, 0.1);
   transform-origin: center bottom;
 }
@@ -606,7 +606,7 @@ html.booting body {
   flex: none;
   height: 0;
   margin: 0 18px;
-  border-top: 2px dashed rgba(226, 223, 219, 0.28);
+  border-top: 2px dashed rgba(228,220,238, 0.28);
 }
 @media (min-width: 640px) {
   .perforation {
@@ -614,19 +614,19 @@ html.booting body {
     height: auto;
     margin: 18px 0;
     border-top: 0;
-    border-left: 2px dashed rgba(226, 223, 219, 0.28);
+    border-left: 2px dashed rgba(228,220,238, 0.28);
   }
 }
 /* Rubber stamp: double frame, worn ink. */
 .stamp {
-  color: #e8232e;
+  color: #8f5e95;
   border: 3px double currentColor;
   border-radius: 10px;
   padding: 6px 14px;
   text-align: center;
   font-family: "JetBrains Mono", ui-monospace, monospace;
   mix-blend-mode: screen;
-  text-shadow: 0 0 12px rgba(232, 35, 46, 0.45);
+  text-shadow: 0 0 12px rgba(179,157,219, 0.45);
   -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.75) 70%, #000 90%);
   mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.75) 70%, #000 90%);
 }
@@ -637,7 +637,7 @@ html.booting body {
   padding: 1px 1px;
   text-align: center;
   border-radius: 3px;
-  background: linear-gradient(#1a1416 50%, #141312 50%);
+  background: linear-gradient(#1f1724 50%, #1a1220 50%);
   box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.6);
   transform-origin: 50% 50%;
   animation: flap-in 0.32s cubic-bezier(0.3, 0.7, 0.4, 1) both;
@@ -664,7 +664,7 @@ html.booting body {
   height: 260px;
   pointer-events: none;
   /* A cool outline + halo so a dark outfit still reads on the dark page. */
-  filter: drop-shadow(0 0 1px rgba(226, 223, 219, 0.7)) drop-shadow(0 0 12px rgba(232, 35, 46, 0.45));
+  filter: drop-shadow(0 0 1px rgba(228,220,238, 0.7)) drop-shadow(0 0 12px rgba(179,157,219, 0.45));
 }
 @media (max-width: 639px) {
   .tour-avatar {
@@ -699,8 +699,8 @@ html.booting body {
   .glass,
   .glow-card {
     box-shadow:
-      inset 0 1px 0 rgba(245, 236, 220, 0.16),
-      inset 0 0 0 1px rgba(204, 199, 191, 0.05);
+      inset 0 1px 0 rgba(240,232,250, 0.16),
+      inset 0 0 0 1px rgba(205,196,218, 0.05);
   }
 }
 
@@ -759,21 +759,21 @@ main section svg text {
   text-shadow: none;
 }
 
-/* Hero name: extruded 3D block letters in fire tones, yellow to deep red. The depth is stacked text shadows
+/* Hero name: extruded 3D block letters in plum tones, lavender to deep mauve. The depth is stacked text shadows
    whose direction (--ex / --ey) follows the pointer. */
 main section .hero-3d {
   text-shadow:
-    calc(var(--ex, 1) * 1px) calc(var(--ey, 1) * 1px) 0 #ff4d55,
-    calc(var(--ex, 1) * 2px) calc(var(--ey, 1) * 2px) 0 #f2333d,
-    calc(var(--ex, 1) * 3px) calc(var(--ey, 1) * 3px) 0 #e8232e,
-    calc(var(--ex, 1) * 4px) calc(var(--ey, 1) * 4px) 0 #d01d27,
-    calc(var(--ex, 1) * 5px) calc(var(--ey, 1) * 5px) 0 #e8232e,
-    calc(var(--ex, 1) * 6px) calc(var(--ey, 1) * 6px) 0 #c41c26,
-    calc(var(--ex, 1) * 7px) calc(var(--ey, 1) * 7px) 0 #a1161f,
-    calc(var(--ex, 1) * 8px) calc(var(--ey, 1) * 8px) 0 #7e1118,
-    calc(var(--ex, 1) * 9px) calc(var(--ey, 1) * 9px) 0 #5c0c12,
-    calc(var(--ex, 1) * 10px) calc(var(--ey, 1) * 10px) 0 #3d080c,
-    calc(var(--ex, 1) * 14px) calc(var(--ey, 1) * 16px) 24px rgba(232, 35, 46, 0.45),
+    calc(var(--ex, 1) * 1px) calc(var(--ey, 1) * 1px) 0 #c4aee6,
+    calc(var(--ex, 1) * 2px) calc(var(--ey, 1) * 2px) 0 #b39ddb,
+    calc(var(--ex, 1) * 3px) calc(var(--ey, 1) * 3px) 0 #8f5e95,
+    calc(var(--ex, 1) * 4px) calc(var(--ey, 1) * 4px) 0 #825488,
+    calc(var(--ex, 1) * 5px) calc(var(--ey, 1) * 5px) 0 #8f5e95,
+    calc(var(--ex, 1) * 6px) calc(var(--ey, 1) * 6px) 0 #774c7d,
+    calc(var(--ex, 1) * 7px) calc(var(--ey, 1) * 7px) 0 #643f69,
+    calc(var(--ex, 1) * 8px) calc(var(--ey, 1) * 8px) 0 #4d3151,
+    calc(var(--ex, 1) * 9px) calc(var(--ey, 1) * 9px) 0 #38233c,
+    calc(var(--ex, 1) * 10px) calc(var(--ey, 1) * 10px) 0 #241827,
+    calc(var(--ex, 1) * 14px) calc(var(--ey, 1) * 16px) 24px rgba(179,157,219, 0.45),
     0 0 40px rgba(0, 0, 0, 0.55);
 }
 
@@ -782,14 +782,14 @@ main section .hero-3d {
    little shallower. --sx / --sy follow the pointer (see SectionHeading). */
 main section .section-3d {
   text-shadow:
-    calc(var(--sx, 0.8) * 1px) calc(var(--sy, 0.9) * 1px) 0 #e8232e,
-    calc(var(--sx, 0.8) * 2px) calc(var(--sy, 0.9) * 2px) 0 #c41c26,
-    calc(var(--sx, 0.8) * 3px) calc(var(--sy, 0.9) * 3px) 0 #a1161f,
-    calc(var(--sx, 0.8) * 4px) calc(var(--sy, 0.9) * 4px) 0 #8e1219,
-    calc(var(--sx, 0.8) * 5px) calc(var(--sy, 0.9) * 5px) 0 #6e0e14,
-    calc(var(--sx, 0.8) * 6px) calc(var(--sy, 0.9) * 6px) 0 #520a0f,
-    calc(var(--sx, 0.8) * 7px) calc(var(--sy, 0.9) * 7px) 0 #3a070b,
-    calc(var(--sx, 0.8) * 10px) calc(var(--sy, 0.9) * 12px) 18px rgba(232, 35, 46, 0.3),
+    calc(var(--sx, 0.8) * 1px) calc(var(--sy, 0.9) * 1px) 0 #8f5e95,
+    calc(var(--sx, 0.8) * 2px) calc(var(--sy, 0.9) * 2px) 0 #774c7d,
+    calc(var(--sx, 0.8) * 3px) calc(var(--sy, 0.9) * 3px) 0 #643f69,
+    calc(var(--sx, 0.8) * 4px) calc(var(--sy, 0.9) * 4px) 0 #5a3a5e,
+    calc(var(--sx, 0.8) * 5px) calc(var(--sy, 0.9) * 5px) 0 #432a47,
+    calc(var(--sx, 0.8) * 6px) calc(var(--sy, 0.9) * 6px) 0 #312034,
+    calc(var(--sx, 0.8) * 7px) calc(var(--sy, 0.9) * 7px) 0 #22161f,
+    calc(var(--sx, 0.8) * 10px) calc(var(--sy, 0.9) * 12px) 18px rgba(179,157,219, 0.3),
     0 0 30px rgba(0, 0, 0, 0.5);
 }
 
@@ -803,12 +803,12 @@ main section .section-3d {
      heavy for iOS Safari to paint on letters this large. */
   main section .hero-3d {
     text-shadow:
-      0.6px 0.7px 0 #ff4d55, 1.2px 1.4px 0 #f2333d, 1.8px 2.1px 0 #e8232e, 2.4px 2.8px 0 #d01d27, 3.0px 3.5px 0 #e8232e, 3.6px 4.2px 0 #c41c26, 4.2px 4.9px 0 #a1161f;
+      0.6px 0.7px 0 #c4aee6, 1.2px 1.4px 0 #b39ddb, 1.8px 2.1px 0 #8f5e95, 2.4px 2.8px 0 #825488, 3.0px 3.5px 0 #8f5e95, 3.6px 4.2px 0 #774c7d, 4.2px 4.9px 0 #643f69;
   }
 
   main section .section-3d {
     text-shadow:
-      0.8px 0.9px 0 #e8232e, 1.6px 1.8px 0 #c41c26, 2.4px 2.7px 0 #a1161f, 3.2px 3.6px 0 #8e1219, 4.0px 4.5px 0 #6e0e14, 4.8px 5.4px 0 #520a0f;
+      0.8px 0.9px 0 #8f5e95, 1.6px 1.8px 0 #774c7d, 2.4px 2.7px 0 #643f69, 3.2px 3.6px 0 #5a3a5e, 4.0px 4.5px 0 #432a47, 4.8px 5.4px 0 #312034;
   }
 
 }
@@ -817,7 +817,7 @@ main section .section-3d {
 .flight-readout {
   padding: 0.55rem 0.8rem;
   border-radius: 0.9rem;
-  background: rgba(11, 10, 10, 0.62);
+  background: rgba(13,9,15, 0.62);
   border: 1px solid rgba(231, 228, 224, 0.12);
   transition: opacity 0.45s ease;
 }

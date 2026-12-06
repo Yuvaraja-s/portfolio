@@ -65,7 +65,7 @@ export default function CustomCursor() {
         data-hover="false"
         data-label="false"
         aria-hidden
-        className="group/cursor pointer-events-none fixed left-0 top-0 z-[300] -ml-5 -mt-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/[0.04] backdrop-blur-[2px] transition-[width,height,margin,border-color,background-color] duration-300 data-[hover=true]:-ml-8 data-[hover=true]:-mt-8 data-[hover=true]:h-16 data-[hover=true]:w-16 data-[hover=true]:border-web-yellow/80 data-[hover=true]:bg-web-yellow/10 data-[label=true]:-ml-11 data-[label=true]:-mt-11 data-[label=true]:h-[5.5rem] data-[label=true]:w-[5.5rem] data-[label=true]:border-web-red/80 data-[label=true]:bg-ink-950/70"
+        className="group/cursor pointer-events-none fixed left-0 top-0 z-[300] -ml-5 -mt-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/[0.04] backdrop-blur-[2px] transition-[width,height,margin,border-color,background-color] duration-300 data-[hover=true]:-ml-8 data-[hover=true]:-mt-8 data-[hover=true]:h-16 data-[hover=true]:w-16 data-[hover=true]:border-web-lilac/80 data-[hover=true]:bg-web-lilac/10 data-[label=true]:-ml-11 data-[label=true]:-mt-11 data-[label=true]:h-[5.5rem] data-[label=true]:w-[5.5rem] data-[label=true]:border-web-mauve/80 data-[label=true]:bg-ink-950/70"
       >
         <span
           ref={label}
@@ -75,7 +75,7 @@ export default function CustomCursor() {
       <div
         ref={dotRef}
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[301] -ml-1 -mt-1 h-2 w-2 rounded-full bg-web-red shadow-[0_0_12px_rgba(232, 35, 46,0.9)]"
+        className="pointer-events-none fixed left-0 top-0 z-[301] -ml-1 -mt-1 h-2 w-2 rounded-full bg-web-mauve shadow-[0_0_12px_rgba(179,157,219,0.9)]"
       />
     </>
   );

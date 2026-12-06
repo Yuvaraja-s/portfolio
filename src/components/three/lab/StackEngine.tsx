@@ -101,10 +101,10 @@ type LightRig = {
 };
 
 const LIGHTING: Record<LabLighting, LightRig> = {
-  studio: { ambient: ["#ffffff", 0.45], key: ["#ffffff", 2.4], fill: ["#d5d1c9", 0.7], rimA: ["#e8232e", 8], rimB: ["#ffc21a", 8], torch: 0, env: 1 },
-  neon: { ambient: ["#2f2b2b", 0.12], key: ["#ffffff", 0.2], fill: ["#e8232e", 0.4], rimA: ["#ff3b30", 70], rimB: ["#e8232e", 70], torch: 0, env: 0.25 },
-  sunset: { ambient: ["#e8232e", 0.25], key: ["#e8232e", 3], fill: ["#e8232e", 1.1], rimA: ["#ff5a4a", 14], rimB: ["#ffd27a", 10], torch: 0, env: 0.5 },
-  torch: { ambient: ["#161515", 0.05], key: ["#ffffff", 0], fill: ["#e8232e", 0.12], rimA: ["#e8232e", 3], rimB: ["#ffc21a", 3], torch: 90, env: 0.12 },
+  studio: { ambient: ["#ffffff", 0.45], key: ["#ffffff", 2.4], fill: ["#d5d1c9", 0.7], rimA: ["#8f5e95", 8], rimB: ["#d7bdf0", 8], torch: 0, env: 1 },
+  neon: { ambient: ["#2e2536", 0.12], key: ["#ffffff", 0.2], fill: ["#8f5e95", 0.4], rimA: ["#b39ddb", 70], rimB: ["#8f5e95", 70], torch: 0, env: 0.25 },
+  sunset: { ambient: ["#8f5e95", 0.25], key: ["#8f5e95", 3], fill: ["#8f5e95", 1.1], rimA: ["#b39ddb", 14], rimB: ["#d7bdf0", 10], torch: 0, env: 0.5 },
+  torch: { ambient: ["#160e19", 0.05], key: ["#ffffff", 0], fill: ["#8f5e95", 0.12], rimA: ["#8f5e95", 3], rimB: ["#d7bdf0", 3], torch: 90, env: 0.12 },
 };
 
 const tmpColor = new THREE.Color();
@@ -160,7 +160,7 @@ function Lights({ settings }: { settings: LabSettings }) {
       <directionalLight ref={fill} position={[-5, 2, -3]} intensity={0.6} />
       <pointLight ref={rimA} intensity={8} distance={14} />
       <pointLight ref={rimB} intensity={8} distance={14} />
-      <spotLight ref={torch} intensity={0} angle={0.32} penumbra={0.55} distance={20} color="#fff3d6" />
+      <spotLight ref={torch} intensity={0} angle={0.32} penumbra={0.55} distance={20} color="#f3ecfb" />
     </>
   );
 }
@@ -219,9 +219,9 @@ function Platform() {
     const ctx = canvas.getContext("2d");
     if (ctx) {
       const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-      g.addColorStop(0, "rgba(255, 194, 26,0.55)");
-      g.addColorStop(0.35, "rgba(232, 35, 46,0.22)");
-      g.addColorStop(1, "rgba(9, 8, 8,0)");
+      g.addColorStop(0, "rgba(215,189,240,0.55)");
+      g.addColorStop(0.35, "rgba(179,157,219,0.22)");
+      g.addColorStop(1, "rgba(11,7,13,0)");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, size, size);
     }
@@ -236,11 +236,11 @@ function Platform() {
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position-y={0.01}>
         <ringGeometry args={[2.25, 2.3, 96]} />
-        <meshBasicMaterial color="#ffc21a" transparent opacity={0.5} />
+        <meshBasicMaterial color="#d7bdf0" transparent opacity={0.5} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position-y={0.01}>
         <ringGeometry args={[2.7, 2.72, 96]} />
-        <meshBasicMaterial color="#e8232e" transparent opacity={0.35} />
+        <meshBasicMaterial color="#8f5e95" transparent opacity={0.35} />
       </mesh>
     </group>
   );
@@ -375,7 +375,7 @@ function Engine({ settings, bridge, onSelect }: EngineProps) {
     <group ref={root}>
       <mesh ref={spine}>
         <cylinderGeometry args={[0.16, 0.16, 1, 18]} />
-        <meshStandardMaterial color="#ffc21a" emissive="#ffc21a" emissiveIntensity={2.2} />
+        <meshStandardMaterial color="#d7bdf0" emissive="#d7bdf0" emissiveIntensity={2.2} />
       </mesh>
       {stackLayers.map((layer, i) => {
         const r = radiusOf(i);

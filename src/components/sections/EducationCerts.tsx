@@ -18,7 +18,7 @@ export default function EducationCerts() {
       />
 
       <div data-collide-grid className="grid items-start gap-8 md:grid-cols-2">
-        <CollideItem accent="#ffc21a">
+        <CollideItem accent="#d7bdf0">
         <motion.div
           initial={{ opacity: 0, rotateX: -80 }}
           whileInView={{ opacity: 1, rotateX: 0 }}
@@ -28,7 +28,7 @@ export default function EducationCerts() {
           data-tour="education-card"
         >
           <TiltCard className="p-7" holo>
-            <div className="flex items-center gap-3 text-web-yellow">
+            <div className="flex items-center gap-3 text-web-lilac">
               <GraduationCap size={22} />
               <span className="font-mono text-xs uppercase tracking-widest">Education</span>
             </div>
@@ -40,7 +40,7 @@ export default function EducationCerts() {
         </motion.div>
         </CollideItem>
 
-        <CollideItem accent="#e8232e">
+        <CollideItem accent="#8f5e95">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}

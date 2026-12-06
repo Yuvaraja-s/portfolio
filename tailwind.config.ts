@@ -5,25 +5,26 @@ export default {
   theme: {
     extend: {
       colors: {
-        /* Red, yellow, black: warm black matched to the 3D night sky and sea.
-           950 is the page, 900 cards, 700 borders. */
+        /* Black plum to charcoal violet, matched to the 3D night sky and sea.
+           950 is the page, 900 cards (black plum), 700 borders (charcoal violet). */
         ink: {
-          950: "#000000",
-          900: "#121111",
-          800: "#1a1919",
-          700: "#292726",
-          600: "#393735",
+          950: "#0b070d",
+          900: "#160e19",
+          800: "#1f1724",
+          700: "#2e2536",
+          600: "#3d3346",
         },
         web: {
-          red: "#e8232e",
-          "red-dim": "#8e1219",
-          yellow: "#ffc21a",
+          mauve: "#8f5e95",
+          "mauve-dim": "#5a3a5e",
+          lavender: "#b39ddb",
+          lilac: "#d7bdf0",
         },
-        /* Text: warm white for headings and key text, mist for paragraphs.
-           Matched to the boarding-pass loader: black and white with red for
-           buttons, actions and glow; yellow only for small labels and live data. */
-        paper: "#fbf6ec",
-        mist: "#c3c1be",
+        /* Text: white for headings and key text, mist for paragraphs.
+           Mauve for buttons and actions, lavender for glow, lilac for small
+           labels and live data. */
+        paper: "#ffffff",
+        mist: "#c7bfd0",
       },
       /* Unbounded for the hero name, tall condensed Bebas Neue for titles,
          Inter for reading, JetBrains Mono for flight data. */
@@ -35,13 +36,13 @@ export default {
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       boxShadow: {
-        glow: "0 0 24px rgba(232,35,46,0.45), 0 0 48px rgba(232,35,46,0.25)",
-        "glow-sm": "0 0 12px rgba(232,35,46,0.35)",
+        glow: "0 0 24px rgba(179,157,219,0.45), 0 0 48px rgba(179,157,219,0.25)",
+        "glow-sm": "0 0 12px rgba(179,157,219,0.35)",
         glass: "0 1px 0 rgba(255,255,255,0.08) inset, 0 20px 60px -20px rgba(0,0,0,0.6)",
       },
       backgroundImage: {
         halftone:
-          "radial-gradient(circle, rgba(251, 246, 236,0.5) 1px, transparent 1.4px)",
+          "radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1.4px)",
         "grid-fade":
           "linear-gradient(to bottom, transparent, rgba(0, 0, 0,1) 85%)",
       },
