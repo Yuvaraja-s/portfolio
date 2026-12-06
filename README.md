@@ -27,7 +27,7 @@ A from-scratch 3D portfolio for a Full Stack Web Developer (MERN · Web3 · AI).
 | Stack Lab: 360° rotation, material/colour switching, lighting presets, exploded view, scroll-driven assembly | `three/lab/StackEngine.tsx`, `sections/StackLab.tsx` |
 | Glowing project cards that tint the world on hover | `ui/TiltCard.tsx`, `sections/Projects.tsx` |
 | Guided tour: chapter warps, spotlight, a guide orb and 3D avatar that touch cards, narrated callouts | `src/components/tour/`, script in `src/lib/tour.ts` |
-| Terminal boot loader that waits for the WebGL world, then zooms through the screen | `layout/Preloader.tsx`, `src/lib/intro.ts` |
+| Boarding-pass loader: split-flap check-in steps (one waits for the WebGL world), a plane flying the route, a CLEARED stamp, then the stub tears off as you board | `layout/Preloader.tsx`, `src/lib/intro.ts` |
 | Sections as panels in 3D space: they rise from the depths, lie flat to read, fly past the camera | `layout/DepthScroll.tsx` |
 | Click empty space to send a shockwave through the stars | `world/Shockwave.tsx`, `world/Starfield.tsx` |
 | Faint deep-blue haze, baked once on the GPU | `world/Nebula.tsx` |

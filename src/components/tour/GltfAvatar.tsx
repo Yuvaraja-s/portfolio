@@ -6,6 +6,7 @@ import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import type { Gesture } from "../../lib/tour";
 import type { AvatarMode } from "./AvatarStage";
+import { guide } from "../../lib/guide";
 
 type Props = { url: string; mode: AvatarMode; gesture: Gesture; speaking: boolean };
 
@@ -94,9 +95,44 @@ function poseAt(pose: Pose, t: number): BodyPose {
         turn: 0,
         headTilt: -0.18,
       };
-    default:
-      return { left: idleL, right: idleR, lean: 0, turn: Math.sin(t * 0.5) * 0.05, headTilt: 0 };
+    default: {
+      // Idle is never frozen: slow breathing sway and a gentle weight shift.
+      const sway = Math.sin(t * 0.7) * 0.04;
+      return {
+        left: arm(v(0.22 + sway * 0.5, -1, 0.04), v(0.12, -1, 0.3 + sway)),
+        right: arm(v(-0.22 + sway * 0.5, -1, 0.04), v(-0.12, -1, 0.3 - sway)),
+        lean: Math.sin(t * 0.45) * 0.015,
+        turn: Math.sin(t * 0.5) * 0.06,
+        headTilt: Math.sin(t * 0.37) * 0.04,
+      };
+    }
   }
+}
+
+/** The same pose for a guide facing the other way: arms swap sides, sideways motion flips. */
+function mirrorPose(p: BodyPose): BodyPose {
+  const flip = (d: THREE.Vector3) => new THREE.Vector3(-d.x, d.y, d.z);
+  return {
+    left: arm(flip(p.right.upper), flip(p.right.fore)),
+    right: arm(flip(p.left.upper), flip(p.left.fore)),
+    lean: p.lean,
+    turn: -p.turn,
+    headTilt: p.headTilt,
+  };
+}
+
+const IDENTITY = new THREE.Quaternion();
+const tmpSlerp = new THREE.Quaternion();
+const tmpFull = new THREE.Quaternion();
+/**
+ * Moves direction `d` toward `goal` along the sphere (never through the
+ * middle, so arms swing in arcs instead of snapping), by fraction k.
+ */
+function slerpDir(d: THREE.Vector3, goal: THREE.Vector3, k: number) {
+  // (Two quaternions: slerpQuaternions copies its first argument into the target.)
+  tmpFull.setFromUnitVectors(d, goal);
+  tmpSlerp.slerpQuaternions(IDENTITY, tmpFull, k);
+  d.applyQuaternion(tmpSlerp).normalize();
 }
 
 const tmpA = new THREE.Vector3();
@@ -184,6 +220,7 @@ export default function GltfAvatar({ url, mode, gesture, speaking }: Props) {
 
   // Smoothed pose state (directions + body angles), eased toward each new pose.
   const state = useRef<BodyPose | null>(null);
+  const roll = useRef(0); // sideways head tilt, follows the facing
   const blink = useRef({ next: 2, phase: 0 });
 
   useEffect(() => {
@@ -226,25 +263,30 @@ export default function GltfAvatar({ url, mode, gesture, speaking }: Props) {
 
     const r = root.current;
     if (r) {
-      // Turn toward the direction of travel, or toward what it's pointing at.
-      const target = mode === "travel" ? 0.9 : gesture === "point" ? 0.55 : 0.25;
-      r.rotation.y += (target - r.rotation.y) * (1 - Math.exp(-6 * delta));
+      // Turn the body (in 3D) toward the direction of travel or what it's
+      // pointing at: a real turn, not a flat mirror flip.
+      const base = mode === "travel" ? 0.9 : gesture === "point" ? 0.55 : 0.25;
+      const target = base * guide.facing;
+      r.rotation.y += (target - r.rotation.y) * (1 - Math.exp(-4 * delta));
       const lift = mode === "travel" ? 0.22 + Math.sin(t * 3) * 0.05 : Math.sin(t * 1.6) * 0.008;
       r.position.y += (lift - r.position.y) * (1 - Math.exp(-5 * delta));
     }
 
     if (rig && r) {
-      const goal = poseAt(pose, t);
-      const k = 1 - Math.exp(-7 * delta);
+      const raw = poseAt(pose, t);
+      const goal = guide.facing < 0 ? mirrorPose(raw) : raw;
+      // Calmer easing than before: gestures flow into each other instead of snapping.
+      const k = 1 - Math.exp(-4.5 * delta);
       if (!state.current) state.current = goal;
       const s = state.current;
-      s.left.upper.lerp(goal.left.upper, k).normalize();
-      s.left.fore.lerp(goal.left.fore, k).normalize();
-      s.right.upper.lerp(goal.right.upper, k).normalize();
-      s.right.fore.lerp(goal.right.fore, k).normalize();
+      slerpDir(s.left.upper, goal.left.upper, k);
+      slerpDir(s.left.fore, goal.left.fore, k);
+      slerpDir(s.right.upper, goal.right.upper, k);
+      slerpDir(s.right.fore, goal.right.fore, k);
       s.lean += (goal.lean - s.lean) * k;
       s.turn += (goal.turn - s.turn) * k;
       s.headTilt += (goal.headTilt - s.headTilt) * k;
+      roll.current += (s.headTilt * 0.4 * guide.facing - roll.current) * k;
 
       // Start each frame from the bind pose, then layer the pose on top.
       rig.rest.forEach((q, bone) => bone.quaternion.copy(q));
@@ -264,7 +306,7 @@ export default function GltfAvatar({ url, mode, gesture, speaking }: Props) {
       if (b.Head) {
         const nod = speaking ? Math.sin(t * 6) * 0.03 : 0;
         rotateWorld(b.Head, new THREE.Quaternion().setFromAxisAngle(worldAxis(AXIS_X), s.headTilt * 0.6 + nod));
-        rotateWorld(b.Head, new THREE.Quaternion().setFromAxisAngle(worldAxis(AXIS_Z), s.headTilt * 0.4));
+        rotateWorld(b.Head, new THREE.Quaternion().setFromAxisAngle(worldAxis(AXIS_Z), roll.current));
       }
     }
 

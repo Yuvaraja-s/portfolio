@@ -109,19 +109,19 @@ const fragment = /* glsl */ `
     float wisps = max(a.g, b.g * 0.7);
     // A faint, cool haze: just enough to give the black some depth.
     vec3 col = mix(uColorB, uColorA, a.b);
-    vec3 neb = col * clouds * 0.16 + uColorA * wisps * 0.12;
+    vec3 neb = col * clouds * 0.09 + uColorA * wisps * 0.06;
     // A soft milky band across the sky, like looking along a galaxy's disc.
     float band = exp(-pow(d.y * 2.6 + sin(d.x * 1.6) * 0.25, 2.0));
     neb += uColorA * band * 0.035 * (0.6 + clouds);
 
-    vec3 base = vec3(0.006, 0.008, 0.016);
+    vec3 base = vec3(0.008, 0.007, 0.006);
     gl_FragColor = vec4(base + neb * (0.8 + uWarp * 0.7) * uDim, 1.0);
   }
 `;
 
 /** One cool palette for the whole trip: deep blue haze with an ice-blue lift. */
-const HAZE_A = new THREE.Color("#3a6dff");
-const HAZE_B = new THREE.Color("#0b1a4a");
+const HAZE_A = new THREE.Color("#7a5426");
+const HAZE_B = new THREE.Color("#120c06");
 
 /**
  * The sky: a camera-centred sphere painted with a faint blue haze (baked once

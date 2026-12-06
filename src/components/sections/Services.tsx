@@ -13,7 +13,7 @@ const icons: Record<string, LucideIcon> = {
   "3d": Box,
 };
 
-const accents = ["#e4123a", "#a35bff", "#2fd38a", "#ff8a3d", "#4de3ff", "#1f6fff"];
+const accents = ["#e0a84e", "#b98d5a", "#d8bf8a", "#e3843f", "#f2d49b", "#c8763c"];
 
 /** Floating service cards; each card is a multilayer parallax stack (icon, title, copy and tags at different depths). */
 export default function Services() {

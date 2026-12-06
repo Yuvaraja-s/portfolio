@@ -52,9 +52,9 @@ function legPoint(i: number, t: number, out = new THREE.Vector3()) {
 
 /* ------------------------------ the paper ------------------------------ */
 
-const INK = "#3f6aa8"; // night chart: cool ink on near-black paper
-const LAND = "#0d1526";
-const PAPER = "#04060c";
+const INK = "#8f6a33"; // night chart: gold ink on near-black paper
+const LAND = "#0f0c08";
+const PAPER = "#040404";
 
 function landCanvas(w: number, h: number) {
   // 1° mask -> smooth, crisp coastline: upscale with smoothing, then threshold.
@@ -96,7 +96,7 @@ function tinted(src: HTMLCanvasElement, color: string, hatch = false) {
   if (hatch) {
     // Engraved-style diagonal hatching over the land.
     x.globalCompositeOperation = "source-atop";
-    x.strokeStyle = "rgba(70,110,170,0.16)";
+    x.strokeStyle = "rgba(170,130,70,0.14)";
     x.lineWidth = c.width / 2048;
     const step = c.width / 340;
     for (let d = -c.height; d < c.width; d += step) {
@@ -125,13 +125,13 @@ function paperTexture(w: number, h: number, maxAniso: number) {
     const r = (120 + Math.random() * 520) * k;
     const g = x.createRadialGradient(px, py, 0, px, py, r);
     const warm = Math.random() < 0.5;
-    g.addColorStop(0, warm ? "rgba(25,45,90,0.18)" : "rgba(0,0,0,0.3)");
+    g.addColorStop(0, warm ? "rgba(60,42,18,0.16)" : "rgba(0,0,0,0.3)");
     g.addColorStop(1, "rgba(0,0,0,0)");
     x.fillStyle = g;
     x.fillRect(px - r, py - r, r * 2, r * 2);
   }
   for (let i = 0; i < 26000 * k * k * 4; i++) {
-    x.fillStyle = Math.random() < 0.5 ? "rgba(170,200,255,0.03)" : "rgba(0,0,0,0.12)";
+    x.fillStyle = Math.random() < 0.5 ? "rgba(255,230,190,0.025)" : "rgba(0,0,0,0.12)";
     x.fillRect(Math.random() * w, Math.random() * h, 2 * k, 2 * k);
   }
 
@@ -144,7 +144,7 @@ function paperTexture(w: number, h: number, maxAniso: number) {
   x.drawImage(fill, 0, 0);
 
   // Graticule every 15°, finer dashes; equator and tropics a little stronger.
-  x.strokeStyle = "rgba(90,130,200,0.13)";
+  x.strokeStyle = "rgba(180,140,80,0.11)";
   x.lineWidth = 2 * k;
   x.setLineDash([10 * k, 8 * k]);
   for (let lon = 0; lon <= 360; lon += 15) {
@@ -156,7 +156,7 @@ function paperTexture(w: number, h: number, maxAniso: number) {
   }
   for (let lat = -75; lat <= 75; lat += 15) {
     const py = ((90 - lat) / 180) * h;
-    x.strokeStyle = lat === 0 ? "rgba(110,160,230,0.24)" : "rgba(90,130,200,0.13)";
+    x.strokeStyle = lat === 0 ? "rgba(210,165,95,0.2)" : "rgba(180,140,80,0.11)";
     x.beginPath();
     x.moveTo(0, py);
     x.lineTo(w, py);
@@ -165,7 +165,7 @@ function paperTexture(w: number, h: number, maxAniso: number) {
   x.setLineDash([]);
 
   // Old-map ocean names.
-  x.fillStyle = "rgba(110,150,210,0.3)";
+  x.fillStyle = "rgba(200,160,100,0.28)";
   x.textAlign = "center";
   x.font = `italic ${64 * k}px Georgia, "Times New Roman", serif`;
   const label = (t: string, lon: number, lat: number, rot = 0) => {
@@ -184,7 +184,7 @@ function paperTexture(w: number, h: number, maxAniso: number) {
   label("Mare  Glaciale", 0, 76);
 
   // Sea monsters are out of budget; little wave marks instead.
-  x.strokeStyle = "rgba(90,130,200,0.18)";
+  x.strokeStyle = "rgba(180,140,80,0.16)";
   x.lineWidth = 2.5 * k;
   const bits = Uint8Array.from(atob(LAND_MASK), (ch) => ch.charCodeAt(0));
   for (let i = 0; i < 220; i++) {
@@ -208,7 +208,7 @@ function paperTexture(w: number, h: number, maxAniso: number) {
   }
 
   // Top and bottom border bands (the sides tile, so no side borders).
-  x.strokeStyle = "rgba(100,140,210,0.35)";
+  x.strokeStyle = "rgba(200,160,100,0.32)";
   x.lineWidth = 6 * k;
   for (const yy of [40 * k, h - 40 * k]) {
     x.beginPath();
@@ -293,7 +293,7 @@ const routeFragment = /* glsl */ `
 
 /* -------------------------------- stamps -------------------------------- */
 
-const STAMP_INKS = ["#e0573a", "#3fb3a6", "#a585e0", "#e6b043"];
+const STAMP_INKS = ["#e0573a", "#d8bf8a", "#c8763c", "#e6b043"];
 
 function stampTexture(city: string, caption: string, index: number) {
   const s = 256;

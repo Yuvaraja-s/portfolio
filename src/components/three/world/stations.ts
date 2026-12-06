@@ -28,7 +28,7 @@ export const SHAPES = ["code", "atom", "braces", "stack", "terminal", "git"] as 
 
 // Old-map inks: brass, sea-green, rust and parchment.
 const BRASS = "#d9a441";
-const SEA = "#4fb3a9";
+const SEA = "#e6c88f"; // champagne
 const RUST = "#d0683f";
 const PARCHMENT = "#efdcb1";
 

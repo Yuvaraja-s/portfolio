@@ -27,7 +27,7 @@ export default function About() {
           data-tour="about-photo"
           className="mx-auto w-full max-w-xs"
         >
-          <TiltCard accent="#4de3ff" className="p-2.5" max={12}>
+          <TiltCard accent="#f2d49b" className="p-2.5" max={12}>
             <div className="relative overflow-hidden rounded-[1.1rem]">
               <img
                 src={profile.photoUrl}
