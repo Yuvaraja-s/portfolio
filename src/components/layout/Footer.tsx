@@ -7,8 +7,8 @@ const socials = [
   { href: profile.whatsapp, label: "WhatsApp", icon: MessageCircle, hover: "hover:border-emerald-400 hover:text-emerald-400", external: true },
   { href: profile.github, label: "GitHub", icon: Github, hover: "hover:border-web-blue hover:text-web-blue", external: true },
   { href: profile.linkedin, label: "LinkedIn", icon: Linkedin, hover: "hover:border-web-cyan hover:text-web-cyan", external: true },
-  { href: profile.instagram, label: "Instagram", icon: Instagram, hover: "hover:border-teal-400 hover:text-teal-400", external: true },
-  { href: profile.facebook, label: "Facebook", icon: Facebook, hover: "hover:border-emerald-400 hover:text-emerald-400", external: true },
+  { href: profile.instagram, label: "Instagram", icon: Instagram, hover: "hover:border-pink-400 hover:text-pink-400", external: true },
+  { href: profile.facebook, label: "Facebook", icon: Facebook, hover: "hover:border-sky-400 hover:text-sky-400", external: true },
 ];
 
 export default function Footer() {
