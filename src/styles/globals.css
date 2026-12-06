@@ -554,7 +554,8 @@ html.booting body {
   width: 190px;
   height: 260px;
   pointer-events: none;
-  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6));
+  /* A cool outline + halo so a dark outfit still reads on the dark page. */
+  filter: drop-shadow(0 0 1px rgba(190, 225, 255, 0.7)) drop-shadow(0 0 12px rgba(90, 160, 255, 0.45));
 }
 .tour-avatar > * {
   transition: transform 0.35s ease;

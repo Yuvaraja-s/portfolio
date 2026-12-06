@@ -8,7 +8,10 @@ import RoomEnv from "./RoomEnv";
 import CameraRig from "./world/CameraRig";
 import Starfield from "./world/Starfield";
 import Floaters from "./world/Floaters";
+import TravelMap from "./world/TravelMap";
+import GiantType from "./world/GiantType";
 import MorphCore from "./world/MorphCore";
+import FlightClouds from "./world/FlightClouds";
 import Nebula from "./world/Nebula";
 import WarpStreaks from "./world/WarpStreaks";
 import { Bloom } from "./world/PostFX";
@@ -94,9 +97,13 @@ export default function World() {
         <Nebula />
         <Starfield count={isMobile ? 2200 : 4500} />
         <WarpStreaks count={isMobile ? 350 : 800} />
+        <FlightClouds count={isMobile ? 30 : 60} />
         {!isMobile && <Bloom />}
         <Suspense fallback={null}>
           <Floaters count={isMobile ? 8 : 14} />
+          <TravelMap compact={isMobile} />
+          {/* On phones each word is scaled to fit the screen width and kept faint. */}
+          <GiantType size={4.6} maxOpacity={isMobile ? 0.4 : 0.32} fit={isMobile} />
           <MorphCore count={isMobile ? 2000 : 4200} compact={isMobile} />
         </Suspense>
       </Canvas>

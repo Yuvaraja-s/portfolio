@@ -1,0 +1,27 @@
+import { useEffect } from "react";
+import { useEntered } from "../lib/intro";
+import { profile } from "../data/resume";
+
+/**
+ * Once the visitor is in, quietly fetch the tour guide's code and 3D model
+ * while the browser is idle, so the guide is ready the moment the tour starts.
+ */
+export function useWarmTourGuide() {
+  const entered = useEntered();
+  useEffect(() => {
+    if (!entered) return;
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
+    const id = idle(() => {
+      import("../components/tour/AvatarStage")
+        .then((m) => m.checkAvatarModel(profile.avatarModelUrl))
+        .then((ok) => {
+          // Fills the HTTP cache; the loader then reads the model from there.
+          if (ok) void fetch(profile.avatarModelUrl).catch(() => undefined);
+        })
+        .catch(() => undefined);
+    });
+    return () => {
+      if (window.cancelIdleCallback && typeof id === "number") window.cancelIdleCallback(id);
+    };
+  }, [entered]);
+}

@@ -228,8 +228,8 @@ const fragment = /* glsl */ `
   }
 `;
 
-const DEFAULT_A = new THREE.Color("#4f8dff");
-const DEFAULT_B = new THREE.Color("#e6f4ff");
+const DEFAULT_A = new THREE.Color("#e9a94a");
+const DEFAULT_B = new THREE.Color("#fff0d2");
 const tmpOffset = new THREE.Vector3();
 const tmpTarget = new THREE.Vector3();
 const tmpColor = new THREE.Color();
@@ -316,7 +316,7 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
 
   const glowTexture = useMemo(makeGlowTexture, []);
   const beamUniforms = useMemo(
-    () => ({ uColor: { value: new THREE.Color("#bcd6ff") }, uOpacity: { value: 0.22 } }),
+    () => ({ uColor: { value: new THREE.Color("#ffe1ad") }, uOpacity: { value: 0.22 } }),
     []
   );
 

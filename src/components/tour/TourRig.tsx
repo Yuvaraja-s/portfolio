@@ -58,6 +58,42 @@ function press(el: HTMLElement, x: number, y: number) {
  * flies in and touches the element, a leader line and the callout that
  * explains it. One rAF loop writes positions straight to the DOM.
  */
+/** Candidate spots for the guide around the callout: [x, y] of its box. */
+function avatarSpots(c: Box, aw: number, ah: number): [number, number][] {
+  return [
+    [c.x + c.w - aw * 0.22, c.y + c.h - ah * 0.96], // beside the callout, right
+    [c.x - aw * 0.78, c.y + c.h - ah * 0.96], // beside the callout, left
+    [c.x + c.w - aw * 0.72, c.y - ah * 0.9], // standing on its top edge, right end
+    [c.x - aw * 0.28, c.y - ah * 0.9], // standing on its top edge, left end
+    [c.x + c.w - aw * 0.7, c.y + c.h - ah * 0.1], // hanging below it, right
+    [c.x - aw * 0.3, c.y + c.h - ah * 0.1], // hanging below it, left
+  ];
+}
+
+/** Keeps the guide on screen (fully, on phones) and clear of the navbar and the tour bar. */
+function clampAvatar(x: number, y: number, aw: number, ah: number, vw: number, vh: number): [number, number] {
+  const edge = vw < 640 ? 0 : aw * 0.2;
+  return [
+    Math.min(Math.max(x, -edge), vw - aw + edge),
+    Math.min(Math.max(y, safeTop() - ah * 0.15), vh - safeBottom() - ah * 0.9),
+  ];
+}
+
+function overlap(a: Box, b: Box) {
+  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  return w > 0 && h > 0 ? w * h : 0;
+}
+
+/** How bad a spot is: covering the element is worst, then the callout, then leaving the screen. */
+function spotCost(x: number, y: number, aw: number, ah: number, target: Box | null, c: Box, vw: number, vh: number) {
+  // The figure only fills the middle of its box.
+  const body = { x: x + aw * 0.3, y: y + ah * 0.06, w: aw * 0.4, h: ah * 0.9 };
+  const inner = { x: c.x + 10, y: c.y + 10, w: c.w - 20, h: c.h - 20 };
+  const visible = overlap(body, { x: 0, y: safeTop(), w: vw, h: vh - safeTop() - safeBottom() });
+  return (target ? overlap(body, target) * 3 : 0) + overlap(body, inner) * 5 + (body.w * body.h - visible) * 4;
+}
+
 export default function TourRig({ stop, step, phase, playing, reduced }: Props) {
   const dimRef = useRef<SVGSVGElement>(null);
   const holeRef = useRef<SVGRectElement>(null);
@@ -81,7 +117,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
     orb: { x: window.innerWidth / 2, y: window.innerHeight / 2, vx: 0, vy: 0 },
     trail: Array.from({ length: TRAIL }, () => ({ x: window.innerWidth / 2, y: window.innerHeight / 2 })),
     hole: { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight } as Box,
-    avatar: { x: window.innerWidth / 2, y: window.innerHeight, mirror: false },
+    avatar: { x: window.innerWidth / 2, y: window.innerHeight, mirror: false, slot: -1 },
     callout: null as { x: number; y: number } | null,
     side: "right" as "right" | "left" | "below" | "above",
     hovered: null as HTMLElement | null,
@@ -92,6 +128,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
     live.current.touched = false;
     setTouched(false);
     sim.current.callout = null;
+    sim.current.avatar.slot = -1;
     return () => {
       const s = sim.current;
       if (s.hovered) release(s.hovered);
@@ -261,18 +298,26 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
         let ax: number;
         let ay: number;
         if (s.callout && card && live.current.touched) {
-          const cw = card.offsetWidth;
-          mirror = o.x < s.callout.x + cw / 2; // the element is to the callout's left: face left
-          ax = mirror ? s.callout.x - aw * 0.28 : s.callout.x + cw - aw * 0.72;
-          ay = s.callout.y - ah * 0.9;
+          // Try a few spots around the callout and stand where the guide hides
+          // the least: never on top of the element being explained.
+          const c = { x: s.callout.x, y: s.callout.y, w: card.offsetWidth, h: card.offsetHeight };
+          // Clamp first, then score: a spot is judged where the guide would really end up.
+          const spots = avatarSpots(c, aw, ah).map(([x, y]) => clampAvatar(x, y, aw, ah, vw, vh));
+          const scores = spots.map(([x, y], i) => spotCost(x, y, aw, ah, box, c, vw, vh) + i * 40);
+          let best = scores.indexOf(Math.min(...scores));
+          // Stay put unless another spot is clearly better (no jitter as things settle).
+          if (s.avatar.slot >= 0 && scores[s.avatar.slot] <= scores[best] * 1.3 + 400) best = s.avatar.slot;
+          s.avatar.slot = best;
+          [ax, ay] = spots[best];
+          // Face the guide orb (the element) from where the avatar actually stands.
+          const centre = ax + aw / 2;
+          if (Math.abs(o.x - centre) > 24) mirror = o.x < centre;
         } else {
           if (Math.abs(o.vx) > 0.8) mirror = o.vx < 0; // face the direction of travel
           ax = o.x - aw / 2 + (mirror ? 70 : -70);
           ay = o.y - ah * 0.72;
         }
-        const edge = vw < 640 ? 0 : aw * 0.2; // on phones keep the whole guide on screen
-        ax = Math.min(Math.max(ax, -edge), vw - aw + edge);
-        ay = Math.min(Math.max(ay, safeTop() - ah * 0.15), vh - safeBottom() - ah * 0.9);
+        [ax, ay] = clampAvatar(ax, ay, aw, ah, vw, vh);
         const k = reduced ? 1 : 0.075;
         s.avatar.x += (ax - s.avatar.x) * k;
         s.avatar.y += (ay - s.avatar.y) * k;
