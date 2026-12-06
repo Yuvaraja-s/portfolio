@@ -8,6 +8,17 @@ function yearsSince(date: Date): number {
   return diffMs / (1000 * 60 * 60 * 24 * 365.25);
 }
 
+/**
+ * Phones and tablets (iOS Safari above all) get a lighter guide model: same
+ * avatar, 512px textures, about a quarter of the GPU memory. The full one
+ * made iPhone Safari kill the page when the tour started.
+ */
+const LITE_DEVICE =
+  typeof window !== "undefined" &&
+  (window.innerWidth < 900 ||
+    /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)));
+
 export const yearsExperience = Math.max(1, Math.floor(yearsSince(CAREER_START)));
 
 const BASE = import.meta.env.BASE_URL;
@@ -31,8 +42,9 @@ export const profile = {
    * Your rigged 3D avatar for the guided tour. Drop a .glb at public/avatar.glb
    * and it is picked up automatically; until then a built-in 3D guide is used.
    * Clips whose names contain fly/walk, point, talk, wave and idle are used.
+   * Phones load avatar-mobile.glb (see LITE_DEVICE).
    */
-  avatarModelUrl: `${BASE}avatar.glb`,
+  avatarModelUrl: `${BASE}${LITE_DEVICE ? "avatar-mobile.glb" : "avatar.glb"}`,
   tagline:
     "I build production MERN and Web3 systems end to end — from database design and REST APIs to React frontends, wallet integration and Docker deployment.",
   summary: `Full Stack Web Developer with ${yearsExperience}+ years building and shipping production MERN and Web3 applications end to end. I've built a 13-module decentralised staking platform, a multi-brand staking system with stake NFTs, an IEO token sale with KYC and on-chain USDT payments, an EV showroom inventory system, and an internal AI assistant running on Ollama and the Claude API. I care most about the parts users never see: security hardening (CSRF, JWT, admin 2FA), Redis performance tuning and Playwright end-to-end testing.`,

@@ -495,6 +495,17 @@
   transform: scale(0.88);
   opacity: 0.45;
 }
+/* Phones: scaling the whole (very tall) page needs a huge GPU layer, which
+   iOS Safari answers by killing the tab. Keep the warp to the 3D world there. */
+@media (max-width: 899px), (pointer: coarse) {
+  .touring main {
+    transition: none;
+  }
+  .tour-warp main {
+    transform: none;
+    opacity: 1;
+  }
+}
 .tour-warp-lines {
   position: fixed;
   inset: -20%;
@@ -644,3 +655,14 @@ html.booting body {
   100% { transform: scaleY(0.5); }
 }
 
+
+/* Phones: backdrop blur on every glass card costs a GPU layer each (iOS Safari
+   runs out of memory). The cards are near-opaque anyway, so drop the blur. */
+@media (pointer: coarse) {
+  .glass,
+  .glass-soft,
+  .tour-callout {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
