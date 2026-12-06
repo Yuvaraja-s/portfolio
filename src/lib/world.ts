@@ -30,6 +30,11 @@ export const world = {
   accent: null as string | null,
   /** 0 at rest on a section, 1 mid-flight between two: drives zoom effects. */
   warp: 0,
+  /**
+   * 0 in the hero or mid-flight, 1 when parked on a content section: the
+   * world dims its brightest effects while you read. Set by CameraRig.
+   */
+  reading: 0,
   /** True while the guided tour is running. */
   touring: false,
 };

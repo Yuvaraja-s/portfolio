@@ -97,8 +97,10 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
       const fade = near * near * (3 - 2 * near);
       child.visible = fade > 0.01;
       const [face, side] = (child as THREE.Mesh).material as THREE.MeshStandardMaterial[];
-      face.opacity = fade * maxOpacity;
-      side.opacity = fade * maxOpacity;
+      // Fainter once you have settled in to read the section.
+      const o = fade * maxOpacity * (1 - 0.6 * world.reading);
+      face.opacity = o;
+      side.opacity = o;
       side.emissiveIntensity = 0.15 + fade * 0.3;
       child.scale.setScalar((0.92 + fade * 0.08) * words[i].fitScale);
     });

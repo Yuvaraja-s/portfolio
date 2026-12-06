@@ -63,11 +63,13 @@
   /* Frosted glass panel: blurred backdrop, hairline border, top highlight. */
   .glass {
     @apply relative rounded-3xl border border-white/10 shadow-glass backdrop-blur-2xl;
-    background: linear-gradient(140deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.035));
+    /* Mostly opaque: backdrop blur is switched off inside 3D-tilted cards, so the
+       tint alone has to keep text readable over the moving 3D world. */
+    background: linear-gradient(140deg, rgba(24, 31, 48, 0.9), rgba(9, 12, 21, 0.86) 45%, rgba(15, 20, 33, 0.9));
   }
   .glass-soft {
     @apply relative rounded-2xl border border-white/10 backdrop-blur-xl;
-    background: rgba(10, 14, 24, 0.45);
+    background: rgba(10, 14, 24, 0.78);
   }
 
   /*
