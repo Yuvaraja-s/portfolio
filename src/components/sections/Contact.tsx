@@ -19,14 +19,14 @@ export default function Contact() {
 
       <Reveal variant="wipe" className="relative mx-auto max-w-2xl">
         <div className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center" aria-hidden>
-          <span className="absolute h-72 w-72 animate-pulse-glow rounded-full bg-web-red/25 blur-3xl" />
+          <span className="absolute h-72 w-72 animate-pulse-glow rounded-full bg-web-red/10 blur-3xl" />
           <span
-            className="absolute h-96 w-96 animate-pulse-glow rounded-full bg-web-cyan/15 blur-3xl"
+            className="absolute h-96 w-96 animate-pulse-glow rounded-full bg-web-cyan/[0.07] blur-3xl"
             style={{ animationDelay: "0.7s" }}
           />
         </div>
         <div className="glass p-8 sm:p-12">
-          <p className="text-base text-paper/85 sm:text-lg">
+          <p className="text-base text-paper sm:text-lg">
             Full-stack builds, Web3 integrations, AI assistants, or a system that needs hardening. Whatever it
             is, let's talk.
           </p>
@@ -43,7 +43,7 @@ export default function Contact() {
             </MagneticButton>
           </div>
 
-          <div className="mt-8 flex flex-col items-center gap-3 font-mono text-xs uppercase tracking-widest text-paper/88 sm:flex-row sm:justify-center sm:gap-6">
+          <div className="mt-8 flex flex-col items-center gap-3 font-mono text-xs uppercase tracking-widest text-paper/95 sm:flex-row sm:justify-center sm:gap-6">
             <a
               href={`mailto:${profile.email}`}
               className="flex items-center gap-2 normal-case tracking-normal transition-colors hover:text-web-cyan"
@@ -61,7 +61,7 @@ export default function Contact() {
           <button
             type="button"
             onClick={() => tour.start()}
-            className="mt-8 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-paper/72 transition-colors hover:text-web-cyan"
+            className="mt-8 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-paper/85 transition-colors hover:text-web-cyan"
           >
             <Play size={12} /> Replay the guided tour
           </button>

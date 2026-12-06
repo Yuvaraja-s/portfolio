@@ -4,11 +4,11 @@ import { profile } from "../../data/resume";
 
 const socials = [
   { href: `mailto:${profile.email}`, label: "Email", icon: Mail, hover: "hover:border-web-red hover:text-web-red" },
-  { href: profile.whatsapp, label: "WhatsApp", icon: MessageCircle, hover: "hover:border-amber-400 hover:text-amber-400", external: true },
+  { href: profile.whatsapp, label: "WhatsApp", icon: MessageCircle, hover: "hover:border-teal-400 hover:text-teal-400", external: true },
   { href: profile.github, label: "GitHub", icon: Github, hover: "hover:border-web-blue hover:text-web-blue", external: true },
   { href: profile.linkedin, label: "LinkedIn", icon: Linkedin, hover: "hover:border-web-cyan hover:text-web-cyan", external: true },
-  { href: profile.instagram, label: "Instagram", icon: Instagram, hover: "hover:border-orange-400 hover:text-orange-400", external: true },
-  { href: profile.facebook, label: "Facebook", icon: Facebook, hover: "hover:border-amber-400 hover:text-amber-400", external: true },
+  { href: profile.instagram, label: "Instagram", icon: Instagram, hover: "hover:border-violet-400 hover:text-violet-400", external: true },
+  { href: profile.facebook, label: "Facebook", icon: Facebook, hover: "hover:border-teal-400 hover:text-teal-400", external: true },
 ];
 
 export default function Footer() {

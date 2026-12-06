@@ -61,6 +61,8 @@ function Facing({ children }: { children: ReactNode }) {
   return <group ref={g}>{children}</group>;
 }
 
+const PHONE = typeof window !== "undefined" && window.innerWidth < 640;
+
 /** Small transparent canvas that hosts the 3D tour guide. */
 export default function AvatarStage({ mode, gesture, speaking }: Props) {
   const hasModel = useGlbAvailable(profile.avatarModelUrl);
@@ -72,21 +74,22 @@ export default function AvatarStage({ mode, gesture, speaking }: Props) {
 
   return (
     <Canvas
-      dpr={[1, 2]}
-      gl={{ alpha: true, antialias: true }}
+      // Phones: a lighter second WebGL context, so it does not starve the 3D world.
+      dpr={[1, PHONE ? 1.5 : 2]}
+      gl={{ alpha: true, antialias: !PHONE, powerPreference: PHONE ? "low-power" : "default" }}
       camera={{ position: [0, 1.2, 5.4], fov: 30 }}
       style={{ pointerEvents: "none" }}
       onCreated={({ camera }) => camera.lookAt(0, 1.2, 0)}
     >
       <ambientLight intensity={0.75} />
       {/* Sky fill + a cool rim so dark outfits still read against the night background. */}
-      <hemisphereLight args={["#fff3e0", "#1c140a", 1.1]} />
-      <directionalLight position={[-2.5, 2.5, -3]} intensity={2.2} color="#ffe2b0" />
+      <hemisphereLight args={["#e6eff9", "#101320", 1.1]} />
+      <directionalLight position={[-2.5, 2.5, -3]} intensity={2.2} color="#b6ecf9" />
       {/* Strong rim from behind: outlines the silhouette against the dark page. */}
-      <directionalLight position={[0.5, 2.2, -4]} intensity={4} color="#ffe7c2" />
-      <directionalLight position={[1.5, 3.5, 4]} intensity={2.4} color="#fff4e8" />
-      <pointLight position={[-2.2, 2, -0.5]} intensity={9} color="#e0a84e" />
-      <pointLight position={[2.2, 1.4, 1]} intensity={7} color="#f2d49b" />
+      <directionalLight position={[0.5, 2.2, -4]} intensity={4} color="#cedff3" />
+      <directionalLight position={[1.5, 3.5, 4]} intensity={2.4} color="#edf3fa" />
+      <pointLight position={[-2.2, 2, -0.5]} intensity={9} color="#59d5c2" />
+      <pointLight position={[2.2, 1.4, 1]} intensity={7} color="#a2ddeb" />
       {/* Show nothing until we know which guide to use, and nothing while the
           real model streams in: otherwise the built-in guide flashes first. */}
       {hasModel === null ? null : hasModel ? (
