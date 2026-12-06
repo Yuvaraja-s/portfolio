@@ -42,7 +42,7 @@ export default function Mountains({ still = false }: { still?: boolean }) {
   return (
     <div
       ref={ref}
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-[22vh] sm:h-[30vh]"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-[30vh] sm:h-[42vh]"
       style={{ ["--mp" as string]: 0 }}
       aria-hidden
     >
