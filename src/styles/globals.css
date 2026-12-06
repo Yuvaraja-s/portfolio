@@ -24,6 +24,10 @@
 
   body {
     @apply bg-ink-950 text-paper font-sans antialiased;
+    /* Dark base with a faint violet glow at the top and bottom. */
+    background-image: radial-gradient(120% 60% at 50% -10%, rgba(124, 58, 237, 0.16), transparent 60%),
+      radial-gradient(90% 50% at 50% 110%, rgba(217, 70, 239, 0.1), transparent 60%);
+    background-attachment: fixed;
     overflow-x: hidden;
     overflow-x: clip;
   }
@@ -65,11 +69,11 @@
     @apply relative rounded-3xl border border-white/10 shadow-glass backdrop-blur-2xl;
     /* Mostly opaque: backdrop blur is switched off inside 3D-tilted cards, so the
        tint alone has to keep text readable over the moving 3D world. */
-    background: linear-gradient(140deg, rgba(20, 26, 44, 0.95), rgba(7, 10, 18, 0.94) 45%, rgba(14, 19, 33, 0.95));
+    background: linear-gradient(140deg, rgba(28, 17, 47, 0.95), rgba(11, 6, 19, 0.94) 45%, rgba(20, 12, 35, 0.95));
   }
   .glass-soft {
     @apply relative rounded-2xl border border-white/10 backdrop-blur-xl;
-    background: rgba(10, 12, 20, 0.78);
+    background: rgba(13, 9, 21, 0.78);
   }
 
   /*
@@ -79,7 +83,7 @@
   .glow-card {
     --mx: 50%;
     --my: 50%;
-    --accent: #59d5c2;
+    --accent: #9e5ff2;
     @apply glass overflow-hidden transition-[transform,box-shadow] duration-300;
   }
   .glow-card::before {
@@ -150,9 +154,9 @@
         115deg,
         transparent 22%,
         rgba(255, 70, 190, 0.32) 34%,
-        rgba(80, 235, 255, 0.32) 44%,
+        rgba(157, 82, 255, 0.32) 44%,
         rgba(140, 255, 150, 0.26) 52%,
-        rgba(66, 240, 214, 0.28) 60%,
+        rgba(158, 94, 242, 0.28) 60%,
         transparent 74%
       ),
       repeating-linear-gradient(60deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 4px);
@@ -197,9 +201,19 @@
     @apply border-web-cyan/50 bg-web-cyan/10;
   }
 
+  /* Violet gradient text for accent words. */
+  .text-violet-grad {
+    background: linear-gradient(100deg, #d9ccff 0%, #a873ff 45%, #ee7ef0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-right: 0.12em; /* italic overhang */
+  }
+
   .btn-primary {
-    @apply relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-paper px-6 py-3 font-sans text-sm font-semibold text-ink-950 transition-transform duration-200 ease-out;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 12px 40px -10px rgba(89, 213, 194, 0.7);
+    @apply relative inline-flex items-center gap-2 overflow-hidden rounded-full px-6 py-3 font-sans text-sm font-semibold text-white transition-transform duration-200 ease-out;
+    background: linear-gradient(110deg, #7c3aed 0%, #a855f7 55%, #d946ef 100%);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 12px 40px -10px rgba(158, 95, 242, 0.7);
   }
   .btn-primary:hover {
     transform: translateY(-2px);
@@ -224,7 +238,7 @@
 
   /* Editorial outline type */
   .text-outline {
-    -webkit-text-stroke: 1px rgba(224, 233, 243, 0.55);
+    -webkit-text-stroke: 1px rgba(230, 224, 243, 0.55);
     color: transparent;
   }
 }
@@ -295,7 +309,7 @@
   position: absolute;
   inset: 0;
   border-radius: 22px;
-  box-shadow: 0 0 0 1px rgba(162, 221, 235, 0.18), 0 0 60px -10px rgba(162, 221, 235, 0.35);
+  box-shadow: 0 0 0 1px rgba(184, 171, 237, 0.18), 0 0 60px -10px rgba(184, 171, 237, 0.35);
   animation: tour-lock 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
   overflow: hidden;
 }
@@ -303,9 +317,9 @@
   position: absolute;
   width: 22px;
   height: 22px;
-  border-color: #a2ddeb;
+  border-color: #b8abed;
   border-style: solid;
-  filter: drop-shadow(0 0 6px rgba(162, 221, 235, 0.9));
+  filter: drop-shadow(0 0 6px rgba(184, 171, 237, 0.9));
 }
 .tour-frame-inner .tl { left: 0; top: 0; border-width: 2px 0 0 2px; border-top-left-radius: 14px; }
 .tour-frame-inner .tr { right: 0; top: 0; border-width: 2px 2px 0 0; border-top-right-radius: 14px; }
@@ -317,7 +331,7 @@
   right: 0;
   top: 0;
   height: 40%;
-  background: linear-gradient(180deg, transparent, rgba(162, 221, 235, 0.14) 85%, rgba(162, 221, 235, 0.6));
+  background: linear-gradient(180deg, transparent, rgba(184, 171, 237, 0.14) 85%, rgba(184, 171, 237, 0.6));
   animation: tour-scan 1.3s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both;
 }
 @keyframes tour-lock {
@@ -343,14 +357,14 @@
   opacity: 1;
 }
 .tour-line line {
-  stroke: #a2ddeb;
+  stroke: #b8abed;
   stroke-width: 1.2;
   stroke-dasharray: 4 5;
   animation: tour-dash 0.8s linear infinite;
-  filter: drop-shadow(0 0 4px rgba(162, 221, 235, 0.8));
+  filter: drop-shadow(0 0 4px rgba(184, 171, 237, 0.8));
 }
 .tour-line circle {
-  fill: #a2ddeb;
+  fill: #b8abed;
 }
 @keyframes tour-dash {
   to { stroke-dashoffset: -18; }
@@ -381,24 +395,24 @@
   width: 16px;
   height: 16px;
   margin: -8px 0 0 -8px;
-  background: radial-gradient(circle at 35% 35%, #fff, #a2ddeb 45%, #977dd4 80%);
-  box-shadow: 0 0 18px 4px rgba(162, 221, 235, 0.75), 0 0 50px 10px rgba(89, 213, 194, 0.35);
+  background: radial-gradient(circle at 35% 35%, #fff, #b8abed 45%, #e968e5 80%);
+  box-shadow: 0 0 18px 4px rgba(184, 171, 237, 0.75), 0 0 50px 10px rgba(158, 95, 242, 0.35);
   transition: transform 0.18s ease;
 }
 .tour-orb .ring {
   width: 44px;
   height: 44px;
   margin: -22px 0 0 -22px;
-  border: 1.5px solid rgba(162, 221, 235, 0.75);
+  border: 1.5px solid rgba(184, 171, 237, 0.75);
   transition: width 0.3s, height 0.3s, margin 0.3s;
 }
 .tour-orb .ring.a { animation: tour-ring-a 2.4s linear infinite; }
-.tour-orb .ring.b { border-color: rgba(89, 213, 194, 0.8); animation: tour-ring-b 3.1s linear infinite; }
+.tour-orb .ring.b { border-color: rgba(158, 95, 242, 0.8); animation: tour-ring-b 3.1s linear infinite; }
 .tour-orb .ring.c {
   width: 30px;
   height: 30px;
   margin: -15px 0 0 -15px;
-  border-color: rgba(224, 233, 243, 0.5);
+  border-color: rgba(230, 224, 243, 0.5);
   animation: tour-ring-c 1.9s linear infinite;
 }
 .tour-orb.pressed .core { transform: scale(0.55); }
@@ -421,7 +435,7 @@
   height: 10px;
   margin: -5px 0 0 -5px;
   border-radius: 9999px;
-  background: radial-gradient(circle, #a2ddeb, rgba(151, 125, 212, 0) 70%);
+  background: radial-gradient(circle, #b8abed, rgba(233, 104, 229, 0) 70%);
 }
 
 .tour-ripple {
@@ -437,11 +451,11 @@
   width: 80px;
   height: 80px;
   border-radius: 9999px;
-  border: 2px solid #a2ddeb;
+  border: 2px solid #b8abed;
   opacity: 0;
 }
 .tour-ripple::after {
-  border-color: #59d5c2;
+  border-color: #9e5ff2;
 }
 .tour-ripple.go::before { animation: tour-ripple 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
 .tour-ripple.go::after { animation: tour-ripple 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.12s; }
@@ -459,7 +473,7 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s ease;
-  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(162, 221, 235, 0.15);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(184, 171, 237, 0.15);
 }
 @media (max-width: 639px) {
   /* Room for the guide, who stands inside the callout on phones. */
@@ -491,7 +505,7 @@
   background: repeating-conic-gradient(
     from 0deg,
     transparent 0deg,
-    rgba(162, 221, 235, 0.22) 0.35deg,
+    rgba(184, 171, 237, 0.22) 0.35deg,
     transparent 0.7deg,
     transparent 7deg
   );
@@ -519,26 +533,26 @@ html.booting body {
 /* Night sky over an old chart: warm glow, faint graticule, a few stars. */
 .boarding-sky {
   background:
-    radial-gradient(ellipse at 50% 120%, rgba(89, 213, 194, 0.16), transparent 60%),
-    radial-gradient(circle at 15% 20%, rgba(211, 226, 244, 0.5) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 72% 12%, rgba(211, 226, 244, 0.4) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 88% 38%, rgba(211, 226, 244, 0.35) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 34% 8%, rgba(211, 226, 244, 0.3) 0 1px, transparent 1.5px),
-    linear-gradient(rgba(89, 213, 194, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(89, 213, 194, 0.05) 1px, transparent 1px);
+    radial-gradient(ellipse at 50% 120%, rgba(158, 95, 242, 0.16), transparent 60%),
+    radial-gradient(circle at 15% 20%, rgba(221, 211, 244, 0.5) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 72% 12%, rgba(221, 211, 244, 0.4) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 88% 38%, rgba(221, 211, 244, 0.35) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 34% 8%, rgba(221, 211, 244, 0.3) 0 1px, transparent 1.5px),
+    linear-gradient(rgba(158, 95, 242, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(158, 95, 242, 0.05) 1px, transparent 1px);
   background-size: auto, auto, auto, auto, auto, 64px 64px, 64px 64px;
   mask-image: radial-gradient(ellipse at center, #000 40%, transparent 85%);
   -webkit-mask-image: radial-gradient(ellipse at center, #000 40%, transparent 85%);
 }
 /* The pass itself: dark card stock with a gold hairline. */
 .pass {
-  background: linear-gradient(150deg, #111522 0%, #090b12 55%, #0e111c 100%);
-  border: 1px solid rgba(89, 213, 194, 0.28);
-  box-shadow: inset 0 1px 0 rgba(211, 226, 244, 0.08);
+  background: linear-gradient(150deg, #170f24 0%, #0c0813 55%, #130c1e 100%);
+  border: 1px solid rgba(158, 95, 242, 0.28);
+  box-shadow: inset 0 1px 0 rgba(221, 211, 244, 0.08);
   transform-origin: center bottom;
 }
 .pass-sheen {
-  background: linear-gradient(115deg, transparent 30%, rgba(176, 234, 249, 0.07) 45%, transparent 60%);
+  background: linear-gradient(115deg, transparent 30%, rgba(191, 176, 249, 0.07) 45%, transparent 60%);
   background-size: 250% 100%;
   animation: pass-sheen 3.2s ease-in-out infinite;
 }
@@ -552,7 +566,7 @@ html.booting body {
   flex: none;
   height: 0;
   margin: 0 18px;
-  border-top: 2px dashed rgba(89, 213, 194, 0.35);
+  border-top: 2px dashed rgba(158, 95, 242, 0.35);
 }
 @media (min-width: 640px) {
   .perforation {
@@ -560,7 +574,7 @@ html.booting body {
     height: auto;
     margin: 18px 0;
     border-top: 0;
-    border-left: 2px dashed rgba(89, 213, 194, 0.35);
+    border-left: 2px dashed rgba(158, 95, 242, 0.35);
   }
 }
 /* Rubber stamp: double frame, worn ink. */
@@ -583,7 +597,7 @@ html.booting body {
   padding: 1px 1px;
   text-align: center;
   border-radius: 3px;
-  background: linear-gradient(#131827 50%, #0d101b 50%);
+  background: linear-gradient(#1a1129 50%, #120b1d 50%);
   box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.6);
   transform-origin: 50% 50%;
   animation: flap-in 0.32s cubic-bezier(0.3, 0.7, 0.4, 1) both;
@@ -609,7 +623,7 @@ html.booting body {
   height: 260px;
   pointer-events: none;
   /* A cool outline + halo so a dark outfit still reads on the dark page. */
-  filter: drop-shadow(0 0 1px rgba(186, 237, 249, 0.7)) drop-shadow(0 0 12px rgba(89, 213, 194, 0.45));
+  filter: drop-shadow(0 0 1px rgba(207, 191, 244, 0.7)) drop-shadow(0 0 12px rgba(158, 95, 242, 0.45));
 }
 @media (max-width: 639px) {
   .tour-avatar {

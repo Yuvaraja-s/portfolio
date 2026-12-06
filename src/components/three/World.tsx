@@ -15,7 +15,7 @@ import Nebula from "./world/Nebula";
 import WarpStreaks from "./world/WarpStreaks";
 import { Bloom } from "./world/PostFX";
 
-const BG = "#020306";
+const BG = "#030206";
 
 function StaticBackdrop() {
   return (
@@ -23,7 +23,7 @@ function StaticBackdrop() {
       className="fixed inset-0 -z-10 bg-ink-950"
       style={{
         backgroundImage:
-          "radial-gradient(circle at 70% 30%, rgba(89,213,194,0.1), transparent 45%), radial-gradient(circle at 20% 80%, rgba(151,125,212,0.1), transparent 50%)",
+          "radial-gradient(circle at 70% 30%, rgba(158,95,242,0.1), transparent 45%), radial-gradient(circle at 20% 80%, rgba(233,104,229,0.1), transparent 50%)",
       }}
     />
   );
@@ -85,11 +85,11 @@ export default function World() {
         }}
       >
         <color attach="background" args={[BG]} />
-        <fog attach="fog" args={["#05070e", 18, 70]} />
+        <fog attach="fog" args={["#08040f", 18, 70]} />
         <RoomEnv intensity={0.9} />
         <ambientLight intensity={0.3} />
         <directionalLight position={[6, 8, 4]} intensity={1.2} color="#ffffff" />
-        <pointLight position={[-10, 6, -60]} intensity={50} distance={70} color="#a7e8f8" />
+        <pointLight position={[-10, 6, -60]} intensity={50} distance={70} color="#b7a7f8" />
         <pointLight position={[10, 6, -130]} intensity={50} distance={70} color="#ffffff" />
 
         <CameraRig />
