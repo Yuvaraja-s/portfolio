@@ -166,6 +166,7 @@ function tone(freq: number, duration: number, level: number, type: OscillatorTyp
 /* ---------------------------- narration ---------------------------- */
 
 let voice: SpeechSynthesisVoice | null = null;
+let current: SpeechSynthesisUtterance | null = null;
 const PREFERRED = [/Google UK English Male/i, /Microsoft (Guy|Ryan|Andrew|Brian).*Natural/i, /Daniel/i, /en-IN/i, /Google US English/i];
 
 function pickVoice() {
@@ -256,34 +257,46 @@ export const audio = {
     noise(1.2, 200, 4000, 0.3, 0.6);
   },
 
-  /** Reads a line aloud in the guide's voice; resolves when it finishes. */
+  /**
+   * Reads a line aloud in the guide's voice; resolves when it finishes.
+   * Never holds the tour up: iOS Safari often drops a line queued right after
+   * cancel() and sometimes never fires "end", so a line that has not started
+   * within 1.5s counts as skipped, and a started one has a length-based cap.
+   */
   speak(text: string): Promise<void> {
     return new Promise((resolve) => {
       if (!state.voice || !("speechSynthesis" in window)) return resolve();
-      speechSynthesis.cancel();
+      const busy = speechSynthesis.speaking || speechSynthesis.pending;
+      if (busy) speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
+      current = u; // keep a reference: Safari drops events of collected utterances
       if (voice) u.voice = voice;
       u.rate = 1.02;
       u.pitch = 0.95;
       let done = false;
+      const words = text.split(/\s+/).length;
       const finish = () => {
         if (done) return;
         done = true;
         window.clearTimeout(guard);
         duck(false);
         emit({ speaking: false });
+        if (current === u) current = null;
         resolve();
       };
-      // Some engines accept the request but never report the end: don't wait forever.
-      const words = text.split(/\s+/).length;
-      const guard = window.setTimeout(finish, 2500 + words * 520);
+      let guard = window.setTimeout(finish, 1500);
       u.onstart = () => {
+        if (done) return;
+        window.clearTimeout(guard);
+        guard = window.setTimeout(finish, 2000 + words * 480);
         duck(true);
         emit({ speaking: true });
       };
       u.onend = finish;
       u.onerror = finish;
-      speechSynthesis.speak(u);
+      // Speaking in the same tick as cancel() is what iOS drops: wait a beat.
+      if (busy) window.setTimeout(() => !done && speechSynthesis.speak(u), 80);
+      else speechSynthesis.speak(u);
     });
   },
 

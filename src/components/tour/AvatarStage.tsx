@@ -83,13 +83,13 @@ export default function AvatarStage({ mode, gesture, speaking }: Props) {
     >
       <ambientLight intensity={0.75} />
       {/* Sky fill + a cool rim so dark outfits still read against the night background. */}
-      <hemisphereLight args={["#e6eff9", "#101320", 1.1]} />
-      <directionalLight position={[-2.5, 2.5, -3]} intensity={2.2} color="#b6ecf9" />
+      <hemisphereLight args={["#ece6f9", "#150e22", 1.1]} />
+      <directionalLight position={[-2.5, 2.5, -3]} intensity={2.2} color="#ccbcf3" />
       {/* Strong rim from behind: outlines the silhouette against the dark page. */}
-      <directionalLight position={[0.5, 2.2, -4]} intensity={4} color="#cedff3" />
-      <directionalLight position={[1.5, 3.5, 4]} intensity={2.4} color="#edf3fa" />
-      <pointLight position={[-2.2, 2, -0.5]} intensity={9} color="#59d5c2" />
-      <pointLight position={[2.2, 1.4, 1]} intensity={7} color="#a2ddeb" />
+      <directionalLight position={[0.5, 2.2, -4]} intensity={4} color="#d9cef3" />
+      <directionalLight position={[1.5, 3.5, 4]} intensity={2.4} color="#f1edfa" />
+      <pointLight position={[-2.2, 2, -0.5]} intensity={9} color="#9e5ff2" />
+      <pointLight position={[2.2, 1.4, 1]} intensity={7} color="#b8abed" />
       {/* Show nothing until we know which guide to use, and nothing while the
           real model streams in: otherwise the built-in guide flashes first. */}
       {hasModel === null ? null : hasModel ? (
