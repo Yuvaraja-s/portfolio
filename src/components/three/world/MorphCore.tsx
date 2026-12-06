@@ -4,6 +4,9 @@ import * as THREE from "three";
 import { world } from "../../../lib/world";
 import { stations } from "./stations";
 
+/** How far back the icon sits, as a multiple of its station offset: behind the giant words. */
+const DEPTH = 4.8;
+
 /* ------------------------------------------------------------------ */
 /* Shape samplers. Each returns `count` points around the origin, ~r=1.6 */
 /* ------------------------------------------------------------------ */
@@ -306,8 +309,9 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
       uTo: { value: 0 },
       uMix: { value: 0 },
       uTime: { value: 0 },
-      uSize: { value: 4 * dpr },
-      uOpacity: { value: compact ? 0.32 : 0.6 },
+      // Points shrink with distance; scale them up with DEPTH so the icon keeps its density.
+      uSize: { value: 4 * dpr * DEPTH },
+      uOpacity: { value: compact ? 0.2 : 0.32 },
       uColorA: { value: DEFAULT_A.clone() },
       uColorB: { value: DEFAULT_B.clone() },
     }),
@@ -338,7 +342,7 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
     mat.uniforms.uMix.value = A.shape === B.shape ? 0 : f;
     mat.uniforms.uTime.value += delta;
     // Bright in the hero and in flight, faint behind text you are reading.
-    mat.uniforms.uOpacity.value = (compact ? 0.32 : 0.6) * (1 - 0.93 * world.reading);
+    mat.uniforms.uOpacity.value = (compact ? 0.2 : 0.32) * (1 - 0.8 * world.reading);
 
     // Camera-relative placement, interpolated between the two stations.
     const xScale = compact ? 0.15 : 1;
@@ -347,11 +351,14 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
       THREE.MathUtils.lerp(A.core[1], B.core[1], f) + (compact ? 1.2 : 0),
       THREE.MathUtils.lerp(A.core[2], B.core[2], f) - (compact ? 1.5 : 0)
     );
+    // Pushed back behind the giant words, and scaled up to match, so it holds
+    // the same place on screen but the words pass in front of it.
+    tmpOffset.multiplyScalar(DEPTH);
     // Locked to the camera (which is already smoothed) so it can never lag
     // behind during a fast flight and drift into the lens.
     tmpTarget.copy(tmpOffset).applyQuaternion(camera.quaternion).add(camera.position);
     g.position.copy(tmpTarget);
-    const scale = THREE.MathUtils.lerp(A.coreScale, B.coreScale, f) * (compact ? 0.7 : 1);
+    const scale = THREE.MathUtils.lerp(A.coreScale, B.coreScale, f) * (compact ? 0.7 : 1) * DEPTH;
     g.scale.setScalar(THREE.MathUtils.damp(g.scale.x, scale, 4, delta));
     g.quaternion.copy(camera.quaternion);
 
@@ -369,10 +376,10 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
     mat.uniforms.uColorB.value.lerp(accent ? tmpColor.clone().offsetHSL(0.08, 0, 0.15) : DEFAULT_B, k);
     if (glow.current) {
       (glow.current.material as THREE.SpriteMaterial).color.lerp(accent ?? DEFAULT_A, k);
-      (glow.current.material as THREE.SpriteMaterial).opacity = 0.32 * (1 - 0.93 * world.reading);
+      (glow.current.material as THREE.SpriteMaterial).opacity = 0.16 * (1 - 0.8 * world.reading);
     }
     // The beam fades out in flight (the warp streaks take over) and while reading.
-    beamUniforms.uOpacity.value = (compact ? 0.14 : 0.22) * (1 - 0.85 * world.warp) * (1 - 0.9 * world.reading);
+    beamUniforms.uOpacity.value = (compact ? 0.07 : 0.11) * (1 - 0.85 * world.warp) * (1 - 0.9 * world.reading);
   });
 
   return (
