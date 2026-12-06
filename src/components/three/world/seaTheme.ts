@@ -11,11 +11,11 @@ const srgb = (hex: string) => new THREE.Color(hex).convertLinearToSRGB();
 
 /** Where the moon hangs: low and straight ahead of the flight path. */
 export const MOON_DIR = new THREE.Vector3(0.08, 0.3, -1).normalize();
-export const MOON_COLOR = srgb("#c3d0d8");
+export const MOON_COLOR = srgb("#ffe2a6");
 
 /** Sky overhead, and the haze band on the horizon everything melts into. */
-export const ZENITH = srgb("#04080b");
-export const HORIZON = srgb("#1a2830");
+export const ZENITH = srgb("#040202");
+export const HORIZON = srgb("#2a0505");
 
 export const WATER_Y = -6;
 

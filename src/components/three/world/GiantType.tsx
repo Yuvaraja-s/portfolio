@@ -1,11 +1,34 @@
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { FontLoader } from "three/examples/jsm/loaders/FontLoader.js";
 import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry.js";
 import fontData from "three/examples/fonts/helvetiker_bold.typeface.json";
 import { world } from "../../../lib/world";
 import { stations } from "./stations";
+
+/** Share of the screen width a word may fill on phones. */
+const FIT = 0.84;
+/** Share of the sky band (header to name) the hero word may fill in height on phones. */
+const SKY_FILL = 0.7;
+const tmp = new THREE.Vector3();
+
+/**
+ * On phones the name and tagline fill the middle of the screen, so the hero
+ * word goes in the open sky between the header and the name. Returns that
+ * band in screen units (-1 bottom, 1 top), or null when there is no room.
+ */
+function measureSky(): { center: number; height: number } | null {
+  const header = document.querySelector("header");
+  const name = document.querySelector('[data-tour="hero-name"]');
+  if (!header || !name) return null;
+  const top = header.getBoundingClientRect().bottom;
+  // Page position, so the band is right even if measured after a scroll.
+  const bottom = name.getBoundingClientRect().top + window.scrollY;
+  const h = window.innerHeight;
+  if (bottom - top < 24) return null;
+  return { center: 1 - (top + bottom) / h, height: (2 * (bottom - top)) / h };
+}
 
 const font = new FontLoader().parse(fontData as unknown as Parameters<FontLoader["parse"]>[0]);
 
@@ -23,8 +46,20 @@ type Props = {
 
 export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }: Props) {
   const group = useRef<THREE.Group>(null);
-  const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
-  const fov = useThree((s) => (s.camera as THREE.PerspectiveCamera).fov ?? 55);
+  const sky = useRef<ReturnType<typeof measureSky>>(null);
+
+  // Measure once the hero has laid out (fonts and the intro move it) and on resize.
+  useEffect(() => {
+    if (!fit) return;
+    const update = () => (sky.current = measureSky());
+    update();
+    const timers = [400, 1500, 4000].map((ms) => window.setTimeout(update, ms));
+    window.addEventListener("resize", update);
+    return () => {
+      timers.forEach(clearTimeout);
+      window.removeEventListener("resize", update);
+    };
+  }, [fit]);
 
   const words = useMemo(
     () =>
@@ -43,7 +78,7 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
         geometry.computeBoundingBox();
 
         const face = new THREE.MeshStandardMaterial({
-          color: "#0b141a",
+          color: "#0e0c0b",
           emissive: s.edge,
           emissiveIntensity: 0.12,
           metalness: 1,
@@ -71,8 +106,10 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
         matrixTarget.position.copy(at);
         matrixTarget.lookAt(pos);
 
-        const width = geometry.boundingBox ? geometry.boundingBox.max.x - geometry.boundingBox.min.x : 1;
-        return { geometry, materials: [face, side], position: at, quaternion: matrixTarget.quaternion.clone(), index: i, width, dist: at.distanceTo(pos) };
+        const box = geometry.boundingBox!;
+        const width = box.max.x - box.min.x;
+        const height = box.max.y - box.min.y;
+        return { geometry, materials: [face, side], position: at, quaternion: matrixTarget.quaternion.clone(), index: i, width, height };
       }),
     [size]
   );
@@ -87,27 +124,35 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
     [words]
   );
 
-  // On narrow screens, scale each word so it spans ~92% of the visible width.
-  // Worked out apart from the geometry: phones resize whenever the address bar
-  // moves, and rebuilding the words each time leaked memory until iOS Safari
-  // killed the page.
-  const fitScales = useMemo(
-    () =>
-      words.map((w) => {
-        if (!fit) return 1;
-        const visible = 2 * w.dist * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * aspect;
-        return Math.min(1, (visible * 0.92) / w.width);
-      }),
-    [words, fit, fov, aspect]
-  );
-
   useFrame((state) => {
     const g = group.current;
     if (!g) return;
     const t = state.clock.elapsedTime;
+    const cam = state.camera as THREE.PerspectiveCamera;
+    // Visible width per unit of distance, from the live lens: the camera
+    // breathes, dollies and arcs, so a fixed estimate let words overflow.
+    const tanHalf = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    const widthPerDist = 2 * tanHalf * cam.aspect;
     g.children.forEach((child, i) => {
       const base = words[i].position;
       child.position.y = base.y + Math.sin(t * 0.4 + i) * 0.25;
+      // On narrow screens, keep the whole word on screen with a margin.
+      let fitScale = fit
+        ? Math.min(1, (cam.position.distanceTo(child.position) * widthPerDist * FIT) / words[i].width)
+        : 1;
+      const band = i === 0 && fit ? sky.current : null;
+      if (band) {
+        // Lift the word into the sky band. The camera may look up or down,
+        // so a few refining steps land it on target rather than one guess.
+        cam.updateMatrixWorld();
+        for (let k = 0; k < 3; k++) {
+          const ndcY = tmp.copy(child.position).project(cam).y;
+          child.position.y += (band.center - ndcY) * cam.position.distanceTo(child.position) * tanHalf;
+        }
+        // And keep it short enough to sit inside the band.
+        const unitsTall = cam.position.distanceTo(child.position) * tanHalf * band.height * SKY_FILL;
+        fitScale = Math.min(fitScale, unitsTall / words[i].height);
+      }
       // Each word only exists around its own section, so the camera never
       // flies through a neighbour's letters.
       const d = Math.abs(world.station - i);
@@ -116,13 +161,13 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
       child.visible = fade > 0.01;
       const [face, side] = (child as THREE.Mesh).material as THREE.MeshStandardMaterial[];
       // A little fainter once you have settled in to read the section.
-      // The hero word sits right behind the name and tagline; keep it faint there.
-      const heroDim = i === 0 ? (fit ? 0.3 : 0.45) : 1;
+      // The hero word sits near the name; keep it faint there.
+      const heroDim = i === 0 ? (band ? 0.55 : 0.22) : 1;
       const o = fade * maxOpacity * heroDim * (1 - 0.4 * world.reading);
       face.opacity = o;
       side.opacity = o;
       side.emissiveIntensity = 0.35 + fade * 0.6;
-      child.scale.setScalar((0.92 + fade * 0.08) * fitScales[i]);
+      child.scale.setScalar((0.92 + fade * 0.08) * fitScale);
     });
   });
 

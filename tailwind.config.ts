@@ -5,45 +5,48 @@ export default {
   theme: {
     extend: {
       colors: {
-        /* Storm slate: the colours of the 3D sea at night, so panels read as
-           part of the world. 950 is the page, 900 cards, 700 borders. */
+        /* Red, yellow, black: warm black matched to the 3D night sky and sea.
+           950 is the page, 900 cards, 700 borders. */
         ink: {
-          950: "#0a1218",
-          900: "#111c23",
-          800: "#17242c",
-          700: "#24343e",
-          600: "#344854",
+          950: "#090808",
+          900: "#121111",
+          800: "#1a1919",
+          700: "#292726",
+          600: "#393735",
         },
         web: {
-          red: "#e4123a",
-          "red-dim": "#8a0d24",
-          blue: "#1f6fff",
-          "blue-dim": "#123a8a",
-          cyan: "#4de3ff",
+          red: "#e8232e",
+          "red-dim": "#8e1219",
+          ember: "#ff6a1f",
+          "ember-dim": "#8a3209",
+          yellow: "#ffc21a",
         },
-        /* Text: moonlight for headings and key text, mist for paragraphs.
-           Accent roles: red = actions, cyan = links and live data, blue = glow and depth. */
-        paper: "#d3dbe0",
-        mist: "#9fb0ba",
+        /* Text: warm white for headings and key text, mist for paragraphs.
+           Accent roles, all neighbours on the colour wheel: red = buttons and
+           actions, yellow = labels, links and live data, ember (orange) = glow
+           and depth between the two. */
+        paper: "#fbf6ec",
+        mist: "#c3c1be",
       },
-      /* Airport wayfinding: Archivo (widened for titles, see .font-display)
-         and IBM Plex Mono for flight data. */
+      /* Unbounded for the hero name, tall condensed Bebas Neue for titles,
+         Inter for reading, JetBrains Mono for flight data. */
       fontFamily: {
-        display: ["Archivo Variable", "Archivo", "system-ui", "sans-serif"],
-        sans: ["Archivo Variable", "Archivo", "system-ui", "sans-serif"],
-        serif: ["Archivo Variable", "Archivo", "system-ui", "sans-serif"],
-        mono: ["IBM Plex Mono", "ui-monospace", "monospace"],
+        hero: ["Unbounded Variable", "Unbounded", "Arial Black", "sans-serif"],
+        display: ["Bebas Neue", "Impact", "Arial Narrow", "sans-serif"],
+        sans: ["Inter Variable", "Inter", "system-ui", "sans-serif"],
+        serif: ["Inter Variable", "Inter", "system-ui", "sans-serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       boxShadow: {
-        glow: "0 0 24px rgba(228,18,58,0.45), 0 0 48px rgba(31,111,255,0.25)",
-        "glow-sm": "0 0 12px rgba(228,18,58,0.35)",
+        glow: "0 0 24px rgba(232,35,46,0.45), 0 0 48px rgba(255,106,31,0.25)",
+        "glow-sm": "0 0 12px rgba(232,35,46,0.35)",
         glass: "0 1px 0 rgba(255,255,255,0.08) inset, 0 20px 60px -20px rgba(0,0,0,0.6)",
       },
       backgroundImage: {
         halftone:
-          "radial-gradient(circle, rgba(211, 219, 224,0.5) 1px, transparent 1.4px)",
+          "radial-gradient(circle, rgba(251, 246, 236,0.5) 1px, transparent 1.4px)",
         "grid-fade":
-          "linear-gradient(to bottom, transparent, rgba(10, 18, 24,1) 85%)",
+          "linear-gradient(to bottom, transparent, rgba(9, 8, 8,1) 85%)",
       },
       backgroundSize: {
         halftone: "10px 10px",

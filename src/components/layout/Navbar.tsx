@@ -45,16 +45,24 @@ export default function Navbar() {
       >
         <a
           href="#top"
+          aria-label="Yuvaraja Selvapandi, back to top"
           data-cursor-hover
-          className="flex shrink-0 items-center gap-2 font-display text-lg font-semibold tracking-tight text-paper"
+          className="flex shrink-0 items-center gap-2 font-display text-lg font-semibold tracking-[0.02em] text-paper"
         >
           <motion.span
             whileHover={{ rotateY: 360 }}
             transition={{ duration: 0.7, ease: "easeInOut" }}
             style={{ transformPerspective: 200 }}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-gradient-to-br from-web-red to-web-blue font-mono text-xs text-paper shadow-glow-sm"
+            className="block h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-web-yellow/80 bg-ink-900 shadow-glow-sm"
           >
-            YS
+            <img
+              src={profile.photoUrl}
+              alt=""
+              width={40}
+              height={40}
+              decoding="async"
+              className="h-full w-full object-cover object-top"
+            />
           </motion.span>
           <span className={`hidden sm:inline ${scrolled ? "lg:hidden" : ""}`}>yuvaraja</span>
         </a>
@@ -65,7 +73,7 @@ export default function Navbar() {
               <a
                 href={link.href}
                 data-cursor-hover
-                className="relative whitespace-nowrap transition-colors hover:text-web-cyan"
+                className="relative whitespace-nowrap transition-colors hover:text-web-yellow"
               >
                 {link.label}
               </a>
@@ -92,7 +100,7 @@ export default function Navbar() {
             whileTap={{ scale: 0.92 }}
             transition={springy}
             aria-label="Download résumé"
-            className="hidden items-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/5 px-4 py-2 font-mono text-xs uppercase tracking-widest text-paper transition-colors hover:border-web-cyan hover:text-web-cyan sm:inline-flex"
+            className="hidden items-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/5 px-4 py-2 font-mono text-xs uppercase tracking-widest text-paper transition-colors hover:border-web-yellow hover:text-web-yellow sm:inline-flex"
           >
             <Download size={14} /> <span className={scrolled ? "lg:hidden" : ""}>Resume</span>
           </motion.a>
@@ -138,7 +146,7 @@ export default function Navbar() {
                   onClick={() => setOpen(false)}
                   whileTap={{ scale: 0.96 }}
                   transition={springy}
-                  className="mt-3 flex items-center justify-center gap-2 rounded-full border border-web-cyan/60 bg-web-cyan/10 py-3 text-web-cyan"
+                  className="mt-3 flex items-center justify-center gap-2 rounded-full border border-web-yellow/60 bg-web-yellow/10 py-3 text-web-yellow"
                 >
                   <Download size={14} /> Download Resume
                 </motion.a>

@@ -61,8 +61,8 @@ function FlipCard({ icon: Icon, title, back, index }: Principle & { index: numbe
         className="relative h-full w-full [transform-style:preserve-3d]"
       >
         <div className="glass absolute inset-0 flex flex-col items-start justify-between p-6 text-left [backface-visibility:hidden]">
-          <Icon size={26} className="text-web-cyan" />
-          <h3 className="font-display text-xl font-semibold leading-tight tracking-tight text-paper">{title}</h3>
+          <Icon size={26} className="text-web-yellow" />
+          <h3 className="font-display text-xl font-semibold leading-tight tracking-[0.02em] text-paper">{title}</h3>
           <span className="font-mono text-[10px] uppercase tracking-widest text-mist">
             Tap to flip
           </span>
@@ -70,7 +70,7 @@ function FlipCard({ icon: Icon, title, back, index }: Principle & { index: numbe
         <div
           style={{
             transform: "rotateY(180deg)",
-            background: "linear-gradient(140deg, rgba(228, 18, 58,0.22), rgba(31, 111, 255,0.12))",
+            background: "linear-gradient(140deg, rgba(232, 35, 46,0.22), rgba(255, 106, 31,0.12))",
           }}
           className="glass absolute inset-0 flex items-center justify-center p-6 text-center [backface-visibility:hidden]"
         >

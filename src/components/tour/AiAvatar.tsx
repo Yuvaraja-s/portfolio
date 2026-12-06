@@ -28,7 +28,7 @@ function makeShirtTexture() {
   if (ctx) {
     ctx.fillStyle = "#7a2f4c";
     ctx.fillRect(0, 0, size, size);
-    ctx.strokeStyle = "rgba(30,8,20,0.45)";
+    ctx.strokeStyle = "rgba(20,18,18,0.45)";
     ctx.lineWidth = 2;
     const step = 16;
     for (let y = 0; y < size + step; y += step / 2) {
@@ -75,19 +75,19 @@ export default function AiAvatar({ mode, gesture, speaking }: Props) {
 
   const m = useMemo(
     () => ({
-      skin: new THREE.MeshStandardMaterial({ color: "#1f6fff", roughness: 0.62 }),
+      skin: new THREE.MeshStandardMaterial({ color: "#ff6a1f", roughness: 0.62 }),
       lip: new THREE.MeshStandardMaterial({ color: "#7c4340", roughness: 0.5 }),
-      hair: new THREE.MeshStandardMaterial({ color: "#121015", roughness: 0.75 }),
-      beard: new THREE.MeshStandardMaterial({ color: "#4a3028", roughness: 0.95 }),
+      hair: new THREE.MeshStandardMaterial({ color: "#131212", roughness: 0.75 }),
+      beard: new THREE.MeshStandardMaterial({ color: "#3d3735", roughness: 0.95 }),
       goatee: new THREE.MeshStandardMaterial({ color: "#1a1416", roughness: 0.95 }),
       shirt: new THREE.MeshStandardMaterial({ map: makeShirtTexture(), roughness: 0.8 }),
-      jeans: new THREE.MeshStandardMaterial({ color: "#151f39", roughness: 0.85 }),
-      belt: new THREE.MeshStandardMaterial({ color: "#151210", roughness: 0.5, metalness: 0.3 }),
+      jeans: new THREE.MeshStandardMaterial({ color: "#292625", roughness: 0.85 }),
+      belt: new THREE.MeshStandardMaterial({ color: "#131212", roughness: 0.5, metalness: 0.3 }),
       shoe: new THREE.MeshStandardMaterial({ color: "#eeeae2", roughness: 0.55 }),
-      sole: new THREE.MeshStandardMaterial({ color: "#2a2a30", roughness: 0.7 }),
+      sole: new THREE.MeshStandardMaterial({ color: "#2e2c2c", roughness: 0.7 }),
       sclera: new THREE.MeshStandardMaterial({ color: "#f3efe9", roughness: 0.3 }),
-      iris: new THREE.MeshStandardMaterial({ color: "#2a1a12", roughness: 0.2 }),
-      glow: new THREE.MeshBasicMaterial({ color: "#4de3ff" }),
+      iris: new THREE.MeshStandardMaterial({ color: "#211d1b", roughness: 0.2 }),
+      glow: new THREE.MeshBasicMaterial({ color: "#ffc21a" }),
     }),
     []
   );
@@ -306,21 +306,21 @@ export default function AiAvatar({ mode, gesture, speaking }: Props) {
       {/* hologram pad + entrance beam */}
       <mesh rotation-x={-Math.PI / 2} position-y={0.005}>
         <ringGeometry args={[0.42, 0.56, 64]} />
-        <meshBasicMaterial color="#4de3ff" transparent opacity={0.55} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial color="#ffc21a" transparent opacity={0.55} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position-y={0.004}>
         <ringGeometry args={[0.6, 0.62, 64]} />
-        <meshBasicMaterial color="#e4123a" transparent opacity={0.5} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial color="#e8232e" transparent opacity={0.5} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2}>
         <circleGeometry args={[0.56, 48]} />
-        <meshBasicMaterial color="#1f6fff" transparent opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial color="#ff6a1f" transparent opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
       <mesh position-y={1.2}>
         <cylinderGeometry args={[0.5, 0.58, 2.4, 32, 1, true]} />
         <meshBasicMaterial
           ref={beam}
-          color="#4de3ff"
+          color="#ffc21a"
           transparent
           opacity={0.4}
           side={THREE.DoubleSide}
@@ -330,7 +330,7 @@ export default function AiAvatar({ mode, gesture, speaking }: Props) {
       </mesh>
       <mesh ref={scan} rotation-x={Math.PI / 2}>
         <torusGeometry args={[0.42, 0.006, 6, 64]} />
-        <meshBasicMaterial ref={scanMat} color="#4de3ff" transparent opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial ref={scanMat} color="#ffc21a" transparent opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
 
       <group ref={root} rotation-y={0.15}>
@@ -340,7 +340,7 @@ export default function AiAvatar({ mode, gesture, speaking }: Props) {
           <group ref={jets} position={[0, -1.03, 0.04]} visible={false}>
             {[-0.12, 0.12].map((x) => (
               <mesh key={x} geometry={g.jet} position={[x, -0.15, 0]} rotation-x={Math.PI}>
-                <meshBasicMaterial color="#4de3ff" transparent opacity={0.6} blending={THREE.AdditiveBlending} depthWrite={false} />
+                <meshBasicMaterial color="#ffc21a" transparent opacity={0.6} blending={THREE.AdditiveBlending} depthWrite={false} />
               </mesh>
             ))}
           </group>

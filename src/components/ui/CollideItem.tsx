@@ -24,7 +24,7 @@ const CONTACT = 0.42;
  * near the horizon (see depthFlight).
  * Scrolling back reverses it, so the cards land back in place.
  */
-export default function CollideItem({ children, className = "", accent = "#4de3ff", solo = false }: Props) {
+export default function CollideItem({ children, className = "", accent = "#ffc21a", solo = false }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
   const [dx, setDx] = useState(0);

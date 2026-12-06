@@ -69,7 +69,7 @@ export default function Experience() {
       <div className="relative pl-9 sm:pl-14">
         <div
           ref={lineRef}
-          className="absolute left-[6px] top-2 bottom-2 w-[2px] origin-top bg-gradient-to-b from-web-red via-web-cyan to-web-blue sm:left-[10px]"
+          className="absolute left-[6px] top-2 bottom-2 w-[2px] origin-top bg-gradient-to-b from-web-red via-web-yellow to-web-ember sm:left-[10px]"
         />
 
         <div className="flex flex-col gap-14">
@@ -98,16 +98,16 @@ export default function Experience() {
                   whileInView={{ scale: 2.4, rotateX: 220, opacity: 0 }}
                   viewport={{ once: true, margin: "-100px" }}
                   transition={{ duration: 1.1, delay: i * 0.1 + 0.25, ease: "easeOut" }}
-                  className="absolute inset-0 rounded-full border-2 border-web-cyan"
+                  className="absolute inset-0 rounded-full border-2 border-web-yellow"
                 />
-                <span className="relative block h-4 w-4 rounded-full border-2 border-web-red bg-ink-950 shadow-[0_0_14px_rgba(228, 18, 58,0.8)]" />
+                <span className="relative block h-4 w-4 rounded-full border-2 border-web-red bg-ink-950 shadow-[0_0_14px_rgba(232, 35, 46,0.8)]" />
               </span>
 
-              <CollideItem solo accent={i === 0 ? "#e4123a" : "#1f6fff"}>
-              <TiltCard accent={i === 0 ? "#e4123a" : "#1f6fff"} className="p-6 sm:p-8" max={5}>
+              <CollideItem solo accent={i === 0 ? "#e8232e" : "#ff6a1f"}>
+              <TiltCard accent={i === 0 ? "#e8232e" : "#ff6a1f"} className="p-6 sm:p-8" max={5}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="font-display text-2xl font-semibold tracking-tight text-paper sm:text-3xl">{item.role}</h3>
-                  <span className="font-mono text-xs uppercase tracking-widest text-web-cyan">
+                  <h3 className="font-display text-2xl font-semibold tracking-[0.02em] text-paper sm:text-3xl">{item.role}</h3>
+                  <span className="font-mono text-xs uppercase tracking-widest text-web-yellow">
                     {item.period}
                   </span>
                 </div>

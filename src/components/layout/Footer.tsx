@@ -5,8 +5,8 @@ import { profile } from "../../data/resume";
 const socials = [
   { href: `mailto:${profile.email}`, label: "Email", icon: Mail, hover: "hover:border-web-red hover:text-web-red" },
   { href: profile.whatsapp, label: "WhatsApp", icon: MessageCircle, hover: "hover:border-emerald-400 hover:text-emerald-400", external: true },
-  { href: profile.github, label: "GitHub", icon: Github, hover: "hover:border-web-blue hover:text-web-blue", external: true },
-  { href: profile.linkedin, label: "LinkedIn", icon: Linkedin, hover: "hover:border-web-cyan hover:text-web-cyan", external: true },
+  { href: profile.github, label: "GitHub", icon: Github, hover: "hover:border-web-ember hover:text-web-ember", external: true },
+  { href: profile.linkedin, label: "LinkedIn", icon: Linkedin, hover: "hover:border-web-yellow hover:text-web-yellow", external: true },
   { href: profile.instagram, label: "Instagram", icon: Instagram, hover: "hover:border-pink-400 hover:text-pink-400", external: true },
   { href: profile.facebook, label: "Facebook", icon: Facebook, hover: "hover:border-sky-400 hover:text-sky-400", external: true },
 ];
@@ -17,7 +17,7 @@ export default function Footer() {
       <div className="mx-auto flex max-w-7xl flex-col gap-10">
         <p
           aria-hidden
-          className="select-none font-display text-[clamp(3rem,15vw,13rem)] font-bold leading-[0.8] tracking-[-0.06em] text-outline"
+          className="select-none font-display text-[clamp(3rem,15vw,13rem)] font-bold leading-[0.8] tracking-[0.02em] text-outline"
         >
           {profile.first.toUpperCase()}
         </p>

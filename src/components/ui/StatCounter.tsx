@@ -31,9 +31,9 @@ export default function StatCounter({ value, label }: Props) {
 
   return (
     <div ref={ref} className="glass-soft px-4 py-5">
-      <div className="font-display text-4xl font-bold tracking-tight text-paper sm:text-5xl">
+      <div className="font-display text-4xl font-bold tracking-[0.02em] text-paper sm:text-5xl">
         {display}
-        <span className="font-normal text-web-cyan">{suffix}</span>
+        <span className="font-normal text-web-yellow">{suffix}</span>
       </div>
       <p className="mt-2 font-mono text-[10px] uppercase leading-snug tracking-widest text-mist">{label}</p>
     </div>
