@@ -14,6 +14,7 @@ import MorphCore from "./world/MorphCore";
 import Nebula from "./world/Nebula";
 import WarpStreaks from "./world/WarpStreaks";
 import Mountains3D from "./world/Mountains3D";
+import NightSky from "./world/NightSky";
 import Mountains from "./Mountains";
 import { Bloom } from "./world/PostFX";
 
@@ -45,8 +46,8 @@ function StaticBackdrop() {
 function Scrim({ isMobile }: { isMobile: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const base = isMobile ? 0.2 : 0.18;
-    const max = isMobile ? 0.5 : 0.5;
+    const base = isMobile ? 0.14 : 0.08;
+    const max = isMobile ? 0.36 : 0.3;
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -99,6 +100,7 @@ export default function World() {
 
         <CameraRig />
         <Nebula />
+        <NightSky />
         <Mountains3D compact={isMobile} />
         <Starfield count={isMobile ? 2200 : 4500} />
         <WarpStreaks count={isMobile ? 350 : 800} />

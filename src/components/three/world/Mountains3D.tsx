@@ -8,7 +8,7 @@ import { world } from "../../../lib/world";
 /* ------------------------------------------------------------------ */
 
 const FLOOR_Y = -9;
-const PEAK = 24;
+const PEAK = 52;
 const Z_CENTER = -90;
 const LENGTH = 320;
 const WIDTH = 240;
@@ -55,16 +55,66 @@ function smoothstep(a: number, b: number, x: number) {
 
 /** Height above FLOOR_Y at world (x, z). */
 export function terrainHeight(x: number, z: number) {
-  const valley = smoothstep(9, 46, Math.abs(x));
-  const peaks = ridged(x * 0.035 + 11.3, z * 0.035 - 4.7);
+  const valley = smoothstep(8, 34, Math.abs(x));
+  const peaks = Math.pow(ridged(x * 0.03 + 11.3, z * 0.03 - 4.7), 1.35);
   const rolling = valueNoise(x * 0.08, z * 0.08) * 1.2;
-  return valley * (PEAK * peaks + 4) + rolling;
+  return valley * (PEAK * peaks + 6) + rolling;
 }
 
-const C_LOW = new THREE.Color("#081330");
-const C_MID = new THREE.Color("#182c63");
-const C_ROCK = new THREE.Color("#2a3f7a");
-const C_SNOW = new THREE.Color("#c9defc");
+const C_LOW = new THREE.Color("#0e1c42");
+const C_MID = new THREE.Color("#1f3672");
+const C_ROCK = new THREE.Color("#365393");
+const C_SNOW = new THREE.Color("#e6f0ff");
+
+/** Where the moon hangs: up and to the left of the flight path. */
+export const MOON_DIR = new THREE.Vector3(-0.55, 0.42, -1).normalize();
+/** The horizon colour: far peaks dissolve into it. */
+export const HORIZON = new THREE.Color("#152b5e");
+
+/* Moonlit, faceted terrain with topographic contour lines and depth haze. */
+const terrainVertex = /* glsl */ `
+  attribute vec3 color;
+  varying vec3 vColor;
+  varying vec3 vWorld;
+  void main() {
+    vec4 w = modelMatrix * vec4(position, 1.0);
+    vWorld = w.xyz;
+    vColor = color;
+    gl_Position = projectionMatrix * viewMatrix * w;
+  }
+`;
+
+const terrainFragment = /* glsl */ `
+  uniform vec3 uMoon;
+  uniform vec3 uHaze;
+  uniform float uWarp;
+  uniform float uFloor;
+  varying vec3 vColor;
+  varying vec3 vWorld;
+  void main() {
+    // Flat facet normal from screen-space derivatives: crisp low-poly ridges.
+    vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+    if (n.y < 0.0) n = -n;
+    float diff = max(dot(n, uMoon), 0.0);
+    vec3 col = vColor * (0.22 + 1.45 * diff);
+
+    // Cool rim light on faces turned away from the viewer: outlines each ridge.
+    vec3 v = normalize(cameraPosition - vWorld);
+    float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+    col += vec3(0.30, 0.85, 1.0) * rim * 0.22;
+
+    // Topographic contour lines, like the old expedition maps.
+    float d = distance(cameraPosition, vWorld);
+    float h = (vWorld.y - uFloor) / 3.0;
+    float line = 1.0 - min(abs(fract(h - 0.5) - 0.5) / max(fwidth(h), 1e-4), 1.0);
+    col += vec3(0.30, 0.89, 1.0) * line * (0.28 + uWarp * 0.35)
+      * smoothstep(120.0, 15.0, d) * smoothstep(0.5, 3.0, vWorld.y - uFloor);
+
+    // Atmospheric depth: far ranges melt into the horizon.
+    col = mix(col, uHaze, smoothstep(30.0, 155.0, d) * 0.92);
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
 
 /* ------------------------------------------------------------------ */
 /* Lights: hill-station windows and peak beacons                       */
@@ -198,17 +248,27 @@ export default function Mountains3D({ compact = false }: { compact?: boolean }) 
     () => ({ uTime: { value: 0 }, uPx: { value: 1 }, uWarp: { value: 0 } }),
     []
   );
+  const terrainUniforms = useMemo(
+    () => ({
+      uMoon: { value: MOON_DIR },
+      uHaze: { value: HORIZON },
+      uWarp: { value: 0 },
+      uFloor: { value: FLOOR_Y },
+    }),
+    []
+  );
 
   useFrame((state) => {
     uniforms.uTime.value = state.clock.elapsedTime;
     uniforms.uPx.value = dpr;
     uniforms.uWarp.value = world.warp;
+    terrainUniforms.uWarp.value = world.warp;
   });
 
   return (
     <group>
       <mesh geometry={terrain} position={[0, FLOOR_Y, Z_CENTER]}>
-        <meshStandardMaterial vertexColors flatShading roughness={0.95} metalness={0} envMapIntensity={0.35} />
+        <shaderMaterial vertexShader={terrainVertex} fragmentShader={terrainFragment} uniforms={terrainUniforms} />
       </mesh>
       <points geometry={lights} frustumCulled={false}>
         <shaderMaterial

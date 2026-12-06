@@ -63,9 +63,15 @@
   /* Frosted glass panel: blurred backdrop, hairline border, top highlight. */
   .glass {
     @apply relative rounded-3xl border border-white/10 shadow-glass backdrop-blur-2xl;
-    /* Mostly opaque: backdrop blur is switched off inside 3D-tilted cards, so the
-       tint alone has to keep text readable over the moving 3D world. */
-    background: linear-gradient(140deg, rgba(17, 24, 44, 0.95), rgba(10, 14, 24, 0.94) 45%, rgba(12, 17, 32, 0.95));
+    /* Tinted glass: the 3D world shows through. Backdrop blur is off inside
+       3D-tilted cards, so the tint and a soft text shadow keep copy readable. */
+    background:
+      linear-gradient(180deg, rgba(160, 200, 255, 0.07), transparent 28%),
+      linear-gradient(140deg, rgba(14, 24, 52, 0.7), rgba(6, 12, 30, 0.64) 45%, rgba(10, 18, 42, 0.7));
+    box-shadow:
+      inset 0 1px 0 rgba(200, 225, 255, 0.16),
+      inset 0 0 0 1px rgba(120, 170, 255, 0.05),
+      0 40px 90px -40px rgba(0, 0, 0, 0.9);
   }
   .glass-soft {
     @apply relative rounded-2xl border border-white/10 backdrop-blur-xl;
@@ -130,6 +136,14 @@
   }
   .tilt-host > :not(.tilt-plate) {
     position: relative;
+  }
+  /* Content floats above the glass, so it parallaxes against it as the card
+     tilts. :where keeps this weaker than a child's own transform utility. */
+  .tilt-host > :where(:not(.tilt-plate)) {
+    transform: translateZ(26px);
+  }
+  .tilt-host {
+    text-shadow: 0 1px 14px rgba(2, 6, 15, 0.65);
   }
   .tilt-plate {
     position: absolute;
