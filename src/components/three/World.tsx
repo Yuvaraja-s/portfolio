@@ -13,19 +13,24 @@ import GiantType from "./world/GiantType";
 import MorphCore from "./world/MorphCore";
 import Nebula from "./world/Nebula";
 import WarpStreaks from "./world/WarpStreaks";
+import Mountains3D from "./world/Mountains3D";
+import Mountains from "./Mountains";
 import { Bloom } from "./world/PostFX";
 
-const BG = "#020308";
+const BG = "#06102a";
 
 function StaticBackdrop() {
   return (
     <div
-      className="fixed inset-0 -z-10 bg-ink-950"
+      className="fixed inset-0 -z-10"
       style={{
+        backgroundColor: BG,
         backgroundImage:
           "radial-gradient(circle at 70% 30%, rgba(228,18,58,0.1), transparent 45%), radial-gradient(circle at 20% 80%, rgba(31,111,255,0.1), transparent 50%)",
       }}
-    />
+    >
+      <Mountains still />
+    </div>
   );
 }
 
@@ -58,7 +63,7 @@ function Scrim({ isMobile }: { isMobile: boolean }) {
       cancelAnimationFrame(raf);
     };
   }, [isMobile]);
-  return <div ref={ref} className="pointer-events-none absolute inset-0 bg-ink-950" />;
+  return <div ref={ref} className="pointer-events-none absolute inset-0" style={{ background: "#040a1c" }} />;
 }
 
 export default function World() {
@@ -85,7 +90,7 @@ export default function World() {
         }}
       >
         <color attach="background" args={[BG]} />
-        <fog attach="fog" args={["#0a1638", 18, 70]} />
+        <fog attach="fog" args={["#0c1a45", 18, 70]} />
         <RoomEnv intensity={0.9} />
         <ambientLight intensity={0.3} />
         <directionalLight position={[6, 8, 4]} intensity={1.2} color="#ffffff" />
@@ -94,6 +99,7 @@ export default function World() {
 
         <CameraRig />
         <Nebula />
+        <Mountains3D compact={isMobile} />
         <Starfield count={isMobile ? 2200 : 4500} />
         <WarpStreaks count={isMobile ? 350 : 800} />
         {!isMobile && <Bloom />}
