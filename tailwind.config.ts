@@ -8,7 +8,7 @@ export default {
         /* Red, yellow, black: warm black matched to the 3D night sky and sea.
            950 is the page, 900 cards, 700 borders. */
         ink: {
-          950: "#090808",
+          950: "#000000",
           900: "#121111",
           800: "#1a1919",
           700: "#292726",
@@ -43,7 +43,7 @@ export default {
         halftone:
           "radial-gradient(circle, rgba(251, 246, 236,0.5) 1px, transparent 1.4px)",
         "grid-fade":
-          "linear-gradient(to bottom, transparent, rgba(9, 8, 8,1) 85%)",
+          "linear-gradient(to bottom, transparent, rgba(0, 0, 0,1) 85%)",
       },
       backgroundSize: {
         halftone: "10px 10px",

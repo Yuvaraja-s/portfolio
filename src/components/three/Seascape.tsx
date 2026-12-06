@@ -12,7 +12,7 @@ export default function Seascape() {
     >
       <defs>
         <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#160404" />
+          <stop offset="0" stopColor="#0a0a0a" />
           <stop offset="0.25" stopColor="#0e0c0b" />
           <stop offset="1" stopColor="#060505" />
         </linearGradient>

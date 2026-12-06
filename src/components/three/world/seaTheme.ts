@@ -14,8 +14,8 @@ export const MOON_DIR = new THREE.Vector3(0.08, 0.3, -1).normalize();
 export const MOON_COLOR = srgb("#f2efe8");
 
 /** Sky overhead, and the haze band on the horizon everything melts into. */
-export const ZENITH = srgb("#040202");
-export const HORIZON = srgb("#160404");
+export const ZENITH = srgb("#000000");
+export const HORIZON = srgb("#0a0a0a");
 
 export const WATER_Y = -6;
 

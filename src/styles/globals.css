@@ -567,7 +567,7 @@ html.booting body {
 /* Moonlit storm, like the 3D world behind it: moon through the clouds,
    silver-lit cloud banks, dark swell along the bottom. */
 .boarding {
-  background: linear-gradient(#040202 0%, #141312 45%, #160404 66%, #0c0b0b 70%, #060505 100%);
+  background: linear-gradient(#000000 0%, #0a0a0a 45%, #0a0a0a 66%, #050505 70%, #000000 100%);
 }
 .boarding-sky {
   background:

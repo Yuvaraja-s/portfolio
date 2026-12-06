@@ -19,7 +19,7 @@ import NightSky from "./world/NightSky";
 import Seascape from "./Seascape";
 import { Bloom } from "./world/PostFX";
 
-const BG = "#090808";
+const BG = "#000000";
 
 function StaticBackdrop() {
   return (
@@ -28,7 +28,7 @@ function StaticBackdrop() {
       style={{
         backgroundColor: BG,
         backgroundImage:
-          "radial-gradient(circle at 54% 14%, rgba(220,218,215,0.18), transparent 22%), linear-gradient(#040202, #160404 62%, #100e0d)",
+          "radial-gradient(circle at 54% 14%, rgba(220,218,215,0.18), transparent 22%), linear-gradient(#000000, #0a0a0a 62%, #050505)",
       }}
     >
       <Seascape />
@@ -65,7 +65,7 @@ function Scrim({ isMobile }: { isMobile: boolean }) {
       cancelAnimationFrame(raf);
     };
   }, [isMobile]);
-  return <div ref={ref} className="pointer-events-none absolute inset-0" style={{ background: "#100e0d" }} />;
+  return <div ref={ref} className="pointer-events-none absolute inset-0" style={{ background: "#050505" }} />;
 }
 
 export default function World() {
@@ -92,7 +92,7 @@ export default function World() {
         }}
       >
         <color attach="background" args={[BG]} />
-        <fog attach="fog" args={["#140505", 18, 70]} />
+        <fog attach="fog" args={["#0a0a0a", 18, 70]} />
         <RoomEnv intensity={0.9} />
         <ambientLight intensity={0.3} />
         <directionalLight position={[6, 8, 4]} intensity={1.2} color="#ffffff" />

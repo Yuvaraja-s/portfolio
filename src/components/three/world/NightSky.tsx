@@ -38,7 +38,6 @@ const fragment = /* glsl */ `
     float disc = smoothstep(0.99935, 0.99965, m);
     col += uMoonColor * disc * 0.8 * (1.0 - c * 0.8);
     col += vec3(0.62, 0.6, 0.57) * glow * 0.14 * (1.0 - c * 0.5);
-    col += vec3(0.6, 0.06, 0.03) * pow(m, 6.0) * 0.08;
 
     // Clouds: near-black bodies with pale edges near the moon.
     vec3 cloud = mix(vec3(0.02, 0.019, 0.019), vec3(0.06, 0.057, 0.056), smoothstep(0.0, 0.3, d.y));
