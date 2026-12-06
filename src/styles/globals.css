@@ -740,3 +740,43 @@ main section .bg-clip-text,
 main section svg text {
   text-shadow: none;
 }
+
+/* Hero name: extruded 3D block letters. The depth is stacked text shadows
+   whose direction (--ex / --ey) follows the pointer. */
+main section .hero-3d {
+  text-shadow:
+    calc(var(--ex, 1) * 1px) calc(var(--ey, 1) * 1px) 0 #d9d4c6,
+    calc(var(--ex, 1) * 2px) calc(var(--ey, 1) * 2px) 0 #bdb8ab,
+    calc(var(--ex, 1) * 3px) calc(var(--ey, 1) * 3px) 0 #a19d93,
+    calc(var(--ex, 1) * 4px) calc(var(--ey, 1) * 4px) 0 #86847d,
+    calc(var(--ex, 1) * 5px) calc(var(--ey, 1) * 5px) 0 #6c6c68,
+    calc(var(--ex, 1) * 6px) calc(var(--ey, 1) * 6px) 0 #545755,
+    calc(var(--ex, 1) * 7px) calc(var(--ey, 1) * 7px) 0 #3f4447,
+    calc(var(--ex, 1) * 8px) calc(var(--ey, 1) * 8px) 0 #2e353a,
+    calc(var(--ex, 1) * 9px) calc(var(--ey, 1) * 9px) 0 #21292e,
+    calc(var(--ex, 1) * 10px) calc(var(--ey, 1) * 10px) 0 #182025,
+    calc(var(--ex, 1) * 14px) calc(var(--ey, 1) * 16px) 22px rgba(228, 18, 58, 0.35),
+    0 0 40px rgba(0, 0, 0, 0.55);
+}
+main section .hero-3d-cyan {
+  text-shadow:
+    calc(var(--ex, 1) * 1px) calc(var(--ey, 1) * 1px) 0 #2fb9d9,
+    calc(var(--ex, 1) * 2px) calc(var(--ey, 1) * 2px) 0 #1f9bd0,
+    calc(var(--ex, 1) * 3px) calc(var(--ey, 1) * 3px) 0 #1a7fc4,
+    calc(var(--ex, 1) * 4px) calc(var(--ey, 1) * 4px) 0 #1966b6,
+    calc(var(--ex, 1) * 5px) calc(var(--ey, 1) * 5px) 0 #1a52a0,
+    calc(var(--ex, 1) * 6px) calc(var(--ey, 1) * 6px) 0 #1a4285,
+    calc(var(--ex, 1) * 7px) calc(var(--ey, 1) * 7px) 0 #18356b,
+    calc(var(--ex, 1) * 8px) calc(var(--ey, 1) * 8px) 0 #152a55,
+    calc(var(--ex, 1) * 9px) calc(var(--ey, 1) * 9px) 0 #122142,
+    calc(var(--ex, 1) * 10px) calc(var(--ey, 1) * 10px) 0 #0e1a33,
+    calc(var(--ex, 1) * 14px) calc(var(--ey, 1) * 16px) 22px rgba(31, 111, 255, 0.4),
+    0 0 40px rgba(0, 0, 0, 0.55);
+}
+@media (max-width: 640px) {
+  main section .hero-3d,
+  main section .hero-3d-cyan {
+    --ex: 0.6;
+    --ey: 0.7;
+  }
+}
