@@ -10,6 +10,9 @@ import ParticleField from "./world/ParticleField";
 import Floaters from "./world/Floaters";
 import GiantType from "./world/GiantType";
 import MorphCore from "./world/MorphCore";
+import Nebula from "./world/Nebula";
+import WarpStreaks from "./world/WarpStreaks";
+import { Bloom, FogMood } from "./world/PostFX";
 
 const BG = "#05070d";
 
@@ -89,6 +92,10 @@ export default function World() {
         <pointLight position={[10, -2, -130]} intensity={60} distance={60} color="#1f6fff" />
 
         <CameraRig />
+        <FogMood />
+        <Nebula />
+        <WarpStreaks count={isMobile ? 450 : 1100} />
+        {!isMobile && <Bloom />}
         <Suspense fallback={null}>
           <ParticleField count={isMobile ? 900 : 1500} size={isMobile ? 21 : 15} />
           <Floaters count={isMobile ? 18 : 40} />

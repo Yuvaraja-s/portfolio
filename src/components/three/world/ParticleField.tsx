@@ -41,9 +41,22 @@ const vertex = /* glsl */ `
   uniform float uTime;
   uniform float uSize;
   uniform float uWarp;
+  uniform vec2 uPointer;
+  uniform float uAspect;
+  uniform vec3 uShock; // xy: NDC origin, z: age in seconds
   varying vec3 vColor;
   varying float vAlpha;
   varying float vGlyph;
+
+  // Push a projected point away from a screen position, in NDC.
+  vec2 away(vec2 ndc, vec2 from, out float dist) {
+    vec2 v = ndc - from;
+    v.x *= uAspect;
+    dist = length(v);
+    vec2 dir = dist > 1e-4 ? v / dist : vec2(0.0);
+    dir.x /= uAspect;
+    return dir;
+  }
 
   void main() {
     vec3 p = position;
@@ -51,11 +64,27 @@ const vertex = /* glsl */ `
     p.x += cos(uTime * 0.12 + aSeed * 12.0) * 0.5;
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
+
+    // Glyphs part around the cursor, and a click sends a ring through them.
+    vec2 ndc = gl_Position.xy / gl_Position.w;
+    float dp;
+    vec2 dirP = away(ndc, uPointer, dp);
+    ndc += dirP * smoothstep(0.32, 0.0, dp) * 0.09;
+    float ring = 0.0;
+    if (uShock.z < 2.2) {
+      float ds;
+      vec2 dirS = away(ndc, uShock.xy, ds);
+      float radius = uShock.z * 1.5;
+      ring = exp(-pow((ds - radius) * 7.0, 2.0)) * (1.0 - uShock.z / 2.2);
+      ndc += dirS * ring * 0.14;
+    }
+    gl_Position.xy = ndc * gl_Position.w;
+
     float pulse = 0.75 + 0.25 * sin(uTime * (0.8 + aSeed * 1.5) + aSeed * 40.0);
     // Glyphs swell as the camera zooms between sections.
     gl_PointSize = min(uSize * (0.6 + aSeed * 0.8) * (1.0 + uWarp * 0.9) * (40.0 / -mv.z), 72.0);
     vColor = aColor;
-    vAlpha = pulse * smoothstep(95.0, 12.0, -mv.z) * smoothstep(0.8, 4.0, -mv.z);
+    vAlpha = (pulse + ring * 1.5) * smoothstep(95.0, 12.0, -mv.z) * smoothstep(0.8, 4.0, -mv.z);
     vGlyph = aGlyph;
   }
 `;
@@ -109,14 +138,30 @@ export default function ParticleField({ count, size = 15 }: { count: number; siz
 
   const atlas = useMemo(makeGlyphAtlas, []);
   const uniforms = useMemo(
-    () => ({ uTime: { value: 0 }, uSize: { value: size * dpr }, uWarp: { value: 0 }, uAtlas: { value: atlas } }),
+    () => ({
+      uTime: { value: 0 },
+      uSize: { value: size * dpr },
+      uWarp: { value: 0 },
+      uAtlas: { value: atlas },
+      uPointer: { value: new THREE.Vector2(9, 9) },
+      uAspect: { value: 1 },
+      uShock: { value: new THREE.Vector3(0, 0, 99) },
+    }),
     [dpr, atlas, size]
   );
 
   useFrame((_, delta) => {
     if (!material.current) return;
     material.current.uniforms.uTime.value += delta;
-    material.current.uniforms.uWarp.value = world.warp;
+    const u = material.current.uniforms;
+    u.uWarp.value = world.warp;
+    u.uAspect.value = window.innerWidth / Math.max(1, window.innerHeight);
+    // Follow the cursor softly; park it off-screen during the tour.
+    const px = world.touring ? 9 : world.pointer.x;
+    const py = world.touring ? 9 : world.pointer.y;
+    u.uPointer.value.x += (px - u.uPointer.value.x) * 0.15;
+    u.uPointer.value.y += (py - u.uPointer.value.y) * 0.15;
+    u.uShock.value.set(world.shock.x, world.shock.y, (performance.now() - world.shock.at) / 1000);
   });
 
   return (

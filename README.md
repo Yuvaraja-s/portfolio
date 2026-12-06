@@ -28,6 +28,9 @@ A from-scratch 3D portfolio for a Full Stack Web Developer (MERN · Web3 · AI).
 | Terminal boot loader that waits for the WebGL world, then zooms through the screen | `layout/Preloader.tsx`, `src/lib/intro.ts` |
 | Sections as panels in 3D space: they rise from the depths, lie flat to read, fly past the camera | `layout/DepthScroll.tsx` |
 | Grab and throw the floating shapes; click empty space for a shockwave | `world/Floaters.tsx` |
+| Nebula sky baked once on the GPU, recoloured per section, with twinkling stars | `world/Nebula.tsx` |
+| Hyperspace streaks while the camera flies; glyphs part around the cursor | `world/WarpStreaks.tsx`, `world/ParticleField.tsx` |
+| Bloom (desktop) and per-section fog tint; effects dim while you read | `world/PostFX.tsx`, `world.reading` in `lib/world.ts` |
 | Generated ambient music, sound effects and narration | `src/lib/audio.ts`, `layout/SoundToggle.tsx` |
 
 ## Your 3D avatar

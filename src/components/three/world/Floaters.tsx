@@ -155,6 +155,7 @@ export default function Floaters({ count }: { count: number }) {
       }
       // Empty space: shockwave along the click ray pushes nearby shapes away.
       ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+      world.shock = { x: ndc.x, y: ndc.y, at: performance.now() };
       ray.setFromCamera(ndc, camera);
       const p = new THREE.Vector3();
       items.forEach((it) => {
