@@ -192,9 +192,9 @@
     opacity: 0.85;
   }
   @media (hover: none) {
+    /* Static on phones: an endlessly animated colour-dodge layer is costly on iOS. */
     .holo-shine {
-      opacity: 0.45;
-      animation: holo-sweep 6s ease-in-out infinite;
+      opacity: 0.3;
     }
   }
   @keyframes holo-sweep {
@@ -773,13 +773,6 @@ main section .hero-3d-cyan {
     calc(var(--ex, 1) * 14px) calc(var(--ey, 1) * 16px) 22px rgba(31, 111, 255, 0.4),
     0 0 40px rgba(0, 0, 0, 0.55);
 }
-@media (max-width: 640px) {
-  main section .hero-3d,
-  main section .hero-3d-cyan {
-    --ex: 0.6;
-    --ey: 0.7;
-  }
-}
 
 /* Section headings: the same extruded block letters as the hero name, a
    little shallower. --sx / --sy follow the pointer (see SectionHeading). */
@@ -806,4 +799,34 @@ main section .section-3d .section-3d-cyan {
     calc(var(--sx, 0.8) * 7px) calc(var(--sy, 0.9) * 7px) 0 #0f2140,
     calc(var(--sx, 0.8) * 10px) calc(var(--sy, 0.9) * 12px) 18px rgba(31, 111, 255, 0.35),
     0 0 30px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 640px) {
+  main section .hero-3d,
+  main section .hero-3d-cyan {
+    --ex: 0.6;
+    --ey: 0.7;
+  }
+  /* Phones: keep the extruded depth but drop the big blurred glows, which are
+     heavy for iOS Safari to paint on letters this large. */
+  main section .hero-3d {
+    text-shadow:
+      0.6px 0.7px 0 #d9d4c6, 1.2px 1.4px 0 #bdb8ab, 1.8px 2.1px 0 #a19d93, 2.4px 2.8px 0 #86847d,
+      3px 3.5px 0 #6c6c68, 3.6px 4.2px 0 #545755, 4.2px 4.9px 0 #3f4447, 4.8px 5.6px 0 #2e353a;
+  }
+  main section .hero-3d-cyan {
+    text-shadow:
+      0.6px 0.7px 0 #2fb9d9, 1.2px 1.4px 0 #1f9bd0, 1.8px 2.1px 0 #1a7fc4, 2.4px 2.8px 0 #1966b6,
+      3px 3.5px 0 #1a52a0, 3.6px 4.2px 0 #1a4285, 4.2px 4.9px 0 #18356b, 4.8px 5.6px 0 #152a55;
+  }
+  main section .section-3d {
+    text-shadow:
+      0.8px 0.9px 0 #c9c4b7, 1.6px 1.8px 0 #a29e95, 2.4px 2.7px 0 #7e7d78, 3.2px 3.6px 0 #5d5f5d,
+      4px 4.5px 0 #434849, 4.8px 5.4px 0 #2f363a;
+  }
+  main section .section-3d .section-3d-cyan {
+    text-shadow:
+      0.8px 0.9px 0 #2aa6d2, 1.6px 1.8px 0 #1d84c5, 2.4px 2.7px 0 #1966b1, 3.2px 3.6px 0 #1a4f96,
+      4px 4.5px 0 #183c78, 4.8px 5.4px 0 #142d5a;
+  }
 }

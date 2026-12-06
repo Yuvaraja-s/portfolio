@@ -105,7 +105,9 @@ export default function TiltCard({
       style={style as never}
       className={`tilt-host ${className}`}
     >
-      {!reducedMotion && (
+      {/* Desktop only: on phones these stacked 3D layers, one set per card,
+          used more graphics memory than iOS Safari allows and crashed the page. */}
+      {!reducedMotion && canHover && (
         <>
           {/* A soft glow floating under the card; it shifts as the card turns. */}
           <div aria-hidden className="tilt-plate tilt-shadow" />

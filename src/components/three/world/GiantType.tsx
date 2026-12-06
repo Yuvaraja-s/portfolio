@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { FontLoader } from "three/examples/jsm/loaders/FontLoader.js";
@@ -71,18 +71,34 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
         matrixTarget.position.copy(at);
         matrixTarget.lookAt(pos);
 
-        // On narrow screens, scale the word so it spans ~92% of the visible width.
-        let fitScale = 1;
-        if (fit && geometry.boundingBox) {
-          const width = geometry.boundingBox.max.x - geometry.boundingBox.min.x;
-          const dist = at.distanceTo(pos);
-          const visible = 2 * dist * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * aspect;
-          fitScale = Math.min(1, (visible * 0.92) / width);
-        }
-
-        return { geometry, materials: [face, side], position: at, quaternion: matrixTarget.quaternion.clone(), index: i, fitScale };
+        const width = geometry.boundingBox ? geometry.boundingBox.max.x - geometry.boundingBox.min.x : 1;
+        return { geometry, materials: [face, side], position: at, quaternion: matrixTarget.quaternion.clone(), index: i, width, dist: at.distanceTo(pos) };
       }),
-    [size, fit, aspect, fov]
+    [size]
+  );
+
+  // Free the GPU copies when the words are rebuilt or removed.
+  useEffect(
+    () => () =>
+      words.forEach((w) => {
+        w.geometry.dispose();
+        w.materials.forEach((m) => m.dispose());
+      }),
+    [words]
+  );
+
+  // On narrow screens, scale each word so it spans ~92% of the visible width.
+  // Worked out apart from the geometry: phones resize whenever the address bar
+  // moves, and rebuilding the words each time leaked memory until iOS Safari
+  // killed the page.
+  const fitScales = useMemo(
+    () =>
+      words.map((w) => {
+        if (!fit) return 1;
+        const visible = 2 * w.dist * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * aspect;
+        return Math.min(1, (visible * 0.92) / w.width);
+      }),
+    [words, fit, fov, aspect]
   );
 
   useFrame((state) => {
@@ -104,7 +120,7 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
       face.opacity = o;
       side.opacity = o;
       side.emissiveIntensity = 0.35 + fade * 0.6;
-      child.scale.setScalar((0.92 + fade * 0.08) * words[i].fitScale);
+      child.scale.setScalar((0.92 + fade * 0.08) * fitScales[i]);
     });
   });
 
