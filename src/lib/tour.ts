@@ -114,8 +114,20 @@ export const chapters: Chapter[] = [
       {
         target: "stack-engine",
         title: "My stack as a machine",
-        text: "Each layer is a part of the stack I work with. Drag it to spin it 360°, explode it, or click a layer to highlight it.",
+        text: "Each layer is a part of the stack I work with. Drag it to spin it 360°.",
         touch: [0.5, 0.45],
+      },
+      {
+        target: "stack-layer-web3",
+        title: "Pressing the Web3 layer",
+        text: "Click any layer and the machine highlights it and lists the tools inside.",
+        action: "click",
+      },
+      {
+        target: "stack-controls",
+        title: "Make it yours",
+        text: "Explode it into layers, then change the material, colour and lighting to try your own setup.",
+        touch: [0.3, 0.2],
       },
     ],
   },

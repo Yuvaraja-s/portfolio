@@ -1,17 +1,39 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Boxes, Move3d, RotateCcw } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Boxes, Move3d, RotateCcw, Sparkles } from "lucide-react";
 import { stackLayers } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
 import { isOff } from "../../lib/testSwitches";
 import Reveal from "../ui/Reveal";
-import SkillBoard from "./SkillBoard";
-import type { LabBridge, LabSettings } from "../three/lab/StackEngine";
+import type { LabBridge, LabLighting, LabMaterial, LabSettings } from "../three/lab/StackEngine";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 
 const StackEngine = lazy(() => import("../three/lab/StackEngine"));
 
 /** Phones and tablets: same test as StackEngine's LITE (kept here so the lazy chunk isn't pulled in). */
 const LITE = typeof window !== "undefined" && window.matchMedia("(hover: none), (max-width: 767px)").matches;
+
+const MATERIALS: { key: LabMaterial; label: string }[] = [
+  { key: "glass", label: "Glass" },
+  { key: "chrome", label: "Chrome" },
+  { key: "matte", label: "Matte" },
+  { key: "iridescent", label: "Iridescent" },
+];
+
+const LIGHTS: { key: LabLighting; label: string }[] = [
+  { key: "studio", label: "Studio" },
+  { key: "neon", label: "Neon" },
+  { key: "sunset", label: "Sunset" },
+  { key: "torch", label: "Torch" },
+];
+
+const SWATCHES = [
+  { name: "Charcoal violet", hex: "#2e2536" },
+  { name: "White", hex: "#ffffff" },
+  { name: "Mauve", hex: "#8f5e95" },
+  { name: "Lavender", hex: "#b39ddb" },
+  { name: "Lilac", hex: "#d7bdf0" },
+];
 
 const DEFAULTS: LabSettings = {
   material: "glass",
@@ -26,6 +48,10 @@ const DEFAULTS: LabSettings = {
   selected: null,
 };
 
+function Label({ children }: { children: string }) {
+  return <p className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.25em] text-mist">{children}</p>;
+}
+
 export default function StackLab() {
   const [s, setS] = useState<LabSettings>(DEFAULTS);
   const [inView, setInView] = useState(false);
@@ -38,23 +64,17 @@ export default function StackLab() {
 
   const patch = (p: Partial<LabSettings>) => setS((prev) => ({ ...prev, ...p }));
 
-  // Phones only start the lab's 3D engine when tapped, and drop it once it
-  // scrolls away: a second WebGL engine next to the 3D world crashed iOS Safari.
-  const tapped = useRef(false);
-
   // Mount the canvas once it's near the viewport; only render frames while visible.
+  // Phones drop it again once it scrolls away, so a second WebGL engine never
+  // sits next to the 3D world longer than needed (iOS Safari memory).
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         setInView(entry.isIntersecting);
-        if (!LITE) {
-          if (entry.isIntersecting) setMounted(true);
-        } else if (!entry.isIntersecting) {
-          tapped.current = false;
-          setMounted(false);
-        }
+        if (entry.isIntersecting) setMounted(true);
+        else if (LITE) setMounted(false);
       },
       { rootMargin: "300px 0px" }
     );
@@ -63,15 +83,11 @@ export default function StackLab() {
     return () => io.disconnect();
   }, []);
 
-  const startOnPhone = () => {
-    if (isOff("lab")) return;
-    tapped.current = true;
-    setMounted(true);
-  };
-
   useEffect(() => {
     if (reducedMotion) setS((prev) => ({ ...prev, scrollDriven: false, autoRotate: false, explode: 0.6 }));
   }, [reducedMotion]);
+
+  const selected = s.selected !== null ? stackLayers[s.selected] : null;
 
   return (
     <section id="stack" ref={sectionRef} className="relative mx-auto max-w-7xl px-5 py-32 sm:px-8">
@@ -80,17 +96,12 @@ export default function StackLab() {
         kicker="Stack Lab"
         title="My stack, as a"
         accent="machine."
-        description="Drag to spin it 360°, explode it into layers, and click any layer to highlight it. Each small block is one skill."
+        description="Drag to spin it 360°. Explode it, swap its material, colour and lighting, and click any layer to see what's inside. Each small block is one skill."
       />
 
-      <div>
+      <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr]">
         <Reveal variant="wipe">
-          {LITE && !mounted ? (
-            <div data-tour="stack-engine" className="glass relative overflow-hidden">
-              <SkillBoard layers={stackLayers} onLoad={startOnPhone} />
-            </div>
-          ) : (
-          <div data-tour="stack-engine" data-cursor="Drag" className="glass relative h-[460px] overflow-hidden sm:h-[640px]">
+          <div data-tour="stack-engine" data-cursor="Drag" className="glass relative h-[440px] overflow-hidden sm:h-[580px]">
             <div className="absolute inset-0">
               {mounted && (
                 <Suspense fallback={null}>
@@ -148,9 +159,181 @@ export default function StackLab() {
               </button>
             </div>
           </div>
-          )}
         </Reveal>
 
+        <Reveal delay={0.15}>
+          <div data-tour="stack-controls" className="glass flex h-full flex-col gap-6 p-6 sm:p-7">
+            <div>
+              <Label>Material</Label>
+              <div className="flex flex-wrap gap-2">
+                {MATERIALS.map((m) => (
+                  <button
+                    key={m.key}
+                    type="button"
+                    className="seg"
+                    aria-pressed={s.material === m.key}
+                    onClick={() => patch({ material: m.key })}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <Label>Colour</Label>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  className="seg"
+                  aria-pressed={s.tintByLayer}
+                  onClick={() => patch({ tintByLayer: true })}
+                >
+                  By layer
+                </button>
+                {SWATCHES.map((c) => (
+                  <button
+                    key={c.hex}
+                    type="button"
+                    aria-label={c.name}
+                    aria-pressed={!s.tintByLayer && s.bodyColor === c.hex}
+                    title={c.name}
+                    onClick={() => patch({ bodyColor: c.hex, tintByLayer: false })}
+                    className="h-7 w-7 rounded-full border-2 border-white/15 transition-transform hover:scale-110 aria-pressed:border-web-lilac aria-pressed:ring-2 aria-pressed:ring-web-lilac/40"
+                    style={{ background: c.hex }}
+                  />
+                ))}
+                <label
+                  className="relative h-7 w-7 cursor-pointer overflow-hidden rounded-full border-2 border-dashed border-white/30"
+                  title="Custom colour"
+                  style={{ background: `conic-gradient(#5a3a5e, #8f5e95, #b39ddb, #d7bdf0, #ffffff, #d7bdf0, #b39ddb, #8f5e95, #5a3a5e)` }}
+                >
+                  <span className="sr-only">Custom colour</span>
+                  <input
+                    type="color"
+                    value={s.bodyColor}
+                    onChange={(e) => patch({ bodyColor: e.target.value, tintByLayer: false })}
+                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <Label>Lighting</Label>
+              <div className="flex flex-wrap gap-2">
+                {LIGHTS.map((l) => (
+                  <button
+                    key={l.key}
+                    type="button"
+                    className="seg"
+                    aria-pressed={s.lighting === l.key}
+                    onClick={() => patch({ lighting: l.key })}
+                  >
+                    {l.label}
+                  </button>
+                ))}
+              </div>
+              <label className="mt-3 flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-mist">
+                Angle
+                <input
+                  type="range"
+                  min={0}
+                  max={360}
+                  value={s.lightAngle}
+                  onChange={(e) => patch({ lightAngle: Number(e.target.value) })}
+                  className="flex-1"
+                />
+              </label>
+            </div>
+
+            <div className="grid gap-3">
+              <div className="flex items-center justify-between">
+                <Label>Exploded view</Label>
+                <button
+                  type="button"
+                  className="seg -mt-2.5 !px-2.5 !py-1 !text-[9px]"
+                  aria-pressed={s.scrollDriven}
+                  onClick={() => patch({ scrollDriven: !s.scrollDriven })}
+                >
+                  <Sparkles size={10} className="mr-1 inline" /> Scroll-driven
+                </button>
+              </div>
+              <input
+                ref={explodeInput}
+                type="range"
+                min={0}
+                max={100}
+                defaultValue={0}
+                aria-label="Explode amount"
+                onChange={(e) => patch({ scrollDriven: false, explode: Number(e.target.value) / 100 })}
+              />
+              <label className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-mist">
+                Rotate
+                <input
+                  type="range"
+                  min={-180}
+                  max={180}
+                  value={s.rotation}
+                  onChange={(e) => patch({ rotation: Number(e.target.value), autoRotate: false })}
+                  className="flex-1"
+                />
+              </label>
+            </div>
+
+            <div className="border-t border-white/10 pt-5">
+              <Label>Layers · top to bottom</Label>
+              <div className="flex flex-wrap gap-2">
+                {[...stackLayers].reverse().map((l) => {
+                  const i = stackLayers.indexOf(l);
+                  return (
+                    <button
+                      key={l.key}
+                      type="button"
+                      data-tour={`stack-layer-${l.key}`}
+                      className="seg flex items-center gap-1.5"
+                      aria-pressed={s.selected === i}
+                      onClick={() => patch({ selected: s.selected === i ? null : i })}
+                    >
+                      <span className="h-2 w-2 rounded-full" style={{ background: l.color }} />
+                      {l.label.split(",")[0]}
+                    </button>
+                  );
+                })}
+              </div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={selected?.key ?? "none"}
+                  initial={{ opacity: 0, y: 8, filter: "blur(6px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: -8, filter: "blur(6px)" }}
+                  transition={{ duration: 0.3 }}
+                  className="mt-4 min-h-[7rem]"
+                >
+                  {selected ? (
+                    <>
+                      <p className="font-display text-lg font-semibold" style={{ color: selected.color }}>
+                        {selected.label}
+                      </p>
+                      <p className="mt-1 text-sm text-mist">{selected.blurb}</p>
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {selected.skills.map((sk) => (
+                          <span key={sk} className="chip">
+                            {sk}
+                          </span>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <p className="text-sm text-mist">
+                      Pick a layer, or click one on the machine, to inspect its skills.
+                    </p>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+        </Reveal>
       </div>
 
       {/* Full skills list for screen readers and no-WebGL visitors */}
