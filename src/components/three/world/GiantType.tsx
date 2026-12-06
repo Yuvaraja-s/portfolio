@@ -44,6 +44,8 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
 
         const face = new THREE.MeshStandardMaterial({
           color: "#080b15",
+          emissive: s.edge,
+          emissiveIntensity: 0.12,
           metalness: 1,
           roughness: 0.25,
           envMapIntensity: 0.9,
@@ -52,7 +54,7 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
         const side = new THREE.MeshStandardMaterial({
           color: s.edge,
           emissive: s.edge,
-          emissiveIntensity: 0.35,
+          emissiveIntensity: 0.7,
           metalness: 0.4,
           roughness: 0.4,
           transparent: true,
@@ -97,11 +99,11 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
       const fade = near * near * (3 - 2 * near);
       child.visible = fade > 0.01;
       const [face, side] = (child as THREE.Mesh).material as THREE.MeshStandardMaterial[];
-      // Fainter once you have settled in to read the section.
-      const o = fade * maxOpacity * (1 - 0.92 * world.reading);
+      // A little fainter once you have settled in to read the section.
+      const o = fade * maxOpacity * (1 - 0.4 * world.reading);
       face.opacity = o;
       side.opacity = o;
-      side.emissiveIntensity = 0.15 + fade * 0.3;
+      side.emissiveIntensity = 0.35 + fade * 0.6;
       child.scale.setScalar((0.92 + fade * 0.08) * words[i].fitScale);
     });
   });
