@@ -19,18 +19,18 @@ A from-scratch 3D portfolio for a Full Stack Web Developer (MERN · Web3 · AI).
 | --- | --- |
 | Scroll-controlled camera, one "station" per section | `src/components/three/world/CameraRig.tsx`, `stations.ts` |
 | Mouse-responsive camera parallax, roll and FOV push | `CameraRig.tsx` |
-| Massive extruded 3D typography per section | `world/GiantType.tsx` |
-| Morphing particle core (sphere → knot → cube → stack → helix → galaxy) | `world/MorphCore.tsx` |
-| Animated background particles, floating geometric objects | `world/ParticleField.tsx`, `world/Floaters.tsx` |
+| One hero object per section: a morphing particle formation lit by a soft beam from above | `world/MorphCore.tsx` |
+| Real 3D star field along the flight path (near stars sweep past, far ones barely move); stars part around the cursor | `world/Starfield.tsx` |
+| A few chrome shapes floating beside the path | `world/Floaters.tsx` |
 | Stack Lab: 360° rotation, material/colour switching, lighting presets, exploded view, scroll-driven assembly | `three/lab/StackEngine.tsx`, `sections/StackLab.tsx` |
 | Glowing project cards that tint the world on hover | `ui/TiltCard.tsx`, `sections/Projects.tsx` |
 | Guided tour: chapter warps, spotlight, a guide orb and 3D avatar that touch cards, narrated callouts | `src/components/tour/`, script in `src/lib/tour.ts` |
 | Terminal boot loader that waits for the WebGL world, then zooms through the screen | `layout/Preloader.tsx`, `src/lib/intro.ts` |
 | Sections as panels in 3D space: they rise from the depths, lie flat to read, fly past the camera | `layout/DepthScroll.tsx` |
-| Grab and throw the floating shapes; click empty space for a shockwave | `world/Floaters.tsx` |
-| Nebula sky baked once on the GPU, recoloured per section, with twinkling stars | `world/Nebula.tsx` |
-| Hyperspace streaks while the camera flies; glyphs part around the cursor | `world/WarpStreaks.tsx`, `world/ParticleField.tsx` |
-| Bloom (desktop) and per-section fog tint; effects dim while you read | `world/PostFX.tsx`, `world.reading` in `lib/world.ts` |
+| Grab and throw the chrome shapes; click empty space to send a shockwave through the stars | `world/Floaters.tsx` |
+| Faint deep-blue haze, baked once on the GPU | `world/Nebula.tsx` |
+| Hyperspace streaks while the camera flies between sections | `world/WarpStreaks.tsx` |
+| Subtle bloom (desktop); the world dims while you read | `world/PostFX.tsx`, `world.reading` in `lib/world.ts` |
 | Generated ambient music, sound effects and narration | `src/lib/audio.ts`, `layout/SoundToggle.tsx` |
 
 ## Your 3D avatar

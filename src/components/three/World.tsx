@@ -6,15 +6,14 @@ import { bindPointer } from "../../lib/world";
 import { intro } from "../../lib/intro";
 import RoomEnv from "./RoomEnv";
 import CameraRig from "./world/CameraRig";
-import ParticleField from "./world/ParticleField";
+import Starfield from "./world/Starfield";
 import Floaters from "./world/Floaters";
-import GiantType from "./world/GiantType";
 import MorphCore from "./world/MorphCore";
 import Nebula from "./world/Nebula";
 import WarpStreaks from "./world/WarpStreaks";
-import { Bloom, FogMood } from "./world/PostFX";
+import { Bloom } from "./world/PostFX";
 
-const BG = "#05070d";
+const BG = "#020308";
 
 function StaticBackdrop() {
   return (
@@ -22,7 +21,7 @@ function StaticBackdrop() {
       className="fixed inset-0 -z-10 bg-ink-950"
       style={{
         backgroundImage:
-          "radial-gradient(circle at 70% 30%, rgba(228,18,58,0.18), transparent 45%), radial-gradient(circle at 20% 80%, rgba(31,111,255,0.2), transparent 50%)",
+          "radial-gradient(circle at 70% 30%, rgba(79,141,255,0.14), transparent 45%), radial-gradient(circle at 20% 80%, rgba(31,60,160,0.18), transparent 50%)",
       }}
     />
   );
@@ -77,30 +76,27 @@ export default function World() {
       <Canvas
         dpr={[1, isMobile ? 1.25 : 1.75]}
         gl={{ antialias: !isMobile, powerPreference: "high-performance" }}
-        camera={{ position: [0, 0, 9], fov: 55, near: 0.1, far: 140 }}
+        camera={{ position: [0, 0, 9], fov: 55, near: 0.1, far: 160 }}
         onCreated={() => {
           // Two frames in, the scene (and its shaders) have actually drawn.
           requestAnimationFrame(() => requestAnimationFrame(() => intro.markWorldReady()));
         }}
       >
         <color attach="background" args={[BG]} />
-        <fog attach="fog" args={[BG, 16, 62]} />
-        <RoomEnv intensity={0.55} />
+        <fog attach="fog" args={["#0a1638", 18, 70]} />
+        <RoomEnv intensity={0.9} />
         <ambientLight intensity={0.3} />
         <directionalLight position={[6, 8, 4]} intensity={1.2} color="#ffffff" />
-        <pointLight position={[-10, 2, -60]} intensity={60} distance={60} color="#e4123a" />
-        <pointLight position={[10, -2, -130]} intensity={60} distance={60} color="#1f6fff" />
+        <pointLight position={[-10, 6, -60]} intensity={50} distance={70} color="#9fc2ff" />
+        <pointLight position={[10, 6, -130]} intensity={50} distance={70} color="#ffffff" />
 
         <CameraRig />
-        <FogMood />
         <Nebula />
-        <WarpStreaks count={isMobile ? 450 : 1100} />
+        <Starfield count={isMobile ? 2200 : 4500} />
+        <WarpStreaks count={isMobile ? 350 : 800} />
         {!isMobile && <Bloom />}
         <Suspense fallback={null}>
-          <ParticleField count={isMobile ? 420 : 750} size={isMobile ? 19 : 13} />
-          <Floaters count={isMobile ? 18 : 40} />
-          {/* On phones each word is scaled to fit the screen width and kept faint. */}
-          <GiantType size={4.6} maxOpacity={isMobile ? 0.4 : 0.32} fit={isMobile} />
+          <Floaters count={isMobile ? 8 : 14} />
           <MorphCore count={isMobile ? 2000 : 4200} compact={isMobile} />
         </Suspense>
       </Canvas>

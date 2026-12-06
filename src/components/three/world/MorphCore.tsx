@@ -228,8 +228,8 @@ const fragment = /* glsl */ `
   }
 `;
 
-const DEFAULT_A = new THREE.Color("#e4123a");
-const DEFAULT_B = new THREE.Color("#4de3ff");
+const DEFAULT_A = new THREE.Color("#4f8dff");
+const DEFAULT_B = new THREE.Color("#e6f4ff");
 const tmpOffset = new THREE.Vector3();
 const tmpTarget = new THREE.Vector3();
 const tmpColor = new THREE.Color();
@@ -250,6 +250,31 @@ function makeGlowTexture() {
   }
   return new THREE.CanvasTexture(canvas);
 }
+
+/* A soft cone of light falling on the core from above, like a spotlight
+   picking out the one object in an empty stage. */
+const beamVertex = /* glsl */ `
+  varying float vY;
+  varying float vEdge;
+  void main() {
+    vY = uv.y; // 0 at the wide bottom, 1 at the source
+    vec3 n = normalize(normalMatrix * normal);
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vEdge = abs(dot(n, normalize(-mv.xyz)));
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+const beamFragment = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uOpacity;
+  varying float vY;
+  varying float vEdge;
+  void main() {
+    // Bright core of the beam, soft edges, fading out toward the floor.
+    float a = pow(vEdge, 2.2) * smoothstep(0.0, 0.55, vY) * smoothstep(1.0, 0.82, vY);
+    gl_FragColor = vec4(uColor, a * uOpacity);
+  }
+`;
 
 /**
  * The animated central object. It rides along with the camera, sliding to a
@@ -290,6 +315,10 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
   );
 
   const glowTexture = useMemo(makeGlowTexture, []);
+  const beamUniforms = useMemo(
+    () => ({ uColor: { value: new THREE.Color("#bcd6ff") }, uOpacity: { value: 0.22 } }),
+    []
+  );
 
   useFrame((state, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
@@ -342,6 +371,8 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
       (glow.current.material as THREE.SpriteMaterial).color.lerp(accent ?? DEFAULT_A, k);
       (glow.current.material as THREE.SpriteMaterial).opacity = 0.32 * (1 - 0.8 * world.reading);
     }
+    // The beam fades out in flight (the warp streaks take over) and while reading.
+    beamUniforms.uOpacity.value = (compact ? 0.14 : 0.22) * (1 - 0.85 * world.warp) * (1 - 0.6 * world.reading);
   });
 
   return (
@@ -359,6 +390,18 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
           />
         </points>
       </group>
+      <mesh position={[0, 4.2, 0]} renderOrder={-1}>
+        <cylinderGeometry args={[0.12, 2.4, 10, 48, 1, true]} />
+        <shaderMaterial
+          vertexShader={beamVertex}
+          fragmentShader={beamFragment}
+          uniforms={beamUniforms}
+          transparent
+          depthWrite={false}
+          side={THREE.DoubleSide}
+          blending={THREE.AdditiveBlending}
+        />
+      </mesh>
       <sprite ref={glow} scale={[3.2, 3.2, 1]}>
         <spriteMaterial
           map={glowTexture}

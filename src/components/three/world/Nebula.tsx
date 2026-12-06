@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { world } from "../../../lib/world";
-import { stations } from "./stations";
 
 /* ------------------------------------------------------------------ */
 /* One-time bake: domain-warped fbm clouds into an equirect texture.   */
@@ -94,8 +93,6 @@ const fragment = /* glsl */ `
   uniform float uDim;
   varying vec3 vDir;
 
-  float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
-
   vec4 sampleSky(vec3 d, float turn) {
     float c = cos(turn), s = sin(turn);
     d = vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z);
@@ -110,38 +107,26 @@ const fragment = /* glsl */ `
     vec4 b = sampleSky(d.zyx, -uTime * 0.004 + 1.7);
     float clouds = mix(a.r, b.r, 0.35);
     float wisps = max(a.g, b.g * 0.7);
+    // A faint, cool haze: just enough to give the black some depth.
     vec3 col = mix(uColorB, uColorA, a.b);
-    vec3 neb = col * clouds * 0.42 + uColorA * wisps * 0.45;
-    float band = exp(-pow(d.y * 3.2 + sin(d.x * 2.0) * 0.3, 2.0));
-    neb += col * band * 0.1;
+    vec3 neb = col * clouds * 0.16 + uColorA * wisps * 0.12;
+    // A soft milky band across the sky, like looking along a galaxy's disc.
+    float band = exp(-pow(d.y * 2.6 + sin(d.x * 1.6) * 0.25, 2.0));
+    neb += uColorA * band * 0.035 * (0.6 + clouds);
 
-    vec3 sp = d * 220.0;
-    float h = hash(floor(sp));
-    float star = 0.0;
-    if (h > 0.985) {
-      vec3 cpos = fract(sp) - 0.5;
-      float tw = 0.6 + 0.4 * sin(uTime * (1.0 + h * 4.0) + h * 80.0);
-      star = smoothstep(0.18, 0.0, length(cpos)) * tw * (h - 0.985) * 66.0;
-    }
-
-    vec3 base = vec3(0.012, 0.016, 0.03);
-    gl_FragColor = vec4(base + neb * (0.75 + uWarp * 0.9) * uDim + vec3(star) * (0.6 + uDim * 0.4), 1.0);
+    vec3 base = vec3(0.006, 0.008, 0.016);
+    gl_FragColor = vec4(base + neb * (0.8 + uWarp * 0.7) * uDim, 1.0);
   }
 `;
 
-const tmpA = new THREE.Color();
-const tmpB = new THREE.Color();
-const tmpAccent = new THREE.Color();
-
-/** Moody second colour for each section: its edge colour pushed darker and cooler. */
-function deep(c: THREE.Color) {
-  return c.clone().offsetHSL(0.12, -0.1, -0.12).multiplyScalar(0.55);
-}
+/** One cool palette for the whole trip: deep blue haze with an ice-blue lift. */
+const HAZE_A = new THREE.Color("#3a6dff");
+const HAZE_B = new THREE.Color("#0b1a4a");
 
 /**
- * The sky: a camera-centred sphere painted with nebula clouds (baked once on
- * the GPU, then slowly churned) and twinkling stars. Its colours follow the
- * section you're on and it flares while the camera flies between sections.
+ * The sky: a camera-centred sphere painted with a faint blue haze (baked once
+ * on the GPU, then slowly churned). It brightens a little while the camera
+ * flies between sections. Stars live in Starfield, in real 3D.
  */
 export default function Nebula() {
   const mesh = useRef<THREE.Mesh>(null);
@@ -150,20 +135,16 @@ export default function Nebula() {
   const map = useMemo(() => bakeNebula(gl), [gl]);
   useEffect(() => () => map.dispose(), [map]);
 
-  const palette = useMemo(
-    () => stations.map((s) => ({ a: new THREE.Color(s.edge).multiplyScalar(0.9), b: deep(new THREE.Color(s.edge)) })),
-    []
-  );
   const uniforms = useMemo(
     () => ({
       uMap: { value: map.texture },
       uTime: { value: 0 },
-      uColorA: { value: palette[0].a.clone() },
-      uColorB: { value: palette[0].b.clone() },
+      uColorA: { value: HAZE_A.clone() },
+      uColorB: { value: HAZE_B.clone() },
       uWarp: { value: 0 },
       uDim: { value: 1 },
     }),
-    [palette, map]
+    [map]
   );
 
   useFrame((_, rawDelta) => {
@@ -171,16 +152,6 @@ export default function Nebula() {
     const m = mesh.current;
     if (!m) return;
     m.position.copy(camera.position);
-    const s = THREE.MathUtils.clamp(world.station, 0, stations.length - 1);
-    const i0 = Math.floor(s);
-    const i1 = Math.min(i0 + 1, stations.length - 1);
-    const f = s - i0;
-    tmpA.copy(palette[i0].a).lerp(palette[i1].a, f);
-    tmpB.copy(palette[i0].b).lerp(palette[i1].b, f);
-    if (world.accent) tmpA.lerp(tmpAccent.set(world.accent), 0.6);
-    const k = 1 - Math.exp(-3 * delta);
-    uniforms.uColorA.value.lerp(tmpA, k);
-    uniforms.uColorB.value.lerp(tmpB, k);
     uniforms.uTime.value += delta;
     uniforms.uWarp.value = world.warp;
     uniforms.uDim.value = 1 - 0.45 * world.reading;
