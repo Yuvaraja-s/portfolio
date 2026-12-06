@@ -4,8 +4,10 @@ import * as THREE from "three";
 import { world } from "../../../lib/world";
 import { stations } from "./stations";
 
-/** How far back the icon sits, as a multiple of its station offset: behind the giant words. */
-const DEPTH = 4.8;
+/** How far in front of the camera the icon floats: well in front of the giant words. */
+const DIST = 6;
+/** Icon size on screen, as a fraction of the screen height. */
+const SIZE_FRAC = 0.1;
 
 /* ------------------------------------------------------------------ */
 /* Shape samplers. Each returns `count` points around the origin, ~r=1.6 */
@@ -72,7 +74,8 @@ function textShape(text: string, count: number, width = 3.4) {
     const j = Math.floor(Math.random() * n) * 2;
     const x = (filled[j] + Math.random() * 2 - W / 2) * s;
     const y = -(filled[j + 1] + Math.random() * 2 - H / 2) * s;
-    out.set([x, y, (Math.random() - 0.5) * 0.35], i * 3);
+    // Solid depth: points sit on stacked slices, like an extruded block.
+    out.set([x, y, (Math.floor(Math.random() * 6) / 5 - 0.5) * 0.9], i * 3);
   }
   return out;
 }
@@ -237,58 +240,15 @@ const tmpOffset = new THREE.Vector3();
 const tmpTarget = new THREE.Vector3();
 const tmpColor = new THREE.Color();
 
-/** Soft radial sprite for the glow at the core's heart. */
-function makeGlowTexture() {
-  const size = 128;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (ctx) {
-    const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    g.addColorStop(0, "rgba(255,255,255,1)");
-    g.addColorStop(0.25, "rgba(255,255,255,0.35)");
-    g.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, size, size);
-  }
-  return new THREE.CanvasTexture(canvas);
-}
-
-/* A soft cone of light falling on the core from above, like a spotlight
-   picking out the one object in an empty stage. */
-const beamVertex = /* glsl */ `
-  varying float vY;
-  varying float vEdge;
-  void main() {
-    vY = uv.y; // 0 at the wide bottom, 1 at the source
-    vec3 n = normalize(normalMatrix * normal);
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    vEdge = abs(dot(n, normalize(-mv.xyz)));
-    gl_Position = projectionMatrix * mv;
-  }
-`;
-const beamFragment = /* glsl */ `
-  uniform vec3 uColor;
-  uniform float uOpacity;
-  varying float vY;
-  varying float vEdge;
-  void main() {
-    // Bright core of the beam, soft edges, fading out toward the floor.
-    float a = pow(vEdge, 2.2) * smoothstep(0.0, 0.55, vY) * smoothstep(1.0, 0.82, vY);
-    gl_FragColor = vec4(uColor, a * uOpacity);
-  }
-`;
-
 /**
- * The animated central object. It rides along with the camera, sliding to a
- * new spot and morphing into a new formation at every section.
+ * A small solid particle icon in a bottom corner of the screen. It rides with
+ * the camera, swaps corners and morphs into a new formation at every section.
  */
 export default function MorphCore({ count, compact }: { count: number; compact: boolean }) {
   const camera = useThree((s) => s.camera);
   const dpr = useThree((s) => s.viewport.dpr);
   const group = useRef<THREE.Group>(null);
   const inner = useRef<THREE.Group>(null);
-  const glow = useRef<THREE.Sprite>(null);
   const material = useRef<THREE.ShaderMaterial>(null);
 
   const geometry = useMemo(() => {
@@ -309,20 +269,14 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
       uTo: { value: 0 },
       uMix: { value: 0 },
       uTime: { value: 0 },
-      // Points shrink with distance; scale them up with DEPTH so the icon keeps its density.
-      uSize: { value: 4 * dpr * DEPTH },
-      uOpacity: { value: compact ? 0.2 : 0.32 },
+      uSize: { value: 1.6 * dpr },
+      uOpacity: { value: 0.6 },
       uColorA: { value: DEFAULT_A.clone() },
       uColorB: { value: DEFAULT_B.clone() },
     }),
     [dpr, compact]
   );
 
-  const glowTexture = useMemo(makeGlowTexture, []);
-  const beamUniforms = useMemo(
-    () => ({ uColor: { value: new THREE.Color("#ffe1ad") }, uOpacity: { value: 0.22 } }),
-    []
-  );
 
   useFrame((state, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
@@ -341,33 +295,26 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
     mat.uniforms.uTo.value = B.shape;
     mat.uniforms.uMix.value = A.shape === B.shape ? 0 : f;
     mat.uniforms.uTime.value += delta;
-    // Bright in the hero and in flight, faint behind text you are reading.
-    mat.uniforms.uOpacity.value = (compact ? 0.2 : 0.32) * (1 - 0.8 * world.reading);
-
-    // Camera-relative placement, interpolated between the two stations.
-    const xScale = compact ? 0.15 : 1;
-    tmpOffset.set(
-      THREE.MathUtils.lerp(A.core[0], B.core[0], f) * xScale,
-      // Kept low on screen, below the headings and copy.
-      THREE.MathUtils.lerp(A.core[1], B.core[1], f) - 1.9 + (compact ? 0.4 : 0),
-      THREE.MathUtils.lerp(A.core[2], B.core[2], f) - (compact ? 1.5 : 0)
-    );
-    // Pushed back behind the giant words, and scaled up to match, so it holds
-    // the same place on screen but the words pass in front of it.
-    tmpOffset.multiplyScalar(DEPTH);
+    // Bottom corner of the screen, in front of the giant words. Each section
+    // takes the side its station names, so the icon swaps corners as you go.
+    const cam = camera as THREE.PerspectiveCamera;
+    const halfH = DIST * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    const halfW = halfH * cam.aspect;
+    const side = THREE.MathUtils.lerp(Math.sign(A.core[0]) || 1, Math.sign(B.core[0]) || 1, f);
+    tmpOffset.set(side * halfW * (compact ? 0.68 : 0.8), -halfH * (compact ? 0.62 : 0.56), -DIST);
     // Locked to the camera (which is already smoothed) so it can never lag
     // behind during a fast flight and drift into the lens.
     tmpTarget.copy(tmpOffset).applyQuaternion(camera.quaternion).add(camera.position);
     g.position.copy(tmpTarget);
-    const scale = THREE.MathUtils.lerp(A.coreScale, B.coreScale, f) * (compact ? 0.7 : 1) * DEPTH;
-    g.scale.setScalar(THREE.MathUtils.damp(g.scale.x, scale, 4, delta));
+    const scale = (halfH * 2 * SIZE_FRAC * (compact ? 1.2 : 1)) / 3.4;
+    g.scale.setScalar(THREE.MathUtils.damp(g.scale.x, scale, 6, delta));
     g.quaternion.copy(camera.quaternion);
 
     if (inner.current) {
       const t = state.clock.elapsedTime;
-      // Sway rather than spin, so the flat glyph formations stay readable.
-      inner.current.rotation.y = Math.sin(t * 0.35) * 0.45 + world.pointer.x * 0.5;
-      inner.current.rotation.x = Math.sin(t * 0.2) * 0.2 - world.pointer.y * 0.35;
+      // A wide sway turns the solid shapes far enough to show their depth.
+      inner.current.rotation.y = Math.sin(t * 0.5) * 0.85 + world.pointer.x * 0.3;
+      inner.current.rotation.x = Math.sin(t * 0.33) * 0.3 - world.pointer.y * 0.2;
     }
 
     // Accent from hovered project cards; fall back to the brand duotone.
@@ -375,12 +322,6 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
     const k = 1 - Math.exp(-5 * delta);
     mat.uniforms.uColorA.value.lerp(accent ?? DEFAULT_A, k);
     mat.uniforms.uColorB.value.lerp(accent ? tmpColor.clone().offsetHSL(0.08, 0, 0.15) : DEFAULT_B, k);
-    if (glow.current) {
-      (glow.current.material as THREE.SpriteMaterial).color.lerp(accent ?? DEFAULT_A, k);
-      (glow.current.material as THREE.SpriteMaterial).opacity = 0.16 * (1 - 0.8 * world.reading);
-    }
-    // The beam fades out in flight (the warp streaks take over) and while reading.
-    beamUniforms.uOpacity.value = (compact ? 0.07 : 0.11) * (1 - 0.85 * world.warp) * (1 - 0.9 * world.reading);
   });
 
   return (
@@ -398,28 +339,6 @@ export default function MorphCore({ count, compact }: { count: number; compact: 
           />
         </points>
       </group>
-      <mesh position={[0, 4.2, 0]} renderOrder={-1}>
-        <cylinderGeometry args={[0.12, 2.4, 10, 48, 1, true]} />
-        <shaderMaterial
-          vertexShader={beamVertex}
-          fragmentShader={beamFragment}
-          uniforms={beamUniforms}
-          transparent
-          depthWrite={false}
-          side={THREE.DoubleSide}
-          blending={THREE.AdditiveBlending}
-        />
-      </mesh>
-      <sprite ref={glow} scale={[3.2, 3.2, 1]}>
-        <spriteMaterial
-          map={glowTexture}
-          color={DEFAULT_A}
-          transparent
-          opacity={0.32}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </sprite>
     </group>
   );
 }
