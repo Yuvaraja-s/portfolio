@@ -19,7 +19,11 @@ A from-scratch 3D portfolio for a Full Stack Web Developer (MERN · Web3 · AI).
 | --- | --- |
 | Scroll-controlled camera, one "station" per section | `src/components/three/world/CameraRig.tsx`, `stations.ts` |
 | Mouse-responsive camera parallax, roll and FOV push | `CameraRig.tsx` |
-| One hero object per section: a morphing particle formation lit by a soft beam from above | `world/MorphCore.tsx` |
+| Round-the-world trip on a folded vintage paper map: one city per section (Coimbatore → Dubai → Paris → London → New York → San Francisco → Tokyo → Singapore → home), a dotted route inked in as you scroll, a plane flying each leg, passport stamps, landmarks that pop up, and a compass | `world/TravelMap.tsx`, cities in `world/stations.ts` |
+| Coastlines from Natural Earth 1:110m (public domain), baked to an 11KB land mask | `scripts/build-land-mask.mjs` → `world/landMask.ts` |
+| Massive extruded 3D words, one per section | `world/GiantType.tsx` |
+| Big particle icons that morph per section (`</>`, atom, braces, stack, terminal, git graph), lit by a soft beam | `world/MorphCore.tsx` |
+| Clouds rush past during each flight between sections | `world/FlightClouds.tsx` |
 | Real 3D star field along the flight path (near stars sweep past, far ones barely move); stars part around the cursor | `world/Starfield.tsx` |
 | A few chrome shapes floating beside the path | `world/Floaters.tsx` |
 | Stack Lab: 360° rotation, material/colour switching, lighting presets, exploded view, scroll-driven assembly | `three/lab/StackEngine.tsx`, `sections/StackLab.tsx` |

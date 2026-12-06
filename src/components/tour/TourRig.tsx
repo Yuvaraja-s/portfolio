@@ -70,6 +70,15 @@ function avatarSpots(c: Box, aw: number, ah: number): [number, number][] {
   ];
 }
 
+/** Keeps the guide on screen (fully, on phones) and clear of the navbar and the tour bar. */
+function clampAvatar(x: number, y: number, aw: number, ah: number, vw: number, vh: number): [number, number] {
+  const edge = vw < 640 ? 0 : aw * 0.2;
+  return [
+    Math.min(Math.max(x, -edge), vw - aw + edge),
+    Math.min(Math.max(y, safeTop() - ah * 0.15), vh - safeBottom() - ah * 0.9),
+  ];
+}
+
 function overlap(a: Box, b: Box) {
   const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
   const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
@@ -292,7 +301,8 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
           // Try a few spots around the callout and stand where the guide hides
           // the least: never on top of the element being explained.
           const c = { x: s.callout.x, y: s.callout.y, w: card.offsetWidth, h: card.offsetHeight };
-          const spots = avatarSpots(c, aw, ah);
+          // Clamp first, then score: a spot is judged where the guide would really end up.
+          const spots = avatarSpots(c, aw, ah).map(([x, y]) => clampAvatar(x, y, aw, ah, vw, vh));
           const scores = spots.map(([x, y], i) => spotCost(x, y, aw, ah, box, c, vw, vh) + i * 40);
           let best = scores.indexOf(Math.min(...scores));
           // Stay put unless another spot is clearly better (no jitter as things settle).
@@ -307,9 +317,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
           ax = o.x - aw / 2 + (mirror ? 70 : -70);
           ay = o.y - ah * 0.72;
         }
-        const edge = vw < 640 ? 0 : aw * 0.2; // on phones keep the whole guide on screen
-        ax = Math.min(Math.max(ax, -edge), vw - aw + edge);
-        ay = Math.min(Math.max(ay, safeTop() - ah * 0.15), vh - safeBottom() - ah * 0.9);
+        [ax, ay] = clampAvatar(ax, ay, aw, ah, vw, vh);
         const k = reduced ? 1 : 0.075;
         s.avatar.x += (ax - s.avatar.x) * k;
         s.avatar.y += (ay - s.avatar.y) * k;
