@@ -695,3 +695,21 @@ html.booting body {
   0%, 100% { transform: translateY(0) rotate(-4deg); }
   50% { transform: translateY(-8px) rotate(-7deg); }
 }
+
+/* ------------------------------------------------------------------ */
+/* Midnight mountains (flat fallback): hill-station lights, beacons    */
+/* ------------------------------------------------------------------ */
+.mt-light {
+  animation: mt-flicker 4s ease-in-out infinite;
+}
+.mt-beacon {
+  animation: mt-blink 2.2s steps(1, end) infinite;
+}
+@keyframes mt-flicker {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 0.45; }
+}
+@keyframes mt-blink {
+  0%, 70% { opacity: 0.2; }
+  71%, 100% { opacity: 1; }
+}
