@@ -107,7 +107,7 @@ export default function World() {
         <Suspense fallback={null}>
           <Shockwave />
           {/* On phones each word is scaled to fit the screen width and kept faint. */}
-          <GiantType size={4.6} maxOpacity={isMobile ? 0.3 : 0.22} fit={isMobile} />
+          <GiantType size={4.6} maxOpacity={isMobile ? 0.6 : 0.7} fit={isMobile} />
           <MorphCore count={isMobile ? 2000 : 4200} compact={isMobile} />
         </Suspense>
       </Canvas>
