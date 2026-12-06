@@ -582,23 +582,3 @@ html.booting body {
   100% { transform: scaleY(0.5); }
 }
 
-/* Grabbable 3D shapes: the cursor ring turns into a grab handle */
-html.can-grab div[data-hover] {
-  width: 4.5rem;
-  height: 4.5rem;
-  margin: -2.25rem 0 0 -2.25rem;
-  border-color: rgba(228, 18, 58, 0.85);
-  border-style: dashed;
-  background-color: rgba(228, 18, 58, 0.08);
-}
-html.grabbing div[data-hover] {
-  width: 2.5rem;
-  height: 2.5rem;
-  margin: -1.25rem 0 0 -1.25rem;
-  border-style: solid;
-  border-color: #4de3ff;
-}
-html.grabbing,
-html.grabbing * {
-  user-select: none;
-}
