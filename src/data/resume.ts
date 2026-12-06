@@ -248,11 +248,11 @@ export const projects: Project[] = [
   },
   {
     key: "ieo",
-    title: "IEO: FRECX Token Sale",
+    title: "IEO: Token Sale",
     period: "Sep 2026 — Nov 2026",
     kind: "professional",
     accent: "#e4123a",
-    description: "Token sale web app where users buy FRECX with USDT and track a 24-month locked balance.",
+    description: "Token sale web app where users buy tokens with USDT and track a 24-month locked balance.",
     stack: ["React 19", "Tailwind v4", "Redux Toolkit", "Reown AppKit", "wagmi", "viem", "AWS S3", "Textract", "Docker", "Nginx"],
     points: [
       "Wallet login with Reown AppKit and wagmi; USDT payments on BSC and Polygon verified on-chain with viem",
