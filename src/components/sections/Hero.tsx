@@ -54,7 +54,7 @@ export default function Hero() {
         style={tiltEnabled ? { rotateX, rotateY } : undefined}
         className="mx-auto w-full max-w-7xl [transform-style:preserve-3d]"
       >
-        <h1 className="[transform:translateZ(60px)]">
+        <h1 data-tour="hero-name" className="[transform:translateZ(60px)]">
           <motion.span
             variants={letters}
             initial="hidden"
@@ -105,7 +105,8 @@ export default function Hero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 2 }}
-          className="mt-10 flex flex-wrap items-center gap-3 [transform:translateZ(40px)]"
+          data-tour="hero-cta"
+          className="mt-10 flex w-fit flex-wrap items-center gap-3 [transform:translateZ(40px)]"
         >
           <MagneticButton onClick={() => tour.start()}>
             <Play size={16} className="fill-current" /> Take the 3D tour

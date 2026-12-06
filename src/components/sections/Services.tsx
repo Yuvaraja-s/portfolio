@@ -34,6 +34,7 @@ export default function Services() {
           return (
             <motion.div
               key={service.key}
+              data-tour={`service-${i}`}
               initial={{ opacity: 0, y: 80, rotateX: 35, z: -120 }}
               whileInView={{ opacity: 1, y: 0, rotateX: 0, z: 0 }}
               viewport={{ once: true, margin: "-60px" }}

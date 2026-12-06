@@ -75,6 +75,7 @@ export default function Experience() {
           {experience.map((item, i) => (
             <motion.div
               key={item.role + item.period}
+              data-tour={`job-${i}`}
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, margin: "-100px" }}

@@ -48,6 +48,7 @@ function FlipCard({ icon: Icon, title, back, index }: Principle & { index: numbe
       onFocus={() => setFlipped(true)}
       onBlur={() => setFlipped(false)}
       aria-pressed={flipped}
+      data-tour={`principle-${index}`}
       aria-label={`${title}. ${back}`}
       data-cursor-hover
       className="relative h-56 w-full cursor-pointer text-left [perspective:1200px]"

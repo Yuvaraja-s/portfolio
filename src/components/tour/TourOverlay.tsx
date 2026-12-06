@@ -1,56 +1,44 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Mail, Pause, Play, RotateCcw, X } from "lucide-react";
 import { profile } from "../../data/resume";
-import { tour, tourSteps, useTour } from "../../lib/tour";
-import { sectionScrollTarget } from "../../lib/world";
+import { chapters, firstStopOf, stops, tour, useTour } from "../../lib/tour";
 import { getLenis, scrollToY } from "../../hooks/useLenis";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
+import TourRig from "./TourRig";
 
-const AvatarStage = lazy(() => import("./AvatarStage"));
-
-const CHAR_MS = 24;
-
-/** Typewriter reveal; reports when the full line is on screen. */
-function useTypewriter(text: string, run: boolean, instant: boolean) {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (!run) {
-      setCount(0);
-      return;
-    }
-    if (instant) {
-      setCount(text.length);
-      return;
-    }
-    setCount(0);
-    const id = window.setInterval(() => {
-      setCount((c) => {
-        if (c >= text.length) {
-          window.clearInterval(id);
-          return c;
-        }
-        return c + 1;
-      });
-    }, CHAR_MS);
-    return () => window.clearInterval(id);
-  }, [text, run, instant]);
-  return { shown: text.slice(0, count), done: count >= text.length };
+/**
+ * Scroll offset that frames an element with room for its callout. Uses layout
+ * offsets rather than getBoundingClientRect, so reveal animations still in
+ * progress (cards that start 80px low) and the warp scale don't skew it.
+ */
+function scrollTargetFor(el: HTMLElement): number {
+  const vh = window.innerHeight;
+  let top = 0;
+  for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) top += n.offsetTop;
+  const height = el.offsetHeight;
+  const max = document.documentElement.scrollHeight - vh;
+  let y: number;
+  if (window.innerWidth < 640) y = top - vh * 0.14; // mobile: element up top, callout below it
+  else if (height < vh * 0.62) y = top + height / 2 - vh * 0.47;
+  else y = top - vh * 0.12;
+  return Math.min(Math.max(0, y), Math.max(0, max));
 }
 
 /**
- * The guided tour: cinematic letterbox, chapter title cards, a 3D avatar
- * guide with a speech bubble, and a director that flies the page (and so
- * the scroll-driven 3D camera) from chapter to chapter.
+ * The guided tour: flies through the page from element to element. Between
+ * chapters the page warps back while the 3D camera travels; at each stop a
+ * guide orb lands on the element, touches it (tilting, flipping or pressing
+ * it) and a callout explains what it is.
  */
 export default function TourOverlay() {
   const t = useTour();
   const reduced = usePrefersReducedMotion();
-  const step = tourSteps[t.step];
-  const talking = t.active && t.phase === "talk";
-  const { shown, done } = useTypewriter(step.line, talking, reduced);
+  const stop = stops[t.step];
   const [everStarted, setEverStarted] = useState(false);
-  const bubbleRef = useRef<HTMLDivElement>(null);
+  const [warpChapter, setWarpChapter] = useState<number | null>(null);
+  const lastChapter = useRef(-1);
+  const hudRef = useRef<HTMLDivElement>(null);
 
   // Cinematic chrome + scroll lock while touring.
   useEffect(() => {
@@ -59,36 +47,53 @@ export default function TourOverlay() {
     if (t.active) {
       setEverStarted(true);
       lenis?.stop();
-      bubbleRef.current?.focus({ preventScroll: true });
+      hudRef.current?.focus({ preventScroll: true });
     } else {
       lenis?.start();
+      lastChapter.current = -1;
+      setWarpChapter(null);
     }
   }, [t.active]);
 
-  // Director: fly to the current chapter, then hand over to the narration.
+  useEffect(() => {
+    document.documentElement.classList.toggle("tour-warp", warpChapter !== null && !reduced);
+  }, [warpChapter, reduced]);
+
+  // Director: fly to the current stop, then hand over to the rig.
   useEffect(() => {
     if (!t.active || t.phase !== "travel") return;
     const startedFor = t.step;
-    const y = sectionScrollTarget(tourSteps[t.step].id);
-    const distance = Math.abs(window.scrollY - y);
-    const duration = reduced ? 0 : Math.min(3.4, 1.6 + distance / 2200);
-    const arrive = () => {
-      const now = tour.get();
-      if (now.active && now.step === startedFor && now.phase === "travel") tour.arrived();
-    };
-    scrollToY(y, duration, arrive);
-    // Safety net in case the scroll engine drops the completion callback.
-    const fallback = window.setTimeout(arrive, duration * 1000 + 400);
-    return () => window.clearTimeout(fallback);
-  }, [t.active, t.step, t.phase, reduced]);
+    const target = stops[t.step];
+    const el = document.querySelector<HTMLElement>(`[data-tour="${target.target}"]`);
+    if (!el) {
+      // Missing element (e.g. hidden at this screen size): skip the stop.
+      const id = window.setTimeout(() => tour.next(), 50);
+      return () => window.clearTimeout(id);
+    }
 
-  // Auto-advance once the line has been read.
-  useEffect(() => {
-    if (!talking || !done || !t.playing) return;
-    const hold = 2200 + step.line.length * 12;
-    const id = window.setTimeout(() => tour.next(), hold);
+    const newChapter = lastChapter.current !== target.chapterIndex;
+    lastChapter.current = target.chapterIndex;
+    setWarpChapter(newChapter ? target.chapterIndex : null);
+
+    const y = scrollTargetFor(el);
+    const distance = Math.abs(window.scrollY - y);
+    const duration = reduced
+      ? 0
+      : newChapter
+        ? Math.min(3.2, 1.4 + distance / 2200)
+        : Math.min(1.4, 0.5 + distance / 1500);
+    scrollToY(y, duration);
+
+    const hold = Math.max(duration * 1000, newChapter && !reduced ? 1500 : 0) + 120;
+    const id = window.setTimeout(() => {
+      const now = tour.get();
+      if (now.active && now.step === startedFor && now.phase === "travel") {
+        setWarpChapter(null);
+        tour.arrived();
+      }
+    }, hold);
     return () => window.clearTimeout(id);
-  }, [talking, done, t.playing, step.line.length]);
+  }, [t.active, t.step, t.phase, reduced]);
 
   // Keyboard: ← → to step, space to pause, Esc to leave.
   useEffect(() => {
@@ -106,23 +111,25 @@ export default function TourOverlay() {
     return () => window.removeEventListener("keydown", onKey);
   }, [t.active]);
 
-  const mode = t.phase === "travel" ? "travel" : t.phase === "done" ? "done" : "talk";
+  const chapter = chapters[stop.chapterIndex];
 
   return (
     <>
       <div className="letterbox top" aria-hidden />
       <div className="letterbox bottom" aria-hidden />
-      <div className="vignette" aria-hidden />
+      <div className="tour-warp-lines" aria-hidden />
 
-      {/* Chapter title card while flying between sections */}
+      {t.active && <TourRig stop={stop} step={t.step} phase={t.phase} playing={t.playing} reduced={reduced} />}
+
+      {/* Chapter title card while warping between chapters */}
       <AnimatePresence>
-        {t.active && t.phase === "travel" && (
+        {t.active && warpChapter !== null && (
           <motion.div
-            key={t.step}
+            key={warpChapter}
             className="pointer-events-none fixed inset-0 z-[155] flex flex-col items-center justify-center px-6 text-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: "blur(16px)", scale: 1.08 }}
+            exit={{ opacity: 0, filter: "blur(16px)", scale: 1.15 }}
             transition={{ duration: 0.6 }}
             aria-hidden
           >
@@ -132,7 +139,7 @@ export default function TourOverlay() {
               transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
               className="font-mono text-xs uppercase text-web-cyan"
             >
-              {step.chapter}
+              {chapters[warpChapter].chapter}
             </motion.span>
             <span className="mt-3 overflow-hidden">
               <motion.span
@@ -141,138 +148,127 @@ export default function TourOverlay() {
                 transition={{ duration: 1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
                 className="block font-serif text-[clamp(3.5rem,12vw,10rem)] italic leading-none text-paper drop-shadow-[0_4px_40px_rgba(0,0,0,0.8)]"
               >
-                {step.title}
+                {chapters[warpChapter].title}
               </motion.span>
             </span>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Guide + speech bubble */}
+      {/* Finale */}
+      <AnimatePresence>
+        {t.active && t.phase === "done" && (
+          <motion.div
+            className="fixed inset-0 z-[158] flex items-center justify-center px-5"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div
+              initial={{ scale: 0.9, y: 20, filter: "blur(10px)" }}
+              animate={{ scale: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+              className="glass max-w-md p-7 text-center"
+            >
+              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-web-cyan">Tour complete</p>
+              <p className="mt-3 font-serif text-4xl italic leading-tight text-paper">Thanks for flying with me.</p>
+              <div className="mt-6 flex flex-wrap justify-center gap-2">
+                <a href={`mailto:${profile.email}`} className="seg flex items-center gap-1.5" onClick={() => tour.stop()}>
+                  <Mail size={12} /> Email me
+                </a>
+                <button type="button" className="seg flex items-center gap-1.5" onClick={() => tour.start(0)}>
+                  <RotateCcw size={12} /> Replay
+                </button>
+                <button type="button" className="seg" onClick={() => tour.stop()}>
+                  Explore freely
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Flight HUD, docked in the bottom letterbox bar */}
       <AnimatePresence>
         {t.active && (
           <motion.div
-            className="fixed inset-x-0 bottom-[7vh] z-[160] flex items-end gap-2 px-3 pb-3 max-[400px]:flex-col max-[400px]:items-start max-[400px]:gap-0 sm:gap-4 sm:px-6"
-            initial={{ opacity: 0, y: 40 }}
+            ref={hudRef}
+            tabIndex={-1}
+            role="toolbar"
+            aria-label="Guided tour controls"
+            className="fixed inset-x-0 bottom-[max(6px,calc(3.5vh-20px))] z-[165] flex justify-center px-3 outline-none"
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 40 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, y: 30 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="pointer-events-none relative z-10 h-[170px] w-[130px] shrink-0 max-[400px]:-mb-4 max-[400px]:h-[150px] max-[400px]:w-[128px] sm:h-[300px] sm:w-[210px]" aria-hidden>
-              {!reduced && (
-                <Suspense fallback={null}>
-                  <AvatarStage mode={mode} gesture={step.gesture} speaking={talking && !done} />
-                </Suspense>
-              )}
-            </div>
-
-            <div
-              ref={bubbleRef}
-              tabIndex={-1}
-              role="dialog"
-              aria-label="Guided tour"
-              className="glass mb-2 min-w-0 max-w-md flex-1 p-3.5 outline-none max-[400px]:mb-0 max-[400px]:w-full max-[400px]:max-w-none max-[400px]:flex-none max-[400px]:pt-6 sm:mb-8 sm:p-5"
-            >
-              <span className="absolute -left-2 bottom-8 hidden h-4 w-4 rotate-45 border-b border-l border-white/10 bg-white/[0.06] backdrop-blur-xl sm:block" />
-              <div className="flex items-center gap-3">
-                <img src={profile.photoUrl} alt="" className="h-8 w-8 rounded-full object-cover ring-2 ring-web-red/70" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold leading-tight">{profile.first}</p>
-                  <p className="font-mono text-[10px] uppercase tracking-widest text-paper/72">
-                    {step.chapter} · {String(t.step + 1).padStart(2, "0")}/{String(tourSteps.length).padStart(2, "0")}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => tour.stop()}
-                  aria-label="Exit tour"
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-paper/85 transition-colors hover:border-web-red hover:text-web-red"
-                >
-                  <X size={14} />
-                </button>
-              </div>
-
-              <div className="mt-2.5 min-h-[5.5rem] text-[13px] leading-relaxed text-paper/85 sm:mt-3 sm:text-[15px]" aria-live="polite">
-                {t.phase === "done" ? (
-                  <div>
-                    <p>Thanks for flying with me. Where to next?</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <a href={`mailto:${profile.email}`} className="seg flex items-center gap-1.5" onClick={() => tour.stop()}>
-                        <Mail size={12} /> Email me
-                      </a>
-                      <button type="button" className="seg flex items-center gap-1.5" onClick={() => tour.start(0)}>
-                        <RotateCcw size={12} /> Replay
-                      </button>
-                      <button type="button" className="seg" onClick={() => tour.stop()}>
-                        Explore freely
-                      </button>
-                    </div>
-                  </div>
-                ) : t.phase === "travel" ? (
-                  <p className="font-mono text-xs uppercase tracking-[0.2em] text-paper/88">
-                    Flying to {step.title.toLowerCase()}
-                    <span className="inline-block animate-pulse">…</span>
-                  </p>
-                ) : (
-                  <p>
-                    {shown}
-                    {!done && <span className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-pulse bg-web-cyan" />}
-                  </p>
-                )}
-              </div>
-
-              <div className="mt-3 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => tour.prev()}
-                  disabled={t.step === 0}
-                  aria-label="Previous chapter"
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 transition-colors hover:border-web-cyan disabled:opacity-30"
-                >
-                  <ChevronLeft size={14} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => tour.togglePlay()}
-                  aria-label={t.playing ? "Pause tour" : "Play tour"}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-paper text-ink-950"
-                >
-                  {t.playing ? <Pause size={13} /> : <Play size={13} className="fill-current" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => tour.next()}
-                  aria-label="Next chapter"
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 transition-colors hover:border-web-cyan"
-                >
-                  <ChevronRight size={14} />
-                </button>
-                <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1">
-                  {tourSteps.map((s, i) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      aria-label={`Go to ${s.title}`}
-                      onClick={() => tour.go(i)}
-                      className={`h-1.5 rounded-full transition-all ${
-                        i === t.step ? "w-5 bg-web-cyan" : i < t.step ? "w-1.5 bg-paper/60" : "w-1.5 bg-paper/20"
+            <div className="flex items-center gap-2 rounded-full border border-white/10 bg-ink-950/80 py-1 pl-4 pr-1 backdrop-blur-xl">
+              <span className="hidden max-w-[14rem] truncate font-mono text-[10px] uppercase tracking-[0.2em] text-paper/80 md:block">
+                {chapter.chapter} · <span className="text-paper">{chapter.title}</span>
+              </span>
+              <div className="flex items-center gap-1 md:ml-2" role="group" aria-label="Chapters">
+                {chapters.map((c, i) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-label={`Go to ${c.title}`}
+                    aria-current={i === stop.chapterIndex ? "step" : undefined}
+                    onClick={() => tour.go(firstStopOf(i))}
+                    className="group flex h-6 items-center"
+                  >
+                    <span
+                      className={`block h-1 rounded-full transition-all duration-500 ${
+                        i === stop.chapterIndex
+                          ? "w-6 bg-web-cyan"
+                          : i < stop.chapterIndex
+                            ? "w-2 bg-paper/60 group-hover:bg-paper"
+                            : "w-2 bg-paper/20 group-hover:bg-paper/50"
                       }`}
                     />
-                  ))}
-                </div>
+                  </button>
+                ))}
               </div>
-              <p className="mt-2 hidden font-mono text-[9px] uppercase tracking-widest text-paper/80 sm:block">
-                ← → chapters · space pause · esc exit
-              </p>
+              <span className="mx-1 h-4 w-px bg-white/10" />
+              <button
+                type="button"
+                onClick={() => tour.prev()}
+                disabled={t.step === 0}
+                aria-label="Previous stop"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-paper/85 transition-colors hover:text-web-cyan disabled:opacity-30"
+              >
+                <ChevronLeft size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={() => tour.togglePlay()}
+                aria-label={t.playing ? "Pause tour" : "Play tour"}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-paper text-ink-950"
+              >
+                {t.playing ? <Pause size={13} /> : <Play size={13} className="fill-current" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => tour.next()}
+                aria-label="Next stop"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-paper/85 transition-colors hover:text-web-cyan"
+              >
+                <ChevronRight size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={() => tour.stop()}
+                aria-label="Exit tour"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-paper/85 transition-colors hover:border-web-red hover:text-web-red"
+              >
+                <X size={14} />
+              </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* First-visit nudge */}
-      <AnimatePresence>
-        {!t.active && !everStarted && <TourNudge />}
-      </AnimatePresence>
+      <AnimatePresence>{!t.active && !everStarted && <TourNudge />}</AnimatePresence>
     </>
   );
 }
@@ -303,7 +299,7 @@ function TourNudge() {
       exit={{ opacity: 0, y: 20, scale: 0.9 }}
       transition={{ type: "spring", stiffness: 260, damping: 22 }}
       onClick={() => tour.start()}
-      className="glass fixed bottom-5 left-5 z-[120] hidden items-center sm:flex gap-3 !rounded-full py-2 pl-2 pr-5 text-left"
+      className="glass fixed bottom-5 left-5 z-[120] hidden items-center gap-3 !rounded-full py-2 pl-2 pr-5 text-left sm:flex"
     >
       <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-web-red to-web-blue">
         <span className="absolute inset-0 animate-ping rounded-full bg-web-red/40" />
@@ -311,7 +307,7 @@ function TourNudge() {
       </span>
       <span>
         <span className="block text-sm font-semibold leading-tight">Take the guided tour</span>
-        <span className="block font-mono text-[10px] uppercase tracking-widest text-paper/88">~1 min · 3D</span>
+        <span className="block font-mono text-[10px] uppercase tracking-widest text-paper/88">Fly through · 3D</span>
       </span>
     </motion.button>
   );
