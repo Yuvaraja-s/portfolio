@@ -67,7 +67,10 @@ export default function StackLab() {
     const io = new IntersectionObserver(
       ([entry]) => {
         setInView(entry.isIntersecting);
+        // Phones unmount it again once it scrolls away, which frees its graphics
+        // memory: iOS Safari crashed holding it next to the 3D world.
         if (entry.isIntersecting) setMounted(true);
+        else if (window.matchMedia("(hover: none), (max-width: 767px)").matches) setMounted(false);
       },
       { rootMargin: "300px 0px" }
     );
