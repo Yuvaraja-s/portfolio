@@ -37,12 +37,12 @@ const fragment = /* glsl */ `
     // Moon disc and halo, partly veiled where the clouds pass over it.
     float disc = smoothstep(0.99935, 0.99965, m);
     col += uMoonColor * disc * 0.8 * (1.0 - c * 0.8);
-    col += vec3(0.62, 0.6, 0.57) * glow * 0.14 * (1.0 - c * 0.5);
+    col += vec3(1.0, 0.48, 0.1) * glow * 0.32 * (1.0 - c * 0.5);
 
-    // Clouds: near-black bodies with pale edges near the moon.
-    vec3 cloud = mix(vec3(0.02, 0.019, 0.019), vec3(0.06, 0.057, 0.056), smoothstep(0.0, 0.3, d.y));
+    // Clouds: dark red bodies with orange edges near the moon.
+    vec3 cloud = mix(vec3(0.05, 0.018, 0.014), vec3(0.14, 0.04, 0.025), smoothstep(0.0, 0.3, d.y));
     float rim = smoothstep(0.2, 0.7, c) * (1.0 - smoothstep(0.7, 1.0, c));
-    cloud += vec3(0.42, 0.41, 0.4) * (pow(m, 14.0) * 0.55 + glow * 0.35) * (0.35 + rim);
+    cloud += vec3(1.0, 0.42, 0.1) * (pow(m, 14.0) * 0.55 + glow * 0.35) * (0.35 + rim);
     col = mix(col, cloud, c * 0.92);
 
     ${OUTPUT_GLSL}

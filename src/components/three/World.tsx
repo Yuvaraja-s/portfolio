@@ -28,7 +28,7 @@ function StaticBackdrop() {
       style={{
         backgroundColor: BG,
         backgroundImage:
-          "radial-gradient(circle at 54% 14%, rgba(220,218,215,0.18), transparent 22%), linear-gradient(#000000, #111113 62%, #0b0b0d)",
+          "radial-gradient(circle at 54% 14%, rgba(255,199,0,0.28), transparent 22%), linear-gradient(#0a0a0a, #4a0f08 62%, #160604)",
       }}
     >
       <Seascape />
@@ -92,12 +92,12 @@ export default function World() {
         }}
       >
         <color attach="background" args={[BG]} />
-        <fog attach="fog" args={["#111113", 18, 70]} />
+        <fog attach="fog" args={["#2a0906", 18, 70]} />
         <RoomEnv intensity={0.9} />
         <ambientLight intensity={0.3} />
         <directionalLight position={[6, 8, 4]} intensity={1.2} color="#ffffff" />
-        <pointLight position={[-10, 6, -60]} intensity={50} distance={70} color="#d2cec6" />
-        <pointLight position={[10, 6, -130]} intensity={50} distance={70} color="#ffffff" />
+        <pointLight position={[-10, 6, -60]} intensity={50} distance={70} color="#ff7a1a" />
+        <pointLight position={[10, 6, -130]} intensity={50} distance={70} color="#ffc700" />
 
         <AdaptiveQuality min={isMobile ? 0.75 : 1} max={isMobile ? 1.25 : 1.75} />
         <CameraRig />

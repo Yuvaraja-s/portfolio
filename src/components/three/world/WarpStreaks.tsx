@@ -56,7 +56,7 @@ export default function WarpStreaks({ count = 900 }: { count?: number }) {
   }, [count]);
 
   const uniforms = useMemo(
-    () => ({ uWarp: { value: 0 }, uTime: { value: 0 }, uColor: { value: new THREE.Color("#e3e0db") } }),
+    () => ({ uWarp: { value: 0 }, uTime: { value: 0 }, uColor: { value: new THREE.Color("#ffc700") } }),
     []
   );
 

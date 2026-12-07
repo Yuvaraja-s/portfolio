@@ -70,7 +70,7 @@ export default function Hero() {
             initial="hidden"
             animate={go ? "visible" : "hidden"}
             aria-label={profile.first}
-            className="hero-3d block whitespace-nowrap font-hero text-[clamp(2.3rem,10.6vw,9.5rem)] font-black leading-[0.95] tracking-[-0.015em] text-paper [perspective:900px]"
+            className="hero-3d block whitespace-nowrap font-hero text-[clamp(4rem,21vw,12rem)] font-black leading-[0.9] tracking-[0.01em] text-paper [perspective:900px]"
           >
             {profile.first.toUpperCase().split("").map((ch, i) => (
               <span
@@ -92,7 +92,7 @@ export default function Hero() {
             initial={{ opacity: 0, x: -40, filter: "blur(14px)" }}
             animate={go ? { opacity: 1, x: 0, filter: "blur(0px)" } : undefined}
             transition={{ duration: 1.2, delay: 0.85, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-3 block pl-[0.06em] font-hero text-[clamp(0.85rem,3.6vw,2rem)] font-light uppercase leading-none tracking-[0.42em] text-mist"
+            className="mt-2 block pl-[0.06em] font-hero text-[clamp(1.6rem,8.4vw,4rem)] uppercase leading-none tracking-[0.18em] text-web-champagne [text-shadow:3px_3px_0_#0a0a0a]"
           >
             {profile.last}
           </motion.span>

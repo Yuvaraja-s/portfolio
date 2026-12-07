@@ -62,7 +62,7 @@ function Drawer({ p, i, open, onToggle }: { p: Principle; i: number; open: boole
         initial={false}
         animate={{ y: open ? "-78%" : "0%", opacity: open ? 1 : 0 }}
         transition={{ type: "spring", stiffness: 160, damping: 18, delay: open ? 0.12 : 0, opacity: { duration: 0.2, delay: open ? 0.08 : 0.15 } }}
-        className="absolute inset-x-[7%] bottom-[10%] flex h-[150%] flex-col justify-start rounded-t-lg border-2 border-ink-950 bg-paper p-3 text-ink-950"
+        className="absolute inset-x-[7%] bottom-[10%] flex h-[150%] flex-col justify-start rounded-t-lg border-2 border-ink-950 bg-paper p-3 text-ink-950 [&_*]:![text-shadow:none]"
         style={{ transform: "translateZ(-40px)" }}
       >
         <span className="font-mono text-[9px] font-bold uppercase tracking-[0.25em]" style={{ color: c === CREAM ? RED : c === YELLOW ? INK : c }}>

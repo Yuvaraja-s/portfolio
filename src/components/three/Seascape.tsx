@@ -12,19 +12,19 @@ export default function Seascape() {
     >
       <defs>
         <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#111113" />
+          <stop offset="0" stopColor="#4a0f08" />
           <stop offset="0.25" stopColor="#000000" />
           <stop offset="1" stopColor="#060505" />
         </linearGradient>
       </defs>
       {/* The sea stacks */}
-      <path fill="#090707" d="M520 300 L610 150 L640 165 L700 70 L850 210 L905 245 L960 205 L1000 260 L1045 250 L1110 300 Z" />
-      <path fill="#151413" opacity="0.8" d="M700 70 L760 160 L735 230 L790 300 L850 210 Z" />
-      <path fill="#090707" d="M150 300 L190 250 L215 262 L240 230 L290 300 Z" />
+      <path fill="#1a0604" d="M520 300 L610 150 L640 165 L700 70 L850 210 L905 245 L960 205 L1000 260 L1045 250 L1110 300 Z" />
+      <path fill="#2a0a06" opacity="0.8" d="M700 70 L760 160 L735 230 L790 300 L850 210 Z" />
+      <path fill="#1a0604" d="M150 300 L190 250 L215 262 L240 230 L290 300 Z" />
       {/* The sea, with the moon's path and swell lines */}
       <rect y="290" width="1440" height="210" fill="url(#sea)" />
-      <path fill="#b8b7b5" opacity="0.1" d="M690 296 L740 296 L790 500 L640 500 Z" />
-      <g fill="none" stroke="#9a908b" strokeWidth="1.2" opacity="0.28">
+      <path fill="#ffc700" opacity="0.14" d="M690 296 L740 296 L790 500 L640 500 Z" />
+      <g fill="none" stroke="#ff7a1a" strokeWidth="1.2" opacity="0.28">
         <path d="M0 330 Q180 315 360 332 T720 328 T1080 334 T1440 326" />
         <path d="M0 370 Q200 350 400 372 T800 366 T1200 376 T1440 364" />
         <path d="M0 425 Q220 395 440 428 T880 418 T1320 432 T1440 420" />

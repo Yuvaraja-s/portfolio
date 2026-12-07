@@ -124,7 +124,7 @@ const fragment = /* glsl */ `
     // Near-black rock, lit only faintly by the moon: mostly a silhouette.
     float diff = max(dot(n, uMoon), 0.0);
     float tone = 0.75 + 0.5 * fbm(vWorld.xz * 0.15 + vWorld.y * 0.08);
-    vec3 col = vec3(0.04, 0.037, 0.036) * tone + vec3(0.13, 0.12, 0.115) * pow(diff, 2.0) * tone;
+    vec3 col = vec3(0.045, 0.02, 0.016) * tone + vec3(0.2, 0.08, 0.04) * pow(diff, 2.0) * tone;
 
     // Wet streaks running down the faces, catching the moon.
     float streak = smoothstep(0.62, 0.8, fbm(vec2(vWorld.x * 0.9 + vWorld.z * 0.9, vWorld.y * 0.08)));
@@ -133,10 +133,10 @@ const fragment = /* glsl */ `
     col += uMoonColor * glint * (0.06 + streak * 0.25);
 
     // Faint cold rim against the sky.
-    col += vec3(0.12, 0.11, 0.105) * pow(1.0 - max(dot(n, v), 0.0), 4.0) * 0.4;
+    col += vec3(0.5, 0.14, 0.06) * pow(1.0 - max(dot(n, v), 0.0), 4.0) * 0.4;
 
     // Spray-damp foot just above the waterline.
-    col += vec3(0.06, 0.056, 0.054) * smoothstep(3.0, 0.0, vWorld.y - uWater);
+    col += vec3(0.12, 0.04, 0.02) * smoothstep(3.0, 0.0, vWorld.y - uWater);
 
     col = applyHaze(col, uHaze, distance(cameraPosition, vWorld));
     ${OUTPUT_GLSL}

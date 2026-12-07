@@ -3,7 +3,8 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { FontLoader } from "three/examples/jsm/loaders/FontLoader.js";
 import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry.js";
-import fontData from "three/examples/fonts/helvetiker_bold.typeface.json";
+// Bangers, the site's comic display face, converted to a three.js typeface.
+import fontData from "../../../assets/fonts/bangers.typeface.json";
 import { world } from "../../../lib/world";
 import { stations } from "./stations";
 
@@ -76,23 +77,22 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
         geometry.center();
         geometry.computeBoundingBox();
 
-        // Faces lit in the station's theme colour, sides a deeper glow, so
-        // the word reads clearly against the obsidian sky.
+        // Comic look: a flat face in the station's theme colour and a dark
+        // extrusion, like the extruded headings on the page.
         const face = new THREE.MeshStandardMaterial({
-          color: "#1c1c1f",
+          color: s.edge,
           emissive: s.edge,
-          emissiveIntensity: 0.55,
-          metalness: 0.6,
-          roughness: 0.35,
-          envMapIntensity: 0.6,
+          emissiveIntensity: 0.85,
+          metalness: 0.1,
+          roughness: 0.6,
+          envMapIntensity: 0.3,
           transparent: true,
         });
         const side = new THREE.MeshStandardMaterial({
-          color: s.edge,
-          emissive: s.edge,
-          emissiveIntensity: 0.8,
-          metalness: 0.4,
-          roughness: 0.4,
+          color: new THREE.Color(s.edge).multiplyScalar(0.28),
+          emissive: new THREE.Color(s.edge).multiplyScalar(0.18),
+          metalness: 0.2,
+          roughness: 0.5,
           transparent: true,
         });
 
