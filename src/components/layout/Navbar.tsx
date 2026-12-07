@@ -53,7 +53,7 @@ export default function Navbar() {
             whileHover={{ rotateY: 360 }}
             transition={{ duration: 0.7, ease: "easeInOut" }}
             style={{ transformPerspective: 200 }}
-            className="block h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-web-lilac/80 bg-ink-900 shadow-glow-sm"
+            className="block h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-web-champagne/80 bg-ink-900 shadow-glow-sm"
           >
             <img
               src={profile.photoUrl}
@@ -73,7 +73,7 @@ export default function Navbar() {
               <a
                 href={link.href}
                 data-cursor-hover
-                className="relative whitespace-nowrap transition-colors hover:text-web-lilac"
+                className="relative whitespace-nowrap transition-colors hover:text-web-champagne"
               >
                 {link.label}
               </a>
@@ -100,7 +100,7 @@ export default function Navbar() {
             whileTap={{ scale: 0.92 }}
             transition={springy}
             aria-label="Download résumé"
-            className="hidden items-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/5 px-4 py-2 font-mono text-xs uppercase tracking-widest text-paper transition-colors hover:border-web-lilac hover:text-web-lilac sm:inline-flex"
+            className="hidden items-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/5 px-4 py-2 font-mono text-xs uppercase tracking-widest text-paper transition-colors hover:border-web-champagne hover:text-web-champagne sm:inline-flex"
           >
             <Download size={14} /> <span className={scrolled ? "lg:hidden" : ""}>Resume</span>
           </motion.a>
@@ -133,7 +133,7 @@ export default function Navbar() {
                   <a
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className="block border-b border-paper/10 py-3 transition-colors hover:text-web-mauve"
+                    className="block border-b border-paper/10 py-3 transition-colors hover:text-web-gold"
                   >
                     {link.label}
                   </a>
@@ -146,7 +146,7 @@ export default function Navbar() {
                   onClick={() => setOpen(false)}
                   whileTap={{ scale: 0.96 }}
                   transition={springy}
-                  className="mt-3 flex items-center justify-center gap-2 rounded-full border border-web-lilac/60 bg-web-lilac/10 py-3 text-web-lilac"
+                  className="mt-3 flex items-center justify-center gap-2 rounded-full border border-web-champagne/60 bg-web-champagne/10 py-3 text-web-champagne"
                 >
                   <Download size={14} /> Download Resume
                 </motion.a>

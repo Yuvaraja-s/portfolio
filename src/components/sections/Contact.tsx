@@ -20,9 +20,9 @@ export default function Contact() {
 
       <Reveal variant="wipe" className="relative mx-auto max-w-2xl">
         <div className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center" aria-hidden>
-          <span className="absolute h-72 w-72 animate-pulse-glow rounded-full bg-web-mauve/10 blur-3xl" />
+          <span className="absolute h-72 w-72 animate-pulse-glow rounded-full bg-web-gold/10 blur-3xl" />
           <span
-            className="absolute h-96 w-96 animate-pulse-glow rounded-full bg-web-lilac/[0.07] blur-3xl"
+            className="absolute h-96 w-96 animate-pulse-glow rounded-full bg-web-champagne/[0.07] blur-3xl"
             style={{ animationDelay: "0.7s" }}
           />
         </div>
@@ -48,13 +48,13 @@ export default function Contact() {
           <div className="mt-8 flex flex-col items-center gap-3 font-mono text-xs uppercase tracking-widest text-paper sm:flex-row sm:justify-center sm:gap-6">
             <a
               href={`mailto:${profile.email}`}
-              className="flex items-center gap-2 normal-case tracking-normal transition-colors hover:text-web-lilac"
+              className="flex items-center gap-2 normal-case tracking-normal transition-colors hover:text-web-champagne"
             >
               <Mail size={14} /> {profile.email}
             </a>
             <a
               href={`tel:${profile.phone.replace(/\s+/g, "")}`}
-              className="flex items-center gap-2 transition-colors hover:text-web-lilac"
+              className="flex items-center gap-2 transition-colors hover:text-web-champagne"
             >
               <Phone size={14} /> {profile.phone}
             </a>
@@ -63,7 +63,7 @@ export default function Contact() {
           <button
             type="button"
             onClick={() => tour.start()}
-            className="mt-8 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-mist transition-colors hover:text-web-lilac"
+            className="mt-8 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-mist transition-colors hover:text-web-champagne"
           >
             <Play size={12} /> Replay the guided tour
           </button>

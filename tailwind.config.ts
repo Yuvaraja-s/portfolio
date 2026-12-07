@@ -5,26 +5,25 @@ export default {
   theme: {
     extend: {
       colors: {
-        /* Black plum to charcoal violet, matched to the 3D night sky and sea.
-           950 is the page, 900 cards (black plum), 700 borders (charcoal violet). */
+        /* Dark Knight Gold: obsidian and graphite, matched to the 3D night sky and sea.
+           950 is the page (obsidian), 900 cards, 700 borders (graphite). */
         ink: {
-          950: "#0b070d",
-          900: "#160e19",
-          800: "#1f1724",
-          700: "#2e2536",
-          600: "#3d3346",
+          950: "#0b0b0d",
+          900: "#141416",
+          800: "#1c1c1f",
+          700: "#2a2a2e",
+          600: "#3a3a3f",
         },
         web: {
-          mauve: "#8f5e95",
-          "mauve-dim": "#5a3a5e",
-          lavender: "#b39ddb",
-          lilac: "#d7bdf0",
+          gold: "#d5a84b",
+          bronze: "#8c6a3c",
+          champagne: "#e6c27a",
         },
-        /* Text: white for headings and key text, mist for paragraphs.
-           Mauve for buttons and actions, lavender for glow, lilac for small
-           labels and live data. */
-        paper: "#ffffff",
-        mist: "#c7bfd0",
+        /* Text: ivory for headings and key text, mist for paragraphs.
+           Muted gold for buttons, actions and glow, champagne gold for small
+           labels and live data, bronze for deep tones. */
+        paper: "#f4efe3",
+        mist: "#bdb7aa",
       },
       /* Unbounded for the hero name, tall condensed Bebas Neue for titles,
          Inter for reading, JetBrains Mono for flight data. */
@@ -36,8 +35,8 @@ export default {
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       boxShadow: {
-        glow: "0 0 24px rgba(179,157,219,0.45), 0 0 48px rgba(179,157,219,0.25)",
-        "glow-sm": "0 0 12px rgba(179,157,219,0.35)",
+        glow: "0 0 24px rgba(213,168,75,0.45), 0 0 48px rgba(213,168,75,0.25)",
+        "glow-sm": "0 0 12px rgba(213,168,75,0.35)",
         glass: "0 1px 0 rgba(255,255,255,0.08) inset, 0 20px 60px -20px rgba(0,0,0,0.6)",
       },
       backgroundImage: {

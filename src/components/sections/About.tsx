@@ -29,7 +29,7 @@ export default function About() {
           data-tour="about-photo"
           className="mx-auto w-full max-w-xs"
         >
-          <TiltCard accent="#d7bdf0" className="p-2.5" max={12}>
+          <TiltCard accent="#e6c27a" className="p-2.5" max={12}>
             <div className="relative overflow-hidden rounded-[1.1rem]">
               <img
                 src={profile.photoUrl}
@@ -55,7 +55,7 @@ export default function About() {
           <div className="glass p-7 sm:p-10">
             <p className="text-balance text-base leading-relaxed text-mist sm:text-lg">{profile.summary}</p>
             <p className="mt-5 text-sm text-mist">
-              Currently building <span className="text-web-lilac">production Web3 and AI systems</span> at Thai
+              Currently building <span className="text-web-champagne">production Web3 and AI systems</span> at Thai
               Green Power Solutions, Coimbatore.
             </p>
             <div data-tour="about-stats" className="mt-8">

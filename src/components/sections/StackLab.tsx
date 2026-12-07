@@ -28,16 +28,16 @@ const LIGHTS: { key: LabLighting; label: string }[] = [
 ];
 
 const SWATCHES = [
-  { name: "Charcoal violet", hex: "#2e2536" },
-  { name: "White", hex: "#ffffff" },
-  { name: "Mauve", hex: "#8f5e95" },
-  { name: "Lavender", hex: "#b39ddb" },
-  { name: "Lilac", hex: "#d7bdf0" },
+  { name: "Graphite", hex: "#2a2a2e" },
+  { name: "Ivory", hex: "#f4efe3" },
+  { name: "Bronze", hex: "#8c6a3c" },
+  { name: "Gold", hex: "#d5a84b" },
+  { name: "Champagne", hex: "#e6c27a" },
 ];
 
 const DEFAULTS: LabSettings = {
   material: "glass",
-  bodyColor: "#ffffff",
+  bodyColor: "#f4efe3",
   tintByLayer: true,
   lighting: "studio",
   lightAngle: 40,
@@ -199,14 +199,14 @@ export default function StackLab() {
                     aria-pressed={!s.tintByLayer && s.bodyColor === c.hex}
                     title={c.name}
                     onClick={() => patch({ bodyColor: c.hex, tintByLayer: false })}
-                    className="h-7 w-7 rounded-full border-2 border-white/15 transition-transform hover:scale-110 aria-pressed:border-web-lilac aria-pressed:ring-2 aria-pressed:ring-web-lilac/40"
+                    className="h-7 w-7 rounded-full border-2 border-white/15 transition-transform hover:scale-110 aria-pressed:border-web-champagne aria-pressed:ring-2 aria-pressed:ring-web-champagne/40"
                     style={{ background: c.hex }}
                   />
                 ))}
                 <label
                   className="relative h-7 w-7 cursor-pointer overflow-hidden rounded-full border-2 border-dashed border-white/30"
                   title="Custom colour"
-                  style={{ background: `conic-gradient(#5a3a5e, #8f5e95, #b39ddb, #d7bdf0, #ffffff, #d7bdf0, #b39ddb, #8f5e95, #5a3a5e)` }}
+                  style={{ background: `conic-gradient(#6b5130, #8c6a3c, #d5a84b, #e6c27a, #f4efe3, #e6c27a, #d5a84b, #8c6a3c, #6b5130)` }}
                 >
                   <span className="sr-only">Custom colour</span>
                   <input

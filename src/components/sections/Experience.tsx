@@ -69,7 +69,7 @@ export default function Experience() {
       <div className="relative pl-9 sm:pl-14">
         <div
           ref={lineRef}
-          className="absolute left-[6px] top-2 bottom-2 w-[2px] origin-top bg-gradient-to-b from-web-mauve via-web-lilac to-web-mauve sm:left-[10px]"
+          className="absolute left-[6px] top-2 bottom-2 w-[2px] origin-top bg-gradient-to-b from-web-gold via-web-champagne to-web-gold sm:left-[10px]"
         />
 
         <div className="flex flex-col gap-14">
@@ -98,16 +98,16 @@ export default function Experience() {
                   whileInView={{ scale: 2.4, rotateX: 220, opacity: 0 }}
                   viewport={{ once: true, margin: "-100px" }}
                   transition={{ duration: 1.1, delay: i * 0.1 + 0.25, ease: "easeOut" }}
-                  className="absolute inset-0 rounded-full border-2 border-web-lilac"
+                  className="absolute inset-0 rounded-full border-2 border-web-champagne"
                 />
-                <span className="relative block h-4 w-4 rounded-full border-2 border-web-mauve bg-ink-950 shadow-[0_0_14px_rgba(179,157,219,0.8)]" />
+                <span className="relative block h-4 w-4 rounded-full border-2 border-web-gold bg-ink-950 shadow-[0_0_14px_rgba(213,168,75,0.8)]" />
               </span>
 
-              <CollideItem solo accent="#b39ddb">
-              <TiltCard accent="#b39ddb" className="p-6 sm:p-8" max={5}>
+              <CollideItem solo accent="#d5a84b">
+              <TiltCard accent="#d5a84b" className="p-6 sm:p-8" max={5}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-display text-2xl font-semibold tracking-[0.02em] text-paper sm:text-3xl">{item.role}</h3>
-                  <span className="font-mono text-xs uppercase tracking-widest text-web-lilac">
+                  <span className="font-mono text-xs uppercase tracking-widest text-web-champagne">
                     {item.period}
                   </span>
                 </div>
@@ -126,7 +126,7 @@ export default function Experience() {
                       style={{ transformPerspective: 500 }}
                       className="flex gap-3 text-sm text-mist"
                     >
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-web-mauve" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-web-gold" />
                       {bullet}
                     </motion.li>
                   ))}

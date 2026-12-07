@@ -34,7 +34,7 @@ const font = new FontLoader().parse(fontData as unknown as Parameters<FontLoader
 
 /**
  * Massive extruded words, one parked behind each section, glowing in the
- * theme's lavender, lilac or mauve.
+ * theme's gold, champagne or bronze.
  */
 type Props = {
   size?: number;
@@ -77,9 +77,9 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
         geometry.computeBoundingBox();
 
         // Faces lit in the station's theme colour, sides a deeper glow, so
-        // the word reads clearly against the black plum sky.
+        // the word reads clearly against the obsidian sky.
         const face = new THREE.MeshStandardMaterial({
-          color: "#1f1724",
+          color: "#1c1c1f",
           emissive: s.edge,
           emissiveIntensity: 0.55,
           metalness: 0.6,
@@ -163,7 +163,7 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
       const [face, side] = (child as THREE.Mesh).material as THREE.MeshStandardMaterial[];
       // A little fainter once you have settled in to read the section.
       // The hero word sits behind the name; keep it faint so the name reads.
-      const heroDim = i === 0 ? (band ? 0.38 : 0.22) : 1;
+      const heroDim = i === 0 ? (band ? 0.24 : 0.12) : 1;
       const o = fade * maxOpacity * heroDim * (1 - 0.2 * world.reading);
       face.opacity = o;
       side.opacity = o;

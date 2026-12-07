@@ -418,7 +418,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
             <rect ref={holeRef} rx="22" fill="black" filter={LITE_DEVICE ? undefined : "url(#tour-feather)"} />
           </mask>
         </defs>
-        <rect width="100%" height="100%" fill="rgba(8,5,10,0.72)" mask="url(#tour-hole)" />
+        <rect width="100%" height="100%" fill="rgba(8,8,9,0.72)" mask="url(#tour-hole)" />
       </svg>
 
       {/* target-lock frame */}
@@ -477,7 +477,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
       >
         {touched && phase === "focus" && (
           <div key={step}>
-            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-web-lilac">
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-web-champagne">
               {chapter.chapter} · {chapter.title}
               <span className="text-mist/70">
                 {" "}
@@ -507,12 +507,12 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
             </p>
             <div className="mt-4 flex items-center gap-3">
               <span className="relative h-[2px] flex-1 overflow-hidden rounded-full bg-white/10">
-                <span ref={barRef} className="absolute inset-0 origin-left scale-x-0 bg-gradient-to-r from-web-mauve to-web-lilac" />
+                <span ref={barRef} className="absolute inset-0 origin-left scale-x-0 bg-gradient-to-r from-web-gold to-web-champagne" />
               </span>
               <button
                 type="button"
                 onClick={() => tour.next()}
-                className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-mist transition-colors hover:text-web-lilac"
+                className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-mist transition-colors hover:text-web-champagne"
               >
                 {isLast ? "Finish" : "Next"} <ArrowRight size={12} />
               </button>

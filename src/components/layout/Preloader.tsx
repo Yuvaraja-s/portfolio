@@ -62,7 +62,7 @@ function Field({ label, value, accent }: { label: string; value: string; accent?
   return (
     <div>
       <p className="font-mono text-[9px] tracking-[0.25em] text-mist/70">{label}</p>
-      <p className={`mt-0.5 font-display text-sm font-semibold tracking-wide sm:text-base ${accent ? "text-web-mauve" : "text-paper"}`}>
+      <p className={`mt-0.5 font-display text-sm font-semibold tracking-wide sm:text-base ${accent ? "text-web-gold" : "text-paper"}`}>
         {value}
       </p>
     </div>
@@ -162,7 +162,7 @@ export default function Preloader() {
             >
               <div className="pass-sheen pointer-events-none absolute inset-0" aria-hidden />
               <div className="relative flex items-center justify-between">
-                <p className="font-mono text-[10px] tracking-[0.35em] text-web-mauve">✦ BOARDING PASS ✦</p>
+                <p className="font-mono text-[10px] tracking-[0.35em] text-web-gold">✦ BOARDING PASS ✦</p>
                 <p className="hidden font-mono text-[10px] tracking-[0.25em] text-mist/70 sm:block">YS AIRWAYS · ROUND THE WORLD</p>
               </div>
 
@@ -178,25 +178,25 @@ export default function Preloader() {
                   <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-mist/70">VISITOR</p>
                 </div>
                 <div className="relative mb-6 h-8 flex-1">
-                  <div className="absolute inset-x-0 top-1/2 border-t-2 border-dotted border-web-mauve/40" />
+                  <div className="absolute inset-x-0 top-1/2 border-t-2 border-dotted border-web-gold/40" />
                   <motion.div
-                    className="absolute inset-y-0 left-0 top-1/2 border-t-2 border-web-mauve"
+                    className="absolute inset-y-0 left-0 top-1/2 border-t-2 border-web-gold"
                     animate={{ width: `${progress * 100}%` }}
                     transition={{ duration: reduced ? 0 : 0.6, ease }}
                   />
                   <motion.span
-                    className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-web-mauve"
+                    className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-web-gold"
                     animate={{ left: `${progress * 100}%` }}
                     transition={{ duration: reduced ? 0 : 0.6, ease }}
                   >
-                    <Plane size={22} className="rotate-45 drop-shadow-[0_0_8px_rgba(179,157,219,0.8)]" fill="currentColor" />
+                    <Plane size={22} className="rotate-45 drop-shadow-[0_0_8px_rgba(213,168,75,0.8)]" fill="currentColor" />
                   </motion.span>
                   <p className="absolute inset-x-0 top-full mt-1 hidden whitespace-nowrap text-center font-mono text-[9px] tracking-[0.2em] text-mist/70 sm:block">
                     VIA {VIA.join(" · ")}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-display text-5xl font-bold leading-none text-web-mauve sm:text-6xl">YUV</p>
+                  <p className="font-display text-5xl font-bold leading-none text-web-gold sm:text-6xl">YUV</p>
                   <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-mist/70">YUVARAJA · PORTFOLIO</p>
                 </div>
               </div>
@@ -211,8 +211,8 @@ export default function Preloader() {
 
               {/* Departure-board status line. */}
               <div className="relative mt-6 flex items-center gap-3 rounded-xl border border-white/10 bg-black/40 px-3 py-2.5" aria-live="polite">
-                <span className={`h-2 w-2 rounded-full ${cleared ? "bg-web-mauve" : "animate-pulse bg-web-lilac"}`} />
-                <span className="font-mono text-[12px] text-web-lilac sm:text-[13px]">
+                <span className={`h-2 w-2 rounded-full ${cleared ? "bg-web-gold" : "animate-pulse bg-web-champagne"}`} />
+                <span className="font-mono text-[12px] text-web-champagne sm:text-[13px]">
                   <SplitFlap text={STEPS[Math.min(step, STEPS.length - 1)]} width={17} />
                 </span>
                 {step === WORLD_STEP && !worldReady && (
@@ -249,7 +249,7 @@ export default function Preloader() {
                       onClick={() => enter(withSound)}
                       onFocus={() => setWithSound(true)}
                       onMouseEnter={() => setWithSound(true)}
-                      className="flex items-center gap-2 rounded-full bg-web-mauve px-5 py-2.5 font-display text-sm font-semibold text-paper shadow-[0_0_30px_-6px_rgba(179,157,219,0.8)] transition-transform hover:scale-[1.03]"
+                      className="flex items-center gap-2 rounded-full bg-web-gold px-5 py-2.5 font-display text-sm font-semibold text-ink-950 shadow-[0_0_30px_-6px_rgba(213,168,75,0.8)] transition-transform hover:scale-[1.03]"
                     >
                       <Volume2 size={15} /> Board with sound <span className="font-mono text-xs opacity-60">⏎</span>
                     </button>
@@ -258,7 +258,7 @@ export default function Preloader() {
                       onClick={() => enter(false)}
                       onFocus={() => setWithSound(false)}
                       onMouseEnter={() => setWithSound(false)}
-                      className="flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 font-display text-sm text-mist transition-colors hover:border-web-mauve/60 hover:text-paper"
+                      className="flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 font-display text-sm text-mist transition-colors hover:border-web-gold/60 hover:text-paper"
                     >
                       <VolumeX size={15} /> Board muted <span className="font-mono text-xs opacity-50">esc</span>
                     </button>

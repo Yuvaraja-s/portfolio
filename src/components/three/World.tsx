@@ -28,7 +28,7 @@ function StaticBackdrop() {
       style={{
         backgroundColor: BG,
         backgroundImage:
-          "radial-gradient(circle at 54% 14%, rgba(220,218,215,0.18), transparent 22%), linear-gradient(#000000, #120a15 62%, #0b070d)",
+          "radial-gradient(circle at 54% 14%, rgba(220,218,215,0.18), transparent 22%), linear-gradient(#000000, #111113 62%, #0b0b0d)",
       }}
     >
       <Seascape />
@@ -65,7 +65,7 @@ function Scrim({ isMobile }: { isMobile: boolean }) {
       cancelAnimationFrame(raf);
     };
   }, [isMobile]);
-  return <div ref={ref} className="pointer-events-none absolute inset-0" style={{ background: "#0b070d" }} />;
+  return <div ref={ref} className="pointer-events-none absolute inset-0" style={{ background: "#0b0b0d" }} />;
 }
 
 export default function World() {
@@ -92,7 +92,7 @@ export default function World() {
         }}
       >
         <color attach="background" args={[BG]} />
-        <fog attach="fog" args={["#120a15", 18, 70]} />
+        <fog attach="fog" args={["#111113", 18, 70]} />
         <RoomEnv intensity={0.9} />
         <ambientLight intensity={0.3} />
         <directionalLight position={[6, 8, 4]} intensity={1.2} color="#ffffff" />

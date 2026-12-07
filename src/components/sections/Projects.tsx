@@ -135,7 +135,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               href={project.live}
               target="_blank"
               rel="noreferrer"
-              className="seg flex items-center gap-1.5 hover:border-web-lilac/60"
+              className="seg flex items-center gap-1.5 hover:border-web-champagne/60"
             >
               Live <ArrowUpRight size={12} />
             </a>
@@ -145,7 +145,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               href={project.repo}
               target="_blank"
               rel="noreferrer"
-              className="seg flex items-center gap-1.5 hover:border-web-lilac/60"
+              className="seg flex items-center gap-1.5 hover:border-web-champagne/60"
             >
               <Github size={12} /> Code
             </a>
@@ -186,7 +186,7 @@ export default function Projects() {
               {filter === f.key && (
                 <motion.span
                   layoutId="project-filter"
-                  className="absolute inset-0 -z-10 rounded-full bg-web-mauve/20"
+                  className="absolute inset-0 -z-10 rounded-full bg-web-gold/20"
                   transition={{ type: "spring", stiffness: 380, damping: 30 }}
                 />
               )}
