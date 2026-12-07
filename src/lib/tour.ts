@@ -66,7 +66,7 @@ export const chapters: Chapter[] = [
       {
         target: "about-photo",
         title: "That's me",
-        text: "I started in mechanical engineering. The habit of building things that don't break came with me into code.",
+        text: "Spin my ID card round for the back. I started in mechanical engineering. The habit of building things that don't break came with me into code.",
         action: "hover",
         touch: [0.7, 0.3],
       },
@@ -214,9 +214,9 @@ export const chapters: Chapter[] = [
       },
       {
         target: "cert-deck",
-        title: "Opening the deck",
-        text: "Then full-stack, MERN with GenAI, and applied AI courses. I keep learning on purpose.",
-        action: "click",
+        title: "Flip the pad",
+        text: "Then full-stack, MERN with GenAI, and applied AI courses, one per page. I keep learning on purpose.",
+        action: "hover",
         touch: [0.5, 0.35],
       },
     ],
