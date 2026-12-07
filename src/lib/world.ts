@@ -39,6 +39,8 @@ export const world = {
   shock: { x: 0, y: 0, at: -1e9 },
   /** True while the guided tour is running. */
   touring: false,
+  /** 0..1 progress of the pinned hero dive: the camera cranes up, then dives to the sea. */
+  dive: 0,
 };
 
 let pointerBound = false;
