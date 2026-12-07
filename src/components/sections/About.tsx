@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { profile, stats } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
@@ -6,8 +7,10 @@ import StatCounter from "../ui/StatCounter";
 import TiltCard from "../ui/TiltCard";
 import GravityGrid from "../ui/GravityGrid";
 import Reveal from "../ui/Reveal";
+import StretchFace, { type FaceMood } from "../ui/StretchFace";
 
 export default function About() {
+  const [mood, setMood] = useState<FaceMood>({ label: "chill", patience: 100, pulls: 0 });
   return (
     <section id="about" className="relative mx-auto max-w-7xl px-5 py-32 sm:px-8">
       <SectionHeading
@@ -31,18 +34,36 @@ export default function About() {
         >
           <TiltCard accent="#e6c27a" className="p-2.5" max={12}>
             <div className="relative overflow-hidden rounded-[1.1rem]">
-              <img
+              <StretchFace
                 src={profile.photoUrl}
                 alt={profile.name}
-                className="aspect-[4/5] w-full object-cover"
-                loading="lazy"
-                decoding="async"
+                className="aspect-[758/900] w-full"
+                onMood={setMood}
               />
+              {/* Handwritten nudge until the first pull. */}
+              <p
+                className={`pointer-events-none absolute right-3 top-3 rotate-6 font-serif text-sm italic text-paper transition-all duration-500 [text-shadow:0_1px_6px_rgba(0,0,0,0.9)] ${
+                  mood.pulls ? "translate-y-2 opacity-0" : ""
+                }`}
+              >
+                pull my face ↙
+              </p>
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/80 via-transparent to-transparent" />
-              <div className="absolute inset-x-4 bottom-4 flex items-end justify-between">
+              <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
                 <div>
                   <p className="font-display text-lg font-semibold leading-none">{profile.first}</p>
                   <p className="font-display text-base font-light leading-tight tracking-[0.04em] text-mist">{profile.last}</p>
+                </div>
+                {/* Mood readout: what he thinks of being pulled, and how much patience is left. */}
+                <div aria-live="polite" className="w-28 text-right">
+                  <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-mist">Mood</p>
+                  <p className="truncate font-display text-sm leading-tight text-web-champagne">{mood.label}</p>
+                  <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/15">
+                    <div
+                      className="h-full rounded-full transition-[width] duration-150"
+                      style={{ width: `${mood.patience}%`, background: `color-mix(in oklab, #d5a84b ${mood.patience}%, #e8412c)` }}
+                    />
+                  </div>
                 </div>
               </div>
             </div>

@@ -91,13 +91,6 @@ export default function Hero() {
   const flash = useTransform(diveP, [0.7, 0.84], [0, 1]);
   const clear = useTransform(leaving, [0, 0.4], [1, 0]);
   const surface = useTransform([flash, clear], ([a, b]: number[]) => a * b);
-  const ring = useTransform(diveP, [0.72, 1], [0, 1]);
-  const ringScales = [
-    useTransform(ring, [0, 1], [0.2, 4.5]),
-    useTransform(ring, [0.15, 1], [0.2, 3.9]),
-    useTransform(ring, [0.3, 1], [0.2, 3.3]),
-  ];
-  const ringFade = useTransform(ring, [0, 0.3, 1], [0, 1, 0.2]);
 
   const onMouseMove = (e: React.MouseEvent) => {
     if (!tiltEnabled || !wrapperRef.current) return;
@@ -240,18 +233,11 @@ export default function Hero() {
       </motion.div>
       </div>
 
-      {/* Breaking the surface: a gold flash and ripples, then the dark water
+      {/* Breaking the surface: a brief moonlit flash, then the dark water
           clears as the About section arrives. */}
       {diving && createPortal(
         <motion.div aria-hidden style={{ opacity: surface }} className="pointer-events-none fixed inset-0 z-40">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_60%,rgba(255,248,230,0.95),rgba(230,194,122,0.85)_18%,rgba(213,168,75,0.6)_38%,rgba(140,106,60,0.45)_60%,rgba(11,11,13,0.9)_100%)]" />
-          {[0, 1, 2].map((k) => (
-            <motion.div
-              key={k}
-              style={{ scale: ringScales[k], opacity: ringFade }}
-              className="absolute left-1/2 top-[60%] h-[40vmin] w-[40vmin] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[#fff6dc] shadow-[0_0_50px_rgba(213,168,75,0.9),inset_0_0_30px_rgba(213,168,75,0.6)]"
-            />
-          ))}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_55%,rgba(244,239,227,0.85),rgba(190,186,178,0.45)_30%,rgba(40,40,44,0.75)_65%,rgba(11,11,13,0.95)_100%)]" />
         </motion.div>,
         document.body
       )}
