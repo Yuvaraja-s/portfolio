@@ -40,6 +40,8 @@ const inkOn = (c: string) => (c === "#ffc700" || c === "#f5f1e8" ? "#0a0a0a" : "
 
 /** Sleeves stand this far apart in the crate (px). */
 const GAP = 42;
+/** Drag distance (px) that moves one sleeve. */
+const PX_PER_SLEEVE = 80;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 /**
@@ -89,7 +91,7 @@ function Sleeve({
     <motion.div
       data-i={i}
       style={{ transform, opacity, zIndex: 100 - i }}
-      className="absolute inset-0 origin-bottom cursor-pointer [transform-style:preserve-3d]"
+      className="pointer-events-auto absolute inset-0 origin-bottom cursor-pointer [transform-style:preserve-3d]"
     >
       {/* the record, behind the sleeve's face */}
       <motion.div
@@ -175,7 +177,7 @@ function Crate({ items, index, setIndex }: { items: Project[]; index: number; se
   const target = useMotionValue(index);
   const pos = useSpring(target, { stiffness: 170, damping: 24, mass: 0.9 });
   const stage = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; start: number; t: number; moved: boolean } | null>(null);
+  const drag = useRef<{ x: number; start: number; moved: boolean; samples: { x: number; t: number }[] } | null>(null);
   const last = items.length - 1;
 
   useEffect(() => {
@@ -201,17 +203,24 @@ function Crate({ items, index, setIndex }: { items: Project[]; index: number; se
   }, [last, setIndex, target]);
 
   const onDown = (e: React.PointerEvent) => {
-    drag.current = { x: e.clientX, start: target.get(), t: performance.now(), moved: false };
+    if ((e.target as HTMLElement).closest("button")) return; // the arrow buttons
+    drag.current = { x: e.clientX, start: target.get(), moved: false, samples: [{ x: e.clientX, t: e.timeStamp }] };
   };
   const onMove = (e: React.PointerEvent) => {
     const d = drag.current;
     if (!d) return;
+    if (e.pointerType === "mouse" && e.buttons === 0) {
+      drag.current = null; // released outside the crate
+      return;
+    }
     const dx = e.clientX - d.x;
-    if (!d.moved && Math.abs(dx) > 6) {
+    if (!d.moved && Math.abs(dx) > 5) {
       d.moved = true;
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     }
-    if (d.moved) target.set(clamp(d.start - dx / 110, -0.4, last + 0.4));
+    d.samples.push({ x: e.clientX, t: e.timeStamp });
+    if (d.samples.length > 6) d.samples.shift();
+    if (d.moved) target.set(clamp(d.start - dx / PX_PER_SLEEVE, -0.35, last + 0.35));
   };
   const onUp = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -222,13 +231,18 @@ function Crate({ items, index, setIndex }: { items: Project[]; index: number; se
       if (hit) setIndex(Number(hit.dataset.i));
       return;
     }
-    const dx = e.clientX - d.x;
-    const v = dx / Math.max(1, performance.now() - d.t); // px per ms
-    let next = Math.round(target.get());
-    if (Math.abs(v) > 0.5 && next === Math.round(d.start)) next -= Math.sign(dx);
-    next = clamp(next, 0, last);
-    target.set(next);
-    setIndex(next);
+    // Speed over the last moments of the drag, not the whole gesture, so a
+    // quick flick throws the crate on by a few sleeves.
+    d.samples.push({ x: e.clientX, t: e.timeStamp });
+    const recent = d.samples.filter((s) => e.timeStamp - s.t < 120);
+    const first = recent[0] ?? d.samples[0];
+    const v = (e.clientX - first.x) / Math.max(16, e.timeStamp - first.t); // px per ms
+    let next = target.get() - (v * 220) / PX_PER_SLEEVE;
+    // A short flick still moves at least one sleeve in its direction.
+    if (Math.abs(v) > 0.3 && Math.round(next) === Math.round(d.start)) next = d.start - Math.sign(v);
+    const to = clamp(Math.round(next), 0, last);
+    target.set(to);
+    setIndex(to);
   };
 
   return (
@@ -295,7 +309,7 @@ function Crate({ items, index, setIndex }: { items: Project[]; index: number; se
         </div>
 
         {items.map((p, i) => (
-          <div key={p.key} id={`sleeve-${i}`} role="option" aria-selected={i === index} aria-label={p.title} className="absolute inset-0 [transform-style:preserve-3d]">
+          <div key={p.key} id={`sleeve-${i}`} role="option" aria-selected={i === index} aria-label={p.title} className="pointer-events-none absolute inset-0 [transform-style:preserve-3d]">
             <Sleeve project={p} i={i} pos={pos} active={i === index} spin={!reducedMotion} />
           </div>
         ))}
