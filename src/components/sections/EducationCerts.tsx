@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useLockedDrag, useVelocity } from "../../hooks/useLockedDrag";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { Award, ChevronLeft, ChevronRight, ExternalLink, GraduationCap } from "lucide-react";
 import { certifications, education } from "../../data/resume";
@@ -30,6 +31,8 @@ const PAGES: Page[] = [
 
 /** Drag distance (px) for a full page turn. */
 const TURN = 220;
+/** Phones turn pages with a sideways swipe, so an up-or-down swipe still scrolls the page. */
+const TOUCH = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
 
 function Sheet({ page, i, at, flip }: { page: Page; i: number; at: number; flip: ReturnType<typeof useMotionValue<number>> }) {
   const fg = inkOn(page.colour);
@@ -82,7 +85,8 @@ function Sheet({ page, i, at, flip }: { page: Page; i: number; at: number; flip:
 export default function EducationCerts() {
   const [at, setAt] = useState(0);
   const flip = useMotionValue(0); // -1..1 while dragging: >0 turns forward, <0 turns back
-  const drag = useRef<{ y: number; t: number } | null>(null);
+  const pad = useRef<HTMLDivElement>(null);
+  const vel = useVelocity();
   const last = PAGES.length - 1;
 
   const go = (dir: 1 | -1) => {
@@ -95,6 +99,27 @@ export default function EducationCerts() {
       flip.jump(0);
     });
   };
+
+  const along = (dx: number, dy: number) => (TOUCH ? dx : dy);
+  const { wasDrag } = useLockedDrag(pad, TOUCH ? "x" : "y", {
+    start: (_x, _y, t) => vel.reset(0, t),
+    move: (dx, dy, t) => {
+      vel.push(along(dx, dy), t);
+      // drag up (or swipe left) to turn forward, down (or right) to turn back
+      let f = -along(dx, dy) / TURN;
+      if (at >= last) f = Math.min(f, 0.12);
+      if (at <= 0) f = Math.max(f, -0.12);
+      flip.set(Math.max(-1, Math.min(1, f)));
+    },
+    end: (dx, dy, t) => {
+      const f = flip.get();
+      const v = -vel.get(along(dx, dy), t);
+      if (f > 0.35 || v > 0.6) go(1);
+      else if (f < -0.35 || v < -0.6) go(-1);
+      else animate(flip, 0, { type: "spring", stiffness: 300, damping: 26 });
+    },
+    cancel: () => animate(flip, 0),
+  });
 
   return (
     <section id="education" className="relative mx-auto max-w-6xl px-5 py-32 sm:px-8">
@@ -110,38 +135,13 @@ export default function EducationCerts() {
         <div className="mx-auto w-full max-w-[460px] [perspective:1400px] [perspective-origin:50%_-40%]">
           <div
             data-tour="education-card"
-            onPointerDown={(e) => {
-              drag.current = { y: e.clientY, t: e.timeStamp };
-              (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-            }}
-            onPointerMove={(e) => {
-              const d = drag.current;
-              if (!d) return;
-              let f = (d.y - e.clientY) / TURN; // drag up to turn forward, down to turn back
-              if (at >= last) f = Math.min(f, 0.12);
-              if (at <= 0) f = Math.max(f, -0.12);
-              flip.set(Math.max(-1, Math.min(1, f)));
-            }}
-            onPointerUp={(e) => {
-              const d = drag.current;
-              drag.current = null;
-              if (!d) return;
-              const f = flip.get();
-              const v = (d.y - e.clientY) / Math.max(16, e.timeStamp - d.t);
-              if (Math.abs(e.clientY - d.y) < 5) {
-                go(1);
-                return;
-              }
-              if (f > 0.35 || v > 0.6) go(1);
-              else if (f < -0.35 || v < -0.6) go(-1);
-              else animate(flip, 0, { type: "spring", stiffness: 300, damping: 26 });
-            }}
-            onPointerCancel={() => {
-              drag.current = null;
-              animate(flip, 0);
+            ref={pad}
+            onClick={(e) => {
+              if (wasDrag() || (e.target as HTMLElement).closest("a")) return;
+              go(1);
             }}
             data-cursor="Flip"
-            className="relative cursor-grab touch-pan-x select-none [transform:rotateX(14deg)] [transform-style:preserve-3d] active:cursor-grabbing"
+            className="relative cursor-grab select-none [transform:rotateX(14deg)] [transform-style:preserve-3d] active:cursor-grabbing"
           >
             {/* backing board */}
             <div aria-hidden className="absolute inset-x-0 -bottom-6 top-6 rounded-b-2xl border-[4px] border-ink-950 bg-ink-800 shadow-[12px_12px_0_#e63027]" />
@@ -170,7 +170,7 @@ export default function EducationCerts() {
             </button>
           </div>
           <p className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.3em] text-mist">
-            <span className="text-web-champagne">✦</span> Drag a page up to turn it, down to turn back
+            <span className="text-web-champagne">✦</span> {TOUCH ? "Swipe left to turn a page, right to turn back" : "Drag a page up to turn it, down to turn back"}
           </p>
         </div>
 

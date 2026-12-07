@@ -13,6 +13,7 @@ import { Project, ProjectKind, projects } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
 import TiltCard from "../ui/TiltCard";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
+import { useLockedDrag, useVelocity } from "../../hooks/useLockedDrag";
 
 type Filter = "all" | ProjectKind;
 
@@ -177,7 +178,6 @@ function Crate({ items, index, setIndex }: { items: Project[]; index: number; se
   const target = useMotionValue(index);
   const pos = useSpring(target, { stiffness: 170, damping: 24, mass: 0.9 });
   const stage = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; start: number; moved: boolean; samples: { x: number; t: number }[] } | null>(null);
   const last = items.length - 1;
 
   useEffect(() => {
@@ -202,48 +202,30 @@ function Crate({ items, index, setIndex }: { items: Project[]; index: number; se
     return () => el.removeEventListener("wheel", onWheel);
   }, [last, setIndex, target]);
 
-  const onDown = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest("button")) return; // the arrow buttons
-    drag.current = { x: e.clientX, start: target.get(), moved: false, samples: [{ x: e.clientX, t: e.timeStamp }] };
-  };
-  const onMove = (e: React.PointerEvent) => {
-    const d = drag.current;
-    if (!d) return;
-    if (e.pointerType === "mouse" && e.buttons === 0) {
-      drag.current = null; // released outside the crate
-      return;
-    }
-    const dx = e.clientX - d.x;
-    if (!d.moved && Math.abs(dx) > 5) {
-      d.moved = true;
-      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    }
-    d.samples.push({ x: e.clientX, t: e.timeStamp });
-    if (d.samples.length > 6) d.samples.shift();
-    if (d.moved) target.set(clamp(d.start - dx / PX_PER_SLEEVE, -0.35, last + 0.35));
-  };
-  const onUp = (e: React.PointerEvent) => {
-    const d = drag.current;
-    drag.current = null;
-    if (!d) return;
-    if (!d.moved) {
-      const hit = (e.target as HTMLElement).closest("[data-i]") as HTMLElement | null;
-      if (hit) setIndex(Number(hit.dataset.i));
-      return;
-    }
-    // Speed over the last moments of the drag, not the whole gesture, so a
-    // quick flick throws the crate on by a few sleeves.
-    d.samples.push({ x: e.clientX, t: e.timeStamp });
-    const recent = d.samples.filter((s) => e.timeStamp - s.t < 120);
-    const first = recent[0] ?? d.samples[0];
-    const v = (e.clientX - first.x) / Math.max(16, e.timeStamp - first.t); // px per ms
-    let next = target.get() - (v * 220) / PX_PER_SLEEVE;
-    // A short flick still moves at least one sleeve in its direction.
-    if (Math.abs(v) > 0.3 && Math.round(next) === Math.round(d.start)) next = d.start - Math.sign(v);
-    const to = clamp(Math.round(next), 0, last);
-    target.set(to);
-    setIndex(to);
-  };
+  const startPos = useRef(0);
+  const vel = useVelocity();
+  const { wasDrag } = useLockedDrag(stage, "x", {
+    start: (x, _y, t) => {
+      startPos.current = target.get();
+      vel.reset(0, t);
+    },
+    move: (dx, _dy, t) => {
+      vel.push(dx, t);
+      target.set(clamp(startPos.current - dx / PX_PER_SLEEVE, -0.35, last + 0.35));
+    },
+    end: (dx, _dy, t) => {
+      // Speed over the last moments of the drag, so a quick flick throws the
+      // crate on by a few sleeves.
+      const v = vel.get(dx, t);
+      let next = target.get() - (v * 220) / PX_PER_SLEEVE;
+      // A short flick still moves at least one sleeve in its direction.
+      if (Math.abs(v) > 0.3 && Math.round(next) === Math.round(startPos.current)) next = startPos.current - Math.sign(v);
+      const to = clamp(Math.round(next), 0, last);
+      target.set(to);
+      setIndex(to);
+    },
+    cancel: () => target.set(Math.round(target.get())),
+  });
 
   return (
     <div
@@ -257,12 +239,13 @@ function Crate({ items, index, setIndex }: { items: Project[]; index: number; se
         if (e.key === "ArrowLeft" || e.key === "ArrowUp") setIndex(clamp(index - 1, 0, last));
         if (["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(e.key)) e.preventDefault();
       }}
-      onPointerDown={onDown}
-      onPointerMove={onMove}
-      onPointerUp={onUp}
-      onPointerCancel={() => (drag.current = null)}
+      onClick={(e) => {
+        if (wasDrag()) return;
+        const hit = (e.target as HTMLElement).closest("[data-i]") as HTMLElement | null;
+        if (hit) setIndex(Number(hit.dataset.i));
+      }}
       data-cursor="Flick"
-      className="relative h-[460px] select-none touch-pan-y outline-none [perspective-origin:50%_-20%] [perspective:1100px] focus-visible:ring-1 focus-visible:ring-web-champagne/40 sm:h-[560px]"
+      className="relative h-[460px] select-none outline-none [perspective-origin:50%_-20%] [perspective:1100px] focus-visible:ring-1 focus-visible:ring-web-champagne/40 sm:h-[560px]"
     >
       {/* coloured light pooling from the standing sleeve */}
       <AnimatePresence>

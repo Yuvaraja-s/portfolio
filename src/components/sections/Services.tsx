@@ -5,6 +5,7 @@ import { services } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
 import { CREAM, inkOn, ORANGE, RED, YELLOW } from "../../lib/palette";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
+import { useLockedDrag, useVelocity } from "../../hooks/useLockedDrag";
 
 const icons: Record<string, LucideIcon> = {
   fullstack: Layers,
@@ -64,7 +65,9 @@ function Cube({ active, onActive }: { active: number; onActive: (i: number) => v
   const transform = useTransform([sx, sy, tiltX, tiltY], ([a, b, tx, ty]: number[]) =>
     `rotateX(${a + tx}deg) rotateY(${b + ty}deg)`
   );
-  const drag = useRef<{ x: number; y: number; rx: number; ry: number; samples: { x: number; y: number; t: number }[] } | null>(null);
+  const from = useRef({ rx: 0, ry: 0 });
+  const vx = useVelocity();
+  const vy = useVelocity();
   const stage = useRef<HTMLDivElement>(null);
 
   // Picking a side from the list turns the cube to it (the short way round).
@@ -83,50 +86,40 @@ function Cube({ active, onActive }: { active: number; onActive: (i: number) => v
     onActive(frontFace(x, x === 0 ? y : Math.round(ry.get() / 360) * 360));
   };
 
+  // Mouse spins it any way; on a phone a sideways swipe spins it and an
+  // up-or-down swipe scrolls the page as normal.
+  useLockedDrag(stage, "x", {
+    start: (_x, _y, t) => {
+      from.current = { rx: rx.get(), ry: ry.get() };
+      vx.reset(0, t);
+      vy.reset(0, t);
+    },
+    move: (dx, dy, t) => {
+      vx.push(dx, t);
+      vy.push(dy, t);
+      ry.set(from.current.ry + dx * 0.45);
+      rx.set(Math.max(-100, Math.min(100, from.current.rx - dy * 0.45)));
+      onActive(frontFace(rx.get(), ry.get()));
+    },
+    end: (dx, dy, t) => settle(vx.get(dx, t) * 0.45, vy.get(dy, t) * 0.45),
+    cancel: () => settle(),
+  });
+
   return (
     <div
       ref={stage}
-      onPointerDown={(e) => {
-        drag.current = { x: e.clientX, y: e.clientY, rx: rx.get(), ry: ry.get(), samples: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] };
-        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-      }}
       onPointerMove={(e) => {
-        const d = drag.current;
-        if (!d) {
-          if (e.pointerType !== "mouse" || reduced || !stage.current) return;
-          const r = stage.current.getBoundingClientRect();
-          tiltY.set(22 + ((e.clientX - r.left) / r.width - 0.5) * 18);
-          tiltX.set(-14 - ((e.clientY - r.top) / r.height - 0.5) * 14);
-          return;
-        }
-        const dx = e.clientX - d.x;
-        const dy = e.clientY - d.y;
-        ry.set(d.ry + dx * 0.45);
-        rx.set(Math.max(-100, Math.min(100, d.rx - dy * 0.45)));
-        d.samples.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
-        if (d.samples.length > 6) d.samples.shift();
-        onActive(frontFace(rx.get(), ry.get()));
-      }}
-      onPointerUp={(e) => {
-        const d = drag.current;
-        drag.current = null;
-        if (!d) return;
-        const first = d.samples.find((s) => e.timeStamp - s.t < 120) ?? d.samples[0];
-        const dt = Math.max(16, e.timeStamp - first.t);
-        const moved = Math.hypot(e.clientX - d.x, e.clientY - d.y) > 5;
-        if (!moved) return;
-        settle(((e.clientX - first.x) / dt) * 0.45, ((e.clientY - first.y) / dt) * 0.45);
-      }}
-      onPointerCancel={() => {
-        drag.current = null;
-        settle();
+        if (e.pointerType !== "mouse" || e.buttons !== 0 || reduced || !stage.current) return;
+        const r = stage.current.getBoundingClientRect();
+        tiltY.set(22 + ((e.clientX - r.left) / r.width - 0.5) * 18);
+        tiltX.set(-14 - ((e.clientY - r.top) / r.height - 0.5) * 14);
       }}
       onPointerLeave={() => {
         tiltX.set(-14);
         tiltY.set(22);
       }}
       data-cursor="Spin"
-      className="relative flex h-[380px] cursor-grab touch-none select-none items-center justify-center [perspective:1100px] active:cursor-grabbing sm:h-[460px]"
+      className="relative flex h-[380px] cursor-grab select-none items-center justify-center [perspective:1100px] active:cursor-grabbing sm:h-[460px]"
     >
       {/* floor shadow */}
       <div aria-hidden className="absolute bottom-[8%] h-10 w-[60%] rounded-[50%] bg-black/70 blur-xl" />

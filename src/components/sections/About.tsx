@@ -3,6 +3,7 @@ import { animate, motion, useInView, useMotionValue, useSpring } from "framer-mo
 import { profile, stats, yearsExperience } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
 import Reveal from "../ui/Reveal";
+import { useLockedDrag, useVelocity } from "../../hooks/useLockedDrag";
 import { CREAM, inkOn, ORANGE, RED, YELLOW } from "../../lib/palette";
 
 /* ------------------------------------------------------------------ */
@@ -12,7 +13,9 @@ import { CREAM, inkOn, ORANGE, RED, YELLOW } from "../../lib/palette";
 function IdCard() {
   const turn = useMotionValue(-8);
   const rotateY = useSpring(turn, { stiffness: 90, damping: 14 });
-  const drag = useRef<{ x: number; start: number; samples: { x: number; t: number }[] } | null>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const startTurn = useRef(0);
+  const vel = useVelocity();
   const [back, setBack] = useState(false);
 
   const settle = (v: number) => {
@@ -24,37 +27,30 @@ function IdCard() {
     setBack(Math.abs(Math.round(to / 180)) % 2 === 1);
   };
 
+  const flipOver = () => {
+    turn.set(Math.round(turn.get() / 180) * 180 + 180);
+    setBack((b) => !b);
+  };
+  const { wasDrag } = useLockedDrag(card, "x", {
+    start: (_x, _y, t) => {
+      startTurn.current = turn.get();
+      vel.reset(0, t);
+    },
+    move: (dx, _dy, t) => {
+      vel.push(dx, t);
+      turn.set(startTurn.current + dx * 0.7);
+    },
+    end: (dx, _dy, t) => settle(vel.get(dx, t) * 0.7),
+    cancel: () => settle(0),
+  });
+
   return (
     <div className="mx-auto w-full max-w-[300px] [perspective:1200px]">
       <motion.div
         data-tour="about-photo"
-        onPointerDown={(e) => {
-          drag.current = { x: e.clientX, start: turn.get(), samples: [{ x: e.clientX, t: e.timeStamp }] };
-          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-        }}
-        onPointerMove={(e) => {
-          const d = drag.current;
-          if (!d) return;
-          turn.set(d.start + (e.clientX - d.x) * 0.7);
-          d.samples.push({ x: e.clientX, t: e.timeStamp });
-          if (d.samples.length > 6) d.samples.shift();
-        }}
-        onPointerUp={(e) => {
-          const d = drag.current;
-          drag.current = null;
-          if (!d) return;
-          if (Math.abs(e.clientX - d.x) < 5) {
-            // a tap turns it over
-            turn.set(Math.round(turn.get() / 180) * 180 + 180);
-            setBack((b) => !b);
-            return;
-          }
-          const first = d.samples.find((s) => e.timeStamp - s.t < 120) ?? d.samples[0];
-          settle(((e.clientX - first.x) / Math.max(16, e.timeStamp - first.t)) * 0.7);
-        }}
-        onPointerCancel={() => {
-          drag.current = null;
-          settle(0);
+        ref={card}
+        onClick={() => {
+          if (!wasDrag()) flipOver();
         }}
         style={{ rotateY }}
         data-cursor="Spin"
@@ -64,11 +60,10 @@ function IdCard() {
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            turn.set(Math.round(turn.get() / 180) * 180 + 180);
-            setBack((b) => !b);
+            flipOver();
           }
         }}
-        className="relative aspect-[3/4] w-full cursor-grab touch-pan-y select-none [transform-style:preserve-3d] active:cursor-grabbing"
+        className="relative aspect-[3/4] w-full cursor-grab select-none [transform-style:preserve-3d] active:cursor-grabbing"
       >
         {/* front: the photo */}
         <div className="absolute inset-0 rounded-2xl border-[4px] border-ink-950 bg-paper p-3 shadow-[10px_10px_0_#ffc700] [backface-visibility:hidden]">
