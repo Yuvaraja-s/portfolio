@@ -19,7 +19,6 @@ import { useLockedDrag, useVelocity } from "../../hooks/useLockedDrag";
 import { useTour } from "../../lib/tour";
 import { world } from "../../lib/world";
 import CaseStudy from "./CaseStudy";
-import RepoConstellation from "./RepoConstellation";
 
 /** How long each record stands before the crate moves on by itself. */
 const AUTO_MS = 6500;
@@ -498,7 +497,6 @@ export default function Projects() {
       </div>
 
       <CaseStudy />
-      <RepoConstellation />
     </section>
   );
 }

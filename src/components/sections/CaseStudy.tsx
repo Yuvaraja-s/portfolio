@@ -1,202 +1,213 @@
-import { useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValueEvent } from "framer-motion";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { motion, useMotionValueEvent } from "framer-motion";
+import { projects, type Project } from "../../data/resume";
 import { useTrackProgress } from "../../hooks/useTrackProgress";
-import { projects } from "../../data/resume";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 
-const project = projects.find((p) => p.key === "multibrand") ?? projects[0];
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+/** Scroll room is sized for the project with the most points, so switching never jumps the page. */
+const MAX_ACTS = Math.max(...projects.map((p) => p.points.length));
 
-/** Each act lights up the parts of the system it is about. */
-const ACTS = [
-  { label: "Act I", title: "One engine, three brands", lights: ["siteA", "siteB", "siteC", "admin", "api", "worker", "db"] },
-  { label: "Act II", title: "Money on-chain", lights: ["siteA", "siteB", "siteC", "api", "worker", "chain"] },
-  { label: "Act III", title: "Locked down", lights: ["admin", "api", "db"] },
-  { label: "Act IV", title: "Proven before launch", lights: ["tests", "api", "chain"] },
-].map((a, i) => ({ ...a, text: project.points[i] ?? "" }));
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** "React 19" → "React", "Tailwind v4" → "Tailwind": how a tool tends to be written in the notes. */
+const baseName = (tool: string) => tool.replace(/\s+v?\d+(\.\d+)*$/i, "");
+const toolPattern = (tool: string) => new RegExp(`(^|[^A-Za-z])(${escape(baseName(tool))})(?![A-Za-z])`, "i");
 
-/** Facts from the project, as swipeable stat cards. */
-const STATS = [
-  { stat: "3 → 1", label: "Branded staking sites served by one backend, plus a shared admin panel" },
-  { stat: "2FA", label: "TOTP is mandatory for every admin, with recovery codes and an audit log" },
-  { stat: "NFT", label: "Stake NFTs minted from a Solidity contract; USDT deposits across chains" },
-  { stat: "E2E", label: "Playwright suites run against local test chains, with Jest/Supertest on the API" },
-];
+/** Tools from the project's stack that a point mentions. */
+function toolsIn(point: string, stack: string[]) {
+  return stack.filter((t) => toolPattern(t).test(point));
+}
 
-type Node = { id: string; x: number; y: number; w: number; label: string };
-const NODES: Node[] = [
-  { id: "siteA", x: 20, y: 30, w: 120, label: "Brand site A" },
-  { id: "siteB", x: 20, y: 95, w: 120, label: "Brand site B" },
-  { id: "siteC", x: 20, y: 160, w: 120, label: "Brand site C" },
-  { id: "admin", x: 20, y: 225, w: 120, label: "Admin panel" },
-  { id: "api", x: 200, y: 110, w: 120, label: "Express 5 API" },
-  { id: "worker", x: 380, y: 40, w: 120, label: "Jobs + signer" },
-  { id: "db", x: 380, y: 130, w: 120, label: "MongoDB" },
-  { id: "chain", x: 380, y: 220, w: 120, label: "Chains · NFT" },
-  { id: "tests", x: 200, y: 225, w: 120, label: "Playwright · CI" },
-];
-const EDGES: [string, string][] = [
-  ["siteA", "api"],
-  ["siteB", "api"],
-  ["siteC", "api"],
-  ["admin", "api"],
-  ["api", "worker"],
-  ["api", "db"],
-  ["worker", "chain"],
-  ["tests", "api"],
-  ["tests", "chain"],
-];
-const byId = Object.fromEntries(NODES.map((n) => [n.id, n]));
-const H = 34;
-
-function Diagram({ lit }: { lit: string[] }) {
-  const on = (id: string) => lit.includes(id);
+/** The point with every mentioned tool picked out in ruby. */
+function Highlighted({ text, stack }: { text: string; stack: string[] }) {
+  const names = Array.from(new Set(stack.map(baseName))).sort((a, b) => b.length - a.length);
+  if (!names.length) return <>{text}</>;
+  const re = new RegExp(`(${names.map(escape).join("|")})(?![A-Za-z])`, "gi");
+  const parts = text.split(re);
   return (
-    <svg viewBox="0 0 520 280" className="h-auto w-full" role="img" aria-label="System diagram of the staking platform">
-      {EDGES.map(([a, b]) => {
-        const A = byId[a];
-        const B = byId[b];
-        const x1 = A.x + A.w;
-        const y1 = A.y + H / 2;
-        const x2 = B.x;
-        const y2 = B.y + H / 2;
-        const back = x2 <= x1; // tests sit under the API: draw that link vertically
-        const d = back
-          ? `M${A.x + A.w / 2} ${A.y} L${B.x + B.w / 2} ${B.y + H}`
-          : `M${x1} ${y1} C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}`;
-        const hot = on(a) && on(b);
+    <>
+      {parts.map((part, i) =>
+        i % 2 ? (
+          <span key={i} className="text-web-gold">
+            {part}
+          </span>
+        ) : (
+          <Fragment key={i}>{part}</Fragment>
+        )
+      )}
+    </>
+  );
+}
+
+const W = 560;
+const H = 300;
+const NODE_H = 30;
+
+/** The project's stack round a hub; tools the current act mentions light up. */
+function StackMap({ project, lit }: { project: Project; lit: string[] }) {
+  const n = project.stack.length;
+  const nodes = project.stack.map((tool, i) => {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const w = Math.max(78, tool.length * 7.4 + 22);
+    return { tool, w, x: W / 2 + Math.cos(a) * 205, y: H / 2 + Math.sin(a) * 112 };
+  });
+  const hub = project.kind === "professional" ? "Production" : "Open source";
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`${project.title}: ${project.stack.join(", ")}`}>
+      {nodes.map((nd) => {
+        const on = lit.includes(nd.tool);
         return (
-          <path
-            key={a + b}
-            d={d}
-            fill="none"
-            stroke={hot ? "#e0213f" : "#2a2e37"}
-            strokeWidth={hot ? 2 : 1.2}
-            strokeDasharray={hot ? "6 6" : undefined}
-            className={hot ? "case-flow" : undefined}
+          <line
+            key={"l" + nd.tool}
+            x1={W / 2}
+            y1={H / 2}
+            x2={nd.x}
+            y2={nd.y}
+            stroke={on ? "#e0213f" : "#2a2e37"}
+            strokeWidth={on ? 2 : 1.2}
+            strokeDasharray={on ? "6 6" : undefined}
+            className={on ? "case-flow" : undefined}
             style={{ transition: "stroke 0.5s" }}
           />
         );
       })}
-      {NODES.map((n) => (
-        <g key={n.id} style={{ transition: "opacity 0.5s", opacity: on(n.id) ? 1 : 0.35 }}>
-          <rect
-            x={n.x}
-            y={n.y}
-            width={n.w}
-            height={H}
-            rx={8}
-            fill={on(n.id) ? "#1d2027" : "#12141a"}
-            stroke={on(n.id) ? "#e0213f" : "#2a2e37"}
-            strokeWidth={on(n.id) ? 2 : 1}
-            style={{ transition: "all 0.5s" }}
-          />
-          <text x={n.x + n.w / 2} y={n.y + H / 2 + 4} textAnchor="middle" fontSize="12" fill={on(n.id) ? "#f2f4f7" : "#a3acb9"} fontFamily="Comic Neue, sans-serif" fontWeight="700">
-            {n.label}
-          </text>
-        </g>
-      ))}
+      <g>
+        <rect x={W / 2 - 60} y={H / 2 - 18} width={120} height={36} rx={18} fill="#e0213f" />
+        <text x={W / 2} y={H / 2 + 5} textAnchor="middle" fontSize="13" fill="#f2f4f7" fontFamily="Comic Neue, sans-serif" fontWeight="700">
+          {hub}
+        </text>
+      </g>
+      {nodes.map((nd) => {
+        const on = lit.includes(nd.tool);
+        return (
+          <g key={nd.tool} style={{ transition: "opacity 0.5s", opacity: on ? 1 : 0.75 }}>
+            <rect
+              x={nd.x - nd.w / 2}
+              y={nd.y - NODE_H / 2}
+              width={nd.w}
+              height={NODE_H}
+              rx={8}
+              fill={on ? "#1d2027" : "#12141a"}
+              stroke={on ? "#e0213f" : "#2a2e37"}
+              strokeWidth={on ? 2 : 1}
+              style={{ transition: "all 0.5s" }}
+            />
+            <text x={nd.x} y={nd.y + 4} textAnchor="middle" fontSize="12" fill={on ? "#f2f4f7" : "#a3acb9"} fontFamily="Comic Neue, sans-serif" fontWeight="700">
+              {nd.tool}
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }
 
 /**
- * A pinned, scroll-driven case study told in four acts: the panel stays put
- * while you scroll, captions change act by act and the system diagram lights
- * the parts each act is about.
+ * Every project as a case file told in acts. Pick a project; the panel stays
+ * pinned while you scroll, each act is one of its build notes, and the tools
+ * that note mentions light up on the project's stack map.
  */
 export default function CaseStudy() {
   const track = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
-  const scrollYProgress = useTrackProgress(track);
+  const [key, setKey] = useState(projects[0].key);
+  const project = projects.find((p) => p.key === key) ?? projects[0];
+  const acts = project.points;
+  const progress = useTrackProgress(track);
   const [act, setAct] = useState(0);
-  useMotionValueEvent(scrollYProgress, "change", (v) => setAct(Math.min(ACTS.length - 1, Math.floor(v * ACTS.length * 0.999))));
-  const a = ACTS[act];
+  const actAt = (v: number) => Math.min(acts.length - 1, Math.floor(v * acts.length * 0.999));
+  useMotionValueEvent(progress, "change", (v) => setAct(actAt(v)));
+  // A new project has its own number of acts: re-read where the scroll is.
+  useEffect(() => setAct(actAt(progress.get())), [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const current = Math.min(act, acts.length - 1);
+  const lit = useMemo(() => toolsIn(acts[current] ?? "", project.stack), [acts, current, project.stack]);
 
   return (
     <div className="mt-28">
-      <div ref={track} className="relative" style={{ height: reduced ? "auto" : `${ACTS.length * 90}vh` }}>
-        {/* Invisible scroll marks, one per act, for the guided tour to fly to. */}
+      <div ref={track} className="relative" style={{ height: reduced ? "auto" : `${MAX_ACTS * 80 + 20}vh` }}>
+        {/* Invisible scroll marks for the guided tour to fly to (act 1 and act 3 of the first project). */}
         {!reduced &&
-          ACTS.map((x, i) => (
+          [0, 2].map((i) => (
             <div
-              key={x.label}
+              key={i}
               aria-hidden
               data-tour={`case-act-${i}`}
               className="pointer-events-none absolute inset-x-0 h-[100vh]"
-              style={{ top: `calc(${((i + 0.5) / ACTS.length).toFixed(4)} * ${ACTS.length * 90 - 100}vh + 13vh)` }}
+              style={{ top: `calc(${((i + 0.5) / projects[0].points.length).toFixed(4)} * ${MAX_ACTS * 80 - 80}vh + 13vh)` }}
             />
           ))}
-        <div className={`${reduced ? "" : "sticky top-0 flex h-[100svh] items-center"}`}>
+        <div className={reduced ? "" : "sticky top-0 flex h-[100svh] items-center"}>
           <div data-tour="case-panel" className="relative w-full overflow-hidden rounded-3xl border border-ink-700 bg-ink-950/80">
-            {/* cinematic letterbox and vignette */}
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-10 h-10 bg-black/70" />
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-10 border-t border-web-gold/30 bg-black/80" />
             <div aria-hidden className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_80%_80%_at_50%_50%,transparent_40%,rgba(4,5,7,0.85)_100%)]" />
 
-            <div className="relative grid gap-8 px-5 pb-16 pt-16 sm:px-10 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-12">
+            {/* project picker */}
+            <div className="relative z-10 flex gap-2 overflow-x-auto border-b border-ink-700 bg-black/60 px-4 py-3 [scrollbar-width:none] sm:px-8">
+              {projects.map((p) => (
+                <button
+                  key={p.key}
+                  type="button"
+                  aria-pressed={p.key === key}
+                  onClick={() => setKey(p.key)}
+                  className={`shrink-0 rounded-full border px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.15em] transition-colors ${
+                    p.key === key ? "border-web-gold bg-web-gold text-paper" : "border-ink-600 text-mist hover:border-web-platinum hover:text-paper"
+                  }`}
+                >
+                  {p.title.length > 26 ? p.title.slice(0, 24).trimEnd() + "…" : p.title}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative grid gap-6 px-5 pb-12 pt-8 sm:px-10 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-12">
               <div className="min-h-[15rem] sm:min-h-[17rem]">
                 <p className="eyebrow-tag">Case file · {project.period}</p>
                 <h3 className="mt-3 font-display text-[clamp(1.6rem,4.5vw,2.8rem)] leading-none tracking-[0.02em] text-paper">
                   {project.title}
                 </h3>
-                <AnimatePresence mode="wait">
                   <motion.div
-                    key={act}
+                    key={project.key + current}
                     initial={{ opacity: 0, y: 24 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -18 }}
                     transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                     className="mt-6"
                   >
-                    <p className="font-mono text-[11px] uppercase tracking-[0.6em] text-web-gold">{a.label}</p>
-                    <p className="mt-2 font-display text-[clamp(2rem,6vw,3.6rem)] leading-[0.92] tracking-[0.02em] text-paper">
-                      {a.title.split(" ").map((w, i, all) => (
-                        <span key={i} className={i === all.length - 1 ? "text-web-gold [text-shadow:0_0_40px_rgba(224,33,63,0.45)]" : ""}>
-                          {w}{" "}
-                        </span>
-                      ))}
+                    <p className="font-mono text-[11px] uppercase tracking-[0.6em] text-web-gold">Act {ROMAN[current]}</p>
+                    <p className="mt-3 max-w-xl text-lg font-semibold leading-snug text-paper sm:text-xl">
+                      <Highlighted text={acts[current]} stack={project.stack} />
                     </p>
-                    <p className="mt-4 max-w-md text-sm leading-relaxed text-mist sm:text-base">{a.text}</p>
                   </motion.div>
-                </AnimatePresence>
               </div>
 
               <div>
-                <Diagram lit={a.lights} />
-                <div className="mt-5 flex items-center gap-3" aria-hidden>
-                  {ACTS.map((x, i) => (
-                    <span key={x.label} className={`font-mono text-[10px] uppercase tracking-[0.3em] ${i === act ? "text-paper" : "text-ink-600"}`}>
+                <div className="hidden sm:block">
+                  <StackMap project={project} lit={lit} />
+                </div>
+                {/* phones: the stack as chips, the act's tools lit */}
+                <div className="flex flex-wrap gap-2 sm:hidden" aria-label={`Stack: ${project.stack.join(", ")}`}>
+                  {project.stack.map((t) => (
+                    <span
+                      key={t}
+                      className={`rounded-full border px-2.5 py-1 font-mono text-[11px] font-bold transition-colors duration-500 ${
+                        lit.includes(t) ? "border-web-gold bg-web-gold/15 text-paper" : "border-ink-600 text-mist"
+                      }`}
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-4 flex items-center gap-3" aria-hidden>
+                  {acts.map((_, i) => (
+                    <span key={i} className={`font-mono text-[10px] uppercase tracking-[0.3em] ${i === current ? "text-paper" : "text-ink-600"}`}>
                       {String(i + 1).padStart(2, "0")}
                     </span>
                   ))}
                   <span className="relative h-[2px] flex-1 overflow-hidden bg-ink-700">
-                    <motion.span className="absolute inset-0 origin-left bg-web-gold" style={{ scaleX: scrollYProgress }} />
+                    <motion.span className="absolute inset-0 origin-left bg-web-gold" style={{ scaleX: progress }} />
                   </span>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-
-      {/* stat cards: swipe sideways, snap per card */}
-      <div className="-mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:-mx-8 sm:px-8">
-        {STATS.map((s, i) => (
-          <motion.div
-            key={s.stat}
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ duration: 0.6, delay: 0.07 * i }}
-            className="group relative w-[min(78vw,300px)] shrink-0 snap-start overflow-hidden rounded-2xl border border-ink-700 bg-ink-900 p-7"
-          >
-            <span aria-hidden className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-web-gold to-transparent" />
-            <span aria-hidden className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 [background:radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(224,33,63,0.14),transparent_70%)] group-hover:opacity-100" />
-            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-ink-600">{String(i + 1).padStart(2, "0")}</p>
-            <p className="mt-6 font-display text-5xl leading-none tracking-[0.02em] text-web-gold">{s.stat}</p>
-            <p className="mt-4 text-sm leading-relaxed text-mist">{s.label}</p>
-          </motion.div>
-        ))}
       </div>
     </div>
   );
