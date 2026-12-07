@@ -116,8 +116,8 @@ export default function Approach() {
       />
 
       <div className="grid items-center gap-12 lg:grid-cols-[1fr_1fr]">
-        <div data-tour="approach-cabinet" className="[perspective:1300px] [perspective-origin:50%_-30%]">
-          <div className="mx-auto w-full max-w-[420px] [transform:rotateX(8deg)_rotateY(-16deg)] [transform-style:preserve-3d]">
+        <div data-tour="approach-cabinet" className="min-w-0 pt-28 [perspective:1300px] [perspective-origin:50%_-30%] sm:pt-32">
+          <div className="mx-auto w-[88%] max-w-[340px] [transform:rotateX(8deg)_rotateY(-8deg)] [transform-style:preserve-3d] sm:w-full sm:max-w-[420px] sm:[transform:rotateX(8deg)_rotateY(-16deg)]">
             {/* cabinet: a solid carcass with the drawers set into it */}
             <div className="relative rounded-xl border-[3px] border-ink-950 bg-ink-900 p-3 shadow-[14px_14px_0_#e63027] [transform-style:preserve-3d]">
               <div className="flex flex-col gap-3 [transform-style:preserve-3d]">

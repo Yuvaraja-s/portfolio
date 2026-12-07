@@ -54,17 +54,17 @@ function Sheet({ page, i, at, flip }: { page: Page; i: number; at: number; flip:
       animate={{ y: turned ? 0 : Math.min(depth, 3) * 7 }}
       className="absolute inset-0 origin-top rounded-b-2xl border-[4px] border-t-0 border-ink-950 [backface-visibility:hidden]"
     >
-      <div className="flex h-full flex-col p-6 pt-10 sm:p-8 sm:pt-12" style={{ background: page.colour, color: fg }}>
+      <div className="flex h-full flex-col overflow-hidden p-5 pt-9 [&_*]:![text-shadow:none] sm:p-8 sm:pt-12" style={{ background: page.colour, color: fg }}>
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.3em]">
             <Icon size={18} /> {page.kind}
           </span>
           <span className="font-hero text-3xl font-black leading-none">{String(i + 1).padStart(2, "0")}</span>
         </div>
-        <h3 className="mt-6 font-display text-3xl leading-[1.02] tracking-[0.02em] sm:text-4xl">{page.title}</h3>
+        <h3 className="mt-5 break-words font-display text-[clamp(1.4rem,6vw,2.25rem)] leading-[1.02] tracking-[0.02em]">{page.title}</h3>
         <p className="mt-2 text-base font-semibold">{page.sub}</p>
         <p className="mt-1 font-mono text-xs uppercase tracking-widest opacity-75">{page.when}</p>
-        <p className="mt-auto border-t-[3px] border-current pt-4 text-sm leading-relaxed opacity-90">{page.note}</p>
+        <p className="mt-auto border-t-[3px] border-current pt-3 text-xs leading-relaxed opacity-90 sm:pt-4 sm:text-sm">{page.note}</p>
         {page.url && (
           <a
             href={page.url}
@@ -131,8 +131,8 @@ export default function EducationCerts() {
         description="Engineering fundamentals first, then deliberate practice in full-stack and applied AI. Flip through the pad."
       />
 
-      <div className="grid items-center gap-12 md:grid-cols-[1.1fr_1fr]">
-        <div className="mx-auto w-full max-w-[460px] [perspective:1400px] [perspective-origin:50%_-40%]">
+      <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
+        <div className="mx-auto w-full min-w-0 max-w-[360px] [perspective:1400px] sm:max-w-[420px] [perspective-origin:50%_-40%]">
           <div
             data-tour="education-card"
             ref={pad}
@@ -141,7 +141,7 @@ export default function EducationCerts() {
               go(1);
             }}
             data-cursor="Flip"
-            className="relative cursor-grab select-none [transform:rotateX(14deg)] [transform-style:preserve-3d] active:cursor-grabbing"
+            className="relative cursor-grab select-none [transform:rotateX(4deg)] sm:[transform:rotateX(14deg)] [transform-style:preserve-3d] active:cursor-grabbing"
           >
             {/* backing board */}
             <div aria-hidden className="absolute inset-x-0 -bottom-6 top-6 rounded-b-2xl border-[4px] border-ink-950 bg-ink-800 shadow-[12px_12px_0_#e63027]" />
@@ -170,12 +170,12 @@ export default function EducationCerts() {
             </button>
           </div>
           <p className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.3em] text-mist">
-            <span className="text-web-champagne">✦</span> {TOUCH ? "Swipe left to turn a page, right to turn back" : "Drag a page up to turn it, down to turn back"}
+            <span className="text-web-champagne">✦</span> {TOUCH ? "Swipe left or right to turn pages" : "Drag a page up to turn it, down to turn back"}
           </p>
         </div>
 
         {/* contents: every page at a glance, each one a jump */}
-        <ol className="space-y-3">
+        <ol className="mx-auto w-full min-w-0 max-w-xl space-y-3 lg:max-w-none">
           {PAGES.map((p, i) => {
             const on = i === at;
             const c = p.colour === CREAM ? RED : p.colour;
@@ -185,7 +185,7 @@ export default function EducationCerts() {
                   type="button"
                   onClick={() => setAt(i)}
                   aria-pressed={on}
-                  className="flex w-full items-center gap-4 rounded-2xl border-[3px] bg-ink-900 px-4 py-3 text-left transition-[box-shadow,transform]"
+                  className="flex w-full min-w-0 items-center gap-4 overflow-hidden rounded-2xl border-[3px] bg-ink-900 px-4 py-3 text-left transition-[box-shadow,transform]"
                   style={{
                     borderColor: on ? c : "#2e2e2e",
                     boxShadow: on ? `6px 6px 0 ${c}` : "none",
