@@ -18,7 +18,7 @@ export default function EducationCerts() {
       />
 
       <div data-collide-grid className="grid items-start gap-8 md:grid-cols-2">
-        <CollideItem accent="#e6c27a">
+        <CollideItem accent="#ffc700">
         <motion.div
           initial={{ opacity: 0, rotateX: -80 }}
           whileInView={{ opacity: 1, rotateX: 0 }}
@@ -40,7 +40,7 @@ export default function EducationCerts() {
         </motion.div>
         </CollideItem>
 
-        <CollideItem accent="#d5a84b">
+        <CollideItem accent="#1f4bff">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}

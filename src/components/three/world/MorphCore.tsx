@@ -141,7 +141,7 @@ const glowFragment = /* glsl */ `
 `;
 
 const CORE = new THREE.Color("#ffffff");
-const GLOW = new THREE.Color("#d5a84b");
+const GLOW = new THREE.Color("#e63027");
 const tmpOffset = new THREE.Vector3();
 const tmpTarget = new THREE.Vector3();
 const tmpColor = new THREE.Color();

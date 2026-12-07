@@ -28,9 +28,9 @@ export type Station = {
 export const SHAPES = ["code", "atom", "braces", "stack", "terminal", "git"] as const;
 
 // The site's own accents: gold, champagne and bronze.
-const GOLD = "#d5a84b";
-const CHAMPAGNE = "#e6c27a";
-const BRONZE = "#b0853a";
+const GOLD = "#e63027";
+const CHAMPAGNE = "#ffc700";
+const BRONZE = "#1f4bff";
 
 const HOME: City = { name: "Coimbatore", code: "CJB", tz: "Asia/Kolkata", lat: 11.02, lon: 76.96 };
 

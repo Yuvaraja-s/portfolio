@@ -28,16 +28,16 @@ const LIGHTS: { key: LabLighting; label: string }[] = [
 ];
 
 const SWATCHES = [
-  { name: "Graphite", hex: "#2a2a2e" },
-  { name: "Ivory", hex: "#f4efe3" },
-  { name: "Bronze", hex: "#8c6a3c" },
-  { name: "Gold", hex: "#d5a84b" },
-  { name: "Champagne", hex: "#e6c27a" },
+  { name: "Black", hex: "#161616" },
+  { name: "Off-white", hex: "#f5f1e8" },
+  { name: "Red", hex: "#e63027" },
+  { name: "Blue", hex: "#1f4bff" },
+  { name: "Yellow", hex: "#ffc700" },
 ];
 
 const DEFAULTS: LabSettings = {
   material: "glass",
-  bodyColor: "#f4efe3",
+  bodyColor: "#f5f1e8",
   tintByLayer: true,
   lighting: "studio",
   lightAngle: 40,
@@ -206,7 +206,7 @@ export default function StackLab() {
                 <label
                   className="relative h-7 w-7 cursor-pointer overflow-hidden rounded-full border-2 border-dashed border-white/30"
                   title="Custom colour"
-                  style={{ background: `conic-gradient(#6b5130, #8c6a3c, #d5a84b, #e6c27a, #f4efe3, #e6c27a, #d5a84b, #8c6a3c, #6b5130)` }}
+                  style={{ background: `conic-gradient(#e63027 0 33%, #1f4bff 0 66%, #ffc700 0)` }}
                 >
                   <span className="sr-only">Custom colour</span>
                   <input

@@ -5,25 +5,28 @@ export default {
   theme: {
     extend: {
       colors: {
-        /* Dark Knight Gold: obsidian and graphite, matched to the 3D night sky and sea.
-           950 is the page (obsidian), 900 cards, 700 borders (graphite). */
+        /* Bauhaus Primary: solid black base, opaque charcoal cards.
+           950 is the page, 900 cards, 700 borders. */
         ink: {
-          950: "#0b0b0d",
-          900: "#141416",
-          800: "#1c1c1f",
-          700: "#2a2a2e",
-          600: "#3a3a3f",
+          950: "#0a0a0a",
+          900: "#161616",
+          800: "#1f1f1f",
+          700: "#2e2e2e",
+          600: "#3d3d3d",
         },
         web: {
-          gold: "#d5a84b",
-          bronze: "#8c6a3c",
-          champagne: "#e6c27a",
+          /* Token names kept from the old theme; values are now Bauhaus primaries. */
+          gold: "#e63027", // red: primary, buttons, actions
+          bronze: "#1f4bff", // cobalt blue: links, secondary accents
+          champagne: "#ffc700", // yellow: highlights, labels, live data
+          red: "#e63027",
+          blue: "#1f4bff",
+          yellow: "#ffc700",
         },
-        /* Text: ivory for headings and key text, mist for paragraphs.
-           Muted gold for buttons, actions and glow, champagne gold for small
-           labels and live data, bronze for deep tones. */
-        paper: "#f4efe3",
-        mist: "#bdb7aa",
+        /* Text: off-white for headings and key text, mist for paragraphs.
+           Red for actions, yellow for highlights, blue for secondary accents. */
+        paper: "#f5f1e8",
+        mist: "#c9c4b8",
       },
       /* Unbounded for the hero name, tall condensed Bebas Neue for titles,
          Inter for reading, JetBrains Mono for flight data. */
@@ -35,9 +38,9 @@ export default {
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       boxShadow: {
-        glow: "0 0 24px rgba(213,168,75,0.45), 0 0 48px rgba(213,168,75,0.25)",
-        "glow-sm": "0 0 12px rgba(213,168,75,0.35)",
-        glass: "0 1px 0 rgba(255,255,255,0.08) inset, 0 20px 60px -20px rgba(0,0,0,0.6)",
+        glow: "4px 4px 0 #ffc700",
+        "glow-sm": "3px 3px 0 #ffc700",
+        glass: "0 1px 0 rgba(255,255,255,0.06) inset, 0 20px 50px -20px rgba(0,0,0,0.7)",
       },
       backgroundImage: {
         halftone:

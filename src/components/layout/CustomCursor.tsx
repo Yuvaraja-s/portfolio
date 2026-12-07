@@ -75,7 +75,7 @@ export default function CustomCursor() {
       <div
         ref={dotRef}
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[301] -ml-1 -mt-1 h-2 w-2 rounded-full bg-web-gold shadow-[0_0_12px_rgba(213,168,75,0.9)]"
+        className="pointer-events-none fixed left-0 top-0 z-[301] -ml-1 -mt-1 h-2 w-2 rounded-full bg-web-gold shadow-[0_0_12px_rgba(230,48,39,0.9)]"
       />
     </>
   );

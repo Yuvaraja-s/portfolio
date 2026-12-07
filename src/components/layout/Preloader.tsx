@@ -189,7 +189,7 @@ export default function Preloader() {
                     animate={{ left: `${progress * 100}%` }}
                     transition={{ duration: reduced ? 0 : 0.6, ease }}
                   >
-                    <Plane size={22} className="rotate-45 drop-shadow-[0_0_8px_rgba(213,168,75,0.8)]" fill="currentColor" />
+                    <Plane size={22} className="rotate-45 drop-shadow-[0_0_8px_rgba(230,48,39,0.8)]" fill="currentColor" />
                   </motion.span>
                   <p className="absolute inset-x-0 top-full mt-1 hidden whitespace-nowrap text-center font-mono text-[9px] tracking-[0.2em] text-mist/70 sm:block">
                     VIA {VIA.join(" · ")}
@@ -249,7 +249,7 @@ export default function Preloader() {
                       onClick={() => enter(withSound)}
                       onFocus={() => setWithSound(true)}
                       onMouseEnter={() => setWithSound(true)}
-                      className="flex items-center gap-2 rounded-full bg-web-gold px-5 py-2.5 font-display text-sm font-semibold text-ink-950 shadow-[0_0_30px_-6px_rgba(213,168,75,0.8)] transition-transform hover:scale-[1.03]"
+                      className="flex items-center gap-2 rounded-full bg-web-gold px-5 py-2.5 font-display text-sm font-semibold text-white shadow-[4px_4px_0_#ffc700] transition-transform hover:scale-[1.03]"
                     >
                       <Volume2 size={15} /> Board with sound <span className="font-mono text-xs opacity-60">⏎</span>
                     </button>

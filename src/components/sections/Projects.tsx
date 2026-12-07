@@ -25,19 +25,18 @@ const FILTERS: { key: Filter; label: string }[] = [
 /** Sleeve art colours, keyed by the project's place in the full list so a
  *  record keeps its colour whichever filter is on. */
 const SLEEVES: [string, string][] = [
-  ["#ff3d7f", "#ff9a3d"],
-  ["#2ec5ff", "#7c5cff"],
-  ["#b6f000", "#00c27a"],
-  ["#ffb000", "#ff4f4f"],
-  ["#ff4fd8", "#6a3dff"],
-  ["#00e0c6", "#2e7bff"],
-  ["#ffd23f", "#ff7a00"],
-  ["#ff5964", "#ffb3c1"],
-  ["#8a7dff", "#3dd6ff"],
-  ["#3dffa0", "#d4ff3d"],
-  ["#ff8a3d", "#ff3dac"],
-];
+  ["#e63027", "#ffc700"],
+  ["#1f4bff", "#e63027"],
+  ["#ffc700", "#1f4bff"],
+  ["#f5f1e8", "#e63027"],
+  ["#e63027", "#1f4bff"],
+  ["#1f4bff", "#ffc700"],
+  ["#ffc700", "#e63027"],
+  ["#f5f1e8", "#1f4bff"],
+]
 const sleeveOf = (p: Project) => SLEEVES[projects.indexOf(p) % SLEEVES.length];
+/** Black type on the light primaries, white on red and blue. */
+const inkOn = (c: string) => (c === "#ffc700" || c === "#f5f1e8" ? "#0a0a0a" : "#ffffff");
 
 /** Sleeves stand this far apart in the crate (px). */
 const GAP = 42;
@@ -110,7 +109,7 @@ function Sleeve({
           <div className="absolute inset-0 rounded-full bg-[conic-gradient(from_30deg,transparent_0_10%,rgba(255,255,255,0.14)_14%,transparent_20%,transparent_55%,rgba(255,255,255,0.1)_60%,transparent_66%)]" />
           <div
             className="absolute inset-[33%] flex items-center justify-center rounded-full text-center font-mono text-[8px] font-bold uppercase tracking-widest text-ink-950 sm:text-[9px]"
-            style={{ background: `radial-gradient(circle, #0b0b0d 0 6%, ${c2} 7% 100%)` }}
+            style={{ background: `radial-gradient(circle, #0a0a0a 0 6%, ${c2} 7% 100%)`, color: inkOn(c2) }}
           >
             <span className="mt-[38%] block px-2 leading-tight">{project.key}</span>
           </div>
@@ -121,43 +120,43 @@ function Sleeve({
       <div
         aria-hidden
         className="absolute inset-x-0 top-0 h-[7px] origin-top [transform:rotateX(-90deg)]"
-        style={{ background: `linear-gradient(90deg, ${c2}, ${c1})`, filter: "brightness(0.7)" }}
+        style={{ background: c1, filter: "brightness(0.7)" }}
       />
 
       {/* the sleeve face */}
       <div
         className="absolute inset-0 overflow-hidden rounded-[6px] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.75)] ring-1 ring-black/30"
-        style={{ background: `linear-gradient(135deg, ${c1}, ${c2})` }}
+        style={{ background: c1, color: inkOn(c1) }}
       >
         {pattern === 0 && (
           <div
             aria-hidden
-            className="absolute -right-[30%] -top-[30%] h-[110%] w-[110%] rounded-full opacity-40"
+            className="absolute -right-[30%] -top-[30%] h-[110%] w-[110%] rounded-full opacity-90"
             style={{ background: `repeating-radial-gradient(circle, transparent 0 14px, ${c2} 14px 26px)` }}
           />
         )}
         {pattern === 1 && (
           <div
             aria-hidden
-            className="absolute inset-0 opacity-30"
-            style={{ background: `repeating-linear-gradient(-45deg, transparent 0 16px, rgba(11,11,13,0.55) 16px 22px)` }}
+            className="absolute -bottom-[10%] right-0 h-[60%] w-[45%] opacity-100"
+            style={{ background: `repeating-linear-gradient(-45deg, ${c2} 0 10px, transparent 10px 20px)` }}
           />
         )}
         {pattern === 2 && (
           <div
             aria-hidden
-            className="absolute inset-0 opacity-35"
-            style={{ backgroundImage: "radial-gradient(rgba(11,11,13,0.7) 22%, transparent 24%)", backgroundSize: "18px 18px" }}
+            className="absolute bottom-[18%] right-[8%] h-[38%] w-[38%] rounded-full"
+            style={{ background: c2 }}
           />
         )}
-        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(155deg,rgba(255,255,255,0.35),transparent_38%,transparent_70%,rgba(0,0,0,0.25))]" />
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(155deg,rgba(255,255,255,0.18),transparent_30%)]" />
 
-        <div className="relative flex h-full flex-col justify-between p-4 text-ink-950 sm:p-5">
+        <div className="relative flex h-full flex-col justify-between p-4 sm:p-5">
           <div className="flex items-start justify-between">
             <span className="font-hero text-5xl font-black leading-none tracking-tight sm:text-6xl">
               {String(n).padStart(2, "0")}
             </span>
-            <span className="flex h-12 w-12 rotate-12 items-center justify-center rounded-full bg-ink-950 text-center font-mono text-[8px] font-bold uppercase leading-tight tracking-widest sm:h-14 sm:w-14" style={{ color: c1 }}>
+            <span className="flex h-12 w-12 rotate-12 items-center justify-center rounded-full bg-ink-950 text-center font-mono text-[8px] font-bold uppercase leading-tight tracking-widest sm:h-14 sm:w-14" style={{ color: c1 === "#f5f1e8" ? c2 : c1 }}>
               {project.kind === "professional" ? "Prod\nbuild" : "Open\nsource"}
             </span>
           </div>
@@ -335,6 +334,7 @@ function Crate({ items, index, setIndex }: { items: Project[]; index: number; se
 
 function Detail({ project }: { project: Project }) {
   const [c1, c2] = sleeveOf(project);
+  const accent = c1 === "#f5f1e8" ? c2 : c1;
   return (
     <motion.div
       key={project.key}
@@ -344,11 +344,11 @@ function Detail({ project }: { project: Project }) {
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       className="[perspective:1400px]"
     >
-      <TiltCard accent={c1} tintWorld holo className="flex flex-col p-6 sm:p-8" max={6} magnet={6}>
+      <TiltCard accent={accent} tintWorld holo className="flex flex-col p-6 sm:p-8" max={6} magnet={6}>
         <div className="flex items-center justify-between gap-3">
           <span
-            className="rounded-full px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-ink-950"
-            style={{ background: `linear-gradient(90deg, ${c1}, ${c2})` }}
+            className="rounded-full px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest"
+            style={{ background: c1, color: inkOn(c1), boxShadow: `3px 3px 0 ${c2}` }}
           >
             {project.kind === "professional" ? "Production" : "Open source"}
           </span>
@@ -368,7 +368,7 @@ function Detail({ project }: { project: Project }) {
         <ul className="space-y-2.5 pt-5">
           {project.points.map((point) => (
             <li key={point} className="flex gap-2.5 text-sm text-mist">
-              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: c1 }} />
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: accent }} />
               {point}
             </li>
           ))}
@@ -424,7 +424,7 @@ export default function Projects() {
               {filter === f.key && (
                 <motion.span
                   layoutId="project-filter"
-                  className="absolute inset-0 -z-10 rounded-full bg-web-gold/20"
+                  className="absolute inset-0 -z-10 rounded-full bg-web-yellow"
                   transition={{ type: "spring", stiffness: 380, damping: 30 }}
                 />
               )}
