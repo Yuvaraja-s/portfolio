@@ -315,6 +315,7 @@ function Crate({ items, index, setIndex }: { items: Project[]; index: number; se
         <button
           type="button"
           aria-label="Next project"
+          data-tour="project-next"
           onClick={() => setIndex(clamp(index + 1, 0, last))}
           disabled={index === last}
           className="seg !p-2 disabled:opacity-30"

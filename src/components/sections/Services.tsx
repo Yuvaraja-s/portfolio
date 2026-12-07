@@ -119,6 +119,7 @@ function Cube({ active, onActive }: { active: number; onActive: (i: number) => v
         tiltY.set(22);
       }}
       data-cursor="Spin"
+      data-tour="service-cube"
       className="relative flex h-[380px] cursor-grab select-none items-center justify-center [perspective:1100px] active:cursor-grabbing sm:h-[460px]"
     >
       {/* floor shadow */}

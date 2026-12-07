@@ -148,6 +148,7 @@ function Keycap({ value, i, active, run, onPress }: { value: string; i: number; 
       onPointerLeave={() => setDown(false)}
       onClick={onPress}
       data-cursor="Press"
+      data-tour={`stat-key-${i}`}
       className="group relative pb-3 text-left"
     >
       <span

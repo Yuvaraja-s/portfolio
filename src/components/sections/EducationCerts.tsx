@@ -162,10 +162,10 @@ export default function EducationCerts() {
             <button type="button" aria-label="Previous page" onClick={() => go(-1)} disabled={at === 0} className="seg !p-2 disabled:opacity-30">
               <ChevronLeft size={16} />
             </button>
-            <span data-tour="cert-deck" className="min-w-[5.5rem] text-center font-mono text-xs uppercase tracking-[0.3em] text-mist">
+            <span className="min-w-[5.5rem] text-center font-mono text-xs uppercase tracking-[0.3em] text-mist">
               <span className="text-paper">{String(at + 1).padStart(2, "0")}</span> / {String(PAGES.length).padStart(2, "0")}
             </span>
-            <button type="button" aria-label="Next page" onClick={() => go(1)} disabled={at === last} className="seg !p-2 disabled:opacity-30">
+            <button type="button" aria-label="Next page" data-tour="pad-next" onClick={() => go(1)} disabled={at === last} className="seg !p-2 disabled:opacity-30">
               <ChevronRight size={16} />
             </button>
           </div>

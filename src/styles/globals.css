@@ -1,9 +1,10 @@
-/* Cinematic poster type: Bebas Neue titles, Inter for reading, JetBrains Mono for data. */
-@import "@fontsource/bebas-neue/400.css";
-@import "@fontsource-variable/unbounded/index.css";
+/* Comic-book type: Bangers for titles and big numbers (punchy, slanted
+   comic display capitals), Comic Neue for captions and labels (letterer's
+   hand), Inter kept for long reading copy so paragraphs stay easy to read. */
+@import "@fontsource/bangers/400.css";
+@import "@fontsource/comic-neue/400.css";
+@import "@fontsource/comic-neue/700.css";
 @import "@fontsource-variable/inter/index.css";
-@import "@fontsource/jetbrains-mono/400.css";
-@import "@fontsource/jetbrains-mono/600.css";
 
 @tailwind base;
 @tailwind components;
@@ -26,16 +27,18 @@
     overflow-x: clip;
   }
 
-  /* Titles: tall condensed poster capitals. Bebas Neue has one weight, so
-     never fake a bold, and give the narrow letters a little air. */
-  .font-display {
+  /* Titles and big numbers: Bangers has one weight, so never fake a bold,
+     and give the slanted capitals a little air like comic cover lettering. */
+  .font-display,
+  .font-hero {
     font-synthesis: none;
-    font-weight: 400;
-    letter-spacing: 0.02em;
+    font-weight: 400 !important;
+    letter-spacing: 0.04em;
   }
-  /* Flight data lines up in columns. */
+  /* Captions and labels: bold comic lettering, always in capitals. */
   .font-mono {
-    font-variant-numeric: tabular-nums slashed-zero;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
 
   ::selection {
@@ -643,7 +646,7 @@ html.booting body {
   border-radius: 10px;
   padding: 6px 14px;
   text-align: center;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: "Comic Neue", "Comic Sans MS", sans-serif;
   mix-blend-mode: screen;
   text-shadow: 0 0 12px rgba(230,48,39, 0.45);
   -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.75) 70%, #000 90%);

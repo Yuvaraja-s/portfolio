@@ -28,14 +28,14 @@ export default {
         paper: "#f5f1e8",
         mist: "#c9c4b8",
       },
-      /* Unbounded for the hero name, tall condensed Bebas Neue for titles,
-         Inter for reading, JetBrains Mono for flight data. */
+      /* Bangers for the hero name, titles and big numbers, Comic Neue for
+         captions and labels (the old mono slot), Inter for reading. */
       fontFamily: {
-        hero: ["Unbounded Variable", "Unbounded", "Arial Black", "sans-serif"],
-        display: ["Bebas Neue", "Impact", "Arial Narrow", "sans-serif"],
+        hero: ["Bangers", "Impact", "Arial Black", "sans-serif"],
+        display: ["Bangers", "Impact", "Arial Narrow", "sans-serif"],
         sans: ["Inter Variable", "Inter", "system-ui", "sans-serif"],
         serif: ["Inter Variable", "Inter", "system-ui", "sans-serif"],
-        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+        mono: ["Comic Neue", "Comic Sans MS", "system-ui", "sans-serif"],
       },
       boxShadow: {
         glow: "4px 4px 0 #ffc700",

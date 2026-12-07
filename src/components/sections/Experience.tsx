@@ -102,7 +102,7 @@ export default function Experience() {
           <span className="whitespace-nowrap font-mono text-xs uppercase tracking-[0.3em] text-mist">
             <span className="text-paper">{String(top + 1).padStart(2, "0")}</span> / {String(experience.length).padStart(2, "0")}
           </span>
-          <button type="button" onClick={next} className="seg whitespace-nowrap !px-4 !py-2">
+          <button type="button" onClick={next} data-tour="job-next" className="seg whitespace-nowrap !px-4 !py-2">
             Next file →
           </button>
         </div>
