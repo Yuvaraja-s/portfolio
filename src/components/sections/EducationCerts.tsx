@@ -4,7 +4,7 @@ import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { Award, ChevronLeft, ChevronRight, ExternalLink, GraduationCap } from "lucide-react";
 import { certifications, education } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
-import { CREAM, inkOn, ORANGE, RED, YELLOW } from "../../lib/palette";
+import { CREAM, inkOn, RED, YELLOW } from "../../lib/palette";
 
 type Page = {
   kind: "Education" | "Certificate";
@@ -25,7 +25,7 @@ const PAGES: Page[] = [
     when: c.year,
     note: c.note,
     url: c.certUrl,
-    colour: [RED, ORANGE, CREAM][i % 3],
+    colour: [RED, CREAM, YELLOW][i % 3],
   })),
 ];
 

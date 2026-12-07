@@ -3,7 +3,7 @@ import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Bot, Box, Gauge, Layers, LucideIcon, ShieldCheck, Wallet } from "lucide-react";
 import { services } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
-import { CREAM, inkOn, ORANGE, RED, YELLOW } from "../../lib/palette";
+import { CREAM, inkOn, onDark, PANEL, RED, YELLOW } from "../../lib/palette";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { useLockedDrag, useVelocity } from "../../hooks/useLockedDrag";
 
@@ -16,7 +16,7 @@ const icons: Record<string, LucideIcon> = {
   "3d": Box,
 };
 
-const FACE_COLOURS = [RED, YELLOW, ORANGE, CREAM, YELLOW, RED];
+const FACE_COLOURS = [RED, YELLOW, PANEL, CREAM, YELLOW, RED];
 
 /**
  * Six faces of a cube, one per service: front, right, back, left, top,
@@ -187,7 +187,7 @@ export default function Services() {
           <ol className="divide-y-2 divide-ink-800 border-y-2 border-ink-800">
             {services.map((sv, i) => {
               const on = i === active;
-              const c = FACE_COLOURS[i] === CREAM ? RED : FACE_COLOURS[i];
+              const c = FACE_COLOURS[i] === CREAM ? RED : onDark(FACE_COLOURS[i]);
               return (
                 <li key={sv.key}>
                   <button

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 /**
- * Shared look of the comic red night (yellow moon, red horizon): sky, sea and rocks all read from here.
+ * Shared look of the comic ink night (yellow moon, faint dark-red horizon): sky, sea and rocks all read from here.
  *
  * The sea shaders do their colour maths in display (sRGB) values, the way the
  * colours are picked, and convert to linear at the end (see OUTPUT_GLSL), so
@@ -14,8 +14,8 @@ export const MOON_DIR = new THREE.Vector3(0.08, 0.3, -1).normalize();
 export const MOON_COLOR = srgb("#ffc700");
 
 /** Sky overhead, and the haze band on the horizon everything melts into. */
-export const ZENITH = srgb("#0a0a0a");
-export const HORIZON = srgb("#4a0f08");
+export const ZENITH = srgb("#050505");
+export const HORIZON = srgb("#1c0a08");
 
 export const WATER_Y = -6;
 

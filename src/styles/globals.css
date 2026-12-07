@@ -268,7 +268,7 @@
     @apply relative inline-flex items-center gap-2 rounded-full border-2 border-paper bg-ink-950 px-6 py-3 font-sans text-sm font-semibold text-paper transition-colors duration-200;
   }
   .btn-ghost:hover {
-    @apply border-web-orange bg-web-orange text-ink-950;
+    @apply border-web-champagne bg-web-champagne text-ink-950;
   }
 
   .seg {
@@ -440,7 +440,7 @@
   width: 16px;
   height: 16px;
   margin: -8px 0 0 -8px;
-  background: radial-gradient(circle at 35% 35%, #fff, #ffc700 45%, #e63027 80%);
+  background: radial-gradient(circle at 35% 35%, #fff, #ffc700 50%);
   box-shadow: 0 0 18px 4px rgba(255,199,0, 0.75), 0 0 50px 10px rgba(230,48,39, 0.35);
   transition: transform 0.18s ease;
 }
@@ -480,7 +480,7 @@
   height: 10px;
   margin: -5px 0 0 -5px;
   border-radius: 9999px;
-  background: radial-gradient(circle, #ffc700, rgba(230,48,39, 0) 70%);
+  background: radial-gradient(circle, #ffc700, rgba(255,199,0, 0) 70%);
 }
 
 .tour-ripple {

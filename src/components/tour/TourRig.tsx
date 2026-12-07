@@ -507,7 +507,7 @@ export default function TourRig({ stop, step, phase, playing, reduced }: Props) 
             </p>
             <div className="mt-4 flex items-center gap-3">
               <span className="relative h-[2px] flex-1 overflow-hidden rounded-full bg-white/10">
-                <span ref={barRef} className="absolute inset-0 origin-left scale-x-0 bg-gradient-to-r from-web-gold to-web-champagne" />
+                <span ref={barRef} className="absolute inset-0 origin-left scale-x-0 bg-web-champagne" />
               </span>
               <button
                 type="button"

@@ -4,7 +4,7 @@ import { profile, stats, yearsExperience } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
 import Reveal from "../ui/Reveal";
 import { useLockedDrag, useVelocity } from "../../hooks/useLockedDrag";
-import { CREAM, inkOn, ORANGE, RED, YELLOW } from "../../lib/palette";
+import { CREAM, inkOn, onDark, PANEL, RED, YELLOW } from "../../lib/palette";
 
 /* ------------------------------------------------------------------ */
 /* ID card: grab it and spin it round to read the back.                */
@@ -119,7 +119,7 @@ function IdCard() {
 /* Stats as chunky keycaps: press one and its readout comes up.        */
 /* ------------------------------------------------------------------ */
 
-const KEY_COLOURS = [RED, YELLOW, ORANGE, CREAM];
+const KEY_COLOURS = [RED, YELLOW, PANEL, CREAM];
 
 function useCount(value: string, run: number) {
   const m = value.match(/^(\d+)(.*)$/);
@@ -186,7 +186,7 @@ function StatKeys() {
     <div ref={ref} data-tour="about-stats" className="mt-8">
       {/* readout */}
       <div className="mb-5 flex items-center gap-3 rounded-xl border-[3px] border-ink-950 bg-ink-950 px-4 py-3 shadow-[inset_0_0_0_2px_#2e2e2e]">
-        <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full" style={{ background: KEY_COLOURS[active] }} />
+        <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full" style={{ background: onDark(KEY_COLOURS[active]) }} />
         <motion.p
           key={active}
           initial={{ opacity: 0, y: 6 }}

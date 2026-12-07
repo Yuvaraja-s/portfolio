@@ -30,7 +30,7 @@ export default function ScrollProgress() {
     <div className="fixed left-0 top-0 z-[90] h-[3px] w-full origin-left bg-transparent">
       <div
         ref={barRef}
-        className="h-full w-full origin-left scale-x-0 bg-gradient-to-r from-web-gold via-web-champagne to-web-gold"
+        className="h-full w-full origin-left scale-x-0 bg-web-gold"
       />
     </div>
   );

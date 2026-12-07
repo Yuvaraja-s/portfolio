@@ -29,8 +29,8 @@ export const SHAPES = ["code", "atom", "braces", "stack", "terminal", "git"] as 
 
 // The site's own accents: gold, champagne and bronze.
 const GOLD = "#e63027";
-const CHAMPAGNE = "#ffc700";
-const BRONZE = "#ff7a1a";
+const CHAMPAGNE = "#f5f1e8"; // giant words: cream, as faded yellow over black reads olive
+const BRONZE = "#f5f1e8"; // cream: orange left the palette
 
 const HOME: City = { name: "Coimbatore", code: "CJB", tz: "Asia/Kolkata", lat: 11.02, lon: 76.96 };
 

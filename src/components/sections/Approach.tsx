@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Gauge, LucideIcon, Rocket, ShieldCheck, Zap } from "lucide-react";
 import SectionHeading from "../ui/SectionHeading";
-import { CREAM, INK, inkOn, ORANGE, RED, YELLOW } from "../../lib/palette";
+import { CREAM, INK, inkOn, onDark, PANEL, RED, YELLOW } from "../../lib/palette";
 
 type Principle = {
   icon: LucideIcon;
@@ -33,7 +33,7 @@ const principles: Principle[] = [
   },
 ];
 
-const DRAWER_COLOURS = [RED, YELLOW, ORANGE, CREAM];
+const DRAWER_COLOURS = [RED, YELLOW, PANEL, CREAM];
 /** How far an open drawer slides out toward you (px). */
 const OUT = 150;
 /** Depth of a drawer body (px). */
@@ -139,9 +139,9 @@ export default function Approach() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           className="rounded-3xl border-[3px] bg-ink-900 p-7 sm:p-9"
-          style={{ borderColor: DRAWER_COLOURS[cur] , boxShadow: `10px 10px 0 ${DRAWER_COLOURS[cur]}` }}
+          style={{ borderColor: onDark(DRAWER_COLOURS[cur]), boxShadow: `10px 10px 0 ${onDark(DRAWER_COLOURS[cur])}` }}
         >
-          <span className="font-hero text-6xl font-black leading-none" style={{ color: DRAWER_COLOURS[cur] }}>
+          <span className="font-hero text-6xl font-black leading-none" style={{ color: onDark(DRAWER_COLOURS[cur]) }}>
             {String(cur + 1).padStart(2, "0")}
           </span>
           <h3 className="mt-4 font-display text-4xl tracking-[0.02em] text-paper">{principles[cur].title}</h3>

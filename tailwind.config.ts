@@ -17,10 +17,10 @@ export default {
         web: {
           /* Token names kept from the old theme; values are now Bauhaus primaries. */
           gold: "#e63027", // red: primary, buttons, actions
-          bronze: "#ff7a1a", // signal orange: links, secondary accents
+          bronze: "#f5f1e8", // cream: secondary accents (orange was dropped)
           champagne: "#ffc700", // yellow: highlights, labels, live data
           red: "#e63027",
-          orange: "#ff7a1a",
+          cream: "#f5f1e8",
           yellow: "#ffc700",
         },
         /* Text: off-white for headings and key text, mist for paragraphs.
