@@ -1,9 +1,7 @@
 import { Download, Mail, MessageCircle, Phone, Play } from "lucide-react";
 import { profile } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
-import DepthCard from "../ui/DepthCard";
 import MagneticButton from "../ui/MagneticButton";
-import Reveal from "../ui/Reveal";
 import { tour } from "../../lib/tour";
 
 export default function Contact() {
@@ -18,7 +16,7 @@ export default function Contact() {
         align="center"
       />
 
-      <Reveal variant="wipe" className="relative mx-auto max-w-2xl">
+      <div className="relative mx-auto max-w-2xl">
         <div className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center" aria-hidden>
           <span className="absolute h-72 w-72 animate-pulse-glow rounded-full bg-web-gold/10 blur-3xl" />
           <span
@@ -26,7 +24,7 @@ export default function Contact() {
             style={{ animationDelay: "0.7s" }}
           />
         </div>
-        <DepthCard>
+        
         <div className="glass p-8 sm:p-12">
           <p className="text-base text-paper sm:text-lg">
             Full-stack builds, Web3 integrations, AI assistants, or a system that needs hardening. Whatever it
@@ -68,8 +66,8 @@ export default function Contact() {
             <Play size={12} /> Replay the guided tour
           </button>
         </div>
-        </DepthCard>
-      </Reveal>
+        
+      </div>
     </section>
   );
 }

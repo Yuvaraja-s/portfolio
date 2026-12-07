@@ -59,7 +59,8 @@ export default function DepthScroll() {
           css = `translate3d(0, ${a * 40}px, ${-a * 650}px) rotateX(${tilt(a * 24, -a * 650)}deg) rotateY(${side * a * 14}deg)`;
           opacity = 1 - Math.min(0.6, a * 0.55);
           el.style.transformOrigin = "50% 0%";
-        } else if (leaving > 0.001) {
+        } else if (leaving > 0.001 && i < sections.length - 1) {
+          // The last section never flies past: only the footer follows it.
           const b = leaving * strength;
           css = `translate3d(0, 0, ${b * 260}px) rotateX(${-tilt(b * 16, b * 260)}deg) rotateY(${-side * b * 8}deg)`;
           opacity = 1 - Math.min(0.9, b * 0.85);
