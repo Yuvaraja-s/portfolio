@@ -103,8 +103,8 @@ export default function Experience() {
                 <span className="relative block h-4 w-4 rounded-full border-2 border-web-gold bg-ink-950 shadow-[0_0_14px_rgba(230,48,39,0.8)]" />
               </span>
 
-              <CollideItem solo accent={["#e63027", "#1f4bff", "#ffc700"][i % 3]}>
-              <TiltCard accent={["#e63027", "#1f4bff", "#ffc700"][i % 3]} className="p-6 sm:p-8" max={5}>
+              <CollideItem solo accent={["#e63027", "#ff7a1a", "#ffc700"][i % 3]}>
+              <TiltCard accent={["#e63027", "#ff7a1a", "#ffc700"][i % 3]} className="p-6 sm:p-8" max={5}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-display text-2xl font-semibold tracking-[0.02em] text-paper sm:text-3xl">{item.role}</h3>
                   <span className="font-mono text-xs uppercase tracking-widest text-web-champagne">

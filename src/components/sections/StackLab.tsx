@@ -31,7 +31,7 @@ const SWATCHES = [
   { name: "Black", hex: "#161616" },
   { name: "Off-white", hex: "#f5f1e8" },
   { name: "Red", hex: "#e63027" },
-  { name: "Blue", hex: "#1f4bff" },
+  { name: "Orange", hex: "#ff7a1a" },
   { name: "Yellow", hex: "#ffc700" },
 ];
 
@@ -206,7 +206,7 @@ export default function StackLab() {
                 <label
                   className="relative h-7 w-7 cursor-pointer overflow-hidden rounded-full border-2 border-dashed border-white/30"
                   title="Custom colour"
-                  style={{ background: `conic-gradient(#e63027 0 33%, #1f4bff 0 66%, #ffc700 0)` }}
+                  style={{ background: `conic-gradient(#e63027 0 33%, #ff7a1a 0 66%, #ffc700 0)` }}
                 >
                   <span className="sr-only">Custom colour</span>
                   <input

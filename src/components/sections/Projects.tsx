@@ -26,17 +26,17 @@ const FILTERS: { key: Filter; label: string }[] = [
  *  record keeps its colour whichever filter is on. */
 const SLEEVES: [string, string][] = [
   ["#e63027", "#ffc700"],
-  ["#1f4bff", "#e63027"],
-  ["#ffc700", "#1f4bff"],
+  ["#ff7a1a", "#e63027"],
+  ["#ffc700", "#ff7a1a"],
   ["#f5f1e8", "#e63027"],
-  ["#e63027", "#1f4bff"],
-  ["#1f4bff", "#ffc700"],
+  ["#e63027", "#ff7a1a"],
+  ["#ff7a1a", "#ffc700"],
   ["#ffc700", "#e63027"],
-  ["#f5f1e8", "#1f4bff"],
+  ["#f5f1e8", "#ff7a1a"],
 ]
 const sleeveOf = (p: Project) => SLEEVES[projects.indexOf(p) % SLEEVES.length];
-/** Black type on the light primaries, white on red and blue. */
-const inkOn = (c: string) => (c === "#ffc700" || c === "#f5f1e8" ? "#0a0a0a" : "#ffffff");
+/** Black type on the light primaries, white on red. */
+const inkOn = (c: string) => (c === "#ffc700" || c === "#f5f1e8" || c === "#ff7a1a" ? "#0a0a0a" : "#ffffff");
 
 /** Sleeves stand this far apart in the crate (px). */
 const GAP = 42;

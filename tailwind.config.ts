@@ -17,14 +17,14 @@ export default {
         web: {
           /* Token names kept from the old theme; values are now Bauhaus primaries. */
           gold: "#e63027", // red: primary, buttons, actions
-          bronze: "#1f4bff", // cobalt blue: links, secondary accents
+          bronze: "#ff7a1a", // signal orange: links, secondary accents
           champagne: "#ffc700", // yellow: highlights, labels, live data
           red: "#e63027",
-          blue: "#1f4bff",
+          orange: "#ff7a1a",
           yellow: "#ffc700",
         },
         /* Text: off-white for headings and key text, mist for paragraphs.
-           Red for actions, yellow for highlights, blue for secondary accents. */
+           Red for actions, yellow for highlights, orange for secondary accents. */
         paper: "#f5f1e8",
         mist: "#c9c4b8",
       },

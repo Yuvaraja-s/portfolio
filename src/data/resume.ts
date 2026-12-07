@@ -72,7 +72,7 @@ export const stackLayers: StackLayer[] = [
   {
     key: "data",
     label: "Databases",
-    color: "#1f4bff",
+    color: "#ff7a1a",
     blurb: "Schemas designed for the queries that matter, cached where it counts.",
     skills: ["MongoDB", "MySQL", "Redis", "Query Optimization", "Schema Design"],
   },
@@ -93,7 +93,7 @@ export const stackLayers: StackLayer[] = [
   {
     key: "frontend",
     label: "Frontend",
-    color: "#1f4bff",
+    color: "#ff7a1a",
     blurb: "Interfaces that feel instant, on every screen size.",
     skills: ["React.js", "Next.js", "Vite", "JavaScript (ES6+)", "Redux Toolkit", "TanStack Query", "Tailwind CSS", "Material UI", "Bootstrap", "Three.js"],
   },
@@ -236,7 +236,7 @@ export const projects: Project[] = [
     title: "MERN Stack Decentralised Staking Platform",
     period: "2025 — Present",
     kind: "professional",
-    accent: "#1f4bff",
+    accent: "#ff7a1a",
     description: "A full-stack decentralised staking platform built with the MERN stack and Web3 integration.",
     stack: ["React", "Vite", "Node.js", "Express", "MongoDB", "Redis", "Socket.IO", "Web3.js"],
     points: [
@@ -281,7 +281,7 @@ export const projects: Project[] = [
     title: "AI Office Assistant",
     period: "Oct 2026 — Present",
     kind: "professional",
-    accent: "#1f4bff",
+    accent: "#ff7a1a",
     description: "Internal chat assistant that answers staff questions about company apps using live data.",
     stack: ["Claude API", "Ollama", "Qwen3", "React", "Express", "MongoDB", "MySQL"],
     points: [
@@ -324,7 +324,7 @@ export const projects: Project[] = [
     title: "YuviTV: Live IPTV Player",
     period: "2026",
     kind: "open-source",
-    accent: "#1f4bff",
+    accent: "#ff7a1a",
     description: "A free, open web player for ~9,800 live IPTV channels, filterable by language, country and category.",
     stack: ["React 19", "TypeScript", "Zustand", "hls.js", "TanStack Virtual", "R3F", "PWA"],
     points: [
@@ -369,7 +369,7 @@ export const projects: Project[] = [
     title: "User Management Dashboard",
     period: "2025",
     kind: "open-source",
-    accent: "#1f4bff",
+    accent: "#ff7a1a",
     description: "Login and user CRUD app with list views and add/edit modals.",
     stack: ["React 19", "Redux", "Redux Thunk", "React Router", "styled-components"],
     points: [
