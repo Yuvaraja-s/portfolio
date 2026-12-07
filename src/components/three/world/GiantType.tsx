@@ -115,6 +115,15 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
     [size]
   );
 
+  // Depth pre-pass: an invisible copy of each word writes depth first, so the
+  // faded, see-through letters only ever show their front-most surface, not
+  // their own inner walls and back edges through the face.
+  const depthOnly = useMemo(
+    () => new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true }),
+    []
+  );
+  useEffect(() => () => depthOnly.dispose(), [depthOnly]);
+
   // Free the GPU copies when the words are rebuilt or removed.
   useEffect(
     () => () =>
@@ -160,7 +169,7 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
       const near = THREE.MathUtils.clamp(1 - d / 0.7, 0, 1);
       const fade = near * near * (3 - 2 * near);
       child.visible = fade > 0.01;
-      const [face, side] = (child as THREE.Mesh).material as THREE.MeshStandardMaterial[];
+      const [face, side] = (child.children[1] as THREE.Mesh).material as THREE.MeshStandardMaterial[];
       // A little fainter once you have settled in to read the section.
       // The hero word sits behind the name; keep it faint so the name reads.
       const heroDim = i === 0 ? (band ? 0.24 : 0.12) : 1;
@@ -175,13 +184,10 @@ export default function GiantType({ size = 4.6, maxOpacity = 0.7, fit = false }:
   return (
     <group ref={group}>
       {words.map((w) => (
-        <mesh
-          key={w.index}
-          geometry={w.geometry}
-          material={w.materials}
-          position={w.position}
-          quaternion={w.quaternion}
-        />
+        <group key={w.index} position={w.position} quaternion={w.quaternion}>
+          <mesh geometry={w.geometry} material={depthOnly} renderOrder={1} />
+          <mesh geometry={w.geometry} material={w.materials} renderOrder={2} />
+        </group>
       ))}
     </group>
   );
