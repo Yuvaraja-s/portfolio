@@ -1,141 +1,117 @@
-import { useEffect, useRef } from "react";
-import { motion, Variants } from "framer-motion";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useState } from "react";
+import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { MapPin } from "lucide-react";
-import { experience } from "../../data/resume";
+import { experience, ExperienceItem } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
-import TiltCard from "../ui/TiltCard";
-import CollideItem from "../ui/CollideItem";
+import { inkOn, PRIMARIES } from "../../lib/palette";
 
-gsap.registerPlugin(ScrollTrigger);
+const colourOf = (i: number) => PRIMARIES[i % PRIMARIES.length];
 
-const bulletListVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.08, delayChildren: 0.2 } },
-};
+/** How far (px) or how fast (px/s) a card must be thrown to leave the stack. */
+const THROW_DISTANCE = 110;
+const THROW_SPEED = 450;
 
-const bulletVariants: Variants = {
-  hidden: { opacity: 0, rotateX: -50, x: -8 },
-  visible: {
-    opacity: 1,
-    rotateX: 0,
-    x: 0,
-    transition: { duration: 0.45, ease: "easeOut" },
-  },
-};
+function JobCard({ item, i, depth, top, onThrown }: { item: ExperienceItem; i: number; depth: number; top: boolean; onThrown: () => void }) {
+  const c = colourOf(i);
+  const x = useMotionValue(0);
+  const rotate = useTransform(x, [-300, 0, 300], [-18, 0, 18]);
+  const lift = useTransform(x, (v) => Math.min(1, Math.abs(v) / THROW_DISTANCE));
+  const shadow = useTransform(lift, (l) => `${10 + l * 14}px ${10 + l * 14}px 0 ${c}`);
 
-export default function Experience() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const lineRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!sectionRef.current || !lineRef.current) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        lineRef.current,
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 75%",
-            end: "bottom 85%",
-            scrub: 0.6,
-          },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+  const throwAway = (dir: number) => {
+    animate(x, dir * 900, { duration: 0.35, ease: [0.4, 0, 1, 1] }).then(() => {
+      onThrown();
+      x.jump(0);
+    });
+  };
 
   return (
-    <section
-      id="experience"
-      ref={sectionRef}
-      className="relative mx-auto max-w-5xl overflow-x-clip px-5 py-32 sm:px-8"
+    <motion.article
+      data-tour={`job-${i}`}
+      drag={top ? "x" : false}
+      dragSnapToOrigin
+      dragElastic={0.9}
+      onDragEnd={(_, info) => {
+        if (Math.abs(info.offset.x) > THROW_DISTANCE || Math.abs(info.velocity.x) > THROW_SPEED) {
+          throwAway(Math.sign(info.offset.x || info.velocity.x));
+        }
+      }}
+      animate={{
+        y: depth * 18,
+        scale: 1 - depth * 0.05,
+        rotateZ: depth === 0 ? 0 : (depth % 2 ? -1 : 1) * (2 + depth),
+        z: -depth * 60,
+        opacity: depth > 3 ? 0 : 1,
+      }}
+      transition={{ type: "spring", stiffness: 220, damping: 24 }}
+      style={{ x, rotate, boxShadow: shadow, zIndex: 50 - depth, borderColor: c, touchAction: "pan-y" }}
+      className={`relative rounded-3xl border-[3px] bg-ink-900 p-6 [grid-area:stack] sm:p-8 ${top ? "cursor-grab active:cursor-grabbing" : "pointer-events-none"}`}
+      data-cursor={top ? "Throw" : undefined}
     >
+      {/* coloured file tab */}
+      <span
+        className="absolute -top-[3px] right-8 rounded-b-xl px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest"
+        style={{ background: c, color: inkOn(c) }}
+      >
+        File {String(i + 1).padStart(2, "0")}
+      </span>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 pr-24">
+        <h3 className="font-display text-3xl tracking-[0.02em] text-paper sm:text-4xl">{item.role}</h3>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs uppercase tracking-widest text-mist">
+        <span className="font-sans text-base font-semibold normal-case tracking-normal text-paper">{item.company}</span>
+        <span className="flex items-center gap-1">
+          <MapPin size={12} /> {item.location}
+        </span>
+        <span style={{ color: c }}>{item.period}</span>
+      </div>
+      <p className="mt-3 text-sm text-mist">{item.blurb}</p>
+      <ul className="mt-5 space-y-2.5">
+        {item.bullets.map((bullet) => (
+          <li key={bullet} className="flex gap-3 text-sm text-paper/90">
+            <span className="mt-1.5 h-2 w-2 shrink-0" style={{ background: c }} />
+            {bullet}
+          </li>
+        ))}
+      </ul>
+    </motion.article>
+  );
+}
+
+export default function Experience() {
+  // Order of the stack: the first entry is on top.
+  const [order, setOrder] = useState(() => experience.map((_, i) => i));
+  const next = () => setOrder((o) => [...o.slice(1), o[0]]);
+  const top = order[0];
+
+  return (
+    <section id="experience" className="relative mx-auto max-w-5xl overflow-x-clip px-5 py-32 sm:px-8">
       <SectionHeading
         index="04"
         kicker="Experience"
         title="Mission"
         accent="log."
-        description="Every mission logged, every system shipped."
+        description="Every mission on file. Throw the top card aside to read the next one."
       />
 
-      <div className="relative pl-9 sm:pl-14">
-        <div
-          ref={lineRef}
-          className="absolute left-[6px] top-2 bottom-2 w-[2px] origin-top bg-gradient-to-b from-web-gold via-web-champagne to-web-gold sm:left-[10px]"
-        />
-
-        <div className="flex flex-col gap-14">
-          {experience.map((item, i) => (
-            <motion.div
-              key={item.role + item.period}
-              data-tour={`job-${i}`}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-100px" }}
-              variants={{
-                hidden: { opacity: 0, x: 40, rotateY: -25 },
-                visible: {
-                  opacity: 1,
-                  x: 0,
-                  rotateY: 0,
-                  transition: { duration: 0.7, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] },
-                },
-              }}
-              style={{ transformPerspective: 1400, transformOrigin: "left center" }}
-              className="relative"
-            >
-              <span className="absolute -left-9 top-1.5 h-4 w-4 sm:-left-[3.25rem]" style={{ perspective: 400 }}>
-                <motion.span
-                  initial={{ scale: 0.5, rotateX: 0, opacity: 0.9 }}
-                  whileInView={{ scale: 2.4, rotateX: 220, opacity: 0 }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ duration: 1.1, delay: i * 0.1 + 0.25, ease: "easeOut" }}
-                  className="absolute inset-0 rounded-full border-2 border-web-champagne"
-                />
-                <span className="relative block h-4 w-4 rounded-full border-2 border-web-gold bg-ink-950 shadow-[0_0_14px_rgba(230,48,39,0.8)]" />
-              </span>
-
-              <CollideItem solo accent={["#e63027", "#ff7a1a", "#ffc700"][i % 3]}>
-              <TiltCard accent={["#e63027", "#ff7a1a", "#ffc700"][i % 3]} className="p-6 sm:p-8" max={5}>
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="font-display text-2xl font-semibold tracking-[0.02em] text-paper sm:text-3xl">{item.role}</h3>
-                  <span className="font-mono text-xs uppercase tracking-widest text-web-champagne">
-                    {item.period}
-                  </span>
-                </div>
-                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-widest text-mist">
-                  <span className="font-sans text-base font-semibold normal-case tracking-normal text-paper">{item.company}</span>
-                  <span className="flex items-center gap-1">
-                    <MapPin size={12} /> {item.location}
-                  </span>
-                </div>
-                <p className="mt-3 text-sm text-mist">{item.blurb}</p>
-                <motion.ul variants={bulletListVariants} className="mt-5 space-y-2.5">
-                  {item.bullets.map((bullet) => (
-                    <motion.li
-                      key={bullet}
-                      variants={bulletVariants}
-                      style={{ transformPerspective: 500 }}
-                      className="flex gap-3 text-sm text-mist"
-                    >
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-web-gold" />
-                      {bullet}
-                    </motion.li>
-                  ))}
-                </motion.ul>
-              </TiltCard>
-              </CollideItem>
-            </motion.div>
-          ))}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-mist">
+          <span className="text-web-champagne">✦</span> Drag the card sideways and let go
+        </p>
+        <div className="flex items-center gap-3">
+          <span className="whitespace-nowrap font-mono text-xs uppercase tracking-[0.3em] text-mist">
+            <span className="text-paper">{String(top + 1).padStart(2, "0")}</span> / {String(experience.length).padStart(2, "0")}
+          </span>
+          <button type="button" onClick={next} className="seg whitespace-nowrap !px-4 !py-2">
+            Next file →
+          </button>
         </div>
+      </div>
+
+      <div className="grid [grid-template-areas:'stack'] [perspective:1400px] [transform-style:preserve-3d]">
+        {experience.map((item, i) => (
+          <JobCard key={item.role + item.period} item={item} i={i} depth={order.indexOf(i)} top={order[0] === i} onThrown={next} />
+        ))}
       </div>
     </section>
   );
