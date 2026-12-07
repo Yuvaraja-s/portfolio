@@ -1,16 +1,16 @@
 /**
- * The comic palette: red, yellow, black and cream, the four inks of a
- * classic comic page. Orange was dropped: it sits between red and yellow and
- * can't be told apart from either (1.67:1 contrast with each).
+ * Ruby & Platinum: black, deep ruby and cool platinum, with wine and graphite
+ * as the rich dark fourth colours where a set needs four.
  */
-export const RED = "#e63027";
-export const YELLOW = "#ffc700";
-export const CREAM = "#f5f1e8";
-export const INK = "#0a0a0a";
-/** A black comic panel: the fourth colour where a set needs four. */
-export const PANEL = "#1a1a1a";
-export const PRIMARIES = [RED, YELLOW, CREAM] as const;
-/** Black type on the light inks, white on red and black panels. */
+export const RED = "#e0213f"; // ruby: actions, the name's extrusion
+export const YELLOW = "#d9dee6"; // platinum: highlights and labels (slot kept from the old theme)
+export const CREAM = "#f2f4f7"; // paper: cool white
+export const WINE = "#7a1023"; // deep ruby panel
+export const INK = "#0b0c0f";
+/** A graphite panel: the dark fourth colour in a set. */
+export const PANEL = "#1a1d23";
+export const PRIMARIES = [RED, YELLOW, WINE] as const;
+/** Black type on the light metals, white on ruby, wine and graphite. */
 export const inkOn = (c: string) => (c === YELLOW || c === CREAM ? INK : "#ffffff");
-/** An accent drawn on the dark page: a black panel colour would vanish, so it shows as cream. */
-export const onDark = (c: string) => (c === PANEL ? CREAM : c);
+/** An accent drawn on the dark page: dark panels would vanish, so they show lighter. */
+export const onDark = (c: string) => (c === PANEL ? YELLOW : c === WINE ? RED : c);

@@ -4,7 +4,7 @@ import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { Award, ChevronLeft, ChevronRight, ExternalLink, GraduationCap } from "lucide-react";
 import { certifications, education } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
-import { CREAM, inkOn, RED, YELLOW } from "../../lib/palette";
+import { inkOn, onDark, RED, WINE, YELLOW } from "../../lib/palette";
 
 type Page = {
   kind: "Education" | "Certificate";
@@ -25,7 +25,7 @@ const PAGES: Page[] = [
     when: c.year,
     note: c.note,
     url: c.certUrl,
-    colour: [RED, CREAM, YELLOW][i % 3],
+    colour: [RED, WINE, YELLOW][i % 3],
   })),
 ];
 
@@ -144,7 +144,7 @@ export default function EducationCerts() {
             className="relative cursor-grab select-none [transform:rotateX(4deg)] sm:[transform:rotateX(14deg)] [transform-style:preserve-3d] active:cursor-grabbing"
           >
             {/* backing board */}
-            <div aria-hidden className="absolute inset-x-0 -bottom-6 top-6 rounded-b-2xl border-[4px] border-ink-950 bg-ink-800 shadow-[12px_12px_0_#e63027]" />
+            <div aria-hidden className="absolute inset-x-0 -bottom-6 top-6 rounded-b-2xl border-[4px] border-ink-950 bg-ink-800 shadow-[12px_12px_0_#e0213f]" />
             <div className="relative aspect-[4/5] [transform-style:preserve-3d] sm:aspect-[5/5.4]">
               {PAGES.map((p, i) => (
                 <Sheet key={p.title} page={p} i={i} at={at} flip={flip} />
@@ -153,7 +153,7 @@ export default function EducationCerts() {
             {/* binding rings */}
             <div aria-hidden className="absolute -top-4 left-0 right-0 z-[200] flex justify-evenly" style={{ transform: "translateZ(20px)" }}>
               {Array.from({ length: 7 }).map((_, k) => (
-                <span key={k} className="h-9 w-4 rounded-full border-[4px] border-ink-950 bg-paper shadow-[2px_2px_0_#0a0a0a]" />
+                <span key={k} className="h-9 w-4 rounded-full border-[4px] border-ink-950 bg-paper shadow-[2px_2px_0_#0b0c0f]" />
               ))}
             </div>
           </div>
@@ -178,7 +178,7 @@ export default function EducationCerts() {
         <ol className="mx-auto w-full min-w-0 max-w-xl space-y-3 lg:max-w-none">
           {PAGES.map((p, i) => {
             const on = i === at;
-            const c = p.colour === CREAM ? RED : p.colour;
+            const c = onDark(p.colour);
             return (
               <li key={p.title}>
                 <button
@@ -187,7 +187,7 @@ export default function EducationCerts() {
                   aria-pressed={on}
                   className="flex w-full min-w-0 items-center gap-4 overflow-hidden rounded-2xl border-[3px] bg-ink-900 px-4 py-3 text-left transition-[box-shadow,transform]"
                   style={{
-                    borderColor: on ? c : "#2e2e2e",
+                    borderColor: on ? c : "#2a2e37",
                     boxShadow: on ? `6px 6px 0 ${c}` : "none",
                     transform: on ? "translate(-3px,-3px)" : "none",
                   }}

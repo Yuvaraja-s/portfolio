@@ -26,18 +26,18 @@ const FILTERS: { key: Filter; label: string }[] = [
 /** Sleeve art colours, keyed by the project's place in the full list so a
  *  record keeps its colour whichever filter is on. */
 const SLEEVES: [string, string][] = [
-  ["#e63027", "#ffc700"],
-  ["#1a1a1a", "#e63027"],
-  ["#ffc700", "#1a1a1a"],
-  ["#f5f1e8", "#e63027"],
-  ["#e63027", "#f5f1e8"],
-  ["#1a1a1a", "#ffc700"],
-  ["#ffc700", "#e63027"],
-  ["#f5f1e8", "#1a1a1a"],
+  ["#e0213f", "#d9dee6"],
+  ["#1a1d23", "#e0213f"],
+  ["#d9dee6", "#1a1d23"],
+  ["#7a1023", "#e0213f"],
+  ["#e0213f", "#7a1023"],
+  ["#1a1d23", "#d9dee6"],
+  ["#d9dee6", "#e0213f"],
+  ["#7a1023", "#d9dee6"],
 ]
 const sleeveOf = (p: Project) => SLEEVES[projects.indexOf(p) % SLEEVES.length];
 /** Black type on the light primaries, white on red. */
-const inkOn = (c: string) => (c === "#ffc700" || c === "#f5f1e8" ? "#0a0a0a" : "#ffffff");
+const inkOn = (c: string) => (c === "#d9dee6" || c === "#f2f4f7" ? "#0b0c0f" : "#ffffff");
 
 /** Sleeves stand this far apart in the crate (px). */
 const GAP = 42;
@@ -112,7 +112,7 @@ function Sleeve({
           <div className="absolute inset-0 rounded-full bg-[conic-gradient(from_30deg,transparent_0_10%,rgba(255,255,255,0.14)_14%,transparent_20%,transparent_55%,rgba(255,255,255,0.1)_60%,transparent_66%)]" />
           <div
             className="absolute inset-[33%] flex items-center justify-center rounded-full text-center font-mono text-[8px] font-bold uppercase tracking-widest text-ink-950 sm:text-[9px]"
-            style={{ background: `radial-gradient(circle, #0a0a0a 0 6%, ${c2} 7% 100%)`, color: inkOn(c2) }}
+            style={{ background: `radial-gradient(circle, #0b0c0f 0 6%, ${c2} 7% 100%)`, color: inkOn(c2) }}
           >
             <span className="mt-[38%] block px-2 leading-tight">{project.key}</span>
           </div>
@@ -159,7 +159,7 @@ function Sleeve({
             <span className="font-hero text-5xl font-black leading-none tracking-tight sm:text-6xl">
               {String(n).padStart(2, "0")}
             </span>
-            <span className="flex h-12 w-12 rotate-12 items-center justify-center rounded-full bg-ink-950 text-center font-mono text-[8px] font-bold uppercase leading-tight tracking-widest sm:h-14 sm:w-14" style={{ color: c1 === "#f5f1e8" ? c2 : c1 }}>
+            <span className="flex h-12 w-12 rotate-12 items-center justify-center rounded-full bg-ink-950 text-center font-mono text-[8px] font-bold uppercase leading-tight tracking-widest sm:h-14 sm:w-14" style={{ color: c1 === "#f2f4f7" ? c2 : c1 }}>
               {project.kind === "professional" ? "Prod\nbuild" : "Open\nsource"}
             </span>
           </div>
@@ -332,7 +332,7 @@ function Crate({ items, index, setIndex }: { items: Project[]; index: number; se
 
 function Detail({ project }: { project: Project }) {
   const [c1, c2] = sleeveOf(project);
-  const accent = c1 === "#f5f1e8" ? c2 : c1;
+  const accent = c1 === "#f2f4f7" ? c2 : c1;
   return (
     <motion.div
       key={project.key}
@@ -422,7 +422,7 @@ export default function Projects() {
               {filter === f.key && (
                 <motion.span
                   layoutId="project-filter"
-                  className="absolute inset-0 -z-10 rounded-full bg-web-yellow"
+                  className="absolute inset-0 -z-10 rounded-full bg-web-platinum"
                   transition={{ type: "spring", stiffness: 380, damping: 30 }}
                 />
               )}

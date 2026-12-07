@@ -4,7 +4,7 @@ import { profile, stats, yearsExperience } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
 import Reveal from "../ui/Reveal";
 import { useLockedDrag, useVelocity } from "../../hooks/useLockedDrag";
-import { CREAM, inkOn, onDark, PANEL, RED, YELLOW } from "../../lib/palette";
+import { CREAM, inkOn, onDark, PANEL, RED, WINE, YELLOW } from "../../lib/palette";
 
 /* ------------------------------------------------------------------ */
 /* ID card: grab it and spin it round to read the back.                */
@@ -66,7 +66,7 @@ function IdCard() {
         className="relative aspect-[3/4] w-full cursor-grab select-none [transform-style:preserve-3d] active:cursor-grabbing"
       >
         {/* front: the photo */}
-        <div className="absolute inset-0 rounded-2xl border-[4px] border-ink-950 bg-paper p-3 shadow-[10px_10px_0_#ffc700] [backface-visibility:hidden]">
+        <div className="absolute inset-0 rounded-2xl border-[4px] border-ink-950 bg-paper p-3 shadow-[10px_10px_0_#d9dee6] [backface-visibility:hidden]">
           <div className="relative h-[82%] overflow-hidden rounded-lg border-[3px] border-ink-950">
             <img src={profile.photoUrl} alt={profile.name} draggable={false} className="h-full w-full object-cover" loading="lazy" decoding="async" />
             <span className="absolute left-2 top-2 rounded-full bg-web-red px-2.5 py-1 font-mono text-[9px] font-bold uppercase tracking-widest text-white">
@@ -84,7 +84,7 @@ function IdCard() {
 
         {/* back: the facts */}
         <div
-          className="absolute inset-0 flex flex-col rounded-2xl border-[4px] border-ink-950 bg-web-yellow p-5 text-ink-950 shadow-[-10px_10px_0_#e63027] [backface-visibility:hidden]"
+          className="absolute inset-0 flex flex-col rounded-2xl border-[4px] border-ink-950 bg-web-platinum p-5 text-ink-950 shadow-[-10px_10px_0_#e0213f] [backface-visibility:hidden]"
           style={{ transform: "rotateY(180deg)" }}
         >
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.3em]">Field notes</p>
@@ -119,7 +119,7 @@ function IdCard() {
 /* Stats as chunky keycaps: press one and its readout comes up.        */
 /* ------------------------------------------------------------------ */
 
-const KEY_COLOURS = [RED, YELLOW, PANEL, CREAM];
+const KEY_COLOURS = [RED, YELLOW, PANEL, WINE];
 
 function useCount(value: string, run: number) {
   const m = value.match(/^(\d+)(.*)$/);
@@ -158,8 +158,8 @@ function Keycap({ value, i, active, run, onPress }: { value: string; i: number; 
           color: inkOn(c),
           transform: `translateY(${down ? 10 : active ? 4 : 0}px)`,
           boxShadow: down
-            ? `0 2px 0 ${side}, 0 2px 0 3px #0a0a0a`
-            : `0 ${active ? 8 : 12}px 0 ${side}, 0 ${active ? 8 : 12}px 0 3px #0a0a0a, 0 22px 24px -8px rgba(0,0,0,0.8)`,
+            ? `0 2px 0 ${side}, 0 2px 0 3px #0b0c0f`
+            : `0 ${active ? 8 : 12}px 0 ${side}, 0 ${active ? 8 : 12}px 0 3px #0b0c0f, 0 22px 24px -8px rgba(0,0,0,0.8)`,
         }}
       >
         <span className="block font-mono text-[9px] font-bold uppercase tracking-[0.3em] opacity-70">Key {i + 1}</span>
@@ -185,7 +185,7 @@ function StatKeys() {
   return (
     <div ref={ref} data-tour="about-stats" className="mt-8">
       {/* readout */}
-      <div className="mb-5 flex items-center gap-3 rounded-xl border-[3px] border-ink-950 bg-ink-950 px-4 py-3 shadow-[inset_0_0_0_2px_#2e2e2e]">
+      <div className="mb-5 flex items-center gap-3 rounded-xl border-[3px] border-ink-950 bg-ink-950 px-4 py-3 shadow-[inset_0_0_0_2px_#2a2e37]">
         <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full" style={{ background: onDark(KEY_COLOURS[active]) }} />
         <motion.p
           key={active}

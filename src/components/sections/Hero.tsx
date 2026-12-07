@@ -92,7 +92,7 @@ export default function Hero() {
             initial={{ opacity: 0, x: -40, filter: "blur(14px)" }}
             animate={go ? { opacity: 1, x: 0, filter: "blur(0px)" } : undefined}
             transition={{ duration: 1.2, delay: 0.85, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-2 block pl-[0.06em] font-hero text-[clamp(1.6rem,8.4vw,4rem)] uppercase leading-none tracking-[0.18em] text-web-champagne [text-shadow:3px_3px_0_#0a0a0a]"
+            className="mt-2 block pl-[0.06em] font-hero text-[clamp(1.6rem,8.4vw,4rem)] uppercase leading-none tracking-[0.18em] text-web-champagne [text-shadow:3px_3px_0_#0b0c0f]"
           >
             {profile.last}
           </motion.span>

@@ -87,7 +87,7 @@ export default function AiAvatar({ mode, gesture, speaking }: Props) {
       sole: new THREE.MeshStandardMaterial({ color: "#2e2c2c", roughness: 0.7 }),
       sclera: new THREE.MeshStandardMaterial({ color: "#f3efe9", roughness: 0.3 }),
       iris: new THREE.MeshStandardMaterial({ color: "#211d1b", roughness: 0.2 }),
-      glow: new THREE.MeshBasicMaterial({ color: "#ffc700" }),
+      glow: new THREE.MeshBasicMaterial({ color: "#d9dee6" }),
     }),
     []
   );
@@ -306,21 +306,21 @@ export default function AiAvatar({ mode, gesture, speaking }: Props) {
       {/* hologram pad + entrance beam */}
       <mesh rotation-x={-Math.PI / 2} position-y={0.005}>
         <ringGeometry args={[0.42, 0.56, 64]} />
-        <meshBasicMaterial color="#ffc700" transparent opacity={0.55} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial color="#d9dee6" transparent opacity={0.55} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position-y={0.004}>
         <ringGeometry args={[0.6, 0.62, 64]} />
-        <meshBasicMaterial color="#e63027" transparent opacity={0.5} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial color="#e0213f" transparent opacity={0.5} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2}>
         <circleGeometry args={[0.56, 48]} />
-        <meshBasicMaterial color="#e63027" transparent opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial color="#e0213f" transparent opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
       <mesh position-y={1.2}>
         <cylinderGeometry args={[0.5, 0.58, 2.4, 32, 1, true]} />
         <meshBasicMaterial
           ref={beam}
-          color="#ffc700"
+          color="#d9dee6"
           transparent
           opacity={0.4}
           side={THREE.DoubleSide}
@@ -330,7 +330,7 @@ export default function AiAvatar({ mode, gesture, speaking }: Props) {
       </mesh>
       <mesh ref={scan} rotation-x={Math.PI / 2}>
         <torusGeometry args={[0.42, 0.006, 6, 64]} />
-        <meshBasicMaterial ref={scanMat} color="#ffc700" transparent opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial ref={scanMat} color="#d9dee6" transparent opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
 
       <group ref={root} rotation-y={0.15}>
@@ -340,7 +340,7 @@ export default function AiAvatar({ mode, gesture, speaking }: Props) {
           <group ref={jets} position={[0, -1.03, 0.04]} visible={false}>
             {[-0.12, 0.12].map((x) => (
               <mesh key={x} geometry={g.jet} position={[x, -0.15, 0]} rotation-x={Math.PI}>
-                <meshBasicMaterial color="#ffc700" transparent opacity={0.6} blending={THREE.AdditiveBlending} depthWrite={false} />
+                <meshBasicMaterial color="#d9dee6" transparent opacity={0.6} blending={THREE.AdditiveBlending} depthWrite={false} />
               </mesh>
             ))}
           </group>

@@ -3,7 +3,7 @@ import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Bot, Box, Gauge, Layers, LucideIcon, ShieldCheck, Wallet } from "lucide-react";
 import { services } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
-import { CREAM, inkOn, onDark, PANEL, RED, YELLOW } from "../../lib/palette";
+import { inkOn, onDark, PANEL, RED, WINE, YELLOW } from "../../lib/palette";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { useLockedDrag, useVelocity } from "../../hooks/useLockedDrag";
 
@@ -16,7 +16,7 @@ const icons: Record<string, LucideIcon> = {
   "3d": Box,
 };
 
-const FACE_COLOURS = [RED, YELLOW, PANEL, CREAM, YELLOW, RED];
+const FACE_COLOURS = [RED, YELLOW, PANEL, WINE, YELLOW, RED];
 
 /**
  * Six faces of a cube, one per service: front, right, back, left, top,
@@ -145,7 +145,7 @@ function Cube({ active, onActive }: { active: number; onActive: (i: number) => v
               }}
             >
               <div className="flex items-start justify-between">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-ink-950" style={{ color: bg === CREAM ? RED : bg }}>
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-ink-950" style={{ color: onDark(bg) }}>
                   <Icon size={22} />
                 </span>
                 <span className="font-hero text-4xl font-black leading-none opacity-90">0{i + 1}</span>
@@ -187,7 +187,7 @@ export default function Services() {
           <ol className="divide-y-2 divide-ink-800 border-y-2 border-ink-800">
             {services.map((sv, i) => {
               const on = i === active;
-              const c = FACE_COLOURS[i] === CREAM ? RED : onDark(FACE_COLOURS[i]);
+              const c = onDark(FACE_COLOURS[i]);
               return (
                 <li key={sv.key}>
                   <button

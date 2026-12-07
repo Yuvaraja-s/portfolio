@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Gauge, LucideIcon, Rocket, ShieldCheck, Zap } from "lucide-react";
 import SectionHeading from "../ui/SectionHeading";
-import { CREAM, INK, inkOn, onDark, PANEL, RED, YELLOW } from "../../lib/palette";
+import { CREAM, INK, inkOn, onDark, PANEL, RED, WINE, YELLOW } from "../../lib/palette";
 
 type Principle = {
   icon: LucideIcon;
@@ -33,7 +33,7 @@ const principles: Principle[] = [
   },
 ];
 
-const DRAWER_COLOURS = [RED, YELLOW, PANEL, CREAM];
+const DRAWER_COLOURS = [RED, YELLOW, PANEL, WINE];
 /** How far an open drawer slides out toward you (px). */
 const OUT = 150;
 /** Depth of a drawer body (px). */
@@ -119,7 +119,7 @@ export default function Approach() {
         <div data-tour="approach-cabinet" className="min-w-0 pt-28 [perspective:1300px] [perspective-origin:50%_-30%] sm:pt-32">
           <div className="mx-auto w-[88%] max-w-[340px] [transform:rotateX(8deg)_rotateY(-8deg)] [transform-style:preserve-3d] sm:w-full sm:max-w-[420px] sm:[transform:rotateX(8deg)_rotateY(-16deg)]">
             {/* cabinet: a solid carcass with the drawers set into it */}
-            <div className="relative rounded-xl border-[3px] border-ink-950 bg-ink-900 p-3 shadow-[14px_14px_0_#e63027] [transform-style:preserve-3d]">
+            <div className="relative rounded-xl border-[3px] border-ink-950 bg-ink-900 p-3 shadow-[14px_14px_0_#e0213f] [transform-style:preserve-3d]">
               <div className="flex flex-col gap-3 [transform-style:preserve-3d]">
                 {principles.map((p, i) => (
                   <Drawer key={p.title} p={p} i={i} open={open === i} onToggle={(o) => setOpen(o ? i : null)} />

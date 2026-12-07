@@ -5,28 +5,28 @@ export default {
   theme: {
     extend: {
       colors: {
-        /* Bauhaus Primary: solid black base, opaque charcoal cards.
+        /* Ruby & Platinum: cool obsidian base, graphite cards.
            950 is the page, 900 cards, 700 borders. */
         ink: {
-          950: "#0a0a0a",
-          900: "#161616",
-          800: "#1f1f1f",
-          700: "#2e2e2e",
-          600: "#3d3d3d",
+          950: "#0b0c0f",
+          900: "#16181d",
+          800: "#1d2027",
+          700: "#2a2e37",
+          600: "#3a3f4a",
         },
         web: {
-          /* Token names kept from the old theme; values are now Bauhaus primaries. */
-          gold: "#e63027", // red: primary, buttons, actions
-          bronze: "#f5f1e8", // cream: secondary accents (orange was dropped)
-          champagne: "#ffc700", // yellow: highlights, labels, live data
-          red: "#e63027",
-          cream: "#f5f1e8",
-          yellow: "#ffc700",
+          /* Token names kept from the old theme; values are now Ruby & Platinum. */
+          gold: "#e0213f", // ruby: primary, buttons, actions
+          bronze: "#f2f4f7", // paper: secondary accents
+          champagne: "#d9dee6", // platinum: highlights, labels, live data
+          red: "#e0213f",
+          wine: "#7a1023",
+          platinum: "#d9dee6",
         },
         /* Text: off-white for headings and key text, mist for paragraphs.
-           Red for actions, yellow for highlights, orange for secondary accents. */
-        paper: "#f5f1e8",
-        mist: "#c9c4b8",
+           Ruby for actions, platinum for highlights. */
+        paper: "#f2f4f7",
+        mist: "#a3acb9",
       },
       /* Bangers for the hero name, titles and big numbers, Comic Neue for
          captions and labels (the old mono slot), Inter for reading. */
@@ -38,8 +38,8 @@ export default {
         mono: ["Comic Neue", "Comic Sans MS", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        glow: "4px 4px 0 #ffc700",
-        "glow-sm": "3px 3px 0 #ffc700",
+        glow: "4px 4px 0 #d9dee6",
+        "glow-sm": "3px 3px 0 #d9dee6",
         glass: "0 1px 0 rgba(255,255,255,0.06) inset, 0 20px 50px -20px rgba(0,0,0,0.7)",
       },
       backgroundImage: {

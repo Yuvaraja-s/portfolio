@@ -27,10 +27,10 @@ export type Station = {
 
 export const SHAPES = ["code", "atom", "braces", "stack", "terminal", "git"] as const;
 
-// The site's own accents: gold, champagne and bronze.
-const GOLD = "#e63027";
-const CHAMPAGNE = "#f5f1e8"; // giant words: cream, as faded yellow over black reads olive
-const BRONZE = "#f5f1e8"; // cream: orange left the palette
+// Giant words alternate ruby and platinum (token names kept from the old theme).
+const GOLD = "#e0213f";
+const CHAMPAGNE = "#d9dee6"; // platinum
+const BRONZE = "#d9dee6"; // platinum
 
 const HOME: City = { name: "Coimbatore", code: "CJB", tz: "Asia/Kolkata", lat: 11.02, lon: 76.96 };
 
