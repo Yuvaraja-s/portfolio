@@ -1,5 +1,5 @@
 import { ReactNode, useRef } from "react";
-import { motion, useAnimationFrame, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { world } from "../../lib/world";
 import { isOff } from "../../lib/testSwitches";
@@ -41,7 +41,9 @@ export default function TiltCard({
   holo = false,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const reducedMotion = usePrefersReducedMotion() || isOff("cards");
+  // Phones get a flat card: a rocking 3D card skews long text and floats it
+  // past the card's edges, which is hard to read on a small screen.
+  const reducedMotion = usePrefersReducedMotion() || isOff("cards") || !canHover;
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const tilt = max * 1.5;
@@ -49,15 +51,7 @@ export default function TiltCard({
   const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-tilt, tilt]), spring);
   const lift = useSpring(1, spring);
   const hovering = useRef(false);
-  const seed = useRef(Math.random() * 10);
 
-  // Phones have no hover: let the card rock slowly on its own so its depth shows.
-  useAnimationFrame((t) => {
-    if (canHover || reducedMotion || hovering.current) return;
-    const s = t / 1000 + seed.current;
-    px.set(Math.sin(s * 0.7) * 0.28);
-    py.set(Math.cos(s * 0.55) * 0.22);
-  });
   const x = useSpring(useTransform(px, [-0.5, 0.5], [-magnet, magnet]), spring);
   const y = useSpring(useTransform(py, [-0.5, 0.5], [-magnet, magnet]), spring);
 
