@@ -229,7 +229,8 @@ export default function MorphCore({ compact }: { compact: boolean }) {
     const wIn = same ? 0 : smooth(f * 2 - 1);
 
     // Accent from hovered project cards; otherwise white core, gold glow.
-    const accent = world.accent ? tmpColor.set(world.accent) : null;
+    const accentHex = world.accent ?? world.sceneAccent;
+    const accent = accentHex ? tmpColor.set(accentHex) : null;
     const k = 1 - Math.exp(-5 * delta);
 
     holder.children.forEach((child, i) => {

@@ -2,8 +2,9 @@ import { useSyncExternalStore } from "react";
 import { world } from "./world";
 
 /**
- * All sound on the site, generated in the browser: an ambient synth pad,
- * small sound effects, and the guide's voice (speech synthesis). Nothing
+ * All sound on the site: the theme track (public/audio/theme.mp3, looped
+ * without a gap), a synth pad as its fallback, small sound effects generated
+ * in the browser, and the guide's voice (speech synthesis). Nothing
  * plays until the visitor turns sound on, which also satisfies the
  * browser's "needs a user gesture" rule for audio.
  */
@@ -39,9 +40,17 @@ let padFilter: BiquadFilterNode | null = null;
 let noiseBuffer: AudioBuffer | null = null;
 let musicTimer = 0;
 let warpRaf = 0;
+let songBus: GainNode | null = null;
+let songBuffer: Promise<AudioBuffer | null> | null = null;
+let songSource: AudioBufferSourceNode | null = null;
+let musicOn = false;
 
 const MUSIC_LEVEL = 0.22;
 const DUCKED = 0.08;
+/** The theme track is mastered loud: sit it well under the voice and effects. */
+const SONG_LEVEL = 0.32;
+const SONG_DUCKED = 0.1;
+const SONG_URL = `${import.meta.env.BASE_URL}audio/theme.mp3`;
 
 /** A minor-key loop, low and slow: Am – F – C – G (root + fifth + tenth). */
 const CHORDS = [
@@ -67,6 +76,10 @@ function ensureContext() {
   padFilter.frequency.value = 700;
   padFilter.Q.value = 2;
   musicBus.connect(padFilter).connect(master);
+
+  songBus = ctx.createGain();
+  songBus.gain.value = SONG_LEVEL;
+  songBus.connect(master);
 
   sfxBus = ctx.createGain();
   sfxBus.gain.value = 0.5;
@@ -112,7 +125,36 @@ function playChord(index: number) {
   bell.stop(now + 5.2);
 }
 
+/** Fetch and decode the theme track once; null if it can't be played. */
+function loadSong(c: AudioContext) {
+  songBuffer ??= fetch(SONG_URL)
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+    .then((data) => new Promise<AudioBuffer>((ok, fail) => c.decodeAudioData(data, ok, fail)))
+    .catch(() => null);
+  return songBuffer;
+}
+
+/** The theme track, looped sample-accurately (an <audio loop> leaves a gap). */
 function startMusic() {
+  musicOn = true;
+  const c = ctx;
+  if (!c || !songBus) return startPad();
+  void loadSong(c).then((buffer) => {
+    if (!musicOn) return;
+    if (!buffer) return startPad();
+    const src = c.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    // Skip the MP3 encoder's padding at both ends so the loop is seamless.
+    src.loopStart = 0.03;
+    src.loopEnd = buffer.duration - 0.03;
+    src.connect(songBus!);
+    src.start(c.currentTime + 0.05, 0.03);
+    songSource = src;
+  });
+}
+
+function startPad() {
   let i = 0;
   playChord(i++);
   musicTimer = window.setInterval(() => playChord(i++), CHORD_SECONDS * 1000);
@@ -125,8 +167,14 @@ function startMusic() {
 }
 
 function stopMusic() {
+  musicOn = false;
   window.clearInterval(musicTimer);
   cancelAnimationFrame(warpRaf);
+  if (songSource && ctx) {
+    // Let the master fade (0.2 s) finish before cutting the track.
+    songSource.stop(ctx.currentTime + 0.8);
+    songSource = null;
+  }
 }
 
 function noise(duration: number, from: number, to: number, level: number, q = 1.2) {
@@ -191,6 +239,7 @@ if (typeof window !== "undefined" && "speechSynthesis" in window) {
 
 function duck(on: boolean) {
   if (musicBus && ctx) musicBus.gain.setTargetAtTime(on ? DUCKED : MUSIC_LEVEL, ctx.currentTime, 0.3);
+  if (songBus && ctx) songBus.gain.setTargetAtTime(on ? SONG_DUCKED : SONG_LEVEL, ctx.currentTime, 0.3);
 }
 
 export const audio = {

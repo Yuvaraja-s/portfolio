@@ -1,0 +1,175 @@
+import { useEffect, useRef, useState } from "react";
+import { motion, useMotionValueEvent } from "framer-motion";
+import { useTrackProgress } from "../../hooks/useTrackProgress";
+import { X } from "lucide-react";
+
+const BASE = import.meta.env.BASE_URL;
+
+/**
+ * Real screenshots: the site built at evenly spaced commits of its own git
+ * history, captured headless at 1280×720. The last frame is the current site.
+ */
+const FRAMES = [
+  { hash: "f4ab2f1", date: "14 Aug 2026", note: "First commit: a 3D web behind a classic hero" },
+  { hash: "b82aaa3", date: "14 Aug 2026", note: "Reduced motion respected everywhere" },
+  { hash: "cd5afe8", date: "05 Dec 2026", note: "The big rebuild: giant type and a guided tour" },
+  { hash: "979071c", date: "06 Dec 2026", note: "A terminal boot loader, later replaced" },
+  { hash: "2673942", date: "06 Dec 2026", note: "Fixing an iPhone Safari crash on tour start" },
+  { hash: "491866f", date: "06 Dec 2026", note: "A moonlit sea with solid rocks" },
+  { hash: "016599f", date: "06 Dec 2026", note: "Theme experiments: cyan light" },
+  { hash: "da2e3da", date: "07 Dec 2026", note: "Boarding-pass loader; DEVELOPER behind the name" },
+  { hash: "1ab791f", date: "06 Dec 2026", note: "Extruded card titles and floating shadows" },
+  { hash: "385177d", date: "07 Dec 2026", note: "A warm palette, later dropped" },
+  { hash: "ca8e6b5", date: "07 Dec 2026", note: "Comic-book type: Bangers and Comic Neue" },
+  { hash: "a5430ec", date: "07 Dec 2026", note: "Ruby & Platinum" },
+].map((f, i) => ({ ...f, src: `${BASE}making-of/${String(i + 1).padStart(2, "0")}.webp` }));
+
+const CHAPTERS = [
+  {
+    kicker: "Stack",
+    title: "React, Vite and one canvas",
+    body: "React 18 and TypeScript on Vite, styled with Tailwind. A single React Three Fiber canvas sits behind the whole page; framer-motion drives the interface and Lenis smooths the scroll. The 3D world is lazy-loaded so the page paints first.",
+  },
+  {
+    kicker: "World",
+    title: "A sea that is all shader",
+    body: "Sky, ocean and sea stacks are custom GLSL. They share three colour objects for horizon, zenith and moon, so one change retints the whole scene: that is how the mood switch and the project tint work. Each section is a camera station; scrolling flies the camera between them.",
+  },
+  {
+    kicker: "Tour",
+    title: "A guided fly-through",
+    body: "The tour narrates each section, moves the camera, points at the parts that matter and works the interactive pieces itself. It flattens the 3D panels while it talks, so text stays sharp, and the music ducks under the voice.",
+  },
+  {
+    kicker: "Colour",
+    title: "Ruby & Platinum",
+    body: "Orange and yellow were tried and dropped: dim yellow on near-black reads as olive, and red-to-yellow gradients turn orange. Ruby carries actions, platinum carries highlights, and every text pairing was checked for contrast against the night sea.",
+  },
+  {
+    kicker: "Performance",
+    title: "Built to survive phones",
+    body: "The avatar GLB is meshopt and WebP compressed and loads at idle time. Tilting panels are capped so tall sections never swing past the camera (that once crashed iOS Safari). Phones get flat cards, taps instead of hover, and lighter effects.",
+  },
+];
+
+/** Screenshots scrubbed by scroll, like a timelapse of the build. */
+function Timelapse({ container }: { container: React.RefObject<HTMLDivElement> }) {
+  const track = useRef<HTMLDivElement>(null);
+  const scrollYProgress = useTrackProgress(track, container);
+  const [i, setI] = useState(0);
+  useMotionValueEvent(scrollYProgress, "change", (v) => setI(Math.min(FRAMES.length - 1, Math.max(0, Math.floor(v * FRAMES.length)))));
+  const f = FRAMES[i];
+
+  return (
+    <div ref={track} style={{ height: `${FRAMES.length * 45}vh` }} className="relative">
+      <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center px-4">
+        <div className="relative w-full max-w-5xl overflow-hidden rounded-2xl border border-ink-700 bg-black">
+          {FRAMES.map((fr, k) => (
+            <img
+              key={fr.hash}
+              src={fr.src}
+              alt={k === i ? `The site at commit ${fr.hash}: ${fr.note}` : ""}
+              width={960}
+              height={540}
+              loading={k < 3 ? "eager" : "lazy"}
+              className={`${k === 0 ? "relative" : "absolute inset-0"} block h-auto w-full transition-opacity duration-150 ${k === i ? "opacity-100" : "opacity-0"}`}
+            />
+          ))}
+          <div aria-hidden className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_at_center,transparent_55%,rgba(0,0,0,0.6))]" />
+        </div>
+        <div className="mt-5 flex w-full max-w-5xl items-center justify-between gap-4 border-t border-web-gold/40 pt-3 font-mono text-[10px] uppercase tracking-[0.25em] text-mist sm:text-[11px]">
+          <span>
+            <span className="text-web-gold">{f.hash}</span> · {f.date}
+          </span>
+          <span className="truncate text-right normal-case tracking-normal text-paper">{f.note}</span>
+          <span className="shrink-0">
+            {String(i + 1).padStart(2, "0")}/{FRAMES.length}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Full-screen "how this site was built" page, opened at #/making-of. */
+export default function MakingOf({ onClose }: { onClose: () => void }) {
+  const scroller = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    scroller.current?.focus();
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  return (
+    <motion.div
+      ref={scroller}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-label="How this site was built"
+      data-lenis-prevent
+      initial={{ clipPath: "inset(0 50% 0 50%)" }}
+      animate={{ clipPath: "inset(0 0% 0 0%)" }}
+      exit={{ clipPath: "inset(0 50% 0 50%)" }}
+      transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
+      className="fixed inset-0 z-[150] overflow-y-auto overscroll-contain bg-ink-950 text-paper outline-none"
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        className="fixed right-4 top-4 z-10 inline-flex items-center gap-2 rounded-full border border-ink-600 bg-ink-900/90 px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-paper backdrop-blur transition-colors hover:border-web-gold"
+      >
+        <X size={14} /> Close
+      </button>
+
+      <header className="mx-auto flex min-h-[80svh] max-w-5xl flex-col justify-center px-5 sm:px-8">
+        <p className="kicker">Making of</p>
+        <h1 className="mt-5 font-display text-[clamp(3.2rem,12vw,9rem)] leading-[0.86] tracking-[0.01em]">
+          How this site <span className="accent-word">was built</span>
+        </h1>
+        <p className="mt-6 max-w-lg text-base leading-relaxed text-mist">
+          The stack, the shaders and the decisions behind it, plus a timelapse made of real screenshots from its own commit history.
+          Scroll to play it.
+        </p>
+      </header>
+
+      <div className="hairline mx-auto max-w-5xl" />
+      <section className="mx-auto max-w-5xl px-5 pt-16 sm:px-8">
+        <p className="kicker">Build timelapse</p>
+        <p className="mt-3 max-w-lg text-sm text-mist">12 commits out of the site's history, each built and screenshotted headless.</p>
+      </section>
+      <Timelapse container={scroller} />
+
+      <div className="mx-auto max-w-5xl space-y-24 px-5 pb-32 pt-8 sm:px-8">
+        {CHAPTERS.map((c, i) => (
+          <motion.section
+            key={c.kicker}
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ root: scroller, once: true, margin: "-60px" }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="grid gap-6 md:grid-cols-[10rem_1fr]"
+          >
+            <p className="font-display text-6xl leading-none text-ink-600">{String(i + 1).padStart(2, "0")}</p>
+            <div>
+              <p className="kicker">{c.kicker}</p>
+              <h2 className="mt-3 font-display text-[clamp(2rem,6vw,3.6rem)] leading-[0.92] tracking-[0.02em]">{c.title}</h2>
+              <p className="mt-4 max-w-2xl leading-relaxed text-mist">{c.body}</p>
+            </div>
+          </motion.section>
+        ))}
+        <div className="hairline" />
+        <button type="button" onClick={onClose} className="font-mono text-xs font-bold uppercase tracking-[0.3em] text-web-gold hover:text-paper">
+          ← Back to the site
+        </button>
+      </div>
+    </motion.div>
+  );
+}

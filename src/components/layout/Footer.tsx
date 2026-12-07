@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { ArrowUp, Facebook, Github, Instagram, Linkedin, Mail, MessageCircle } from "lucide-react";
 import { profile } from "../../data/resume";
+import { openMakingOf } from "../../lib/route";
 
 const socials = [
   { href: `mailto:${profile.email}`, label: "Email", icon: Mail, hover: "hover:border-web-gold hover:text-web-gold" },
@@ -53,7 +54,12 @@ export default function Footer() {
           <p>
             © {new Date().getFullYear()} {profile.name}
           </p>
-          <p>Hand-built with React, Three.js and a lot of shaders. No templates.</p>
+          <p>
+            Hand-built with React, Three.js and a lot of shaders. No templates.{" "}
+            <button type="button" onClick={openMakingOf} className="text-web-gold underline-offset-4 hover:underline">
+              See how it was built →
+            </button>
+          </p>
         </div>
       </div>
     </footer>

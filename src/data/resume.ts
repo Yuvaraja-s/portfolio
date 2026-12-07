@@ -3,7 +3,7 @@ import { LITE_DEVICE } from "../lib/device";
 // Career start (Full Stack Web Developer, Sep 2023).
 // Years-of-experience figures below are computed from this date at render time,
 // so they keep advancing on their own instead of needing manual edits.
-const CAREER_START = new Date(2023, 8, 1);
+export const CAREER_START = new Date(2023, 8, 1);
 
 function yearsSince(date: Date): number {
   const diffMs = Date.now() - date.getTime();

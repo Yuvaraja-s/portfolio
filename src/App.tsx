@@ -19,6 +19,8 @@ import TourOverlay from "./components/tour/TourOverlay";
 import WhatsAppChat from "./components/layout/WhatsAppChat";
 import { HoverTicks } from "./components/layout/SoundToggle";
 import DepthScroll from "./components/layout/DepthScroll";
+import SplitDoor from "./components/layout/SplitDoor";
+import MakingOfRoute from "./components/making-of/MakingOfRoute";
 import { useLenis } from "./hooks/useLenis";
 import { useWarmTourGuide } from "./hooks/useWarmTourGuide";
 
@@ -33,6 +35,8 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <Preloader />
+      <SplitDoor />
+      <div aria-hidden className="film-grain" />
       <CustomCursor />
       <ScrollProgress />
       <FlightReadout />
@@ -59,6 +63,7 @@ export default function App() {
       <WhatsAppChat />
       <HoverTicks />
       <DepthScroll />
+      <MakingOfRoute />
     </MotionConfig>
   );
 }

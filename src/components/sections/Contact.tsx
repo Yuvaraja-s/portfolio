@@ -3,6 +3,7 @@ import { profile } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
 import MagneticButton from "../ui/MagneticButton";
 import { tour } from "../../lib/tour";
+import BriefBuilder from "./BriefBuilder";
 
 export default function Contact() {
   return (
@@ -68,6 +69,8 @@ export default function Contact() {
         </div>
         
       </div>
+
+      <BriefBuilder />
     </section>
   );
 }

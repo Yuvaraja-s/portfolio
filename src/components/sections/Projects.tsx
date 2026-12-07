@@ -4,6 +4,8 @@ import {
   LayoutGroup,
   motion,
   MotionValue,
+  useAnimationFrame,
+  useInView,
   useMotionValue,
   useSpring,
   useTransform,
@@ -14,6 +16,13 @@ import SectionHeading from "../ui/SectionHeading";
 import TiltCard from "../ui/TiltCard";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { useLockedDrag, useVelocity } from "../../hooks/useLockedDrag";
+import { useTour } from "../../lib/tour";
+import { world } from "../../lib/world";
+import CaseStudy from "./CaseStudy";
+import RepoConstellation from "./RepoConstellation";
+
+/** How long each record stands before the crate moves on by itself. */
+const AUTO_MS = 6500;
 
 type Filter = "all" | ProjectKind;
 
@@ -396,6 +405,34 @@ export default function Projects() {
   const shown = projects.filter((p) => filter === "all" || p.kind === filter);
   const current = shown[Math.min(index, shown.length - 1)];
 
+  // Auto-play: the crate moves on every few seconds while it's on screen,
+  // holds while the pointer rests on it, and restarts its timer whenever the
+  // visitor picks a record themselves. The tour drives it by hand instead.
+  const reduced = usePrefersReducedMotion();
+  const { active: touring } = useTour();
+  const crateArea = useRef<HTMLDivElement>(null);
+  const inView = useInView(crateArea, { amount: 0.4 });
+  const [hold, setHold] = useState(false);
+  const progress = useMotionValue(0);
+  const pick = (i: number) => {
+    progress.set(0);
+    setIndex(i);
+  };
+  const playing = inView && !hold && !touring && !reduced && shown.length > 1;
+  useAnimationFrame((_, dt) => {
+    if (!playing) return;
+    const p = progress.get() + Math.min(dt, 100) / AUTO_MS;
+    if (p < 1) return progress.set(p);
+    progress.set(0);
+    setIndex((i) => (Math.min(i, shown.length - 1) + 1) % shown.length);
+  });
+
+  // While Work is on screen, the standing record tints the whole night.
+  useEffect(() => {
+    world.sceneAccent = inView && current ? current.accent : null;
+  }, [inView, current]);
+  useEffect(() => () => void (world.sceneAccent = null), []);
+
   return (
     <section id="projects" className="relative mx-auto max-w-7xl px-5 py-32 sm:px-8">
       <SectionHeading
@@ -415,7 +452,7 @@ export default function Projects() {
               aria-pressed={filter === f.key}
               onClick={() => {
                 setFilter(f.key);
-                setIndex(0);
+                pick(0);
               }}
               className="seg relative !px-4 !py-2"
             >
@@ -435,14 +472,33 @@ export default function Projects() {
         </div>
       </LayoutGroup>
 
-      <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
-        <div data-tour="project-crate" className="pb-28 lg:pb-10">
-          <Crate key={filter} items={shown} index={Math.min(index, shown.length - 1)} setIndex={setIndex} />
+      <div
+        ref={crateArea}
+        onPointerEnter={(e) => e.pointerType === "mouse" && setHold(true)}
+        onPointerLeave={(e) => e.pointerType === "mouse" && setHold(false)}
+        onFocus={() => setHold(true)}
+        onBlur={() => setHold(false)}
+        className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr]"
+      >
+        <div data-tour="project-crate" className="relative pb-28 lg:pb-10">
+          <Crate key={filter} items={shown} index={Math.min(index, shown.length - 1)} setIndex={pick} />
+          <div className="absolute inset-x-0 bottom-16 flex items-center gap-3 lg:bottom-0" aria-hidden>
+            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-mist">{playing ? "Auto" : "Held"}</span>
+            <span className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-ink-700">
+              <motion.span
+                className="absolute inset-0 origin-left rounded-full bg-web-gold"
+                style={{ scaleX: progress }}
+              />
+            </span>
+          </div>
         </div>
         <div data-tour="project-detail">
           <AnimatePresence mode="wait">{current && <Detail key={current.key} project={current} />}</AnimatePresence>
         </div>
       </div>
+
+      <CaseStudy />
+      <RepoConstellation />
     </section>
   );
 }

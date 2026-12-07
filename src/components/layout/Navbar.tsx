@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { openMakingOf } from "../../lib/route";
 import { AnimatePresence, motion } from "framer-motion";
 import { Download, Menu, Play, X } from "lucide-react";
 import { profile } from "../../data/resume";
 import { tour } from "../../lib/tour";
 import SoundToggle from "./SoundToggle";
+import MoodToggle, { MoodPicker } from "./MoodToggle";
 
 const links = [
   { href: "#about", label: "About" },
@@ -82,6 +84,7 @@ export default function Navbar() {
         </ul>
 
         <div className="flex shrink-0 items-center gap-3">
+          <MoodToggle className="hidden sm:inline-flex" />
           <SoundToggle />
           <motion.button
             type="button"
@@ -152,6 +155,17 @@ export default function Navbar() {
                 </motion.a>
               </li>
             </ul>
+            <MoodPicker />
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                openMakingOf();
+              }}
+              className="mt-5 block w-full text-left font-mono text-xs uppercase tracking-[0.25em] text-mist underline-offset-4 hover:text-web-champagne hover:underline"
+            >
+              How this site was built →
+            </button>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { MapPin } from "lucide-react";
-import { experience, ExperienceItem } from "../../data/resume";
+import { CAREER_START, experience, ExperienceItem } from "../../data/resume";
+import FlipClock from "../ui/FlipClock";
 import SectionHeading from "../ui/SectionHeading";
 import { inkOn, PRIMARIES } from "../../lib/palette";
 
@@ -93,6 +94,10 @@ export default function Experience() {
         accent="log."
         description="Every mission on file. Throw the top card aside to read the next one."
       />
+
+      <div className="mb-16 rounded-3xl border border-ink-700 bg-ink-950/70 px-4 py-8 sm:px-8">
+        <FlipClock from={CAREER_START} caption="On the job since Sep 2023" />
+      </div>
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-mist">

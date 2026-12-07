@@ -8,6 +8,7 @@ import { isOff } from "../../lib/testSwitches";
 import RoomEnv from "./RoomEnv";
 import AdaptiveQuality from "./AdaptiveQuality";
 import CameraRig from "./world/CameraRig";
+import SkyMood from "./world/SkyMood";
 import Starfield from "./world/Starfield";
 import Shockwave from "./world/Shockwave";
 import GiantType from "./world/GiantType";
@@ -101,6 +102,7 @@ export default function World() {
 
         <AdaptiveQuality min={isMobile ? 0.75 : 1} max={isMobile ? 1.25 : 1.75} />
         <CameraRig />
+        <SkyMood />
         <NightSky />
         <Ocean compact={isMobile} />
         <SeaStacks compact={isMobile} />

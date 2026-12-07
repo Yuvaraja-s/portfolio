@@ -28,6 +28,13 @@ export const world = {
   station: 0,
   /** Accent colour from a hovered project card, or null for the default. */
   accent: null as string | null,
+  /**
+   * A softer accent for the whole scene: the project standing in the crate
+   * while Work is on screen. Tints the horizon; hover accents still win.
+   */
+  sceneAccent: null as string | null,
+  /** Colour grade of the night (see lib/mood). */
+  mood: "noir" as "noir" | "dusk" | "dawn",
   /** 0 at rest on a section, 1 mid-flight between two: drives zoom effects. */
   warp: 0,
   /**

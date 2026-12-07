@@ -51,8 +51,12 @@
     outline-offset: 3px;
   }
 
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: theme("colors.web.gold") theme("colors.ink.950");
+  }
   ::-webkit-scrollbar {
-    width: 10px;
+    width: 6px;
   }
   ::-webkit-scrollbar-track {
     background: theme("colors.ink.950");
@@ -252,6 +256,26 @@
     .holo-shine {
       animation: none;
     }
+  }
+
+  /* Kicker over a title: wide-tracked ruby label after a short hairline. */
+  .kicker {
+    @apply inline-flex items-center gap-3 font-mono text-[11px] font-bold uppercase tracking-[0.5em] text-web-gold;
+  }
+  .kicker::before {
+    content: "";
+    @apply h-px w-8 bg-gradient-to-r from-transparent to-web-gold;
+  }
+
+  /* The one highlighted word in a title: ruby fill with a soft ruby glow. */
+  .accent-word {
+    color: theme("colors.web.gold");
+    text-shadow: 0 0 36px rgba(224, 33, 63, 0.45);
+  }
+
+  /* Hairline section divider fading out at both ends. */
+  .hairline {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-web-gold/50 to-transparent;
   }
 
   .eyebrow-tag {
@@ -867,4 +891,63 @@ main section .section-3d {
 /* Crate carousel: the record pulled from the standing sleeve */
 @keyframes record-spin {
   to { transform: rotate(360deg); }
+}
+
+/* Heading accent word: keep the 3D depth but in dark wine, so the ruby face reads. */
+main section .section-3d .accent-word {
+  text-shadow:
+    1px 1px 0 #7a1023, 2px 2px 0 #5a0918, 3px 3px 0 #36050f, 4px 4px 0 #22040b,
+    0 0 40px rgba(224, 33, 63, 0.5);
+}
+
+/* Case study diagram: the dashed links flow while their act is on. */
+.case-flow {
+  animation: case-flow 1.2s linear infinite;
+}
+@keyframes case-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+/* Film grain over everything, very faint. */
+.film-grain {
+  position: fixed;
+  inset: -10%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.9s steps(4) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-2%, -1%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-grain, .case-flow { animation: none; }
+}
+
+/* Flip clock (FlipClock.tsx) */
+.flip-digit {
+  position: relative;
+  display: inline-flex;
+  height: 1.25em;
+  width: 0.78em;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 0.14em;
+  background: linear-gradient(#1d2027 50%, #16181d 50%);
+  box-shadow: inset 0 0 0 1px #2a2e37, 0 10px 24px -12px rgba(0, 0, 0, 0.8);
+}
+.flip-digit::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.7);
 }

@@ -59,8 +59,9 @@ const lift = { y: "-0.08em", rotateX: 20, transition: { type: "spring" as const,
 
 /** Large editorial heading; each word rises out of a mask like a title card. */
 export default function SectionHeading({ index, kicker, title, accent, description, align = "left" }: Props) {
-  // The accent is part of the title: same face and colour, no single-word highlight.
-  const words = (accent ? `${title} ${accent}` : title).split(" ");
+  // The accent word(s) close the title in ruby with a glow.
+  const plain = title.split(" ");
+  const words = [...plain, ...(accent ? accent.split(" ") : [])];
   const centered = align === "center";
   const reduced = usePrefersReducedMotion();
   useEffect(bindHeadingDepth, []);
@@ -77,9 +78,9 @@ export default function SectionHeading({ index, kicker, title, accent, descripti
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.6 }}
-          className="eyebrow-tag"
+          className="kicker"
         >
-          <span className="text-web-gold">({index})</span> {kicker}
+          <span className="text-paper">{index}</span> {kicker}
         </motion.span>
         <motion.h2
           variants={container}
@@ -93,7 +94,11 @@ export default function SectionHeading({ index, kicker, title, accent, descripti
               key={i}
               className="-mb-[0.06em] -mt-[0.12em] mr-[0.1em] inline-block overflow-hidden pb-[0.14em] pr-[0.12em] pt-[0.12em] align-bottom"
             >
-              <motion.span variants={word} whileHover={reduced ? undefined : lift} className="inline-block origin-bottom">
+              <motion.span
+                variants={word}
+                whileHover={reduced ? undefined : lift}
+                className={`inline-block origin-bottom ${i >= plain.length ? "accent-word" : ""}`}
+              >
                 {w}
               </motion.span>
             </span>
