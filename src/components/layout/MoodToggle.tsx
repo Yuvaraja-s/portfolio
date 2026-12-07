@@ -23,6 +23,7 @@ export default function MoodToggle({ className = "" }: { className?: string }) {
     <button
       type="button"
       onClick={() => mood.cycle()}
+      data-tour="mood-toggle"
       aria-label={`World mood: ${MOODS[current].label}. Switch to ${MOODS[next].label}`}
       title={`Mood: ${MOODS[current].label}`}
       data-cursor-hover

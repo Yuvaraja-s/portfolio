@@ -61,14 +61,22 @@ export default function TourOverlay() {
     document.documentElement.classList.toggle("tour-warp", warpChapter !== null && !reduced);
   }, [warpChapter, reduced]);
 
+  // Lets CSS lift a stop's element above the cinematic chrome (the navbar's mood switch).
+  useEffect(() => {
+    const root = document.documentElement;
+    if (t.active) root.dataset.tourTarget = stop.target;
+    else delete root.dataset.tourTarget;
+  }, [t.active, stop.target]);
+
   // Director: fly to the current stop, then hand over to the rig.
   useEffect(() => {
     if (!t.active || t.phase !== "travel") return;
     const startedFor = t.step;
     const target = stops[t.step];
-    const el = document.querySelector<HTMLElement>(`[data-tour="${target.target}"]`);
-    if (!el) {
-      // Missing element (e.g. hidden at this screen size): skip the stop.
+    const pointAt = document.querySelector<HTMLElement>(`[data-tour="${target.target}"]`);
+    const el = target.scrollTo ? document.querySelector<HTMLElement>(`[data-tour="${target.scrollTo}"]`) : pointAt;
+    if (!el || !pointAt || pointAt.getClientRects().length === 0) {
+      // Missing or hidden element (e.g. not shown at this screen size): skip the stop.
       const id = window.setTimeout(() => tour.next(), 50);
       return () => window.clearTimeout(id);
     }

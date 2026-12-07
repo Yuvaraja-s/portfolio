@@ -17,10 +17,11 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const icsStamp = (d: Date) =>
   `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
 
-function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNode; onClick: () => void }) {
+function Chip({ on, children, onClick, tour }: { on: boolean; children: React.ReactNode; onClick: () => void; tour?: string }) {
   return (
     <button
       type="button"
+      data-tour={tour}
       aria-pressed={on}
       onClick={onClick}
       className={`rounded-full border px-3 py-1.5 font-mono text-[11px] font-bold transition-colors ${
@@ -104,7 +105,7 @@ export default function BriefBuilder() {
           <legend className={label}>What do you need?</legend>
           <div className="mt-3 flex flex-wrap gap-2">
             {services.map((s) => (
-              <Chip key={s.key} on={picked.includes(s.key)} onClick={() => setPicked((p) => (p.includes(s.key) ? p.filter((k) => k !== s.key) : [...p, s.key]))}>
+              <Chip key={s.key} tour={s.key === services[0].key ? "brief-chip" : undefined} on={picked.includes(s.key)} onClick={() => setPicked((p) => (p.includes(s.key) ? p.filter((k) => k !== s.key) : [...p, s.key]))}>
                 {s.title}
               </Chip>
             ))}
@@ -153,7 +154,7 @@ export default function BriefBuilder() {
 
       {/* the ticket */}
       <div className="lg:sticky lg:top-24 lg:self-start">
-        <div className="relative overflow-hidden rounded-2xl bg-paper text-ink-950 shadow-[0_30px_60px_-25px_rgba(0,0,0,0.9)]">
+        <div data-tour="brief-ticket" className="relative overflow-hidden rounded-2xl bg-paper text-ink-950 shadow-[0_30px_60px_-25px_rgba(0,0,0,0.9)]">
           <div className="flex items-center justify-between bg-web-gold px-5 py-3 text-paper">
             <span className="font-display text-2xl tracking-[0.06em]">Admit one · Brief</span>
             <span className="font-mono text-[11px] font-bold tracking-[0.2em]">{code}</span>

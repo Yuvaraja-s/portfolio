@@ -46,3 +46,25 @@ pseudocode). Three have source: `cafe-3d-scroll`, `travel-agency`, `spiderman`
 6. **World moods**: a Night / Dawn / Noir grade switch.
 7. **Repo constellation**: real GitHub repos as stars (only real data; no invented testimonials or clients).
 8. **Scroll-scrubbed hero sequence**: only with real footage/renders, kept small.
+
+## Built so far (Dec 2026)
+
+| Idea | From | Where in this site |
+| --- | --- | --- |
+| Split-panel loader reveal, film grain, kicker labels, glowing accent word, flip clock | spiderman | SplitDoor, globals.css, SectionHeading, FlipClock (Experience) |
+| Pinned chapter told in acts, snap-scroll stat cards | spiderman | CaseStudy (Work) |
+| Brief builder ending in a ticket, reference code and .ics | restaurant-premium, 3d-table-booking | BriefBuilder (Contact) |
+| Making-of page with a scroll-scrubbed sequence of real frames | vinara build story, spiderman | `#/making-of` |
+| Drag-wipe between two images | restaurant-premium | Making-of: "Then and now" |
+| Flex-expanding image strip (tap on phones) | cafe-3d-scroll, restaurant-premium | Making-of: "Every look" |
+| Auto-advance with progress bar, world tinted by the front item | cineverse-showcase | Projects crate |
+| Colour grades | 3d-table-booking | Mood switch (Noir / Ruby dusk / Platinum dawn) |
+| Constellation of real items | travel-agency | RepoConstellation (Work) |
+| Seamless marquee that reacts to scroll speed | cafe-3d-scroll, restaurant-premium | VelocityMarquee (Hero) |
+| Text on a curved path, turning with scroll | vinara | TextRing on the About ID card |
+| Stable mobile viewport for the canvas | lays-crunch-experience | World canvas sized to 100lvh |
+| glTF-Transform meshopt + WebP | 3d-table-booking | public/avatar.glb |
+
+Not taken: dotted world map with routes and testimonial constellations (would need client data the site
+does not have), drone-footage hero (no real footage), 3D menu book and word tunnel (overlap with the
+existing education pad and giant type).

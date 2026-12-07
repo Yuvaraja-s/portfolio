@@ -129,7 +129,7 @@ export default function RepoConstellation() {
         </p>
       </div>
 
-      <div className="relative mt-8 aspect-[4/5] w-full overflow-hidden rounded-3xl border border-ink-700 bg-[radial-gradient(ellipse_at_50%_40%,#141820,#0b0c0f_70%)] sm:aspect-[16/8]">
+      <div data-tour="repo-map" className="relative mt-8 aspect-[4/5] w-full overflow-hidden rounded-3xl border border-ink-700 bg-[radial-gradient(ellipse_at_50%_40%,#141820,#0b0c0f_70%)] sm:aspect-[16/8]">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
           {DUST.map((d, i) => (
             <circle key={i} cx={d.x} cy={d.y} r={d.r * 0.4} fill="#d9dee6" opacity={0.25} />

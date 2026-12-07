@@ -95,7 +95,7 @@ export default function Experience() {
         description="Every mission on file. Throw the top card aside to read the next one."
       />
 
-      <div className="mb-16 rounded-3xl border border-ink-700 bg-ink-950/70 px-4 py-8 sm:px-8">
+      <div data-tour="job-clock" className="mb-16 rounded-3xl border border-ink-700 bg-ink-950/70 px-4 py-8 sm:px-8">
         <FlipClock from={CAREER_START} caption="On the job since Sep 2023" />
       </div>
 

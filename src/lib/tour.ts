@@ -27,6 +27,11 @@ export type Beat = {
   gesture?: Gesture;
   /** What the voice says, when it should differ from the text (symbols, etc.). */
   say?: string;
+  /**
+   * data-tour of a different element to scroll to, when the spot to scroll
+   * to is not the thing to point at (a pinned panel, scrolled to one act).
+   */
+  scrollTo?: string;
 };
 
 export type Chapter = {
@@ -55,6 +60,12 @@ export const chapters: Chapter[] = [
         text: "Use ← → to jump between stops, space to pause, and Esc to explore on your own.",
         say: "Use the arrow keys to jump between stops, space to pause, and escape to explore on your own.",
         touch: [0.12, 0.5],
+      },
+      {
+        target: "mood-toggle",
+        title: "Change the mood",
+        text: "This switch regrades the whole world: Noir, Ruby dusk and Platinum dawn. I'll press it once.",
+        action: "click",
       },
     ],
   },
@@ -146,6 +157,13 @@ export const chapters: Chapter[] = [
         touch: [0.8, 0.2],
       },
       {
+        target: "job-clock",
+        title: "Time on the job",
+        text: "A flip clock counting every second since I started in September 2023.",
+        say: "A flip clock, counting every second since I started in September twenty twenty-three.",
+        touch: [0.2, 0.6],
+      },
+      {
         target: "job-next",
         title: "Throw it to the back",
         text: "Drag the top file sideways and let go, or press here. Next up: Personiv, where I validated 4,000+ records a month at 99%+ accuracy.",
@@ -185,6 +203,27 @@ export const chapters: Chapter[] = [
         text: "The record that's standing up gets its details here. Touch the card and the whole 3D world takes on its colour.",
         action: "hover",
         touch: [0.7, 0.3],
+      },
+      {
+        target: "case-panel",
+        scrollTo: "case-act-0",
+        title: "A case study in acts",
+        text: "One build told in four acts. The panel stays put while you scroll; each act lights up the part of the system it's about.",
+        touch: [0.75, 0.45],
+      },
+      {
+        target: "case-panel",
+        scrollTo: "case-act-2",
+        title: "Act III: locked down",
+        text: "Scroll on and the story moves: here the admin side, with role-based access, an audit log and mandatory two-factor sign-in.",
+        touch: [0.25, 0.55],
+      },
+      {
+        target: "repo-map",
+        title: "The repo constellation",
+        text: "Every public repo on my GitHub as a star, joined to others in the same language. Tap a star to open the code.",
+        action: "hover",
+        touch: [0.5, 0.35],
       },
     ],
   },
@@ -247,8 +286,25 @@ export const chapters: Chapter[] = [
         target: "contact-actions",
         title: "Your move",
         text: "If you have a system worth building, email or WhatsApp me. I reply to every message myself.",
-        gesture: "celebrate",
         touch: [0.2, 0.5],
+      },
+      {
+        target: "brief-chip",
+        title: "Build a brief",
+        text: "Or tap what you need. Each choice is written onto a ticket with its own reference code.",
+        action: "click",
+      },
+      {
+        target: "brief-ticket",
+        title: "Send the ticket",
+        text: "The ticket sends itself by email or WhatsApp, and a proposed call time drops into your calendar.",
+        touch: [0.5, 0.35],
+      },
+      {
+        target: "making-of",
+        title: "How it was built",
+        text: "Curious how all this works? The making-of page has a timelapse of the site's own history. Thanks for flying with me.",
+        gesture: "celebrate",
       },
     ],
   },

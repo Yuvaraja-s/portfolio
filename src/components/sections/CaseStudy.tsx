@@ -115,8 +115,19 @@ export default function CaseStudy() {
   return (
     <div className="mt-28">
       <div ref={track} className="relative" style={{ height: reduced ? "auto" : `${ACTS.length * 90}vh` }}>
+        {/* Invisible scroll marks, one per act, for the guided tour to fly to. */}
+        {!reduced &&
+          ACTS.map((x, i) => (
+            <div
+              key={x.label}
+              aria-hidden
+              data-tour={`case-act-${i}`}
+              className="pointer-events-none absolute inset-x-0 h-[100vh]"
+              style={{ top: `calc(${((i + 0.5) / ACTS.length).toFixed(4)} * ${ACTS.length * 90 - 100}vh + 13vh)` }}
+            />
+          ))}
         <div className={`${reduced ? "" : "sticky top-0 flex h-[100svh] items-center"}`}>
-          <div className="relative w-full overflow-hidden rounded-3xl border border-ink-700 bg-ink-950/80">
+          <div data-tour="case-panel" className="relative w-full overflow-hidden rounded-3xl border border-ink-700 bg-ink-950/80">
             {/* cinematic letterbox and vignette */}
             <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-10 h-10 bg-black/70" />
             <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-10 border-t border-web-gold/30 bg-black/80" />

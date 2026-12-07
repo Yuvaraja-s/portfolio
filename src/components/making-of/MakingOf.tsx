@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValueEvent } from "framer-motion";
 import { useTrackProgress } from "../../hooks/useTrackProgress";
-import { X } from "lucide-react";
+import { MoveHorizontal, X } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -91,6 +91,78 @@ function Timelapse({ container }: { container: React.RefObject<HTMLDivElement> }
   );
 }
 
+/** Drag the handle to wipe between the first commit and the site today. */
+function Compare() {
+  const [pos, setPos] = useState(50);
+  return (
+    <div className="relative mx-auto w-full max-w-5xl select-none overflow-hidden rounded-2xl border border-ink-700 bg-black">
+      <img src={`${BASE}making-of/now.webp`} alt="The site today" width={960} height={540} className="block h-auto w-full" draggable={false} />
+      <img
+        src={FRAMES[0].src}
+        alt="The site at its first commit"
+        width={960}
+        height={540}
+        draggable={false}
+        className="absolute inset-0 block h-full w-full"
+        style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
+      />
+      <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-web-gold shadow-[0_0_18px_rgba(224,33,63,0.8)]" style={{ left: `${pos}%` }}>
+        <span className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-paper bg-web-gold text-paper">
+          <MoveHorizontal size={18} />
+        </span>
+      </div>
+      <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-paper">
+        Aug 2026
+      </span>
+      <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-web-gold px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-paper">
+        Today
+      </span>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        step={0.5}
+        value={pos}
+        onChange={(e) => setPos(Number(e.target.value))}
+        aria-label="Wipe between the first version and today"
+        className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+      />
+    </div>
+  );
+}
+
+/** Past looks side by side: the open one widens (hover or focus on desktop, tap on phones). */
+const LOOKS = [0, 2, 5, 6, 9, 11].map((i) => FRAMES[i]);
+function Looks() {
+  const [open, setOpen] = useState(LOOKS.length - 1);
+  return (
+    <div className="mx-auto flex h-[22rem] w-full max-w-5xl flex-col gap-2 sm:h-80 sm:flex-row">
+      {LOOKS.map((f, i) => {
+        const on = i === open;
+        return (
+          <button
+            key={f.hash}
+            type="button"
+            onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(i)}
+            onFocus={() => setOpen(i)}
+            onClick={() => setOpen(i)}
+            aria-expanded={on}
+            aria-label={`${f.date}: ${f.note}`}
+            className="group relative min-h-0 min-w-0 overflow-hidden rounded-xl border border-ink-700 text-left transition-[flex-grow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{ flexGrow: on ? 5 : 1, flexBasis: 0 }}
+          >
+            <img src={f.src} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition-[filter] duration-500 ${on ? "" : "grayscale brightness-50"}`} />
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-3">
+              <span className={`block font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-web-gold ${on ? "" : "sm:hidden"}`}>{f.date}</span>
+              {on && <span className="mt-1 block text-sm font-bold text-paper">{f.note}</span>}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /** Full-screen "how this site was built" page, opened at #/making-of. */
 export default function MakingOf({ onClose }: { onClose: () => void }) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -146,6 +218,18 @@ export default function MakingOf({ onClose }: { onClose: () => void }) {
         <p className="mt-3 max-w-lg text-sm text-mist">12 commits out of the site's history, each built and screenshotted headless.</p>
       </section>
       <Timelapse container={scroller} />
+
+      <section className="mx-auto max-w-5xl px-5 pb-20 sm:px-8">
+        <p className="kicker">Then and now</p>
+        <p className="mb-6 mt-3 max-w-lg text-sm text-mist">Drag across the picture: the first commit on the left, today on the right.</p>
+        <Compare />
+      </section>
+
+      <section className="mx-auto max-w-5xl px-5 pb-24 sm:px-8">
+        <p className="kicker">Every look</p>
+        <p className="mb-6 mt-3 max-w-lg text-sm text-mist">Six looks the site has worn on the way here. Point at one, or tap it, to open it.</p>
+        <Looks />
+      </section>
 
       <div className="mx-auto max-w-5xl space-y-24 px-5 pb-32 pt-8 sm:px-8">
         {CHAPTERS.map((c, i) => (

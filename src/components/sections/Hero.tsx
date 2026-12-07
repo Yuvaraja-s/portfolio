@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import VelocityMarquee from "../ui/VelocityMarquee";
 import { motion, useMotionValue, useMotionValueEvent, useSpring, useTransform, Variants } from "framer-motion";
 import { ArrowDownRight, Download, FolderGit2, Play } from "lucide-react";
 import { profile, stackLayers } from "../../data/resume";
@@ -146,13 +147,13 @@ export default function Hero() {
         className="absolute inset-x-0 bottom-6 flex items-center gap-6 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_15%,#000_85%,transparent)]"
         aria-hidden
       >
-        <div className="flex shrink-0 animate-marquee gap-8 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.3em] text-mist">
-          {[...marquee, ...marquee].map((s, i) => (
-            <span key={i} className="flex items-center gap-8">
+        <VelocityMarquee speed={2} className="font-mono text-[11px] uppercase tracking-[0.3em] text-mist">
+          {marquee.map((s, i) => (
+            <span key={i} className="flex items-center gap-8 pr-8">
               {s} <span className="text-web-gold">✦</span>
             </span>
           ))}
-        </div>
+        </VelocityMarquee>
       </motion.div>
 
       <motion.a

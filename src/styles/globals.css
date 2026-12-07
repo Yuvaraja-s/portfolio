@@ -342,6 +342,10 @@
 .touring .letterbox {
   height: 7vh;
 }
+/* The mood switch lives in the navbar: bring the bar above the letterbox for that stop. */
+html[data-tour-target="mood-toggle"] header {
+  z-index: 151;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

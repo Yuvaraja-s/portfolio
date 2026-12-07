@@ -81,8 +81,9 @@ export default function World() {
 
   if (reducedMotion || isOff("world")) return <StaticBackdrop />;
 
+  // 100lvh: a phone's URL bar showing or hiding must not resize (and re-render) the canvas.
   return (
-    <div className="fixed inset-0 -z-10" aria-hidden>
+    <div className="fixed inset-x-0 top-0 -z-10 h-screen supports-[height:100lvh]:h-[100lvh]" aria-hidden>
       <Canvas
         dpr={[1, isMobile ? 1.25 : 1.75]}
         gl={{ antialias: !isMobile, powerPreference: "high-performance" }}
