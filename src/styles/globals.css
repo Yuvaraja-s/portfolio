@@ -854,3 +854,8 @@ main section .section-3d {
     opacity: 0;
   }
 }
+
+/* Crate carousel: the record pulled from the standing sleeve */
+@keyframes record-spin {
+  to { transform: rotate(360deg); }
+}

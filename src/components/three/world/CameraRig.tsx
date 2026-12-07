@@ -9,15 +9,6 @@ const tmpLook = new THREE.Vector3();
 const tmpDir = new THREE.Vector3();
 const tmpSide = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);
-const tmpFwd = new THREE.Vector3();
-
-const sstep = (a: number, b: number, x: number) => {
-  const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1);
-  return t * t * (3 - 2 * t);
-};
-
-/** Just above the swell, where the hero dive ends before it breaks the surface. */
-const DIVE_FLOOR = -5.2;
 
 /** Lowest the camera may dip: clear of the tallest storm crests (sea at y = -6). */
 const SKIM_FLOOR = -2.8;
@@ -116,32 +107,20 @@ export default function CameraRig() {
       tmpPos.addScaledVector(tmpSide, shot.swing * side * travel);
     }
     tmpPos.addScaledVector(tmpDir, -travel * shot.pullBack);
-    // Hero dive (pinned hero, scroll-driven): crane up over the sea, then
-    // plunge forward and down to the surface, looking into the water. It
-    // fades out over the flight to About, so the hand-off is seamless.
-    const diveP = world.dive;
-    const dive = (1 - THREE.MathUtils.clamp(next, 0, 1)) * (diveP > 0 ? 1 : 0);
-    const crane = Math.sin(THREE.MathUtils.clamp(diveP / 0.55, 0, 1) * Math.PI) * 3.4;
-    const drop = sstep(0.28, 0.86, diveP);
-    tmpFwd.copy(tmpDir).setY(0).normalize();
-    tmpPos.addScaledVector(tmpFwd, 7.5 * sstep(0.1, 0.86, diveP) * dive);
-    tmpPos.y += (crane - 4.9 * drop) * dive;
-    tmpLook.addScaledVector(tmpFwd, 4 * drop * dive);
-    tmpLook.y += (-0.9 * crane / 3.4 - 10.5 * drop) * dive;
     // The skim dives toward the waves but never into a crest.
-    tmpPos.y = Math.max(tmpPos.y, THREE.MathUtils.lerp(SKIM_FLOOR, DIVE_FLOOR, Math.min(1, drop * dive * 1.2)));
+    tmpPos.y = Math.max(tmpPos.y, SKIM_FLOOR);
 
     camera.position.copy(tmpPos);
     camera.lookAt(tmpLook);
 
     // Bank into each move, alternating direction per leg of the journey.
     const dir = legIndex % 2 === 0 ? 1 : -1;
-    camera.rotateZ(travel * shot.bank * dir + mouse.current.x * -0.015 + drop * dive * 0.22);
+    camera.rotateZ(travel * shot.bank * dir + mouse.current.x * -0.015);
 
     // Wider lens mid-flight, a slight punch-in at rest, and a slow breathing zoom.
     const boost = Math.min(speed.current * 6, 9) + (world.touring ? 2 : 0);
     const breathe = Math.sin(state.clock.elapsedTime * 0.3) * 1.2;
-    const fov = THREE.MathUtils.damp(camera.fov, 53 + travel * 16 + boost + breathe + drop * dive * 16, 3, delta);
+    const fov = THREE.MathUtils.damp(camera.fov, 53 + travel * 16 + boost + breathe, 3, delta);
     if (Math.abs(fov - camera.fov) > 0.01) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
