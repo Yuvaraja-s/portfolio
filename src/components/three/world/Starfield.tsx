@@ -41,8 +41,8 @@ const vertex = /* glsl */ `
     if (uShock.z < 2.2) {
       float ds;
       vec2 dirS = away(ndc, uShock.xy, ds);
-      ring = exp(-pow((ds - uShock.z * 1.5) * 7.0, 2.0)) * (1.0 - uShock.z / 2.2);
-      ndc += dirS * ring * 0.1 * near;
+      ring = exp(-pow((ds - uShock.z * 1.5) * 6.0, 2.0)) * (1.0 - uShock.z / 2.2);
+      ndc += dirS * ring * 0.22 * smoothstep(110.0, 4.0, depth); // the shockwave reaches far stars too
     }
     gl_Position.xy = ndc * gl_Position.w;
 
@@ -50,7 +50,7 @@ const vertex = /* glsl */ `
     // Perspective size: near stars are bigger and brighter, so depth reads instantly.
     gl_PointSize = clamp(aSize * uPx * (1.0 + uWarp * 0.6) * (30.0 / depth), 1.0, 9.0 * uPx);
     vColor = aColor;
-    vAlpha = twinkle * uDim * (1.0 + ring * 2.0)
+    vAlpha = twinkle * uDim * (1.0 + ring * 5.0)
       * smoothstep(1.5, 4.0, depth)              // fade out right at the lens
       * (0.35 + 0.65 * smoothstep(130.0, 20.0, depth)); // distant stars stay faint
   }

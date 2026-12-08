@@ -10,7 +10,6 @@ import AdaptiveQuality from "./AdaptiveQuality";
 import CameraRig from "./world/CameraRig";
 import SkyMood from "./world/SkyMood";
 import Starfield from "./world/Starfield";
-import Shockwave from "./world/Shockwave";
 import GiantType from "./world/GiantType";
 import MorphCore from "./world/MorphCore";
 import WarpStreaks from "./world/WarpStreaks";
@@ -111,7 +110,6 @@ export default function World() {
         <WarpStreaks count={isMobile ? 350 : 800} />
         {!isMobile && <Bloom />}
         <Suspense fallback={null}>
-          <Shockwave />
           {/* On phones each word is scaled to fit the screen width and kept faint. */}
           <GiantType size={4.6} maxOpacity={isMobile ? 0.6 : 0.7} fit={isMobile} />
           <MorphCore compact={isMobile} />

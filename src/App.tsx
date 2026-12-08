@@ -20,6 +20,7 @@ import WhatsAppChat from "./components/layout/WhatsAppChat";
 import { HoverTicks } from "./components/layout/SoundToggle";
 import DepthScroll from "./components/layout/DepthScroll";
 import SplitDoor from "./components/layout/SplitDoor";
+import ShockRings from "./components/layout/ShockRings";
 import MakingOfRoute from "./components/making-of/MakingOfRoute";
 import { useLenis } from "./hooks/useLenis";
 import { useWarmTourGuide } from "./hooks/useWarmTourGuide";
@@ -37,6 +38,7 @@ export default function App() {
       <Preloader />
       <SplitDoor />
       <div aria-hidden className="film-grain" />
+      <ShockRings />
       <CustomCursor />
       <ScrollProgress />
       <FlightReadout />
