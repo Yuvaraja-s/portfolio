@@ -13,7 +13,6 @@ const vertex = /* glsl */ `
   uniform float uDim;
   uniform vec2 uPointer;
   uniform float uAspect;
-  uniform vec3 uShock; // xy: NDC origin, z: age in seconds
   varying vec3 vColor;
   varying float vAlpha;
 
@@ -37,20 +36,13 @@ const vertex = /* glsl */ `
     float dp;
     vec2 dirP = away(ndc, uPointer, dp);
     ndc += dirP * smoothstep(0.28, 0.0, dp) * 0.06 * near;
-    float ring = 0.0;
-    if (uShock.z < 2.2) {
-      float ds;
-      vec2 dirS = away(ndc, uShock.xy, ds);
-      ring = exp(-pow((ds - uShock.z * 1.5) * 6.0, 2.0)) * (1.0 - uShock.z / 2.2);
-      ndc += dirS * ring * 0.22 * smoothstep(110.0, 4.0, depth); // the shockwave reaches far stars too
-    }
     gl_Position.xy = ndc * gl_Position.w;
 
     float twinkle = 0.75 + 0.35 * sin(uTime * (0.6 + aSeed * 2.4) + aSeed * 60.0);
     // Perspective size: near stars are bigger and brighter, so depth reads instantly.
     gl_PointSize = clamp(aSize * uPx * (1.0 + uWarp * 0.6) * (30.0 / depth), 1.0, 9.0 * uPx);
     vColor = aColor;
-    vAlpha = twinkle * uDim * (1.0 + ring * 5.0)
+    vAlpha = twinkle * uDim
       * smoothstep(1.5, 4.0, depth)              // fade out right at the lens
       * (0.35 + 0.65 * smoothstep(130.0, 20.0, depth)); // distant stars stay faint
   }
@@ -116,7 +108,6 @@ export default function Starfield({ count = 4000 }: { count?: number }) {
       uDim: { value: 1 },
       uPointer: { value: new THREE.Vector2(9, 9) },
       uAspect: { value: 1 },
-      uShock: { value: new THREE.Vector3(0, 0, 99) },
     }),
     [dpr]
   );
@@ -133,7 +124,6 @@ export default function Starfield({ count = 4000 }: { count?: number }) {
     const py = world.touring ? 9 : world.pointer.y;
     u.uPointer.value.x += (px - u.uPointer.value.x) * 0.15;
     u.uPointer.value.y += (py - u.uPointer.value.y) * 0.15;
-    u.uShock.value.set(world.shock.x, world.shock.y, (performance.now() - world.shock.at) / 1000);
   });
 
   return (

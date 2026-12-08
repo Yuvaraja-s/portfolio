@@ -168,15 +168,6 @@ export default function Hero() {
         Scroll to fly <ArrowDownRight size={14} />
       </motion.a>
 
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={go ? { opacity: 1 } : undefined}
-        transition={{ duration: 0.6, delay: 2 }}
-        aria-hidden
-        className="pointer-events-none absolute bottom-16 left-6 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-paper sm:left-10 lg:flex"
-      >
-        <span className="text-web-champagne">✦</span> Click empty space for a shockwave
-      </motion.p>
     </section>
   );
 }

@@ -1,7 +1,6 @@
 import { ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
-import { world } from "../../lib/world";
 import { audio } from "../../lib/audio";
 import { PASS, PERSPECTIVE, useArrival, useArrivalMotion } from "./depthFlight";
 
@@ -14,13 +13,16 @@ type Props = {
   solo?: boolean;
 };
 
+/** Last contact time, shared by every card so a row whooshes once. */
+let lastContact = -1e9;
+
 /** Scroll progress (0..1 while the card leaves) at which the cards touch. */
 const CONTACT = 0.42;
 
 /**
  * Wraps a card so that, as its section scrolls away, it slides toward the
- * middle of its row, meets its neighbours with a flash (and a shockwave
- * through the 3D stars), then flies past the camera. It arrives from far off
+ * middle of its row, meets its neighbours with a flash and a whoosh, then
+ * flies past the camera. It arrives from far off
  * near the horizon (see depthFlight).
  * Scrolling back reverses it, so the cards land back in place.
  */
@@ -82,23 +84,15 @@ export default function CollideItem({ children, className = "", accent = "#d9dee
   const opacity = useTransform([opacityLeave, arrive.opacity], ([o, a]: number[]) => o * a);
   const flash = useTransform(p, [CONTACT - 0.12, CONTACT, CONTACT + 0.16], [0, 1, 0]);
 
-  // The moment of contact: one shockwave per row, only on the way down.
+  // The moment of contact: one whoosh per row, only on the way down.
   const last = useRef(0);
   useMotionValueEvent(p, "change", (v) => {
     const prev = last.current;
     last.current = v;
     if (reduced || !(prev < CONTACT && v >= CONTACT)) return;
     const now = performance.now();
-    if (now - world.shock.at < 400) return;
-    const host = ref.current;
-    const g = ((host?.closest("[data-collide-grid]") as HTMLElement | null) ?? host?.parentElement)?.getBoundingClientRect();
-    const r = ref.current?.getBoundingClientRect();
-    if (!g || !r) return;
-    world.shock = {
-      x: ((g.left + g.width / 2) / window.innerWidth) * 2 - 1,
-      y: -((r.top + r.height / 2) / window.innerHeight) * 2 + 1,
-      at: now,
-    };
+    if (now - lastContact < 400) return;
+    lastContact = now;
     audio.whoosh();
   });
 

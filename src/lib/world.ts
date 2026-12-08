@@ -42,8 +42,6 @@ export const world = {
    * world dims its brightest effects while you read. Set by CameraRig.
    */
   reading: 0,
-  /** Last click on empty space (NDC + timestamp): sends a shockwave through the glyphs. */
-  shock: { x: 0, y: 0, at: -1e9 },
   /** True while the guided tour is running. */
   touring: false,
 };
