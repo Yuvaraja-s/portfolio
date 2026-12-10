@@ -44,7 +44,7 @@ export default function Footer() {
 
           <a
             href="#top"
-            className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-mist transition-colors hover:text-paper"
+            className="hit flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-mist transition-colors hover:text-paper"
           >
             <ArrowUp size={14} /> Back to top
           </a>
@@ -56,7 +56,7 @@ export default function Footer() {
           </p>
           <p>
             Hand-built with React, Three.js and a lot of shaders. No templates.{" "}
-            <button type="button" data-tour="making-of" onClick={openMakingOf} className="text-web-gold underline-offset-4 hover:underline">
+            <button type="button" data-tour="making-of" onClick={openMakingOf} className="hit text-web-ruby-text underline-offset-4 hover:underline">
               See how it was built →
             </button>
           </p>

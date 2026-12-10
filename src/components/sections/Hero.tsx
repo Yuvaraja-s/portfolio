@@ -65,7 +65,7 @@ export default function Hero() {
         initial={{ opacity: 0 }}
         animate={go ? { opacity: 1 } : undefined}
         transition={{ duration: 0.8, delay: 1.3 }}
-        className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-mist transition-colors hover:text-paper"
+        className="hit absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-mist transition-colors hover:text-paper"
       >
         Scroll to dive
         <motion.span animate={{ y: [0, 6, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}>

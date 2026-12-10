@@ -11,7 +11,7 @@ export default function SoundToggle() {
       aria-pressed={enabled}
       aria-label={enabled ? "Turn sound off" : "Turn sound on"}
       title={enabled ? "Sound on" : "Sound off"}
-      className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-[3px] rounded-full border border-white/25 bg-white/5 transition-colors hover:border-web-champagne"
+      className="hit inline-flex h-10 w-10 shrink-0 items-center justify-center gap-[3px] rounded-full border border-white/25 bg-white/5 transition-colors hover:border-web-champagne"
     >
       {[0, 1, 2, 3].map((i) => (
         <span

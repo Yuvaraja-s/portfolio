@@ -146,7 +146,7 @@ export default function CaseStudy() {
                   type="button"
                   aria-pressed={p.key === key}
                   onClick={() => setKey(p.key)}
-                  className={`shrink-0 rounded-full border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
+                  className={`hit shrink-0 rounded-full border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
                     p.key === key ? "border-web-platinum bg-web-platinum text-ink-950" : "border-ink-600 text-mist hover:border-web-platinum hover:text-paper"
                   }`}
                 >

@@ -24,7 +24,7 @@ function Chip({ on, children, onClick, tour }: { on: boolean; children: React.Re
       data-tour={tour}
       aria-pressed={on}
       onClick={onClick}
-      className={`min-h-[36px] rounded-full border px-3.5 py-1.5 font-mono text-[11px] transition-colors ${
+      className={`hit min-h-[36px] rounded-full border px-3.5 py-1.5 font-mono text-[11px] transition-colors ${
         on ? "border-web-platinum bg-web-platinum text-ink-950" : "border-ink-600 bg-ink-950/40 text-mist hover:border-web-platinum/60 hover:text-paper"
       }`}
     >
@@ -147,7 +147,7 @@ export default function BriefBuilder() {
             type="datetime-local"
             value={call}
             onChange={(e) => setCall(e.target.value)}
-            className="mt-3 w-full rounded-xl border border-ink-600 bg-ink-950/50 px-3 py-2 text-sm text-paper [color-scheme:dark] focus:border-web-platinum/70 focus:outline-none"
+            className="mt-3 min-h-[44px] w-full rounded-xl border border-ink-600 bg-ink-950/50 px-3 py-2 text-sm text-paper [color-scheme:dark] focus:border-web-platinum/70 focus:outline-none"
           />
         </label>
       </div>

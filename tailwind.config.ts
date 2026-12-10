@@ -20,6 +20,7 @@ export default {
           bronze: "#f2f4f7", // paper: secondary accents
           champagne: "#d9dee6", // platinum: highlights, labels, live data
           red: "#e0213f",
+          "ruby-text": "#ea3a56", // ruby for small text: 4.9:1 on ink-950 (#e0213f is 4.2:1)
           wine: "#7a1023",
           platinum: "#d9dee6",
         },

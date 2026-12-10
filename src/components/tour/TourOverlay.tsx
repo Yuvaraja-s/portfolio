@@ -182,7 +182,7 @@ export default function TourOverlay() {
               className="glass max-w-md p-7 text-center"
             >
               <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-web-champagne">Tour complete</p>
-              <p className="mt-3 font-display text-3xl font-semibold leading-tight text-paper">Thanks for flying with me.</p>
+              <p className="mt-3 font-display text-3xl font-semibold leading-tight text-paper">Thanks for diving with me.</p>
               <div className="mt-6 flex flex-wrap justify-center gap-2">
                 <a href={`mailto:${profile.email}`} className="seg flex items-center gap-1.5" onClick={() => tour.stop()}>
                   <Mail size={12} /> Email me

@@ -9,7 +9,7 @@ import * as THREE from "three";
  */
 const srgb = (hex: string) => new THREE.Color(hex).convertLinearToSRGB();
 
-/** Where the moon hangs: low and straight ahead of the flight path. */
+/** Where the moon hangs: low and straight ahead of the dive path. */
 export const MOON_DIR = new THREE.Vector3(0.08, 0.3, -1).normalize();
 export const MOON_COLOR = srgb("#eef2f7");
 

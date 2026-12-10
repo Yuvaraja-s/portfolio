@@ -45,7 +45,7 @@ export default function EducationCerts() {
                         href={c.certUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-web-champagne underline-offset-4 hover:underline"
+                        className="hit mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-web-champagne underline-offset-4 hover:underline"
                       >
                         View certificate <ExternalLink size={12} />
                       </a>

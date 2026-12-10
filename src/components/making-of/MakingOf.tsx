@@ -32,13 +32,13 @@ const CHAPTERS = [
   },
   {
     kicker: "World",
-    title: "A sea that is all shader",
-    body: "Sky, ocean and sea stacks are custom GLSL. They share three colour objects for horizon, zenith and moon, so one change retints the whole scene: that is how the mood switch and the project tint work. Each section is a camera station; scrolling flies the camera between them.",
+    title: "A dive that is all shader",
+    body: "Sky, sea, light shafts, marine snow and the seabed are custom GLSL. Each section is a depth on one dive, from the surface down to 4,000 m and back up at Contact: the water darkens, the music muffles and the gauge counts the metres as you scroll. Picking a project lights it on the seabed and tints the water around it.",
   },
   {
     kicker: "Tour",
-    title: "A guided fly-through",
-    body: "The tour narrates each section, moves the camera, points at the parts that matter and works the interactive pieces itself. It flattens the 3D panels while it talks, so text stays sharp, and the music ducks under the voice.",
+    title: "A guided descent",
+    body: "The tour narrates each section, moves the camera, points at the parts that matter and works the interactive pieces itself. The music ducks under the voice.",
   },
   {
     kicker: "Colour",
@@ -48,7 +48,7 @@ const CHAPTERS = [
   {
     kicker: "Performance",
     title: "Built to survive phones",
-    body: "The avatar GLB is meshopt and WebP compressed and loads at idle time. Tilting panels are capped so tall sections never swing past the camera (that once crashed iOS Safari). Phones get flat cards, taps instead of hover, and lighter effects.",
+    body: "The avatar GLB is meshopt and WebP compressed and loads at idle time. Phones get fewer particles, lighter meshes, no bloom and taps instead of hover. With reduced motion, without WebGL, or if the graphics card drops out, the dive becomes still layers that change with depth.",
   },
 ];
 
@@ -79,7 +79,7 @@ function Timelapse({ container }: { container: React.RefObject<HTMLDivElement> }
         </div>
         <div className="mt-5 flex w-full max-w-5xl items-center justify-between gap-4 border-t border-web-gold/40 pt-3 font-mono text-[10px] uppercase tracking-[0.25em] text-mist sm:text-[11px]">
           <span>
-            <span className="text-web-gold">{f.hash}</span> · {f.date}
+            <span className="text-web-ruby-text">{f.hash}</span> · {f.date}
           </span>
           <span className="truncate text-right normal-case tracking-normal text-paper">{f.note}</span>
           <span className="shrink-0">
@@ -153,7 +153,7 @@ function Looks() {
           >
             <img src={f.src} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition-[filter] duration-500 ${on ? "" : "grayscale brightness-50"}`} />
             <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-3">
-              <span className={`block font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-web-gold ${on ? "" : "sm:hidden"}`}>{f.date}</span>
+              <span className={`block font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-web-ruby-text ${on ? "" : "sm:hidden"}`}>{f.date}</span>
               {on && <span className="mt-1 block text-sm font-bold text-paper">{f.note}</span>}
             </span>
           </button>
@@ -250,7 +250,7 @@ export default function MakingOf({ onClose }: { onClose: () => void }) {
           </motion.section>
         ))}
         <div className="hairline" />
-        <button type="button" onClick={onClose} className="font-mono text-xs font-bold uppercase tracking-[0.3em] text-web-gold hover:text-paper">
+        <button type="button" onClick={onClose} className="font-mono text-xs font-bold uppercase tracking-[0.3em] text-web-ruby-text hover:text-paper">
           ← Back to the site
         </button>
       </div>

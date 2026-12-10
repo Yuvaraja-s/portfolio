@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from "react";
-import { yearsExperience } from "../data/resume";
 import type { SectionId } from "./world";
 import { world } from "./world";
 import { audio } from "./audio";
@@ -51,7 +50,7 @@ export const chapters: Chapter[] = [
       {
         target: "hero-name",
         title: "Yuvaraja Selvapandi",
-        text: "Full stack developer for MERN, Web3 and AI. I'll fly you through the site and show you what's here.",
+        text: "Full stack developer for MERN, Web3 and AI. I'll take you down through the site and show you what's here.",
         gesture: "wave",
       },
       {

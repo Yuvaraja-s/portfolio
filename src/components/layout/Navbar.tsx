@@ -47,7 +47,7 @@ export default function Navbar() {
         <a
           href="#top"
           aria-label="Yuvaraja Selvapandi, back to top"
-          className="flex shrink-0 items-center gap-2 font-display text-lg font-semibold tracking-[0.02em] text-paper"
+          className="hit flex shrink-0 items-center gap-2 font-display text-lg font-semibold tracking-[0.02em] text-paper"
         >
           <motion.span
             className="block h-10 w-10 shrink-0 overflow-hidden rounded-full border border-web-champagne/50 bg-ink-900"
@@ -85,7 +85,7 @@ export default function Navbar() {
             whileTap={{ scale: 0.92 }}
             transition={springy}
             aria-label="Start the guided 3D tour"
-            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-paper min-h-[40px] px-4 py-2 font-mono text-xs font-medium uppercase tracking-widest text-ink-950 transition-colors hover:bg-web-champagne"
+            className="hit inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-paper min-h-[40px] px-4 py-2 font-mono text-xs font-medium uppercase tracking-widest text-ink-950 transition-colors hover:bg-web-champagne"
           >
             <Play size={12} className="fill-current" /> Tour
           </motion.button>

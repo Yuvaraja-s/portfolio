@@ -42,7 +42,7 @@ function fbm3(x: number, y: number, z: number) {
 
 type Stack = { x: number; z: number; h: number; r: number; lean: number; seed: number };
 
-/** Big rocks along both sides of the flight path, plus one far landmark ahead. */
+/** Big rocks along both sides of the dive path, plus one far landmark ahead. */
 function layout(): Stack[] {
   const out: Stack[] = [];
   let i = 0;
@@ -149,7 +149,7 @@ const fragment = /* glsl */ `
   }
 `;
 
-/** Massive black sea stacks rising out of the storm along the flight path. */
+/** Massive black sea stacks rising out of the storm along the dive path. */
 export default function SeaStacks({ compact = false }: { compact?: boolean }) {
   const geometry = useMemo(() => {
     const detail = compact ? 3 : 4;

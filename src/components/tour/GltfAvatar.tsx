@@ -38,7 +38,6 @@ const arm = (upper: THREE.Vector3, fore: THREE.Vector3): ArmPose => ({ upper, fo
 /** Target pose for a moment in time (t = seconds) — some poses move. */
 function poseAt(pose: Pose, t: number): BodyPose {
   const idleL = arm(v(0.22, -1, 0.04), v(0.12, -1, 0.3));
-  const idleR = arm(v(-0.22, -1, 0.04), v(-0.12, -1, 0.3));
   switch (pose) {
     case "talk": {
       const a = Math.sin(t * 2.3) * 0.25;

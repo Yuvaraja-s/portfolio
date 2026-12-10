@@ -116,7 +116,7 @@ const fragment = /* glsl */ `
 `;
 
 /**
- * A stormy moonlit sea under the whole flight path. The mesh follows the
+ * A stormy moonlit sea over the whole dive path. The mesh follows the
  * camera; the waves are computed in world space, so they never slide.
  */
 export default function Ocean({ seg = 256 }: { seg?: number }) {

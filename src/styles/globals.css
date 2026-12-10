@@ -137,6 +137,20 @@
     @apply text-paper;
   }
 
+  /* A tap area of at least 44 × 44 px around a smaller control, without moving anything. */
+  .hit,
+  .seg {
+    position: relative;
+  }
+  .hit::after,
+  .seg::after,
+  .btn-primary::after,
+  .btn-ghost::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc(50% - 22px));
+  }
+
   /* Editorial outline type */
   .text-outline {
     -webkit-text-stroke: 1px rgba(255,255,255, 0.55);

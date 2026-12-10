@@ -66,7 +66,7 @@ const fragment = /* glsl */ `
 const STAR_COLORS = ["#ffffff", "#f2f4f7", "#f2f4f7", "#eef2f7", "#d9dee6", "#ffffff", "#ffffff"];
 
 /**
- * Real 3D star field spread along the whole flight path. As the camera
+ * Real 3D star field spread along the whole dive path. As the camera
  * moves, near stars sweep past and far ones barely move: that parallax is
  * what makes the space read as deep.
  */

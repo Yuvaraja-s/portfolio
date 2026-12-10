@@ -33,16 +33,16 @@ export default function Contact() {
             </a>
           </div>
 
-          <div className="mt-8 flex flex-col items-center gap-3 font-mono text-xs text-paper/85 sm:flex-row sm:justify-center sm:gap-6">
+          <div className="mt-8 flex flex-col items-center gap-7 font-mono text-xs text-paper/85 sm:flex-row sm:justify-center sm:gap-6">
             <a
               href={`mailto:${profile.email}`}
-              className="flex items-center gap-2 normal-case tracking-normal transition-colors hover:text-web-champagne"
+              className="hit flex items-center gap-2 normal-case tracking-normal transition-colors hover:text-web-champagne"
             >
               <Mail size={14} /> {profile.email}
             </a>
             <a
               href={`tel:${profile.phone.replace(/\s+/g, "")}`}
-              className="flex items-center gap-2 transition-colors hover:text-web-champagne"
+              className="hit flex items-center gap-2 transition-colors hover:text-web-champagne"
             >
               <Phone size={14} /> {profile.phone}
             </a>
@@ -51,7 +51,7 @@ export default function Contact() {
           <button
             type="button"
             onClick={() => tour.start()}
-            className="mt-8 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-mist transition-colors hover:text-web-champagne"
+            className="hit mt-8 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-mist transition-colors hover:text-web-champagne"
           >
             <Play size={12} /> Replay the guided tour
           </button>

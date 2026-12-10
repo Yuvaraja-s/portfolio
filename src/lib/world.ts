@@ -69,29 +69,37 @@ export function bindPointer() {
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
+/** How far below the top of the screen a tall section is parked: clear of the navbar. */
+const NAV_OFFSET = 72;
+
+/** Scroll offset (from the section's own box) that parks it: short ones centred, tall ones under the navbar. */
+function parkedScroll(top: number, height: number, vh: number): number {
+  return height < vh - 120 ? top + height / 2 - vh / 2 : top - NAV_OFFSET;
+}
+
 /**
- * Maps the current scroll position to a fractional station index.
+ * The fractional station index for a probe line (scroll position + half a
+ * screen) over the sections' boxes, in page order.
  *
  * While a section fills the viewport the index holds at that section's
  * integer value; in the gap between two sections it eases from one to the
- * next. That plateau-then-glide shape is what makes the camera feel like it
- * parks at each chapter and then flies to the next one.
+ * next. A section's hold starts where the navbar links park it, so a jump
+ * by link always reads as the destination. maxProbe is the probe at the
+ * bottom of the page.
  */
-export function readStation(): number {
-  const vh = window.innerHeight;
-  const probe = window.scrollY + vh / 2;
-  const holds: [number, number][] = [];
-
-  for (const id of SECTION_IDS) {
-    const el = document.getElementById(id);
-    if (!el) continue;
-    const rect = el.getBoundingClientRect();
-    const top = rect.top + window.scrollY;
-    const half = Math.min(rect.height, vh) / 2;
-    const start = top + half;
-    const end = Math.max(start, top + rect.height - half);
-    holds.push([start, end]);
-  }
+export function stationAt(
+  probe: number,
+  vh: number,
+  sections: { top: number; height: number }[],
+  maxProbe = Infinity
+): number {
+  const holds = sections.map(({ top, height }) => {
+    const half = Math.min(height, vh) / 2;
+    // A section near the bottom may never reach centre: it holds from the furthest the page can scroll.
+    const start = Math.min(top + half, parkedScroll(top, height, vh) + vh / 2, maxProbe);
+    const end = Math.max(start, top + height - half);
+    return [start, end] as const;
+  });
 
   if (holds.length === 0) return 0;
   if (probe <= holds[0][1]) return 0;
@@ -110,6 +118,24 @@ export function readStation(): number {
 }
 
 /**
+ * Maps the current scroll position to a fractional station index; see
+ * stationAt. That plateau-then-glide shape is what makes the camera park at
+ * each chapter and then glide down to the next one.
+ */
+export function readStation(): number {
+  const vh = window.innerHeight;
+  const sections: { top: number; height: number }[] = [];
+  for (const id of SECTION_IDS) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const rect = el.getBoundingClientRect();
+    sections.push({ top: rect.top + window.scrollY, height: rect.height });
+  }
+  const maxProbe = document.documentElement.scrollHeight - vh / 2;
+  return stationAt(window.scrollY + vh / 2, vh, sections, maxProbe);
+}
+
+/**
  * Scroll offset that frames a section nicely: short sections are centred,
  * tall ones are aligned under the navbar.
  */
@@ -118,8 +144,5 @@ export function sectionScrollTarget(id: string): number {
   if (!el) return 0;
   if (id === "top") return 0;
   const rect = el.getBoundingClientRect();
-  const top = rect.top + window.scrollY;
-  const vh = window.innerHeight;
-  if (rect.height < vh - 120) return Math.max(0, top + rect.height / 2 - vh / 2);
-  return Math.max(0, top - 72);
+  return Math.max(0, parkedScroll(rect.top + window.scrollY, rect.height, window.innerHeight));
 }
