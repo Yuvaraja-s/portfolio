@@ -104,7 +104,10 @@ export default function DiveWorld() {
   // 100lvh: a phone's URL bar showing or hiding must not resize (and re-render) the canvas.
   return (
     <div className="fixed inset-x-0 top-0 -z-10 h-screen supports-[height:100lvh]:h-[100lvh]" aria-hidden>
+      {/* Phones render straight to the screen except while crossing the surface (composer). The sea shaders
+          skip tone mapping, so with it off on phones both paths match and the crossing doesn't dim. */}
       <Canvas
+        flat={phone}
         dpr={[1, phone ? 1.25 : 1.75]}
         gl={{ antialias: !phone, powerPreference: "high-performance" }}
         camera={{ position: [0, 0, 9], fov: 55, near: 0.1, far: 160 }}
