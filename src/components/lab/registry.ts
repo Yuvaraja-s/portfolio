@@ -40,4 +40,11 @@ export const LAB: LabEntry[] = [
     height: 420,
     load: () => import("./Merci"),
   },
+  {
+    id: "particle-text",
+    name: "Particle Text",
+    summary: "A word made of thousands of dots: sweep through it and they scatter, then spring home with a wobble.",
+    height: 460,
+    load: () => import("./ParticleText"),
+  },
 ];
