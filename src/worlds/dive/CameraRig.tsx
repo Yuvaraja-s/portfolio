@@ -6,6 +6,7 @@ import { stations } from "./stations";
 import { depthAtStation } from "./depth";
 import { WATER_Y } from "./seaTheme";
 import { underAmount } from "./waterline";
+import { stationDamping } from "./deep";
 
 const tmpPos = new THREE.Vector3();
 const tmpLook = new THREE.Vector3();
@@ -35,7 +36,8 @@ export default function CameraRig() {
   // Runs before the other frame callbacks so everything reads this frame's station.
   useFrame((state, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
-    const next = THREE.MathUtils.damp(smoothStation.current, readStation(), 3, delta);
+    // Heavier in the deep: 30 % slower between projects and education (pressure).
+    const next = THREE.MathUtils.damp(smoothStation.current, readStation(), stationDamping(smoothStation.current), delta);
     smoothStation.current = next;
     world.station = next;
     world.depth = depthAtStation(next);

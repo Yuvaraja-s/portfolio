@@ -33,6 +33,10 @@ export const world = {
    * while Work is on screen. Tints the horizon; hover accents still win.
    */
   sceneAccent: null as string | null,
+  /** Key of the picked project while Work is on screen (its light on the seabed), else null. */
+  project: null as string | null,
+  /** Key of the project row under the pointer, else null. */
+  hoverProject: null as string | null,
   /** 0 at rest on a section, 1 mid-flight between two: drives zoom effects. */
   warp: 0,
   /**

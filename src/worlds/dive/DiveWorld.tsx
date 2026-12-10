@@ -18,6 +18,9 @@ import LightShafts from "./LightShafts";
 import Thermoclines from "./Thermoclines";
 import MarineSnow from "./MarineSnow";
 import Biolume from "./Biolume";
+import Seabed from "./Seabed";
+import ProjectLights from "./ProjectLights";
+import Bubbles from "./Bubbles";
 import { depthNorm } from "./depth";
 import { grade, waterColor } from "./waterGrade";
 
@@ -25,6 +28,7 @@ const BG = "#000000";
 const FOG = "#0c0f15";
 const SKY_BG = new THREE.Color(BG);
 const SKY_FOG = new THREE.Color(FOG);
+const accent = new THREE.Color();
 
 /**
  * Colour of the world by depth: above the surface the night sky and its haze;
@@ -37,6 +41,12 @@ function WaterGrade() {
     const n = depthNorm(world.depth);
     const u = world.under;
     waterColor(n, grade.water);
+    // The picked project's colour tints the water around the projects stop (at most 25 %).
+    if (world.sceneAccent) {
+      const near = 1 - THREE.MathUtils.smoothstep(Math.abs(world.station - 5), 0.3, 0.9);
+      // Towards a darkened accent, so the deep stays dark: ruby reads as wine, platinum as a grey lift.
+      if (near > 0) grade.water.lerp(accent.set(world.sceneAccent).multiplyScalar(0.08), 0.25 * near);
+    }
     grade.display.copy(grade.water).convertLinearToSRGB();
     grade.norm = n;
     grade.under = u;
@@ -119,6 +129,9 @@ export default function DiveWorld() {
         {!isOff("shafts") && <Thermoclines />}
         {!isOff("snow") && <MarineSnow count={isMobile ? 400 : 1200} />}
         {!isOff("bio") && <Biolume count={isMobile ? 600 : 1400} />}
+        {!isOff("seabed") && <Seabed compact={isMobile} />}
+        <ProjectLights />
+        <Bubbles count={isMobile ? 220 : 520} />
         {(!isMobile || !isOff("waterline")) && <PostFX bloom={!isMobile} waterline={!isOff("waterline")} />}
       </Canvas>
       <Scrim isMobile={isMobile} />

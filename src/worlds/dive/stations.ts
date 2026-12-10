@@ -15,9 +15,10 @@ const DRIFT = [0, -3, 3, -2, 2.5, 0, -2.5, 1.5, 0];
 /**
  * Where each stop looks, relative to the camera: up at the surface near the
  * top (at the break steeply enough, ~23°, to see Snell's window and the moon
- * through it), down at the floor near the end.
+ * through it), down at the floor near the end (at projects, down at the
+ * project lights).
  */
-const LOOK_UP = [0, 5, 1.2, 0, -0.4, -0.8, -0.8, -2.2, -0.2];
+const LOOK_UP = [0, 5, 1.2, 0, -0.4, -2.2, -0.8, -2.2, -0.2];
 const STEP_Z = 24;
 
 export const stations: Station[] = SECTION_IDS.map((id, i) => {

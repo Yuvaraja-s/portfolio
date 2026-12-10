@@ -18,6 +18,7 @@ const WaterLineShader = {
     uAspect: { value: 1 },
     uTexel: { value: new THREE.Vector2(1 / 1440, 1 / 900) },
     uTint: { value: new THREE.Color("#1b2a38") },
+    uRipple: { value: -1 },
   },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -34,10 +35,21 @@ const WaterLineShader = {
     uniform float uAspect;
     uniform vec2 uTexel;
     uniform vec3 uTint;
+    uniform float uRipple; // pressure ripple progress 0..1 on arrival in the deep, < 0 when off
     varying vec2 vUv;
     ${NOISE_GLSL}
     void main() {
-      vec4 base = texture2D(tDiffuse, vUv);
+      vec2 uv = vUv;
+      float ring = 0.0;
+      if (uRipple >= 0.0) {
+        // A faint ring of pressure running out from the centre of the screen.
+        vec2 c = (vUv - 0.5) * vec2(uAspect, 1.0);
+        float r = length(c);
+        ring = exp(-pow((r - uRipple * 1.3) * 8.0, 2.0)) * (1.0 - uRipple);
+        uv -= (c / max(r, 1e-4)) / vec2(uAspect, 1.0) * ring * 0.004;
+      }
+      vec4 base = texture2D(tDiffuse, uv);
+      base.rgb *= 1.0 + ring * 0.05;
       float x = vUv.x;
       float row = uRow
         + sin(x * 13.0 + uTime * 2.1) * 0.006

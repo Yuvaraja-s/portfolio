@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { world } from "../../lib/world";
 import { HORIZON, MOON_COLOR, MOON_DIR, NOISE_GLSL, ZENITH, OUTPUT_GLSL } from "./seaTheme";
 import { grade } from "./waterGrade";
+import { skyLift } from "./deep";
 
 const vertex = /* glsl */ `
   varying vec3 vDir;
@@ -21,6 +22,7 @@ const fragment = /* glsl */ `
   uniform float uTime;
   uniform vec3 uWater;
   uniform float uUnder;
+  uniform float uLift;
   varying vec3 vDir;
   ${NOISE_GLSL}
   void main() {
@@ -49,6 +51,8 @@ const fragment = /* glsl */ `
     cloud += vec3(0.52, 0.56, 0.62) * (pow(m, 14.0) * 0.55 + glow * 0.35) * (0.35 + rim);
     col = mix(col, cloud, c * 0.92);
 
+    col *= uLift; // a little brighter once surfaced at the end
+
     // Under the surface the sky melts into the water colour.
     col = mix(col, uWater, uUnder);
 
@@ -71,6 +75,7 @@ export default function NightSky() {
       uTime: { value: 0 },
       uWater: { value: new THREE.Color() },
       uUnder: { value: 0 },
+      uLift: { value: 1 },
     }),
     []
   );
@@ -83,6 +88,7 @@ export default function NightSky() {
     uniforms.uTime.value = clock.elapsedTime;
     uniforms.uWater.value.copy(grade.display);
     uniforms.uUnder.value = world.under;
+    uniforms.uLift.value = skyLift(world.station);
   });
 
   return (

@@ -81,11 +81,14 @@ export default function Projects() {
   // The picked project lights the deep below while Work is on screen.
   useEffect(() => {
     world.sceneAccent = inView && current ? current.accent : null;
+    world.project = inView && current ? current.key : null;
   }, [inView, current]);
   useEffect(
     () => () => {
       world.sceneAccent = null;
       world.accent = null;
+      world.project = null;
+      world.hoverProject = null;
     },
     []
   );
@@ -153,7 +156,10 @@ export default function Projects() {
           aria-label="Projects"
           aria-activedescendant={current ? `project-${current.key}` : undefined}
           onKeyDown={onKey}
-          onMouseLeave={() => (world.accent = null)}
+          onMouseLeave={() => {
+            world.accent = null;
+            world.hoverProject = null;
+          }}
           className="glass divide-y divide-ink-700/80 self-start overflow-hidden"
         >
           {shown.map((p, i) => {
@@ -166,7 +172,10 @@ export default function Projects() {
                 aria-selected={on}
                 tabIndex={on ? 0 : -1}
                 onClick={() => setIndex(i)}
-                onMouseEnter={() => (world.accent = p.accent)}
+                onMouseEnter={() => {
+                  world.accent = p.accent;
+                  world.hoverProject = p.key;
+                }}
                 className={`group relative flex min-h-[44px] cursor-pointer items-center gap-4 px-5 py-4 outline-none transition-colors focus-visible:bg-paper/5 ${
                   on ? "bg-paper/[0.06]" : "hover:bg-paper/[0.03]"
                 }`}

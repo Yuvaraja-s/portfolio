@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
@@ -10,6 +10,9 @@ import { WATER_Y } from "./seaTheme";
 import { meniscusRow, waterlineMix } from "./waterline";
 import { createWaterLinePass } from "./WaterLine";
 import { waterColor } from "./waterGrade";
+import { arrivedAt } from "./deep";
+
+const RIPPLE_SECONDS = 1.6;
 
 const fwd = new THREE.Vector3();
 const up = new THREE.Vector3();
@@ -27,6 +30,8 @@ export default function PostFX({ bloom: withBloom, waterline: withWaterline }: {
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
+
+  const ripple = useRef({ last: null as number | null, t: -1 });
 
   const { composer, bloom, line } = useMemo(() => {
     const composer = new EffectComposer(gl);
@@ -57,10 +62,26 @@ export default function PostFX({ bloom: withBloom, waterline: withWaterline }: {
     }
 
     let crossing = false;
+    let rippling = false;
     if (line) {
+      // Pressure: a faint ripple each time the camera settles on a deep stop.
+      const r = ripple.current;
+      const arrived = arrivedAt(world.station, r.last);
+      if (arrived !== null) {
+        r.last = arrived;
+        r.t = 0;
+      } else if (Math.abs(world.station - Math.round(world.station)) > 0.25) {
+        r.last = null; // left the stop: the next arrival ripples again
+      }
+      if (r.t >= 0) r.t = r.t + delta / RIPPLE_SECONDS >= 1 ? -1 : r.t + delta / RIPPLE_SECONDS;
+      rippling = r.t >= 0;
+      line.uniforms.uRipple.value = r.t;
+
       const mix = waterlineMix(camera.position.y, WATER_Y);
       crossing = mix > 0;
-      line.enabled = crossing;
+      line.enabled = crossing || rippling;
+      line.uniforms.uMix.value = crossing ? mix : 0;
+      line.uniforms.uAspect.value = size.width / Math.max(1, size.height);
       if (crossing) {
         camera.getWorldDirection(fwd);
         up.set(0, 1, 0).applyQuaternion(camera.quaternion);
@@ -72,11 +93,10 @@ export default function PostFX({ bloom: withBloom, waterline: withWaterline }: {
           tanHalfFov: Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)),
         });
         u.uTime.value = state.clock.elapsedTime;
-        u.uAspect.value = size.width / Math.max(1, size.height);
       }
     }
 
-    if (bloom || crossing) composer.render(delta);
+    if (bloom || crossing || rippling) composer.render(delta);
     else gl.render(scene, camera);
   }, 1);
 
