@@ -82,4 +82,11 @@ export const LAB: LabEntry[] = [
     height: 700,
     load: () => import("./ReceiptPrinter"),
   },
+  {
+    id: "night-window",
+    name: "Night Window",
+    summary: "A sleeper ticket whose window shows the journey: drag the train along the route and the view time-lapses from dusk through tunnels and a river to dawn.",
+    height: 640,
+    load: () => import("./NightWindow"),
+  },
 ];
