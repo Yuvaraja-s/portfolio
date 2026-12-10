@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { useIsMobile } from "../../hooks/useIsMobile";
@@ -23,7 +23,7 @@ import ProjectLights from "./ProjectLights";
 import Bubbles from "./Bubbles";
 import { depthNorm } from "./depth";
 import { grade, waterColor } from "./waterGrade";
-import { diveQuality } from "./quality";
+import { diveQuality, isPhoneClass } from "./quality";
 
 const BG = "#000000";
 const FOG = "#0c0f15";
@@ -94,8 +94,10 @@ function Scrim({ isMobile }: { isMobile: boolean }) {
  * the camera from section to section; see CameraRig and stations.ts.
  */
 export default function DiveWorld() {
+  // Layout (the scrim) follows the window; the GPU tier follows the device and is fixed for the visit.
   const isMobile = useIsMobile();
-  const q = diveQuality(isMobile);
+  const [phone] = useState(() => isPhoneClass(window.screen.width, window.screen.height));
+  const q = diveQuality(phone);
 
   useEffect(bindPointer, []);
 
@@ -103,8 +105,8 @@ export default function DiveWorld() {
   return (
     <div className="fixed inset-x-0 top-0 -z-10 h-screen supports-[height:100lvh]:h-[100lvh]" aria-hidden>
       <Canvas
-        dpr={[1, isMobile ? 1.25 : 1.75]}
-        gl={{ antialias: !isMobile, powerPreference: "high-performance" }}
+        dpr={[1, phone ? 1.25 : 1.75]}
+        gl={{ antialias: !phone, powerPreference: "high-performance" }}
         camera={{ position: [0, 0, 9], fov: 55, near: 0.1, far: 160 }}
         onCreated={() => {
           // Two frames in, the scene (and its shaders) have actually drawn.
@@ -119,13 +121,13 @@ export default function DiveWorld() {
         <pointLight position={[-10, 6, -60]} intensity={50} distance={70} color="#e0213f" />
         <pointLight position={[10, 6, -130]} intensity={50} distance={70} color="#d9dee6" />
 
-        <AdaptiveQuality min={isMobile ? 0.75 : 1} max={isMobile ? 1.25 : 1.75} />
+        <AdaptiveQuality min={phone ? 0.75 : 1} max={phone ? 1.25 : 1.75} />
         <CameraRig />
         <WaterGrade />
         <NightSky />
         <Ocean seg={q.oceanSeg} />
         <SurfaceBelow seg={q.surfaceSeg} />
-        <SeaStacks compact={isMobile} />
+        <SeaStacks compact={phone} />
         <Starfield count={q.stars} />
         {!isOff("shafts") && <LightShafts count={q.shafts} />}
         {!isOff("shafts") && <Thermoclines />}

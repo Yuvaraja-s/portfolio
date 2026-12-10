@@ -24,3 +24,12 @@ const DESKTOP: DiveQuality = {
 export function diveQuality(isMobile: boolean): DiveQuality {
   return isMobile ? PHONE : DESKTOP;
 }
+
+/**
+ * Whether the device is a phone, from its screen (not its window): a desktop
+ * window dragged narrow keeps the desktop tier, so the scene is never rebuilt
+ * mid-visit (and WebGL settings like antialias only apply at start anyway).
+ */
+export function isPhoneClass(screenWidth: number, screenHeight: number): boolean {
+  return Math.min(screenWidth, screenHeight) < 768;
+}
