@@ -25,4 +25,12 @@ export const LAB: LabEntry[] = [
     scroll: true,
     load: () => import("./StepPath"),
   },
+  {
+    id: "focus-reveal",
+    name: "Focus Reveal",
+    summary: "A camera-style focus frame travels from word to word, stretching across the gap and bringing each word sharp.",
+    height: 520,
+    scroll: true,
+    load: () => import("./FocusReveal"),
+  },
 ];
