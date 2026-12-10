@@ -126,4 +126,12 @@ export const LAB: LabEntry[] = [
     gl: true,
     load: () => import("./CrumpleCarousel"),
   },
+  {
+    id: "pleated-strip",
+    name: "Pleated Strip",
+    summary: "An endless column of posters set in code, joined by paper pleats round a drum: spin it fast and the folds throw open, let go and they close as the nearest poster glides to the centre.",
+    height: 680,
+    gl: true,
+    load: () => import("./PleatedStrip"),
+  },
 ];
