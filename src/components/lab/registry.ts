@@ -61,4 +61,11 @@ export const LAB: LabEntry[] = [
     height: 520,
     load: () => import("./CardBookmark"),
   },
+  {
+    id: "wallet-stack",
+    name: "Wallet Stack",
+    summary: "Project passes stacked like a wallet: raise one and the rest slide down and tuck beneath while its detail sheet slides out.",
+    height: 620,
+    load: () => import("./WalletStack"),
+  },
 ];

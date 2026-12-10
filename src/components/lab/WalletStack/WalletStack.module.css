@@ -1,0 +1,145 @@
+.root {
+  display: grid;
+  place-items: start center;
+  height: 100%;
+  min-height: 560px;
+  padding: 40px 16px;
+}
+
+.wallet {
+  position: relative;
+  width: min(400px, 100%);
+}
+
+.pass {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 240px;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(242, 244, 247, 0.1);
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
+    linear-gradient(160deg, #181c24, #0f1217);
+  box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, 0.7), 0 20px 40px -24px rgba(0, 0, 0, 0.8);
+  will-change: transform;
+}
+
+.pass::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--accent);
+}
+
+.headWrap {
+  margin: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  height: 56px;
+  padding: 0 18px 0 22px;
+  border: 0;
+  background: none;
+  color: #f2f4f7;
+  text-align: left;
+  cursor: pointer;
+}
+
+.head:focus-visible {
+  outline: 2px solid #e0213f;
+  outline-offset: -4px;
+  border-radius: 14px;
+}
+
+.title {
+  overflow: hidden;
+  font-family: "Space Grotesk Variable", system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.period,
+.kind {
+  flex: none;
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a3acb9;
+}
+
+.face {
+  position: absolute;
+  inset: 56px 18px 18px 22px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  transition: opacity 0.3s ease;
+}
+
+.number {
+  font-family: "Space Grotesk Variable", system-ui, sans-serif;
+  font-size: 72px;
+  font-weight: 600;
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(242, 244, 247, 0.22);
+}
+
+.sheet {
+  position: absolute;
+  inset: 56px 18px 18px 22px;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.raised .face {
+  opacity: 0;
+}
+
+.raised .sheet {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.reduced .sheet {
+  transition: opacity 0.25s ease;
+}
+
+.desc {
+  margin: 0;
+  font-family: "Inter Variable", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #c4cad3;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 3px 8px;
+  border: 1px solid rgba(242, 244, 247, 0.14);
+  border-radius: 999px;
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 10.5px;
+  color: #d9dee6;
+}
