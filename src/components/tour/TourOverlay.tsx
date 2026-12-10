@@ -61,7 +61,7 @@ export default function TourOverlay() {
     document.documentElement.classList.toggle("tour-warp", warpChapter !== null && !reduced);
   }, [warpChapter, reduced]);
 
-  // Lets CSS lift a stop's element above the cinematic chrome (the navbar's mood switch).
+  // Lets CSS lift a stop's element above the cinematic chrome (e.g. something in the navbar).
   useEffect(() => {
     const root = document.documentElement;
     if (t.active) root.dataset.tourTarget = stop.target;

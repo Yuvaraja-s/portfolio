@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
@@ -8,11 +8,7 @@ import { isOff } from "../../lib/testSwitches";
 import RoomEnv from "./RoomEnv";
 import AdaptiveQuality from "./AdaptiveQuality";
 import CameraRig from "./world/CameraRig";
-import SkyMood from "./world/SkyMood";
 import Starfield from "./world/Starfield";
-import GiantType from "./world/GiantType";
-import MorphCore from "./world/MorphCore";
-import WarpStreaks from "./world/WarpStreaks";
 import Ocean from "./world/Ocean";
 import SeaStacks from "./world/SeaStacks";
 import NightSky from "./world/NightSky";
@@ -102,18 +98,11 @@ export default function World() {
 
         <AdaptiveQuality min={isMobile ? 0.75 : 1} max={isMobile ? 1.25 : 1.75} />
         <CameraRig />
-        <SkyMood />
         <NightSky />
         <Ocean compact={isMobile} />
         <SeaStacks compact={isMobile} />
         <Starfield count={isMobile ? 2200 : 4500} />
-        <WarpStreaks count={isMobile ? 350 : 800} />
         {!isMobile && <Bloom />}
-        <Suspense fallback={null}>
-          {/* On phones each word is scaled to fit the screen width and kept faint. */}
-          <GiantType size={4.6} maxOpacity={isMobile ? 0.6 : 0.7} fit={isMobile} />
-          <MorphCore compact={isMobile} />
-        </Suspense>
       </Canvas>
       <Scrim isMobile={isMobile} />
     </div>

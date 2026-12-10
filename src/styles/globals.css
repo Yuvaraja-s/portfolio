@@ -66,11 +66,6 @@
     border-radius: 999px;
   }
 
-  .cursor-none-custom,
-  .cursor-none-custom * {
-    cursor: none !important;
-  }
-
   input[type="range"] {
     accent-color: theme("colors.web.champagne");
   }
@@ -341,10 +336,6 @@
 }
 .touring .letterbox {
   height: 7vh;
-}
-/* The mood switch lives in the navbar: bring the bar above the letterbox for that stop. */
-html[data-tour-target="mood-toggle"] header {
-  z-index: 151;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -870,28 +861,6 @@ main section .section-3d {
 
 }
 
-/* Flight readout (FlightReadout.tsx): the leg being flown between sections. */
-.flight-readout {
-  padding: 0.55rem 0.8rem;
-  border-radius: 0.9rem;
-  background: rgba(13,13,15, 0.62);
-  border: 1px solid rgba(231, 228, 224, 0.12);
-  transition: opacity 0.45s ease;
-}
-.flight-readout[data-flying="false"] .flight-route {
-  display: none;
-}
-.flight-readout[data-flying="false"] .flight-to {
-  font-weight: 400;
-  letter-spacing: 0.04em;
-}
-/* Phones: only while flying, so it never sits on top of text you're reading. */
-@media (max-width: 639px) {
-  .flight-readout[data-flying="false"] {
-    opacity: 0;
-  }
-}
-
 /* Crate carousel: the record pulled from the standing sleeve */
 @keyframes record-spin {
   to { transform: rotate(360deg); }
@@ -914,24 +883,8 @@ main section .section-3d .accent-word {
   }
 }
 
-/* Film grain over everything, very faint. */
-.film-grain {
-  position: fixed;
-  inset: -10%;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.045;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grain 0.9s steps(4) infinite;
-}
-@keyframes grain {
-  0% { transform: translate(0, 0); }
-  25% { transform: translate(-3%, 2%); }
-  50% { transform: translate(2%, -3%); }
-  75% { transform: translate(-2%, -1%); }
-}
 @media (prefers-reduced-motion: reduce) {
-  .film-grain, .case-flow { animation: none; }
+  .case-flow { animation: none; }
 }
 
 /* Flip clock (FlipClock.tsx) */

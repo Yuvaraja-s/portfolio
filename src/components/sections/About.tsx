@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import TextRing from "../ui/TextRing";
 import { animate, motion, useInView, useMotionValue, useSpring } from "framer-motion";
 import { profile, stats, yearsExperience } from "../../data/resume";
 import SectionHeading from "../ui/SectionHeading";
@@ -47,11 +46,6 @@ function IdCard() {
 
   return (
     <div className="relative mx-auto w-full max-w-[300px] [perspective:1200px]">
-      <TextRing
-        text="FULL STACK · MERN · WEB3 · AI · "
-        center="YS"
-        className="absolute -right-6 -top-8 z-10 w-24 text-[13px] sm:-right-12 sm:w-28 sm:text-[15px]"
-      />
       <motion.div
         data-tour="about-photo"
         ref={card}

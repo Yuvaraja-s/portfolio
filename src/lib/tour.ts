@@ -61,12 +61,6 @@ export const chapters: Chapter[] = [
         say: "Use the arrow keys to jump between stops, space to pause, and escape to explore on your own.",
         touch: [0.12, 0.5],
       },
-      {
-        target: "mood-toggle",
-        title: "Change the mood",
-        text: "This switch regrades the whole world: Noir, Ruby dusk and Platinum dawn. I'll press it once.",
-        action: "click",
-      },
     ],
   },
   {

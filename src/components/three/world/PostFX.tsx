@@ -35,7 +35,7 @@ export function Bloom() {
   useEffect(() => () => composer.dispose(), [composer]);
 
   useFrame((_, delta) => {
-    const target = 0.45 + world.warp * 0.7 - world.reading * 0.2;
+    const target = 0.45 - world.reading * 0.2;
     bloom.strength += (target - bloom.strength) * Math.min(1, delta * 4);
     composer.render(delta);
   }, 1);

@@ -1,11 +1,9 @@
 import { lazy, Suspense } from "react";
 import { MotionConfig } from "framer-motion";
-import CustomCursor from "./components/layout/CustomCursor";
 import Footer from "./components/layout/Footer";
 import Navbar from "./components/layout/Navbar";
 import Preloader from "./components/layout/Preloader";
 import ScrollProgress from "./components/layout/ScrollProgress";
-import FlightReadout from "./components/layout/FlightReadout";
 import Hero from "./components/sections/Hero";
 import About from "./components/sections/About";
 import Services from "./components/sections/Services";
@@ -18,8 +16,6 @@ import Contact from "./components/sections/Contact";
 import TourOverlay from "./components/tour/TourOverlay";
 import WhatsAppChat from "./components/layout/WhatsAppChat";
 import { HoverTicks } from "./components/layout/SoundToggle";
-import DepthScroll from "./components/layout/DepthScroll";
-import SplitDoor from "./components/layout/SplitDoor";
 import MakingOfRoute from "./components/making-of/MakingOfRoute";
 import { useLenis } from "./hooks/useLenis";
 import { useWarmTourGuide } from "./hooks/useWarmTourGuide";
@@ -35,11 +31,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <Preloader />
-      <SplitDoor />
-      <div aria-hidden className="film-grain" />
-      <CustomCursor />
       <ScrollProgress />
-      <FlightReadout />
       <Suspense fallback={null}>
         <World />
       </Suspense>
@@ -62,7 +54,6 @@ export default function App() {
       <TourOverlay />
       <WhatsAppChat />
       <HoverTicks />
-      <DepthScroll />
       <MakingOfRoute />
     </MotionConfig>
   );

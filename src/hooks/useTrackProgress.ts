@@ -15,7 +15,7 @@ function offsetTopWithin(el: HTMLElement, root: HTMLElement | null) {
 /**
  * 0→1 while a tall "track" element scrolls past: 0 when its top reaches the
  * top of the viewport, 1 when its bottom reaches the bottom. Measured from
- * layout offsets, so the page's 3D section tilts (DepthScroll) don't skew it.
+ * layout offsets, so CSS transforms on sections never skew it.
  */
 export function useTrackProgress(track: RefObject<HTMLElement>, container?: RefObject<HTMLElement>) {
   const progress = useMotionValue(0);
