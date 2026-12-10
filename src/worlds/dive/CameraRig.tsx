@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { readStation, world } from "../../lib/world";
@@ -35,6 +35,15 @@ export default function CameraRig() {
   const smoothStation = useRef(0);
   const sentDepth = useRef(-1);
   const mouse = useRef(new THREE.Vector2());
+
+  // While the scene runs, it drives the music's depth. When it stops (context lost), hand back to the gauge at the current depth.
+  useEffect(() => {
+    world.sceneLive = true;
+    return () => {
+      world.sceneLive = false;
+      audio.setDepth(depthNorm(depthAtStation(readStation())));
+    };
+  }, []);
 
   // Runs before the other frame callbacks so everything reads this frame's station.
   useFrame((state, rawDelta) => {

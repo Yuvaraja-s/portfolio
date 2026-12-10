@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { readStation, SECTION_IDS } from "../../lib/world";
+import { audio } from "../../lib/audio";
+import { readStation, SECTION_IDS, world } from "../../lib/world";
 import { chapterReadout, formatDepth } from "../chapters";
 import { DIVE_CHAPTERS } from "./chapters";
 import { depthAtStation, depthNorm } from "./depth";
@@ -10,7 +11,7 @@ const TICKS = SECTION_IDS.slice(1, -1).map((id) => ({ id, at: depthNorm(DIVE_CHA
 /**
  * The Dive's progress bar: how deep you are. A slim vertical gauge on the
  * right edge (a one-line pill on phones). Reads scroll directly, so it works
- * without WebGL too.
+ * without WebGL too; with no live scene it also sets how muffled the music is.
  */
 export default function DepthGauge() {
   const label = useRef<HTMLParagraphElement>(null);
@@ -20,6 +21,7 @@ export default function DepthGauge() {
   useEffect(() => {
     let raf = 0;
     let lastText = "";
+    let sentDepth = -1;
     const update = () => {
       raf = 0;
       const s = readStation();
@@ -33,7 +35,14 @@ export default function DepthGauge() {
         if (label.current) label.current.textContent = text;
         if (pill.current) pill.current.textContent = text;
       }
-      if (marker.current) marker.current.style.transform = `translateY(${(depthNorm(depth) * 100).toFixed(2)}cqh)`;
+      const norm = depthNorm(depth);
+      if (marker.current) marker.current.style.transform = `translateY(${(norm * 100).toFixed(2)}cqh)`;
+      // While the scene drives the music, forget what was sent: after a hand-back the next reading always goes out.
+      if (world.sceneLive) sentDepth = -1;
+      else if (Math.abs(norm - sentDepth) > 0.005) {
+        sentDepth = norm;
+        audio.setDepth(norm);
+      }
     };
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(update);

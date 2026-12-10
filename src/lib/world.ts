@@ -50,6 +50,8 @@ export const world = {
   depth: 0,
   /** 0 with the camera above the water, 1 once fully under it. Set by the Dive. */
   under: 0,
+  /** True while the 3D scene's camera is running (it then drives the music's depth; otherwise the gauge does). */
+  sceneLive: false,
 };
 
 let pointerBound = false;
