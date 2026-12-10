@@ -384,6 +384,26 @@ export const projects: Project[] = [
 /* Education & certifications                                          */
 /* ------------------------------------------------------------------ */
 
+/** The Field Manual: four rules held to on every build. */
+export const principles: { title: string; back: string }[] = [
+  {
+    title: "Ship Fast, Break Nothing",
+    back: "Small, reversible increments — 13 feature modules shipped to one production platform without a rollback.",
+  },
+  {
+    title: "Secure by Default",
+    back: "CSRF protection, JWT auth, and encryption aren't bolted on after launch — they're in the first commit.",
+  },
+  {
+    title: "Real-Time First",
+    back: "If a user has to refresh to see it, it isn't done. Socket.IO over stale polling, every time.",
+  },
+  {
+    title: "Measure, Then Optimize",
+    back: "Redis caching and query tuning cut API response times by 70% — backed by real metrics, not guesses.",
+  },
+];
+
 export const education = {
   degree: "B.E. Mechanical Engineering",
   school: "Vickram College of Engineering",

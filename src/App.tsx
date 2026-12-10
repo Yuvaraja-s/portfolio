@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { MotionConfig } from "framer-motion";
 import Footer from "./components/layout/Footer";
 import Navbar from "./components/layout/Navbar";
@@ -18,14 +19,34 @@ import MakingOfRoute from "./components/making-of/MakingOfRoute";
 import WorldHost from "./worlds/WorldHost";
 import { useLenis } from "./hooks/useLenis";
 import { useWarmTourGuide } from "./hooks/useWarmTourGuide";
+import { useLabRoute } from "./lib/labRoute";
+
+/** The hidden Motion Lab ("#/lab"): its own chunk, never downloaded by the homepage. */
+const LabRoot = lazy(() => import("./components/lab/LabRoot"));
 
 
 export default function App() {
+  const lab = useLabRoute();
+  return (
+    <MotionConfig reducedMotion="user">
+      {lab ? (
+        <Suspense fallback={null}>
+          <LabRoot />
+        </Suspense>
+      ) : (
+        <Home />
+      )}
+    </MotionConfig>
+  );
+}
+
+/** The portfolio itself. */
+function Home() {
   useLenis();
   useWarmTourGuide();
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <Loader />
       <WorldHost />
       <Navbar />
@@ -48,6 +69,6 @@ export default function App() {
       <WhatsAppChat />
       <HoverTicks />
       <MakingOfRoute />
-    </MotionConfig>
+    </>
   );
 }
