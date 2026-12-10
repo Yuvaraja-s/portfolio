@@ -47,4 +47,11 @@ export const LAB: LabEntry[] = [
     height: 460,
     load: () => import("./ParticleText"),
   },
+  {
+    id: "showcase-card",
+    name: "Showcase Card",
+    summary: "A project card with a progressive blur under its title that grows into a summary, its lines coming into focus one by one.",
+    height: 640,
+    load: () => import("./ShowcaseCard"),
+  },
 ];
