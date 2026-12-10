@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Bot, Box, Gauge, Layers, LucideIcon, ShieldCheck, Wallet } from "lucide-react";
 import { services } from "../../data/resume";
-import SectionHeading from "../ui/SectionHeading";
+import ChapterHeading from "../ui/ChapterHeading";
 import { inkOn, onDark, PANEL, RED, WINE, YELLOW } from "../../lib/palette";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { useLockedDrag, useVelocity } from "../../hooks/useLockedDrag";
@@ -172,12 +172,10 @@ export default function Services() {
 
   return (
     <section id="services" className="relative mx-auto max-w-7xl px-5 py-32 sm:px-8">
-      <SectionHeading
-        index="02"
-        kicker="Services"
-        title="What I"
-        accent="build."
-        description="Six things I'm hired for, one on each face. Grab the cube and spin it, or pick a side from the list."
+      <ChapterHeading
+        id="services"
+        title="What I Build"
+        caption="Six things I'm hired for."
       />
 
       <div className="grid items-center gap-10 [--cube:230px] sm:[--cube:290px] lg:grid-cols-[1fr_1fr]">

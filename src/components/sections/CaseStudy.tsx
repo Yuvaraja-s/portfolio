@@ -73,7 +73,7 @@ function StackMap({ project, lit }: { project: Project; lit: string[] }) {
       })}
       <g>
         <rect x={W / 2 - 60} y={H / 2 - 18} width={120} height={36} rx={18} fill="#e0213f" />
-        <text x={W / 2} y={H / 2 + 5} textAnchor="middle" fontSize="13" fill="#f2f4f7" fontFamily="Comic Neue, sans-serif" fontWeight="700">
+        <text x={W / 2} y={H / 2 + 5} textAnchor="middle" fontSize="13" fill="#f2f4f7" fontFamily="JetBrains Mono Variable, monospace" fontWeight="500">
           {hub}
         </text>
       </g>
@@ -92,7 +92,7 @@ function StackMap({ project, lit }: { project: Project; lit: string[] }) {
               strokeWidth={on ? 2 : 1}
               style={{ transition: "all 0.5s" }}
             />
-            <text x={nd.x} y={nd.y + 4} textAnchor="middle" fontSize="12" fill={on ? "#f2f4f7" : "#a3acb9"} fontFamily="Comic Neue, sans-serif" fontWeight="700">
+            <text x={nd.x} y={nd.y + 4} textAnchor="middle" fontSize="12" fill={on ? "#f2f4f7" : "#a3acb9"} fontFamily="JetBrains Mono Variable, monospace" fontWeight="500">
               {nd.tool}
             </text>
           </g>

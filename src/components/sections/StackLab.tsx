@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Boxes, Move3d, RotateCcw, Sparkles } from "lucide-react";
 import { stackLayers } from "../../data/resume";
-import SectionHeading from "../ui/SectionHeading";
+import ChapterHeading from "../ui/ChapterHeading";
 import { isOff } from "../../lib/testSwitches";
 import Reveal from "../ui/Reveal";
 import type { LabBridge, LabLighting, LabMaterial, LabSettings } from "../three/lab/StackEngine";
@@ -90,12 +90,10 @@ export default function StackLab() {
 
   return (
     <section id="stack" ref={sectionRef} className="relative mx-auto max-w-7xl px-5 py-32 sm:px-8">
-      <SectionHeading
-        index="03"
-        kicker="Stack Lab"
-        title="My stack, as a"
-        accent="machine."
-        description="Drag to spin it 360°. Explode it, swap its material, colour and lighting, and click any layer to see what's inside. Each small block is one skill."
+      <ChapterHeading
+        id="stack"
+        title="My Stack"
+        caption="Each layer of the stack, and the tools in it."
       />
 
       <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr]">

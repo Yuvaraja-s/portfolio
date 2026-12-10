@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Gauge, LucideIcon, Rocket, ShieldCheck, Zap } from "lucide-react";
-import SectionHeading from "../ui/SectionHeading";
+import ChapterHeading from "../ui/ChapterHeading";
 import { CREAM, INK, inkOn, onDark, PANEL, RED, WINE, YELLOW } from "../../lib/palette";
 
 type Principle = {
@@ -107,12 +107,10 @@ export default function Approach() {
 
   return (
     <section id="approach" className="relative mx-auto max-w-7xl px-5 py-32 sm:px-8">
-      <SectionHeading
-        index="06"
-        kicker="Approach"
-        title="Field"
-        accent="manual."
-        description="Four rules that hold no matter what's being built, kept on file. Pull a drawer out to read it."
+      <ChapterHeading
+        id="approach"
+        title="Field Manual"
+        caption="Four rules that hold no matter what's being built."
       />
 
       <div className="grid items-center gap-12 lg:grid-cols-[1fr_1fr]">

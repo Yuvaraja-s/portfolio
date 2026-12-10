@@ -3,7 +3,7 @@ import { useLockedDrag, useVelocity } from "../../hooks/useLockedDrag";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { Award, ChevronLeft, ChevronRight, ExternalLink, GraduationCap } from "lucide-react";
 import { certifications, education } from "../../data/resume";
-import SectionHeading from "../ui/SectionHeading";
+import ChapterHeading from "../ui/ChapterHeading";
 import { inkOn, onDark, RED, WINE, YELLOW } from "../../lib/palette";
 
 type Page = {
@@ -123,12 +123,10 @@ export default function EducationCerts() {
 
   return (
     <section id="education" className="relative mx-auto max-w-6xl px-5 py-32 sm:px-8">
-      <SectionHeading
-        index="07"
-        kicker="Education"
+      <ChapterHeading
+        id="education"
         title="Training"
-        accent="arc."
-        description="Engineering fundamentals first, then deliberate practice in full-stack and applied AI. Flip through the pad."
+        caption="Engineering fundamentals first, then deliberate practice in full-stack and applied AI."
       />
 
       <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">

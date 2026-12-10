@@ -12,7 +12,7 @@ import {
 } from "framer-motion";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Github } from "lucide-react";
 import { Project, ProjectKind, projects } from "../../data/resume";
-import SectionHeading from "../ui/SectionHeading";
+import ChapterHeading from "../ui/ChapterHeading";
 import TiltCard from "../ui/TiltCard";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { useLockedDrag, useVelocity } from "../../hooks/useLockedDrag";
@@ -434,12 +434,10 @@ export default function Projects() {
 
   return (
     <section id="projects" className="relative mx-auto max-w-7xl px-5 py-32 sm:px-8">
-      <SectionHeading
-        index="05"
-        kicker="Projects"
-        title="Selected"
-        accent="work."
-        description="Production systems from my day job, plus everything public on my GitHub, filed like records in a crate. Flick through and pull one out."
+      <ChapterHeading
+        id="projects"
+        title="Selected Work"
+        caption="Production systems from my day job, plus everything public on my GitHub."
       />
 
       <LayoutGroup>

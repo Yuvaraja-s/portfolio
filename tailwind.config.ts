@@ -28,28 +28,20 @@ export default {
         paper: "#f2f4f7",
         mist: "#a3acb9",
       },
-      /* Bangers for the hero name, titles and big numbers, Comic Neue for
-         captions and labels (the old mono slot), Inter for reading. */
+      /* Space Grotesk for headings, Inter for reading, JetBrains Mono for readouts. */
       fontFamily: {
-        hero: ["Bangers", "Impact", "Arial Black", "sans-serif"],
-        display: ["Bangers", "Impact", "Arial Narrow", "sans-serif"],
+        hero: ["Space Grotesk Variable", "Inter Variable", "system-ui", "sans-serif"],
+        display: ["Space Grotesk Variable", "Inter Variable", "system-ui", "sans-serif"],
         sans: ["Inter Variable", "Inter", "system-ui", "sans-serif"],
         serif: ["Inter Variable", "Inter", "system-ui", "sans-serif"],
-        mono: ["Comic Neue", "Comic Sans MS", "system-ui", "sans-serif"],
+        mono: ["JetBrains Mono Variable", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       boxShadow: {
-        glow: "4px 4px 0 #d9dee6",
-        "glow-sm": "3px 3px 0 #d9dee6",
         glass: "0 1px 0 rgba(255,255,255,0.06) inset, 0 20px 50px -20px rgba(0,0,0,0.7)",
       },
       backgroundImage: {
-        halftone:
-          "radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1.4px)",
         "grid-fade":
           "linear-gradient(to bottom, transparent, rgba(0, 0, 0,1) 85%)",
-      },
-      backgroundSize: {
-        halftone: "10px 10px",
       },
       keyframes: {
         "pulse-glow": {

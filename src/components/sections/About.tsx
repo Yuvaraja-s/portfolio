@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useInView, useMotionValue, useSpring } from "framer-motion";
 import { profile, stats, yearsExperience } from "../../data/resume";
-import SectionHeading from "../ui/SectionHeading";
+import ChapterHeading from "../ui/ChapterHeading";
 import Reveal from "../ui/Reveal";
 import { useLockedDrag, useVelocity } from "../../hooks/useLockedDrag";
 import { CREAM, inkOn, onDark, PANEL, RED, WINE, YELLOW } from "../../lib/palette";
@@ -221,12 +221,10 @@ function StatKeys() {
 export default function About() {
   return (
     <section id="about" className="relative mx-auto max-w-7xl px-5 py-32 sm:px-8">
-      <SectionHeading
-        index="01"
-        kicker="About"
-        title="Built end"
-        accent="to end."
-        description="Every hero has an origin story. Mine runs from mechanical engineering to production Web3 systems."
+      <ChapterHeading
+        id="about"
+        title="Built End to End"
+        caption="From mechanical engineering to production Web3 systems."
       />
 
       <div className="grid gap-12 md:grid-cols-[minmax(0,320px)_1fr] md:items-center">

@@ -54,7 +54,7 @@ export default function Navbar() {
             whileHover={{ rotateY: 360 }}
             transition={{ duration: 0.7, ease: "easeInOut" }}
             style={{ transformPerspective: 200 }}
-            className="block h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-web-champagne/80 bg-ink-900 shadow-glow-sm"
+            className="block h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-web-champagne/80 bg-ink-900"
           >
             <img
               src={profile.photoUrl}

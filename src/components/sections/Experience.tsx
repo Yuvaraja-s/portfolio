@@ -3,7 +3,7 @@ import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { MapPin } from "lucide-react";
 import { CAREER_START, experience, ExperienceItem } from "../../data/resume";
 import FlipClock from "../ui/FlipClock";
-import SectionHeading from "../ui/SectionHeading";
+import ChapterHeading from "../ui/ChapterHeading";
 import { inkOn, PRIMARIES } from "../../lib/palette";
 
 const colourOf = (i: number) => PRIMARIES[i % PRIMARIES.length];
@@ -87,12 +87,10 @@ export default function Experience() {
 
   return (
     <section id="experience" className="relative mx-auto max-w-5xl overflow-x-clip px-5 py-32 sm:px-8">
-      <SectionHeading
-        index="04"
-        kicker="Experience"
-        title="Mission"
-        accent="log."
-        description="Every mission on file. Throw the top card aside to read the next one."
+      <ChapterHeading
+        id="experience"
+        title="Experience"
+        caption="Where I have shipped production code."
       />
 
       <div data-tour="job-clock" className="mb-16 rounded-3xl border border-ink-700 bg-ink-950/70 px-4 py-8 sm:px-8">

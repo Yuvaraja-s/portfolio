@@ -1,153 +1,77 @@
-import { useRef } from "react";
-import { motion, useMotionValue, useMotionValueEvent, useSpring, useTransform, Variants } from "framer-motion";
-import { ArrowDownRight, Download, FolderGit2, Play } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowDown, Download, FolderGit2, Play } from "lucide-react";
 import { profile } from "../../data/resume";
-import MagneticButton from "../ui/MagneticButton";
-import { useIsMobile } from "../../hooks/useIsMobile";
-import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { tour } from "../../lib/tour";
 import { useEntered } from "../../lib/intro";
+import { useWorldChoice } from "../../lib/experience";
+import { chapterReadout } from "../../worlds/chapters";
 
-const tiltSpring = { stiffness: 110, damping: 18, mass: 0.6 };
+const ease = [0.16, 1, 0.3, 1] as const;
 
-const letters: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.045, delayChildren: 0.3 } },
-};
-
-const letter: Variants = {
-  hidden: { y: "110%", rotateX: -90, opacity: 0 },
-  visible: { y: "0%", rotateX: 0, opacity: 1, transition: { duration: 1, ease: [0.16, 1, 0.3, 1] } },
-};
-
+/** The surface: name, the one line to remember, and the ways in. */
 export default function Hero() {
-  const isMobile = useIsMobile();
-  // Intro plays once the visitor has come through the boot loader.
+  // Intro plays once the visitor has come through the loader.
   const go = useEntered();
-  const reducedMotion = usePrefersReducedMotion();
-  const tiltEnabled = !isMobile && !reducedMotion;
-
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
-  const rotateX = useSpring(useTransform(rawY, [-0.5, 0.5], [8, -8]), tiltSpring);
-  const rotateY = useSpring(useTransform(rawX, [-0.5, 0.5], [-10, 10]), tiltSpring);
-  const wrapperRef = useRef<HTMLElement>(null);
-  // Which way the letters' extruded depth leans: it shifts with the pointer,
-  // as if you were looking round the side of the letters.
-  const ex = useSpring(useTransform(rawX, [-0.5, 0.5], [1.5, -0.3]), tiltSpring);
-  const ey = useSpring(useTransform(rawY, [-0.5, 0.5], [1.4, 0.4]), tiltSpring);
-  const nameRef = useRef<HTMLHeadingElement>(null);
-  useMotionValueEvent(ex, "change", (v) => nameRef.current?.style.setProperty("--ex", v.toFixed(3)));
-  useMotionValueEvent(ey, "change", (v) => nameRef.current?.style.setProperty("--ey", v.toFixed(3)));
-
-  const onMouseMove = (e: React.MouseEvent) => {
-    if (!tiltEnabled || !wrapperRef.current) return;
-    const rect = wrapperRef.current.getBoundingClientRect();
-    rawX.set((e.clientX - rect.left) / rect.width - 0.5);
-    rawY.set((e.clientY - rect.top) / rect.height - 0.5);
-  };
+  const world = useWorldChoice();
+  const show = (delay: number) => ({
+    initial: { opacity: 0, y: 18 },
+    animate: go ? { opacity: 1, y: 0 } : undefined,
+    transition: { duration: 0.9, delay, ease },
+  });
 
   return (
-    <section
-      id="top"
-      ref={wrapperRef}
-      onMouseMove={onMouseMove}
-      onMouseLeave={() => {
-        rawX.set(0);
-        rawY.set(0);
-      }}
-      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden px-5 pb-24 pt-32 [perspective:1400px] sm:px-8"
-    >
-      <motion.div
-        style={tiltEnabled ? { rotateX, rotateY } : undefined}
-        className="mx-auto w-full max-w-7xl [transform-style:preserve-3d]"
-      >
-        <h1 ref={nameRef} data-tour="hero-name" className="[transform:translateZ(90px)]">
-          <motion.span
-            variants={letters}
-            initial="hidden"
-            animate={go ? "visible" : "hidden"}
-            aria-label={profile.first}
-            className="hero-3d block whitespace-nowrap font-hero text-[clamp(4rem,21vw,12rem)] font-black leading-[0.9] tracking-[0.01em] text-paper [perspective:900px]"
-          >
-            {profile.first.toUpperCase().split("").map((ch, i) => (
-              <span
-                key={i}
-                aria-hidden
-                className="-mb-[0.12em] -mr-[0.14em] -mt-[0.14em] inline-block overflow-hidden pb-[0.16em] pr-[0.14em] pt-[0.14em] align-bottom"
-              >
-                <motion.span
-                  variants={letter}
-                  whileHover={reducedMotion ? undefined : { y: "-0.08em", rotateX: 22, transition: { type: "spring", stiffness: 400, damping: 14 } }}
-                  className="inline-block origin-bottom"
-                >
-                  {ch}
-                </motion.span>
-              </span>
-            ))}
-          </motion.span>
-          <motion.span
-            initial={{ opacity: 0, x: -40, filter: "blur(14px)" }}
-            animate={go ? { opacity: 1, x: 0, filter: "blur(0px)" } : undefined}
-            transition={{ duration: 1.2, delay: 0.85, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-2 block pl-[0.06em] font-hero text-[clamp(1.6rem,8.4vw,4rem)] uppercase leading-none tracking-[0.18em] text-web-champagne [text-shadow:3px_3px_0_#0b0c0f]"
-          >
-            {profile.last}
-          </motion.span>
-        </h1>
+    <section id="top" className="relative flex min-h-[100svh] flex-col justify-center px-5 pb-28 pt-32 sm:px-8">
+      <div className="mx-auto w-full max-w-6xl">
+        <motion.p {...show(0.1)} className="font-mono text-[11px] uppercase tracking-[0.24em] text-web-champagne">
+          {chapterReadout("top", world)}
+        </motion.p>
 
-        <div className="mt-10 grid max-w-3xl gap-8 [transform:translateZ(40px)] md:grid-cols-[auto_1fr] md:items-start">
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={go ? { opacity: 1, y: 0 } : undefined}
-            transition={{ duration: 0.7, delay: 1.1 }}
-            className="font-mono text-xs font-semibold uppercase leading-relaxed tracking-[0.25em] text-paper"
-          >
-            {profile.title}
-            <br />
-            <span className="text-web-champagne [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">{profile.subtitle}</span>
-          </motion.p>
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={go ? { opacity: 1, y: 0 } : undefined}
-            transition={{ duration: 0.7, delay: 1.25 }}
-            className="max-w-md text-balance text-sm leading-relaxed text-paper sm:text-base"
-          >
-            {profile.tagline}
-          </motion.p>
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={go ? { opacity: 1, y: 0 } : undefined}
-          transition={{ duration: 0.7, delay: 1.4 }}
-          data-tour="hero-cta"
-          className="mt-10 flex w-fit flex-wrap items-center gap-3 [transform:translateZ(40px)]"
+        <motion.h1
+          {...show(0.25)}
+          data-tour="hero-name"
+          className="mt-5 w-fit font-hero text-[clamp(2.75rem,7vw,5.5rem)] leading-[1] text-paper"
         >
-          <MagneticButton onClick={() => tour.start()}>
-            <Play size={16} className="fill-current" /> Take the 3D tour
-          </MagneticButton>
-          <MagneticButton href="#projects" variant="outline">
-            <FolderGit2 size={16} /> View work
-          </MagneticButton>
-          <MagneticButton href={profile.resumeUrl} download variant="outline">
-            <Download size={16} /> Resume
-          </MagneticButton>
+          {profile.name}
+        </motion.h1>
+
+        <motion.p {...show(0.45)} className="mt-5 max-w-3xl text-balance font-display text-[clamp(1.35rem,2.6vw,2rem)] leading-snug text-web-champagne">
+          Full stack developer who builds end to end.
+        </motion.p>
+
+        <motion.p {...show(0.6)} className="mt-6 max-w-xl text-balance text-base leading-relaxed text-mist">
+          {profile.tagline}
+        </motion.p>
+
+        <motion.p {...show(0.7)} className="mt-4 font-mono text-[11px] uppercase tracking-[0.24em] text-mist">
+          {profile.subtitle}
+        </motion.p>
+
+        <motion.div {...show(0.85)} data-tour="hero-cta" className="mt-10 flex w-fit flex-wrap items-center gap-3">
+          <button type="button" onClick={() => tour.start()} className="btn-primary">
+            <Play size={15} className="fill-current" /> Take the 3D tour
+          </button>
+          <a href="#projects" className="btn-ghost">
+            <FolderGit2 size={15} /> View work
+          </a>
+          <a href={profile.resumeUrl} download className="btn-ghost">
+            <Download size={15} /> Resume
+          </a>
         </motion.div>
-      </motion.div>
+      </div>
 
       <motion.a
         href="#about"
-        data-cursor-hover
-        aria-label="Scroll to About section"
+        aria-label="Scroll to dive to the About section"
         initial={{ opacity: 0 }}
         animate={go ? { opacity: 1 } : undefined}
-        transition={{ duration: 0.6, delay: 1.8 }}
-        className="absolute bottom-16 right-6 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-mist transition-colors hover:text-paper sm:right-10 sm:flex"
+        transition={{ duration: 0.8, delay: 1.3 }}
+        className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-mist transition-colors hover:text-paper"
       >
-        Scroll to fly <ArrowDownRight size={14} />
+        Scroll to dive
+        <motion.span animate={{ y: [0, 6, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}>
+          <ArrowDown size={14} />
+        </motion.span>
       </motion.a>
-
     </section>
   );
 }

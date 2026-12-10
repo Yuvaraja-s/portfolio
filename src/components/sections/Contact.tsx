@@ -1,6 +1,6 @@
 import { Download, Mail, MessageCircle, Phone, Play } from "lucide-react";
 import { profile } from "../../data/resume";
-import SectionHeading from "../ui/SectionHeading";
+import ChapterHeading from "../ui/ChapterHeading";
 import MagneticButton from "../ui/MagneticButton";
 import { tour } from "../../lib/tour";
 import BriefBuilder from "./BriefBuilder";
@@ -8,12 +8,10 @@ import BriefBuilder from "./BriefBuilder";
 export default function Contact() {
   return (
     <section id="contact" className="relative mx-auto max-w-5xl overflow-x-clip px-5 py-32 text-center sm:px-8">
-      <SectionHeading
-        index="08"
-        kicker="Contact"
-        title="Let's build"
-        accent="something real."
-        description="Got a system worth building? Send word. I read and answer every message myself."
+      <ChapterHeading
+        id="contact"
+        title="Let's Build Something Real"
+        caption="Got a system worth building? Send word. I read and answer every message myself."
         align="center"
       />
 
