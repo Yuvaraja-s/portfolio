@@ -1,7 +1,9 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { world } from "../../lib/world";
 import { HORIZON, MOON_COLOR, MOON_DIR, NOISE_GLSL, ZENITH, OUTPUT_GLSL } from "./seaTheme";
+import { grade } from "./waterGrade";
 
 const vertex = /* glsl */ `
   varying vec3 vDir;
@@ -17,6 +19,8 @@ const fragment = /* glsl */ `
   uniform vec3 uMoon;
   uniform vec3 uMoonColor;
   uniform float uTime;
+  uniform vec3 uWater;
+  uniform float uUnder;
   varying vec3 vDir;
   ${NOISE_GLSL}
   void main() {
@@ -45,6 +49,9 @@ const fragment = /* glsl */ `
     cloud += vec3(0.52, 0.56, 0.62) * (pow(m, 14.0) * 0.55 + glow * 0.35) * (0.35 + rim);
     col = mix(col, cloud, c * 0.92);
 
+    // Under the surface the sky melts into the water colour.
+    col = mix(col, uWater, uUnder);
+
     ${OUTPUT_GLSL}
   }
 `;
@@ -62,13 +69,20 @@ export default function NightSky() {
       uMoon: { value: MOON_DIR },
       uMoonColor: { value: MOON_COLOR },
       uTime: { value: 0 },
+      uWater: { value: new THREE.Color() },
+      uUnder: { value: 0 },
     }),
     []
   );
 
   useFrame(({ camera, clock }) => {
-    ref.current?.position.copy(camera.position);
+    const m = ref.current;
+    if (!m) return;
+    m.visible = world.under < 1;
+    m.position.copy(camera.position);
     uniforms.uTime.value = clock.elapsedTime;
+    uniforms.uWater.value.copy(grade.display);
+    uniforms.uUnder.value = world.under;
   });
 
   return (

@@ -1,11 +1,18 @@
 /**
- * Test switches for tracking down device-only problems such as the iPhone
- * crash. Add ?off=world to the address to turn those features off.
- * Without the parameter nothing changes.
+ * Switches for heavy effects, for tracking down device-only problems such as
+ * the iPhone crash. Add ?off=shafts,snow to the address to turn those off, or
+ * ?off=all for everything. Without the parameter nothing changes.
  *
  * - world: the 3D world behind the page (a still backdrop instead)
- * - cards: the 3D tilt and sway of cards
+ * - shafts: light shafts in the shallows and the water layers below them
+ *   (both large translucent planes)
+ * - snow: drifting particles through the dive
+ * - bio: bioluminescent specks in the deep
+ * - waterline: the split view where the camera crosses the surface
+ * - seabed: the rock floor at the bottom
  */
+export type Switch = "world" | "shafts" | "snow" | "bio" | "waterline" | "seabed";
+
 const off = new Set(
   (typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("off") ?? "")
     .split(",")
@@ -13,4 +20,4 @@ const off = new Set(
     .filter(Boolean)
 );
 
-export const isOff = (name: "world" | "cards") => off.has(name) || off.has("all");
+export const isOff = (name: Switch) => off.has(name) || off.has("all");

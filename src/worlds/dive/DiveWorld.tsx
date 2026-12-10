@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
 import { useIsMobile } from "../../hooks/useIsMobile";
-import { bindPointer } from "../../lib/world";
+import { bindPointer, world } from "../../lib/world";
 import { intro } from "../../lib/intro";
+import { isOff } from "../../lib/testSwitches";
 import RoomEnv from "../shared/RoomEnv";
 import AdaptiveQuality from "../shared/AdaptiveQuality";
 import CameraRig from "./CameraRig";
@@ -11,8 +13,41 @@ import Ocean from "./Ocean";
 import SeaStacks from "./SeaStacks";
 import NightSky from "./NightSky";
 import { Bloom } from "./PostFX";
+import LightShafts from "./LightShafts";
+import Thermoclines from "./Thermoclines";
+import MarineSnow from "./MarineSnow";
+import Biolume from "./Biolume";
+import { depthNorm } from "./depth";
+import { grade, waterColor } from "./waterGrade";
 
 const BG = "#000000";
+const FOG = "#0c0f15";
+const SKY_BG = new THREE.Color(BG);
+const SKY_FOG = new THREE.Color(FOG);
+
+/**
+ * Colour of the world by depth: above the surface the night sky and its haze;
+ * below it the water, darker and closer the deeper you go. Runs right after
+ * the camera so every effect this frame reads the same grade.
+ */
+function WaterGrade() {
+  const scene = useThree((s) => s.scene);
+  useFrame(() => {
+    const n = depthNorm(world.depth);
+    const u = world.under;
+    waterColor(n, grade.water);
+    grade.display.copy(grade.water).convertLinearToSRGB();
+    grade.norm = n;
+    grade.under = u;
+    if (scene.background instanceof THREE.Color) scene.background.copy(SKY_BG).lerp(grade.water, u);
+    if (scene.fog instanceof THREE.Fog) {
+      scene.fog.color.copy(SKY_FOG).lerp(grade.water, u);
+      scene.fog.near = THREE.MathUtils.lerp(18, 2, u);
+      scene.fog.far = THREE.MathUtils.lerp(70, 56 - 22 * n, u);
+    }
+  });
+  return null;
+}
 
 /**
  * Dims the 3D world behind the page so body copy stays readable. Lighter on
@@ -64,7 +99,7 @@ export default function DiveWorld() {
         }}
       >
         <color attach="background" args={[BG]} />
-        <fog attach="fog" args={["#0c0f15", 18, 70]} />
+        <fog attach="fog" args={[FOG, 18, 70]} />
         <RoomEnv intensity={0.9} />
         <ambientLight intensity={0.3} />
         <directionalLight position={[6, 8, 4]} intensity={1.2} color="#ffffff" />
@@ -73,10 +108,15 @@ export default function DiveWorld() {
 
         <AdaptiveQuality min={isMobile ? 0.75 : 1} max={isMobile ? 1.25 : 1.75} />
         <CameraRig />
+        <WaterGrade />
         <NightSky />
         <Ocean compact={isMobile} />
         <SeaStacks compact={isMobile} />
         <Starfield count={isMobile ? 2200 : 4500} />
+        {!isOff("shafts") && <LightShafts count={isMobile ? 12 : 22} />}
+        {!isOff("shafts") && <Thermoclines />}
+        {!isOff("snow") && <MarineSnow count={isMobile ? 400 : 1200} />}
+        {!isOff("bio") && <Biolume count={isMobile ? 600 : 1400} />}
         {!isMobile && <Bloom />}
       </Canvas>
       <Scrim isMobile={isMobile} />

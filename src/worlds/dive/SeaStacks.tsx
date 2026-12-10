@@ -1,7 +1,10 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { world } from "../../lib/world";
 import { HAZE_GLSL, HORIZON, MOON_COLOR, MOON_DIR, NOISE_GLSL, OUTPUT_GLSL, WATER_Y } from "./seaTheme";
+import { grade } from "./waterGrade";
 
 function hash(x: number, y: number) {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -109,6 +112,8 @@ const fragment = /* glsl */ `
   uniform vec3 uMoonColor;
   uniform vec3 uHaze;
   uniform float uWater;
+  uniform vec3 uUnderCol;
+  uniform float uUnder;
   varying vec3 vWorld;
   varying vec3 vNormal;
   ${NOISE_GLSL}
@@ -139,6 +144,7 @@ const fragment = /* glsl */ `
     col += vec3(0.045, 0.05, 0.06) * smoothstep(3.0, 0.0, vWorld.y - uWater);
 
     col = applyHaze(col, uHaze, distance(cameraPosition, vWorld));
+    col = mix(col, uUnderCol, uUnder); // lost in the water once the camera is under
     ${OUTPUT_GLSL}
   }
 `;
@@ -159,12 +165,22 @@ export default function SeaStacks({ compact = false }: { compact?: boolean }) {
       uMoonColor: { value: MOON_COLOR },
       uHaze: { value: HORIZON },
       uWater: { value: WATER_Y },
+      uUnderCol: { value: new THREE.Color() },
+      uUnder: { value: 0 },
     }),
     []
   );
 
+  const mesh = useRef<THREE.Mesh>(null);
+  useFrame(() => {
+    if (!mesh.current) return;
+    mesh.current.visible = world.under < 1;
+    uniforms.uUnderCol.value.copy(grade.display);
+    uniforms.uUnder.value = world.under;
+  });
+
   return (
-    <mesh geometry={geometry}>
+    <mesh ref={mesh} geometry={geometry}>
       <shaderMaterial vertexShader={vertex} fragmentShader={fragment} uniforms={uniforms} />
     </mesh>
   );

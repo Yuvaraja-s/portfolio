@@ -133,6 +133,8 @@ export default function Ocean({ compact = false }: { compact?: boolean }) {
     uniforms.uStorm.value = THREE.MathUtils.lerp(uniforms.uStorm.value, 1 + world.warp * 0.35, 0.08);
     const mesh = ref.current;
     if (!mesh) return;
+    // Its top side only: from below, stray steep crests would show as black streaks.
+    mesh.visible = world.under < 1;
     mesh.position.set(
       Math.round(camera.position.x / step) * step,
       WATER_Y,

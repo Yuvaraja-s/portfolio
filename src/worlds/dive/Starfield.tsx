@@ -72,6 +72,7 @@ const STAR_COLORS = ["#ffffff", "#f2f4f7", "#f2f4f7", "#eef2f7", "#d9dee6", "#ff
 export default function Starfield({ count = 4000 }: { count?: number }) {
   const dpr = useThree((s) => s.viewport.dpr);
   const material = useRef<THREE.ShaderMaterial>(null);
+  const points = useRef<THREE.Points>(null);
 
   const geometry = useMemo(() => {
     const pos = new Float32Array(count * 3);
@@ -114,11 +115,13 @@ export default function Starfield({ count = 4000 }: { count?: number }) {
 
   useFrame((_, delta) => {
     const m = material.current;
-    if (!m) return;
+    if (!m || !points.current) return;
+    // No stars under water.
+    points.current.visible = world.under < 1;
     const u = m.uniforms;
     u.uTime.value += delta;
     u.uWarp.value = world.warp;
-    u.uDim.value = 1 - 0.35 * world.reading;
+    u.uDim.value = (1 - 0.35 * world.reading) * (1 - world.under);
     u.uAspect.value = window.innerWidth / Math.max(1, window.innerHeight);
     const px = world.touring ? 9 : world.pointer.x;
     const py = world.touring ? 9 : world.pointer.y;
@@ -127,7 +130,7 @@ export default function Starfield({ count = 4000 }: { count?: number }) {
   });
 
   return (
-    <points geometry={geometry} frustumCulled={false}>
+    <points ref={points} geometry={geometry} frustumCulled={false}>
       <shaderMaterial
         ref={material}
         vertexShader={vertex}
