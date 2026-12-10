@@ -1,0 +1,209 @@
+.root {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 26px;
+  height: 100%;
+  min-height: 640px;
+  padding: 32px 16px 40px;
+  background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 620px;
+}
+
+.option {
+  position: relative;
+  padding: 7px 14px;
+  border: 1px solid rgba(242, 244, 247, 0.2);
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.35);
+  font-family: "Inter Variable", system-ui, sans-serif;
+  font-size: 13px;
+  color: #d9dee6;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.optionOn {
+  background: #f2f4f7;
+  color: #0b0d10;
+}
+
+.option:has(:focus-visible) {
+  outline: 2px solid #e0213f;
+  outline-offset: 3px;
+}
+
+.radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.printer {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  width: 300px;
+}
+
+.body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 300px;
+  height: 62px;
+  padding: 0 18px;
+  border-radius: 16px 16px 6px 6px;
+  background: linear-gradient(#232833, #14171d);
+  border: 1px solid rgba(242, 244, 247, 0.12);
+  box-shadow: 0 18px 30px -18px rgba(0, 0, 0, 0.8);
+}
+
+.body::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 8px;
+  height: 3px;
+  border-radius: 2px;
+  background: #050608;
+}
+
+.led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e0213f;
+  box-shadow: 0 0 10px rgba(224, 33, 63, 0.8);
+}
+
+.clock {
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #a3acb9;
+}
+
+.blade {
+  position: relative;
+  z-index: 3;
+  width: 272px;
+  height: 8px;
+  margin-top: -9px;
+  fill: #8b94a3;
+}
+
+.feed {
+  position: relative;
+  z-index: 1;
+  width: 248px;
+  margin-top: -2px;
+}
+
+.paper {
+  position: relative;
+  display: grid;
+  padding: 16px 18px 26px;
+  background: #eef0f3;
+  color: #11141a;
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 14px 24px -14px rgba(0, 0, 0, 0.6);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  /* The classic zigzag foot. */
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 7px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 7px repeat-x;
+}
+
+.paper:active {
+  cursor: grabbing;
+}
+
+.paper p {
+  margin: 0;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.when {
+  color: #4a5260;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.rule {
+  width: 100%;
+  margin: 10px 0;
+  border: 0;
+  border-top: 1px dashed rgba(17, 20, 26, 0.35);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.paper .total {
+  margin-bottom: 40px;
+  font-weight: 700;
+}
+
+/* Lands in the blank strip under the total, clear of the figures. */
+.ink {
+  position: absolute;
+  left: 50%;
+  top: 30px;
+  margin-left: -42px;
+  padding: 2px 8px;
+  border: 2px solid #c81d38;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #c81d38;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tearBtn {
+  position: relative;
+  z-index: 1;
+  padding: 8px 18px;
+  border: 1px solid rgba(242, 244, 247, 0.22);
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.35);
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f2f4f7;
+  cursor: pointer;
+}
+
+.tearBtn:focus-visible {
+  outline: 2px solid #e0213f;
+  outline-offset: 3px;
+}

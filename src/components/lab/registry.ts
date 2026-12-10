@@ -75,4 +75,11 @@ export const LAB: LabEntry[] = [
     height: 460,
     load: () => import("./TearTicket"),
   },
+  {
+    id: "receipt-printer",
+    name: "Receipt Printer",
+    summary: "Pick a service and a receipt feeds out line by line, gets stamped, and can be torn off, while the sky behind moves through the day.",
+    height: 700,
+    load: () => import("./ReceiptPrinter"),
+  },
 ];
