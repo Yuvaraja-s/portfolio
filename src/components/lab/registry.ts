@@ -110,4 +110,12 @@ export const LAB: LabEntry[] = [
     height: 600,
     load: () => import("./ImageTunnel"),
   },
+  {
+    id: "crumple-reveal",
+    name: "Crumple Reveal",
+    summary: "Paper balls on a desk: choose one and it smooths out into the picture it was, faint creases and all, while the open one crumples back.",
+    height: 600,
+    gl: true,
+    load: () => import("./CrumpleReveal"),
+  },
 ];
