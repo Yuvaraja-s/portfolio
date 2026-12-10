@@ -118,4 +118,12 @@ export const LAB: LabEntry[] = [
     gl: true,
     load: () => import("./CrumpleReveal"),
   },
+  {
+    id: "crumple-carousel",
+    name: "Crumple Carousel",
+    summary: "A row of screenshots where only the centred one lies flat: its neighbours crinkle, the outer ones are paper balls, smoothing out as they reach the middle.",
+    height: 560,
+    gl: true,
+    load: () => import("./CrumpleCarousel"),
+  },
 ];
