@@ -16,4 +16,13 @@ export type LabEntry = {
 };
 
 /** Every component in the lab, in build order (simplest first). */
-export const LAB: LabEntry[] = [];
+export const LAB: LabEntry[] = [
+  {
+    id: "step-path",
+    name: "Step Path",
+    summary: "Process steps joined by one dashed line that draws itself in as you scroll, lighting each step as it arrives.",
+    height: 760,
+    scroll: true,
+    load: () => import("./StepPath"),
+  },
+];

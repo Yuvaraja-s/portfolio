@@ -1,0 +1,107 @@
+.root {
+  position: relative;
+  padding: 56px 24px 64px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.line {
+  fill: none;
+  stroke: rgba(217, 222, 230, 0.55);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+
+.travel {
+  fill: none;
+  stroke: #e0213f;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: opacity 0.4s ease;
+}
+
+.steps {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  width: 100%;
+  will-change: opacity, transform;
+}
+
+.step:nth-child(even) {
+  padding-left: 24px;
+}
+
+@media (min-width: 768px) {
+  .steps {
+    gap: 28px;
+  }
+  .step {
+    width: 50%;
+  }
+  .step:nth-child(even) {
+    margin-left: 50%;
+    padding-left: 0;
+  }
+}
+
+.dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 22px;
+  border-radius: 50%;
+  border: 1.5px solid #d9dee6;
+  background: #0b0c0f;
+  box-shadow: 0 0 0 4px #0b0c0f;
+}
+
+.card {
+  flex: 1;
+  border: 1px solid #2a2e37;
+  border-radius: 16px;
+  background: rgba(22, 24, 29, 0.72);
+  padding: 18px 20px;
+}
+
+.num {
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: #d9dee6;
+}
+
+.title {
+  margin-top: 8px;
+  font-family: "Space Grotesk Variable", system-ui, sans-serif;
+  font-size: 20px;
+  line-height: 1.2;
+  color: #f2f4f7;
+}
+
+.text {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #a3acb9;
+}
