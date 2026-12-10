@@ -64,9 +64,8 @@ const fragment = /* glsl */ `
 `;
 
 /** The rock floor at the bottom of the dive, lit only by living light and the project lights. */
-export default function Seabed({ compact = false }: { compact?: boolean }) {
+export default function Seabed({ seg = 192 }: { seg?: number }) {
   const mesh = useRef<THREE.Mesh>(null);
-  const seg = compact ? 96 : 192;
 
   const geometry = useMemo(() => {
     const g = new THREE.PlaneGeometry(SIZE, SIZE, seg, seg);

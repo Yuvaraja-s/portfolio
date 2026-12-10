@@ -23,6 +23,7 @@ import ProjectLights from "./ProjectLights";
 import Bubbles from "./Bubbles";
 import { depthNorm } from "./depth";
 import { grade, waterColor } from "./waterGrade";
+import { diveQuality } from "./quality";
 
 const BG = "#000000";
 const FOG = "#0c0f15";
@@ -94,6 +95,7 @@ function Scrim({ isMobile }: { isMobile: boolean }) {
  */
 export default function DiveWorld() {
   const isMobile = useIsMobile();
+  const q = diveQuality(isMobile);
 
   useEffect(bindPointer, []);
 
@@ -121,18 +123,18 @@ export default function DiveWorld() {
         <CameraRig />
         <WaterGrade />
         <NightSky />
-        <Ocean compact={isMobile} />
-        <SurfaceBelow compact={isMobile} />
+        <Ocean seg={q.oceanSeg} />
+        <SurfaceBelow seg={q.surfaceSeg} />
         <SeaStacks compact={isMobile} />
-        <Starfield count={isMobile ? 2200 : 4500} />
-        {!isOff("shafts") && <LightShafts count={isMobile ? 12 : 22} />}
+        <Starfield count={q.stars} />
+        {!isOff("shafts") && <LightShafts count={q.shafts} />}
         {!isOff("shafts") && <Thermoclines />}
-        {!isOff("snow") && <MarineSnow count={isMobile ? 400 : 1200} />}
-        {!isOff("bio") && <Biolume count={isMobile ? 600 : 1400} />}
-        {!isOff("seabed") && <Seabed compact={isMobile} />}
+        {!isOff("snow") && <MarineSnow count={q.snow} />}
+        {!isOff("bio") && <Biolume count={q.bio} />}
+        {!isOff("seabed") && <Seabed seg={q.seabedSeg} />}
         <ProjectLights />
-        <Bubbles count={isMobile ? 220 : 520} />
-        {(!isMobile || !isOff("waterline")) && <PostFX bloom={!isMobile} waterline={!isOff("waterline")} />}
+        <Bubbles count={q.bubbles} />
+        {(q.bloom || !isOff("waterline")) && <PostFX bloom={q.bloom} waterline={!isOff("waterline")} />}
       </Canvas>
       <Scrim isMobile={isMobile} />
     </div>

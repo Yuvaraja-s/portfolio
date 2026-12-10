@@ -119,9 +119,8 @@ const fragment = /* glsl */ `
  * A stormy moonlit sea under the whole flight path. The mesh follows the
  * camera; the waves are computed in world space, so they never slide.
  */
-export default function Ocean({ compact = false }: { compact?: boolean }) {
+export default function Ocean({ seg = 256 }: { seg?: number }) {
   const ref = useRef<THREE.Mesh>(null);
-  const seg = compact ? 160 : 256;
   const step = SIZE / seg;
 
   const geometry = useMemo(() => {

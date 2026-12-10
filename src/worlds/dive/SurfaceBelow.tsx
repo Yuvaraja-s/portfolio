@@ -66,9 +66,8 @@ const FADE_TO = depthNorm(-200);
  * The underside of the sea, looking up from below: the night sky and a
  * wave-smeared moon inside Snell's window, the water mirrored outside it.
  */
-export default function SurfaceBelow({ compact = false }: { compact?: boolean }) {
+export default function SurfaceBelow({ seg = 160 }: { seg?: number }) {
   const ref = useRef<THREE.Mesh>(null);
-  const seg = compact ? 96 : 160;
   const step = SIZE / seg;
 
   const geometry = useMemo(() => {

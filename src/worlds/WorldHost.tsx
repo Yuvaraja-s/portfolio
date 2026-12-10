@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent } from "react";
+import { lazy, Suspense, useEffect, useState, type ComponentType, type LazyExoticComponent } from "react";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { intro } from "../lib/intro";
 import { isOff } from "../lib/testSwitches";
@@ -16,11 +16,30 @@ const SCENES: Partial<Record<WorldKey, { scene: Lazy; backdrop: Lazy; hud: Compo
   },
 };
 
-/** Renders the chosen world: its 3D scene, or its still backdrop when motion is off. */
+/** Whether this browser can draw the 3D worlds at all (three.js needs WebGL 2). */
+function hasWebGL(): boolean {
+  try {
+    return !!document.createElement("canvas").getContext("webgl2");
+  } catch {
+    return false;
+  }
+}
+
+/** Renders the chosen world: its 3D scene, or its still backdrop when motion is off or WebGL is missing or lost. */
 export default function WorldHost() {
   const choice = useWorldChoice();
   const reduced = usePrefersReducedMotion();
-  const still = reduced || isOff("world");
+  const [noGL] = useState(() => !hasWebGL());
+  const [lost, setLost] = useState(false);
+  const still = reduced || isOff("world") || noGL || lost;
+
+  // If the GPU drops the context (driver reset, too many tabs), stay on the still backdrop: no retry.
+  // The event does not bubble, so listen while it travels down to the canvas.
+  useEffect(() => {
+    const onLost = () => setLost(true);
+    document.addEventListener("webglcontextlost", onLost, true);
+    return () => document.removeEventListener("webglcontextlost", onLost, true);
+  }, []);
   const entry = SCENES[choice] ?? SCENES.dive!;
 
   // A still backdrop has nothing to wait for.
