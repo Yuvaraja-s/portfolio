@@ -54,4 +54,11 @@ export const LAB: LabEntry[] = [
     height: 640,
     load: () => import("./ShowcaseCard"),
   },
+  {
+    id: "card-bookmark",
+    name: "Card Bookmark",
+    summary: "Bookmark-shaped project cards: hover, focus or tap one and its colour blooms up through drifting noise behind a ruby edge.",
+    height: 520,
+    load: () => import("./CardBookmark"),
+  },
 ];
