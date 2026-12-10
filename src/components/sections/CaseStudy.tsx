@@ -28,7 +28,7 @@ function Highlighted({ text, stack }: { text: string; stack: string[] }) {
     <>
       {parts.map((part, i) =>
         i % 2 ? (
-          <span key={i} className="text-web-gold">
+          <span key={i} className="text-web-champagne underline decoration-web-champagne/40 underline-offset-4">
             {part}
           </span>
         ) : (
@@ -72,7 +72,7 @@ function StackMap({ project, lit }: { project: Project; lit: string[] }) {
         );
       })}
       <g>
-        <rect x={W / 2 - 60} y={H / 2 - 18} width={120} height={36} rx={18} fill="#e0213f" />
+        <rect x={W / 2 - 60} y={H / 2 - 18} width={120} height={36} rx={18} fill="#16181d" stroke="#d9dee6" strokeOpacity={0.6} />
         <text x={W / 2} y={H / 2 + 5} textAnchor="middle" fontSize="13" fill="#f2f4f7" fontFamily="JetBrains Mono Variable, monospace" fontWeight="500">
           {hub}
         </text>
@@ -137,19 +137,17 @@ export default function CaseStudy() {
             />
           ))}
         <div className={reduced ? "" : "sticky top-0 flex h-[100svh] items-center"}>
-          <div data-tour="case-panel" className="relative w-full overflow-hidden rounded-3xl border border-ink-700 bg-ink-950/80">
-            <div aria-hidden className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_80%_80%_at_50%_50%,transparent_40%,rgba(4,5,7,0.85)_100%)]" />
-
+          <div data-tour="case-panel" className="glass relative w-full overflow-hidden">
             {/* project picker */}
-            <div className="relative z-10 flex gap-2 overflow-x-auto border-b border-ink-700 bg-black/60 px-4 py-3 [scrollbar-width:none] sm:px-8">
+            <div className="relative z-10 flex gap-2 overflow-x-auto border-b border-ink-700/80 px-4 py-3 [scrollbar-width:none] sm:px-8">
               {projects.map((p) => (
                 <button
                   key={p.key}
                   type="button"
                   aria-pressed={p.key === key}
                   onClick={() => setKey(p.key)}
-                  className={`shrink-0 rounded-full border px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.15em] transition-colors ${
-                    p.key === key ? "border-web-gold bg-web-gold text-paper" : "border-ink-600 text-mist hover:border-web-platinum hover:text-paper"
+                  className={`shrink-0 rounded-full border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
+                    p.key === key ? "border-web-platinum bg-web-platinum text-ink-950" : "border-ink-600 text-mist hover:border-web-platinum hover:text-paper"
                   }`}
                 >
                   {p.title.length > 26 ? p.title.slice(0, 24).trimEnd() + "…" : p.title}
@@ -160,7 +158,7 @@ export default function CaseStudy() {
             <div className="relative grid gap-6 px-5 pb-12 pt-8 sm:px-10 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-12">
               <div className="min-h-[15rem] sm:min-h-[17rem]">
                 <p className="eyebrow-tag">Case file · {project.period}</p>
-                <h3 className="mt-3 font-display text-[clamp(1.6rem,4.5vw,2.8rem)] leading-none tracking-[0.02em] text-paper">
+                <h3 className="mt-3 font-display text-[clamp(1.6rem,4.5vw,2.8rem)] leading-tight text-paper">
                   {project.title}
                 </h3>
                   <motion.div
@@ -170,8 +168,8 @@ export default function CaseStudy() {
                     transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                     className="mt-6"
                   >
-                    <p className="font-mono text-[11px] uppercase tracking-[0.6em] text-web-gold">Act {ROMAN[current]}</p>
-                    <p className="mt-3 max-w-xl text-lg font-semibold leading-snug text-paper sm:text-xl">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-web-champagne">Act {ROMAN[current]}</p>
+                    <p className="mt-3 max-w-xl text-lg leading-snug text-paper sm:text-xl">
                       <Highlighted text={acts[current]} stack={project.stack} />
                     </p>
                   </motion.div>
@@ -201,7 +199,7 @@ export default function CaseStudy() {
                     </span>
                   ))}
                   <span className="relative h-[2px] flex-1 overflow-hidden bg-ink-700">
-                    <motion.span className="absolute inset-0 origin-left bg-web-gold" style={{ scaleX: progress }} />
+                    <motion.span className="absolute inset-0 origin-left bg-web-champagne" style={{ scaleX: progress }} />
                   </span>
                 </div>
               </div>

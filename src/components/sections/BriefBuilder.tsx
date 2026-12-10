@@ -24,8 +24,8 @@ function Chip({ on, children, onClick, tour }: { on: boolean; children: React.Re
       data-tour={tour}
       aria-pressed={on}
       onClick={onClick}
-      className={`rounded-full border px-3 py-1.5 font-mono text-[11px] font-bold transition-colors ${
-        on ? "border-web-gold bg-web-gold text-paper" : "border-ink-600 bg-ink-800 text-mist hover:border-web-platinum hover:text-paper"
+      className={`min-h-[36px] rounded-full border px-3.5 py-1.5 font-mono text-[11px] transition-colors ${
+        on ? "border-web-platinum bg-web-platinum text-ink-950" : "border-ink-600 bg-ink-950/40 text-mist hover:border-web-platinum/60 hover:text-paper"
       }`}
     >
       {children}
@@ -92,7 +92,7 @@ export default function BriefBuilder() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const label = "font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-web-champagne";
+  const label = "font-mono text-[10px] uppercase tracking-[0.2em] text-web-champagne";
 
   return (
     <div className="mx-auto mt-16 grid max-w-5xl gap-6 text-left lg:grid-cols-[1.15fr_1fr]">
@@ -138,7 +138,7 @@ export default function BriefBuilder() {
             onChange={(e) => setNote(e.target.value.slice(0, 600))}
             rows={3}
             placeholder="A line or two about the product, users or the problem."
-            className="mt-3 w-full resize-none rounded-xl border border-ink-600 bg-ink-900 px-3 py-2 text-sm text-paper placeholder:text-ink-600 focus:border-web-gold focus:outline-none"
+            className="mt-3 w-full resize-none rounded-xl border border-ink-600 bg-ink-950/50 px-3 py-2 text-sm text-paper placeholder:text-mist/60 focus:border-web-platinum/70 focus:outline-none"
           />
         </label>
         <label className="block">
@@ -147,68 +147,64 @@ export default function BriefBuilder() {
             type="datetime-local"
             value={call}
             onChange={(e) => setCall(e.target.value)}
-            className="mt-3 w-full rounded-xl border border-ink-600 bg-ink-900 px-3 py-2 text-sm text-paper [color-scheme:dark] focus:border-web-gold focus:outline-none"
+            className="mt-3 w-full rounded-xl border border-ink-600 bg-ink-950/50 px-3 py-2 text-sm text-paper [color-scheme:dark] focus:border-web-platinum/70 focus:outline-none"
           />
         </label>
       </div>
 
       {/* the ticket */}
       <div className="lg:sticky lg:top-24 lg:self-start">
-        <div data-tour="brief-ticket" className="relative overflow-hidden rounded-2xl bg-paper text-ink-950 shadow-[0_30px_60px_-25px_rgba(0,0,0,0.9)]">
-          <div className="flex items-center justify-between bg-web-gold px-5 py-3 text-paper">
-            <span className="font-display text-2xl tracking-[0.06em]">Admit one · Brief</span>
-            <span className="font-mono text-[11px] font-bold tracking-[0.2em]">{code}</span>
+        <div data-tour="brief-ticket" className="glass relative overflow-hidden text-paper">
+          <div className="flex items-center justify-between border-b border-ink-700/80 px-5 py-4">
+            <span className="font-display text-lg">Project brief</span>
+            <span className="font-mono text-[11px] tracking-[0.16em] text-web-champagne">{code}</span>
           </div>
           <div className="space-y-4 px-5 py-5">
             <div>
-              <p className="font-mono text-[9px] font-bold uppercase tracking-[0.3em] text-ink-600">Services</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mist">Services</p>
               <div className="mt-1 min-h-[1.5rem]">
                 <AnimatePresence initial={false}>
                   {chosen.length ? (
                     chosen.map((s) => (
-                      <motion.p key={s.key} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="font-bold">
+                      <motion.p key={s.key} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="text-paper">
                         {s.title}
                       </motion.p>
                     ))
                   ) : (
-                    <p className="text-ink-600">Not sure yet</p>
+                    <p className="text-mist">Not sure yet</p>
                   )}
                 </AnimatePresence>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="font-mono text-[9px] font-bold uppercase tracking-[0.3em] text-ink-600">Stage</p>
-                <p className="mt-1 text-sm font-bold">{stage}</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mist">Stage</p>
+                <p className="mt-1 text-sm text-paper">{stage}</p>
               </div>
               <div>
-                <p className="font-mono text-[9px] font-bold uppercase tracking-[0.3em] text-ink-600">Timeline</p>
-                <p className="mt-1 text-sm font-bold">{timeline}</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mist">Timeline</p>
+                <p className="mt-1 text-sm text-paper">{timeline}</p>
               </div>
             </div>
             {callText && (
               <div>
-                <p className="font-mono text-[9px] font-bold uppercase tracking-[0.3em] text-ink-600">Proposed call</p>
-                <p className="mt-1 text-sm font-bold">{callText}</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mist">Proposed call</p>
+                <p className="mt-1 text-sm text-paper">{callText}</p>
               </div>
             )}
-            {note.trim() && <p className="line-clamp-3 border-l-2 border-web-gold pl-3 text-sm italic text-ink-800">{note.trim()}</p>}
+            {note.trim() && <p className="line-clamp-3 border-l border-web-platinum/50 pl-3 text-sm italic text-mist">{note.trim()}</p>}
           </div>
           {/* perforation */}
-          <div className="relative flex items-center" aria-hidden>
-            <span className="absolute -left-3 h-6 w-6 rounded-full bg-ink-950" />
-            <span className="mx-4 flex-1 border-t-2 border-dashed border-ink-600/40" />
-            <span className="absolute -right-3 h-6 w-6 rounded-full bg-ink-950" />
-          </div>
+          <div className="mx-5 border-t border-dashed border-ink-600" aria-hidden />
           <div className="flex flex-wrap gap-2 px-5 py-5">
-            <a href={mail} className="inline-flex items-center gap-2 rounded-full bg-ink-950 px-4 py-2 text-sm font-bold text-paper transition-colors hover:bg-web-gold">
+            <a href={mail} className="btn-primary !px-4 !py-2">
               <Mail size={14} /> Send by email
             </a>
-            <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border-2 border-ink-950 px-4 py-2 text-sm font-bold transition-colors hover:bg-ink-950 hover:text-paper">
+            <a href={wa} target="_blank" rel="noreferrer" className="btn-ghost !px-4 !py-2">
               <MessageCircle size={14} /> WhatsApp
             </a>
             {callDate && (
-              <button type="button" onClick={downloadIcs} className="inline-flex items-center gap-2 rounded-full border-2 border-ink-950 px-4 py-2 text-sm font-bold transition-colors hover:bg-ink-950 hover:text-paper">
+              <button type="button" onClick={downloadIcs} className="btn-ghost !px-4 !py-2">
                 <CalendarPlus size={14} /> Add to calendar
               </button>
             )}
