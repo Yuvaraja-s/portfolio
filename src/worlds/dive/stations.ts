@@ -12,8 +12,12 @@ export type Station = { pos: Vec3; look: Vec3 };
 
 /** Sideways drift per section, so the dive never runs in a straight line. */
 const DRIFT = [0, -3, 3, -2, 2.5, 0, -2.5, 1.5, 0];
-/** Where each stop looks, relative to the camera: up at the surface near the top, down at the floor near the end. */
-const LOOK_UP = [0, 1.6, 1.2, 0, -0.4, -0.8, -0.8, -2.2, -0.2];
+/**
+ * Where each stop looks, relative to the camera: up at the surface near the
+ * top (at the break steeply enough, ~23°, to see Snell's window and the moon
+ * through it), down at the floor near the end.
+ */
+const LOOK_UP = [0, 5, 1.2, 0, -0.4, -0.8, -0.8, -2.2, -0.2];
 const STEP_Z = 24;
 
 export const stations: Station[] = SECTION_IDS.map((id, i) => {

@@ -12,7 +12,8 @@ import Starfield from "./Starfield";
 import Ocean from "./Ocean";
 import SeaStacks from "./SeaStacks";
 import NightSky from "./NightSky";
-import { Bloom } from "./PostFX";
+import PostFX from "./PostFX";
+import SurfaceBelow from "./SurfaceBelow";
 import LightShafts from "./LightShafts";
 import Thermoclines from "./Thermoclines";
 import MarineSnow from "./MarineSnow";
@@ -111,13 +112,14 @@ export default function DiveWorld() {
         <WaterGrade />
         <NightSky />
         <Ocean compact={isMobile} />
+        <SurfaceBelow compact={isMobile} />
         <SeaStacks compact={isMobile} />
         <Starfield count={isMobile ? 2200 : 4500} />
         {!isOff("shafts") && <LightShafts count={isMobile ? 12 : 22} />}
         {!isOff("shafts") && <Thermoclines />}
         {!isOff("snow") && <MarineSnow count={isMobile ? 400 : 1200} />}
         {!isOff("bio") && <Biolume count={isMobile ? 600 : 1400} />}
-        {!isMobile && <Bloom />}
+        {(!isMobile || !isOff("waterline")) && <PostFX bloom={!isMobile} waterline={!isOff("waterline")} />}
       </Canvas>
       <Scrim isMobile={isMobile} />
     </div>

@@ -36,6 +36,7 @@ const fragment = /* glsl */ `
     float a = smoothstep(0.5, 0.05, length(gl_PointCoord - 0.5)) * vAlpha;
     if (a < 0.01) discard;
     gl_FragColor = vec4(vec3(0.72, 0.78, 0.84), a);
+    #include <colorspace_fragment>
   }
 `;
 

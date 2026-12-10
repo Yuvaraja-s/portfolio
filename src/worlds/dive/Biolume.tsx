@@ -57,6 +57,7 @@ const fragment = /* glsl */ `
     // Cold aqua with a few pale ones; flaring specks run whiter.
     vec3 col = mix(vec3(0.38, 0.82, 0.86), vec3(0.78, 0.86, 0.92), step(0.8, vTint));
     gl_FragColor = vec4(mix(col, vec3(0.92, 0.97, 1.0), vHot * 0.6), a);
+    #include <colorspace_fragment>
   }
 `;
 

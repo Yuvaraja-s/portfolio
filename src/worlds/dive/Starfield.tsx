@@ -59,6 +59,7 @@ const fragment = /* glsl */ `
     float a = (core + halo) * vAlpha;
     if (a < 0.01) discard;
     gl_FragColor = vec4(vColor * (0.8 + core * 0.6), a);
+    #include <colorspace_fragment>
   }
 `;
 

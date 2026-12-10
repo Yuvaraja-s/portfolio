@@ -9,13 +9,12 @@ const SIZE = 260;
 /*
  * Gerstner waves: each wave is (direction x, direction z, steepness, wavelength).
  * Points move in circles, so crests sharpen and troughs flatten like real swell.
+ * Shared with SurfaceBelow so the underside moves with the same waves; needs
+ * the uniforms uTime and uStorm.
  */
-const vertex = /* glsl */ `
+export const WAVES_GLSL = /* glsl */ `
   uniform float uTime;
   uniform float uStorm;
-  varying vec3 vWorld;
-  varying vec3 vNormal;
-  varying float vHeight;
 
   vec3 gerstner(vec4 w, vec3 p, inout vec3 tangent, inout vec3 binormal) {
     float k = 6.28318 / w.w;
@@ -31,8 +30,8 @@ const vertex = /* glsl */ `
     return vec3(d.x * a * cf, a * sf, d.y * a * cf);
   }
 
-  void main() {
-    vec3 p = (modelMatrix * vec4(position, 1.0)).xyz;
+  /** The displaced surface point for a flat world point p, and its (upward) normal. */
+  vec3 waves(vec3 p, out vec3 normal) {
     vec3 tangent = vec3(1.0, 0.0, 0.0);
     vec3 binormal = vec3(0.0, 0.0, 1.0);
     vec3 q = p;
@@ -41,8 +40,24 @@ const vertex = /* glsl */ `
     q += gerstner(vec4(0.75, -0.8, 0.2, 16.0), p, tangent, binormal);
     q += gerstner(vec4(-0.9, -0.25, 0.16, 10.0), p, tangent, binormal);
     q += gerstner(vec4(0.3, 0.95, 0.12, 7.0), p, tangent, binormal);
+    normal = normalize(cross(binormal, tangent));
+    return q;
+  }
+`;
+
+/** How hard the sea heaves: a little harder while the camera flies between sections. */
+export const stormTarget = () => 1 + world.warp * 0.35;
+
+const vertex = /* glsl */ `
+  varying vec3 vWorld;
+  varying vec3 vNormal;
+  varying float vHeight;
+  ${WAVES_GLSL}
+
+  void main() {
+    vec3 p = (modelMatrix * vec4(position, 1.0)).xyz;
+    vec3 q = waves(p, vNormal);
     vHeight = q.y - p.y;
-    vNormal = normalize(cross(binormal, tangent));
     vWorld = q;
     gl_Position = projectionMatrix * viewMatrix * vec4(q, 1.0);
   }
@@ -129,8 +144,7 @@ export default function Ocean({ compact = false }: { compact?: boolean }) {
 
   useFrame(({ camera, clock }) => {
     uniforms.uTime.value = clock.elapsedTime;
-    // The sea heaves a little harder while the camera is flying between sections.
-    uniforms.uStorm.value = THREE.MathUtils.lerp(uniforms.uStorm.value, 1 + world.warp * 0.35, 0.08);
+    uniforms.uStorm.value = THREE.MathUtils.lerp(uniforms.uStorm.value, stormTarget(), 0.08);
     const mesh = ref.current;
     if (!mesh) return;
     // Its top side only: from below, stray steep crests would show as black streaks.

@@ -5,6 +5,7 @@ import { readStation, world } from "../../lib/world";
 import { stations } from "./stations";
 import { depthAtStation } from "./depth";
 import { WATER_Y } from "./seaTheme";
+import { underAmount } from "./waterline";
 
 const tmpPos = new THREE.Vector3();
 const tmpLook = new THREE.Vector3();
@@ -58,7 +59,7 @@ export default function CameraRig() {
     world.warp = travel;
     const settled = THREE.MathUtils.clamp(next * 2, 0, 1) * (1 - travel);
     world.reading = THREE.MathUtils.damp(world.reading, settled, 3, delta);
-    world.under = THREE.MathUtils.smoothstep(WATER_Y + 0.6 - camera.position.y, 0, 1.2);
+    world.under = underAmount(camera.position.y, WATER_Y);
 
     // A touch wider while moving between chapters, and a slow breath at rest.
     const breathe = Math.sin(state.clock.elapsedTime * 0.25) * 0.6;

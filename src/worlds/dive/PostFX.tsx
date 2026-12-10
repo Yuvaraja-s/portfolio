@@ -6,38 +6,78 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { world } from "../../lib/world";
+import { WATER_Y } from "./seaTheme";
+import { meniscusRow, waterlineMix } from "./waterline";
+import { createWaterLinePass } from "./WaterLine";
+import { waterColor } from "./waterGrade";
+
+const fwd = new THREE.Vector3();
+const up = new THREE.Vector3();
 
 /**
- * Bloom: bright stars, the particle core, its light beam and the warp
- * streaks glow. Stronger mid-flight, softer while you read. Taking over
- * rendering (priority 1) replaces R3F's own render call.
+ * The world's post-processing. Bloom (desktop): bright stars, shafts and the
+ * window overhead glow, softer while you read. The water line: the split
+ * screen while the camera crosses the surface; it is skipped entirely away
+ * from the surface. With neither active (a phone away from the surface) the
+ * scene renders straight to the screen. Taking over rendering (priority 1)
+ * replaces R3F's own render call.
  */
-export function Bloom() {
+export default function PostFX({ bloom: withBloom, waterline: withWaterline }: { bloom: boolean; waterline: boolean }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
-  const camera = useThree((s) => s.camera);
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
 
-  const { composer, bloom } = useMemo(() => {
+  const { composer, bloom, line } = useMemo(() => {
     const composer = new EffectComposer(gl);
     composer.addPass(new RenderPass(scene, camera));
-    const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.7, 0.55, 0.32);
-    composer.addPass(bloom);
+    const bloom = withBloom ? new UnrealBloomPass(new THREE.Vector2(256, 256), 0.7, 0.55, 0.32) : null;
+    if (bloom) composer.addPass(bloom);
+    const line = withWaterline ? createWaterLinePass() : null;
+    if (line) {
+      waterColor(0, line.uniforms.uTint.value);
+      composer.addPass(line);
+    }
     composer.addPass(new OutputPass());
-    return { composer, bloom };
-  }, [gl, scene, camera]);
+    return { composer, bloom, line };
+  }, [gl, scene, camera, withBloom, withWaterline]);
 
   useEffect(() => {
     composer.setPixelRatio(Math.min(gl.getPixelRatio(), 1.5));
     composer.setSize(size.width, size.height);
-  }, [composer, gl, size]);
+    line?.uniforms.uTexel.value.set(1 / composer.renderTarget1.width, 1 / composer.renderTarget1.height);
+  }, [composer, line, gl, size]);
 
   useEffect(() => () => composer.dispose(), [composer]);
 
-  useFrame((_, delta) => {
-    const target = 0.45 - world.reading * 0.2;
-    bloom.strength += (target - bloom.strength) * Math.min(1, delta * 4);
-    composer.render(delta);
+  useFrame((state, delta) => {
+    if (bloom) {
+      const target = 0.45 - world.reading * 0.2;
+      bloom.strength += (target - bloom.strength) * Math.min(1, delta * 4);
+    }
+
+    let crossing = false;
+    if (line) {
+      const mix = waterlineMix(camera.position.y, WATER_Y);
+      crossing = mix > 0;
+      line.enabled = crossing;
+      if (crossing) {
+        camera.getWorldDirection(fwd);
+        up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+        const u = line.uniforms;
+        u.uMix.value = mix;
+        u.uRow.value = meniscusRow(camera.position.y, WATER_Y, {
+          forwardY: fwd.y,
+          upY: up.y,
+          tanHalfFov: Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)),
+        });
+        u.uTime.value = state.clock.elapsedTime;
+        u.uAspect.value = size.width / Math.max(1, size.height);
+      }
+    }
+
+    if (bloom || crossing) composer.render(delta);
+    else gl.render(scene, camera);
   }, 1);
 
   return null;

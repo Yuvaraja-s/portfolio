@@ -38,6 +38,7 @@ const fragment = /* glsl */ `
       * smoothstep(1.0, 6.0, d) * (1.0 - smoothstep(25.0, 75.0, d));
     if (a < 0.003) discard;
     gl_FragColor = vec4(mix(vec3(0.11, 0.19, 0.26), vec3(0.2, 0.3, 0.38), vShade), a);
+    #include <colorspace_fragment>
   }
 `;
 
