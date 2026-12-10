@@ -7,6 +7,8 @@ import { depthAtStation } from "./depth";
 import { WATER_Y } from "./seaTheme";
 import { underAmount } from "./waterline";
 import { stationDamping } from "./deep";
+import { depthNorm } from "./depth";
+import { audio } from "../../lib/audio";
 
 const tmpPos = new THREE.Vector3();
 const tmpLook = new THREE.Vector3();
@@ -31,6 +33,7 @@ export default function CameraRig() {
   );
 
   const smoothStation = useRef(0);
+  const sentDepth = useRef(-1);
   const mouse = useRef(new THREE.Vector2());
 
   // Runs before the other frame callbacks so everything reads this frame's station.
@@ -62,6 +65,13 @@ export default function CameraRig() {
     const settled = THREE.MathUtils.clamp(next * 2, 0, 1) * (1 - travel);
     world.reading = THREE.MathUtils.damp(world.reading, settled, 3, delta);
     world.under = underAmount(camera.position.y, WATER_Y);
+
+    // The music muffles with depth and opens up again on surfacing.
+    const heard = depthNorm(world.depth) * world.under;
+    if (Math.abs(heard - sentDepth.current) > 0.005) {
+      sentDepth.current = heard;
+      audio.setDepth(heard);
+    }
 
     // A touch wider while moving between chapters, and a slow breath at rest.
     const breathe = Math.sin(state.clock.elapsedTime * 0.25) * 0.6;
