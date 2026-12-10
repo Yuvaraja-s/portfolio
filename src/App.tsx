@@ -2,7 +2,6 @@ import { MotionConfig } from "framer-motion";
 import Footer from "./components/layout/Footer";
 import Navbar from "./components/layout/Navbar";
 import Loader from "./components/layout/Loader";
-import ScrollProgress from "./components/layout/ScrollProgress";
 import Hero from "./components/sections/Hero";
 import About from "./components/sections/About";
 import Services from "./components/sections/Services";
@@ -28,7 +27,6 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <Loader />
-      <ScrollProgress />
       <WorldHost />
       <Navbar />
 

@@ -42,6 +42,10 @@ export const world = {
   reading: 0,
   /** True while the guided tour is running. */
   touring: false,
+  /** Current depth in metres (0 at the surface, negative below). Set by the Dive. */
+  depth: 0,
+  /** 0 with the camera above the water, 1 once fully under it. Set by the Dive. */
+  under: 0,
 };
 
 let pointerBound = false;
