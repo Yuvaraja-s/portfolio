@@ -275,10 +275,10 @@
   }
 
   .chip {
-    @apply rounded-full border border-ink-600 bg-ink-800 px-3 py-1 font-mono text-[11px] text-paper transition-colors duration-200;
+    @apply rounded-full border border-ink-600 bg-ink-950/40 px-3 py-1 font-mono text-[11px] text-paper/90 transition-colors duration-200;
   }
   .chip:hover {
-    @apply border-web-platinum bg-web-platinum text-ink-950;
+    @apply border-web-platinum/60 text-paper;
   }
 
   .btn-primary {

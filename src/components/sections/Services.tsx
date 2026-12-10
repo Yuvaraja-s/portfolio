@@ -1,11 +1,7 @@
-import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { Bot, Box, Gauge, Layers, LucideIcon, ShieldCheck, Wallet } from "lucide-react";
+import { Bot, Box, Gauge, Layers, type LucideIcon, ShieldCheck, Wallet } from "lucide-react";
 import { services } from "../../data/resume";
 import ChapterHeading from "../ui/ChapterHeading";
-import { inkOn, onDark, PANEL, RED, WINE, YELLOW } from "../../lib/palette";
-import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
-import { useLockedDrag, useVelocity } from "../../hooks/useLockedDrag";
+import Reveal from "../ui/Reveal";
 
 const icons: Record<string, LucideIcon> = {
   fullstack: Layers,
@@ -16,214 +12,35 @@ const icons: Record<string, LucideIcon> = {
   "3d": Box,
 };
 
-const FACE_COLOURS = [RED, YELLOW, PANEL, WINE, YELLOW, RED];
-
-/**
- * Six faces of a cube, one per service: front, right, back, left, top,
- * bottom. `rest` is the cube rotation that brings that face to the front.
- */
-const FACES = [
-  { place: "rotateY(0deg)", rest: { x: 0, y: 0 }, n: [0, 0, 1] },
-  { place: "rotateY(90deg)", rest: { x: 0, y: -90 }, n: [1, 0, 0] },
-  { place: "rotateY(180deg)", rest: { x: 0, y: -180 }, n: [0, 0, -1] },
-  { place: "rotateY(-90deg)", rest: { x: 0, y: 90 }, n: [-1, 0, 0] },
-  { place: "rotateX(90deg)", rest: { x: -90, y: 0 }, n: [0, -1, 0] },
-  { place: "rotateX(-90deg)", rest: { x: 90, y: 0 }, n: [0, 1, 0] },
-];
-
-const rad = (d: number) => (d * Math.PI) / 180;
-
-/** Which face points at the viewer for a cube turned rotateX(rx) rotateY(ry). */
-function frontFace(rx: number, ry: number) {
-  let best = 0;
-  let bestZ = -Infinity;
-  FACES.forEach((f, i) => {
-    const [x, y, z] = f.n;
-    // rotateY, then rotateX (CSS applies the right-most transform first)
-    const z1 = -x * Math.sin(rad(ry)) + z * Math.cos(rad(ry));
-    const z2 = y * Math.sin(rad(rx)) + z1 * Math.cos(rad(rx));
-    if (z2 > bestZ) {
-      bestZ = z2;
-      best = i;
-    }
-  });
-  return best;
-}
-
-/** The equivalent of `target` (mod 360) nearest to `from`, so the cube never spins the long way. */
-const nearest = (from: number, target: number) => target + Math.round((from - target) / 360) * 360;
-
-function Cube({ active, onActive }: { active: number; onActive: (i: number) => void }) {
-  const reduced = usePrefersReducedMotion();
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const sx = useSpring(rx, { stiffness: 120, damping: 18 });
-  const sy = useSpring(ry, { stiffness: 120, damping: 18 });
-  // A resting three-quarter tilt that follows the pointer, so the cube always reads as a solid.
-  const tiltX = useSpring(-14, { stiffness: 90, damping: 16 });
-  const tiltY = useSpring(22, { stiffness: 90, damping: 16 });
-  const transform = useTransform([sx, sy, tiltX, tiltY], ([a, b, tx, ty]: number[]) =>
-    `rotateX(${a + tx}deg) rotateY(${b + ty}deg)`
-  );
-  const from = useRef({ rx: 0, ry: 0 });
-  const vx = useVelocity();
-  const vy = useVelocity();
-  const stage = useRef<HTMLDivElement>(null);
-
-  // Picking a side from the list turns the cube to it (the short way round).
-  useEffect(() => {
-    if (frontFace(rx.get(), ry.get()) === active) return;
-    rx.set(FACES[active].rest.x);
-    ry.set(nearest(ry.get(), FACES[active].rest.y));
-  }, [active, rx, ry]);
-
-  const settle = (vx = 0, vy = 0) => {
-    // Throw: carry the release speed on, then snap to the nearest face.
-    const x = Math.max(-90, Math.min(90, Math.round((rx.get() - vy * 180) / 90) * 90));
-    const y = Math.round((ry.get() + vx * 180) / 90) * 90;
-    rx.set(x);
-    ry.set(x === 0 ? y : Math.round(ry.get() / 360) * 360);
-    onActive(frontFace(x, x === 0 ? y : Math.round(ry.get() / 360) * 360));
-  };
-
-  // Mouse spins it any way; on a phone a sideways swipe spins it and an
-  // up-or-down swipe scrolls the page as normal.
-  useLockedDrag(stage, "x", {
-    start: (_x, _y, t) => {
-      from.current = { rx: rx.get(), ry: ry.get() };
-      vx.reset(0, t);
-      vy.reset(0, t);
-    },
-    move: (dx, dy, t) => {
-      vx.push(dx, t);
-      vy.push(dy, t);
-      ry.set(from.current.ry + dx * 0.45);
-      rx.set(Math.max(-100, Math.min(100, from.current.rx - dy * 0.45)));
-      onActive(frontFace(rx.get(), ry.get()));
-    },
-    end: (dx, dy, t) => settle(vx.get(dx, t) * 0.45, vy.get(dy, t) * 0.45),
-    cancel: () => settle(),
-  });
-
+/** Six things I'm hired for, as six quiet cards. */
+export default function Services() {
   return (
-    <div
-      ref={stage}
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse" || e.buttons !== 0 || reduced || !stage.current) return;
-        const r = stage.current.getBoundingClientRect();
-        tiltY.set(22 + ((e.clientX - r.left) / r.width - 0.5) * 18);
-        tiltX.set(-14 - ((e.clientY - r.top) / r.height - 0.5) * 14);
-      }}
-      onPointerLeave={() => {
-        tiltX.set(-14);
-        tiltY.set(22);
-      }}
-      data-cursor="Spin"
-      data-tour="service-cube"
-      className="relative flex h-[380px] cursor-grab select-none items-center justify-center [perspective:1100px] active:cursor-grabbing sm:h-[460px]"
-    >
-      {/* floor shadow */}
-      <div aria-hidden className="absolute bottom-[8%] h-10 w-[60%] rounded-[50%] bg-black/70 blur-xl" />
-      <motion.div
-        style={{ transform }}
-        className="relative h-[230px] w-[230px] [transform-style:preserve-3d] sm:h-[290px] sm:w-[290px]"
-      >
+    <section id="services" className="relative mx-auto max-w-6xl px-5 py-32 sm:px-8">
+      <ChapterHeading id="services" title="What I Build" caption="Six things I'm hired for." />
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {services.map((s, i) => {
           const Icon = icons[s.key] ?? Layers;
-          const bg = FACE_COLOURS[i];
-          const fg = inkOn(bg);
           return (
-            <div
-              key={s.key}
-              className="absolute inset-0 flex flex-col justify-between border-[5px] border-ink-950 p-5 [backface-visibility:hidden] sm:p-6"
-              style={{
-                transform: `${FACES[i].place} translateZ(var(--half))`,
-                background: bg,
-                color: fg,
-                // half the cube's edge, so each face sits on the surface
-                ["--half" as string]: "calc(var(--cube) / 2)",
-              }}
-            >
-              <div className="flex items-start justify-between">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-ink-950" style={{ color: onDark(bg) }}>
-                  <Icon size={22} />
-                </span>
-                <span className="font-hero text-4xl font-black leading-none opacity-90">0{i + 1}</span>
-              </div>
-              <div>
-                <h3 className="font-display text-2xl leading-none tracking-[0.02em] sm:text-3xl">{s.title}</h3>
-                <p className="mt-2 text-[11px] leading-snug opacity-85 sm:text-xs">{s.copy}</p>
-              </div>
-            </div>
+            <Reveal key={s.key} delay={(i % 3) * 0.06}>
+              <article data-tour={`service-${i}`} className="glass flex h-full flex-col p-6 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <Icon size={20} className="text-web-champagne" strokeWidth={1.6} />
+                  <span className="font-mono text-[11px] text-mist">0{i + 1}</span>
+                </div>
+                <h3 className="mt-6 font-display text-xl text-paper">{s.title}</h3>
+                <p className="mt-3 flex-1 text-sm leading-relaxed text-mist">{s.copy}</p>
+                <ul className="mt-6 flex flex-wrap gap-2">
+                  {s.tags.map((t) => (
+                    <li key={t} className="chip">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </Reveal>
           );
         })}
-      </motion.div>
-      <p className="pointer-events-none absolute left-0 top-0 font-mono text-[10px] uppercase tracking-[0.3em] text-mist">
-        <span className="text-web-champagne">✦</span> Drag to spin the cube · {String(active + 1).padStart(2, "0")} / 06
-      </p>
-    </div>
-  );
-}
-
-/** Six services on the faces of a cube you spin by hand, with the index beside it. */
-export default function Services() {
-  const [active, setActive] = useState(0);
-  const s = services[active];
-
-  return (
-    <section id="services" className="relative mx-auto max-w-7xl px-5 py-32 sm:px-8">
-      <ChapterHeading
-        id="services"
-        title="What I Build"
-        caption="Six things I'm hired for."
-      />
-
-      <div className="grid items-center gap-10 [--cube:230px] sm:[--cube:290px] lg:grid-cols-[1fr_1fr]">
-        <Cube active={active} onActive={setActive} />
-
-        <div>
-          <ol className="divide-y-2 divide-ink-800 border-y-2 border-ink-800">
-            {services.map((sv, i) => {
-              const on = i === active;
-              const c = onDark(FACE_COLOURS[i]);
-              return (
-                <li key={sv.key}>
-                  <button
-                    type="button"
-                    data-tour={`service-${i}`}
-                    aria-pressed={on}
-                    onClick={() => setActive(i)}
-                    onMouseEnter={() => setActive(i)}
-                    className="group flex w-full items-center gap-4 py-3.5 text-left"
-                  >
-                    <span
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 font-mono text-xs font-bold transition-colors"
-                      style={{ borderColor: c, background: on ? c : "transparent", color: on ? inkOn(c) : c }}
-                    >
-                      0{i + 1}
-                    </span>
-                    <span className={`font-display text-2xl tracking-[0.02em] transition-colors sm:text-3xl ${on ? "text-paper" : "text-mist group-hover:text-paper"}`}>
-                      {sv.title}
-                    </span>
-                    <motion.span
-                      aria-hidden
-                      animate={{ scaleX: on ? 1 : 0 }}
-                      className="ml-auto h-[3px] w-16 origin-right"
-                      style={{ background: c }}
-                    />
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-          <motion.div key={s.key} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-5 flex flex-wrap gap-2">
-            {s.tags.map((t) => (
-              <span key={t} className="chip">
-                {t}
-              </span>
-            ))}
-          </motion.div>
-        </div>
       </div>
     </section>
   );

@@ -6,7 +6,7 @@ import ScrollProgress from "./components/layout/ScrollProgress";
 import Hero from "./components/sections/Hero";
 import About from "./components/sections/About";
 import Services from "./components/sections/Services";
-import StackLab from "./components/sections/StackLab";
+import Stack from "./components/sections/Stack";
 import Experience from "./components/sections/Experience";
 import Projects from "./components/sections/Projects";
 import Approach from "./components/sections/Approach";
@@ -37,7 +37,7 @@ export default function App() {
         <Hero />
         <About />
         <Services />
-        <StackLab />
+        <Stack />
         <Experience />
         <Projects />
         <Approach />

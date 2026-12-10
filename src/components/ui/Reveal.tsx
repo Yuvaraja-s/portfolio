@@ -5,14 +5,14 @@ type Props = {
   children: ReactNode;
   className?: string;
   delay?: number;
-  /** "rise": blur-to-focus lift. "wipe": cinematic clip-path reveal. "swing": 3D door swing. */
+  /** "rise": a short fade and lift. "wipe": cinematic clip-path reveal. "swing": 3D door swing. */
   variant?: "rise" | "wipe" | "swing";
 };
 
 const variants = {
   rise: {
-    hidden: { opacity: 0, y: 50, scale: 0.97, filter: "blur(10px)" },
-    visible: { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } },
+    hidden: { opacity: 0, y: 24 },
+    visible: { opacity: 1, y: 0 },
   },
   wipe: {
     hidden: { opacity: 0, clipPath: "inset(18% 8% 18% 8% round 28px)", scale: 1.04 },
