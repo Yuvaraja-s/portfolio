@@ -96,4 +96,11 @@ export const LAB: LabEntry[] = [
     height: 560,
     load: () => import("./IntroLoader"),
   },
+  {
+    id: "circular-slider",
+    name: "Circular Slider",
+    summary: "Screenshots on a true 3D ring: drag or flick it and it coasts to a stop on a whole card, the far side showing through the gaps.",
+    height: 560,
+    load: () => import("./CircularSlider"),
+  },
 ];
