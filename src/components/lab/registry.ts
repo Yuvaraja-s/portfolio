@@ -103,4 +103,11 @@ export const LAB: LabEntry[] = [
     height: 560,
     load: () => import("./CircularSlider"),
   },
+  {
+    id: "image-tunnel",
+    name: "Image Tunnel",
+    summary: "An endless corridor with screenshots on all four walls gliding towards you: click to stop, hold to rush, and it turns towards the pointer.",
+    height: 600,
+    load: () => import("./ImageTunnel"),
+  },
 ];
