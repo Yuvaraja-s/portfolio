@@ -33,4 +33,11 @@ export const LAB: LabEntry[] = [
     scroll: true,
     load: () => import("./FocusReveal"),
   },
+  {
+    id: "merci",
+    name: "Merci",
+    summary: "“Thank you” in ten languages, each arriving letter by letter in a different style, with a dot riding the front.",
+    height: 420,
+    load: () => import("./Merci"),
+  },
 ];
