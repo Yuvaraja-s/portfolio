@@ -47,14 +47,10 @@ export default function Navbar() {
         <a
           href="#top"
           aria-label="Yuvaraja Selvapandi, back to top"
-          data-cursor-hover
           className="flex shrink-0 items-center gap-2 font-display text-lg font-semibold tracking-[0.02em] text-paper"
         >
           <motion.span
-            whileHover={{ rotateY: 360 }}
-            transition={{ duration: 0.7, ease: "easeInOut" }}
-            style={{ transformPerspective: 200 }}
-            className="block h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-web-champagne/80 bg-ink-900"
+            className="block h-10 w-10 shrink-0 overflow-hidden rounded-full border border-web-champagne/50 bg-ink-900"
           >
             <img
               src={profile.photoUrl}
@@ -73,7 +69,6 @@ export default function Navbar() {
             <li key={link.href}>
               <a
                 href={link.href}
-                data-cursor-hover
                 className="relative whitespace-nowrap transition-colors hover:text-web-champagne"
               >
                 {link.label}
@@ -90,14 +85,13 @@ export default function Navbar() {
             whileTap={{ scale: 0.92 }}
             transition={springy}
             aria-label="Start the guided 3D tour"
-            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-paper px-4 py-2 font-mono text-xs font-semibold uppercase tracking-widest text-ink-950 transition-transform hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-paper min-h-[40px] px-4 py-2 font-mono text-xs font-medium uppercase tracking-widest text-ink-950 transition-colors hover:bg-web-champagne"
           >
             <Play size={12} className="fill-current" /> Tour
           </motion.button>
           <motion.a
             href={profile.resumeUrl}
             download
-            data-cursor-hover
             whileTap={{ scale: 0.92 }}
             transition={springy}
             aria-label="Download résumé"
@@ -109,10 +103,9 @@ export default function Navbar() {
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle menu"
-            data-cursor-hover
             whileTap={{ scale: 0.88 }}
             transition={springy}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-paper md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-paper md:hidden"
           >
             {open ? <X size={18} /> : <Menu size={18} />}
           </motion.button>

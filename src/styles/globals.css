@@ -432,104 +432,10 @@
   to { transform: rotate(360deg) scale(1.05); }
 }
 
-/* ------------------------------------------------------------------ */
-/* Boarding-pass loader                                                */
-/* ------------------------------------------------------------------ */
+/* Loader: no scrolling until the visitor has entered. */
 html.booting,
 html.booting body {
   overflow: hidden;
-}
-.boarding {
-  perspective: 1200px;
-}
-/* Moonlit storm, like the 3D world behind it: moon through the clouds,
-   silver-lit cloud banks, dark swell along the bottom. */
-.boarding {
-  background: linear-gradient(#000000 0%, #111113 45%, #111113 66%, #0b0b0d 70%, #000000 100%);
-}
-.boarding-sky {
-  background:
-    radial-gradient(circle at 52% 16%, #b8b7b5 0 26px, rgba(184, 183, 181, 0) 28px),
-    radial-gradient(circle at 52% 16%, rgba(172, 169, 168, 0.18), transparent 16%),
-    radial-gradient(ellipse 60% 14% at 50% 20%, rgba(148, 137, 132, 0.22), transparent 70%),
-    radial-gradient(ellipse 45% 10% at 30% 11%, rgba(58,58,63, 0.85), transparent 70%),
-    radial-gradient(ellipse 40% 9% at 74% 24%, rgba(44,44,48, 0.85), transparent 70%),
-    radial-gradient(ellipse 70% 8% at 50% 72%, rgba(172, 169, 168, 0.12), transparent 70%),
-    repeating-linear-gradient(176deg, rgba(172, 169, 168, 0) 0 22px, rgba(172, 169, 168, 0.05) 23px 24px);
-  animation: boarding-drift 14s ease-in-out infinite alternate;
-}
-@keyframes boarding-drift {
-  from { background-position: 0 0, 0 0, 0 0, -30px 0, 30px 0, 0 0, 0 0; }
-  to { background-position: 0 0, 0 0, 0 0, 30px 0, -30px 0, 0 0, 0 14px; }
-}
-/* The pass itself: slate card stock with a silver hairline. */
-.pass {
-  background: linear-gradient(150deg, #1b1a19 0%, #0d0c0c 55%, #161514 100%);
-  border: 1px solid rgba(230,224,210, 0.2);
-  box-shadow: inset 0 1px 0 rgba(235, 231, 225, 0.1);
-  transform-origin: center bottom;
-}
-.pass-sheen {
-  background: linear-gradient(115deg, transparent 30%, rgba(220, 218, 215, 0.08) 45%, transparent 60%);
-  background-size: 250% 100%;
-  animation: pass-sheen 3.2s ease-in-out infinite;
-}
-@keyframes pass-sheen {
-  from { background-position: 120% 0; }
-  to { background-position: -120% 0; }
-}
-/* Tear line: dashed rule with punched half-circles at each end. */
-.perforation {
-  position: relative;
-  flex: none;
-  height: 0;
-  margin: 0 18px;
-  border-top: 2px dashed rgba(230,224,210, 0.28);
-}
-@media (min-width: 640px) {
-  .perforation {
-    width: 0;
-    height: auto;
-    margin: 18px 0;
-    border-top: 0;
-    border-left: 2px dashed rgba(230,224,210, 0.28);
-  }
-}
-/* Rubber stamp: double frame, worn ink. */
-.stamp {
-  color: #e0213f;
-  border: 3px double currentColor;
-  border-radius: 10px;
-  padding: 6px 14px;
-  text-align: center;
-  font-family: "JetBrains Mono Variable", monospace;
-  mix-blend-mode: screen;
-  text-shadow: 0 0 12px rgba(224,33,63, 0.45);
-  -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.75) 70%, #000 90%);
-  mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.75) 70%, #000 90%);
-}
-/* Split-flap departure-board characters. */
-.flap {
-  display: inline-block;
-  min-width: 0.78em;
-  padding: 1px 1px;
-  text-align: center;
-  border-radius: 3px;
-  background: linear-gradient(#1c1c1f 50%, #18181b 50%);
-  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.6);
-  transform-origin: 50% 50%;
-  animation: flap-in 0.32s cubic-bezier(0.3, 0.7, 0.4, 1) both;
-}
-@keyframes flap-in {
-  from { transform: rotateX(90deg); opacity: 0.3; }
-  to { transform: rotateX(0deg); opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pass-sheen,
-  .boarding-sky,
-  .flap {
-    animation: none;
-  }
 }
 
 /* Tour guide avatar: follows the orb, stands on the callout */

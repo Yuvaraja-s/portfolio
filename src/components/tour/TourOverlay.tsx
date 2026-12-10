@@ -328,7 +328,7 @@ function TourNudge() {
       </span>
       <span>
         <span className="block text-sm font-semibold leading-tight">Take the guided tour</span>
-        <span className="block font-mono text-[10px] uppercase tracking-widest text-mist">Fly through · 3D</span>
+        <span className="block font-mono text-[10px] uppercase tracking-widest text-mist">Dive through · 3D</span>
       </span>
     </motion.button>
   );
