@@ -1,6 +1,6 @@
 import { SECTION_IDS } from "../../lib/world";
 import { DIVE_CHAPTERS } from "./chapters";
-import { WATER_Y } from "./seaTheme";
+import { WATER_Y } from "./water";
 
 /** Each station's depth in metres, in section order. */
 const DEPTHS = SECTION_IDS.map((id) => DIVE_CHAPTERS[id].depth);

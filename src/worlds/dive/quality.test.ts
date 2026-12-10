@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diveQuality } from "./quality";
+import { diveQuality, isPhoneClass } from "./quality";
 
 describe("diveQuality", () => {
   it("phones get fewer particles, lower meshes and no bloom", () => {
@@ -21,5 +21,16 @@ describe("diveQuality", () => {
     for (const k of ["snow", "bio", "stars", "shafts", "bubbles", "oceanSeg", "surfaceSeg", "seabedSeg"] as const) {
       expect(p[k]).toBeLessThanOrEqual(d[k]);
     }
+  });
+});
+
+describe("isPhoneClass", () => {
+  it("is a phone when the screen's short side is under 768 px, in either orientation", () => {
+    expect(isPhoneClass(390, 844)).toBe(true);
+    expect(isPhoneClass(844, 390)).toBe(true);
+  });
+  it("is not a phone on a tablet or desktop screen, whatever the window size", () => {
+    expect(isPhoneClass(768, 1024)).toBe(false);
+    expect(isPhoneClass(1440, 900)).toBe(false);
   });
 });
