@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { world } from "../../../lib/world";
+import { world } from "../../lib/world";
 import { HAZE_GLSL, HORIZON, MOON_COLOR, MOON_DIR, NOISE_GLSL, WATER_Y, ZENITH, OUTPUT_GLSL } from "./seaTheme";
 
 const SIZE = 260;

@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { readStation, world } from "../../../lib/world";
+import { readStation, world } from "../../lib/world";
 import { stations } from "./stations";
 
 const tmpPos = new THREE.Vector3();

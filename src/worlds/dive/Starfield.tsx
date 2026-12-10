@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { world } from "../../../lib/world";
+import { world } from "../../lib/world";
 
 const vertex = /* glsl */ `
   attribute float aSize;

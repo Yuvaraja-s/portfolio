@@ -3,8 +3,8 @@ import { Canvas, ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { stackLayers } from "../../../data/resume";
-import RoomEnv from "../RoomEnv";
-import AdaptiveQuality from "../AdaptiveQuality";
+import RoomEnv from "../../../worlds/shared/RoomEnv";
+import AdaptiveQuality from "../../../worlds/shared/AdaptiveQuality";
 
 export type LabMaterial = "glass" | "chrome" | "matte" | "iridescent";
 export type LabLighting = "studio" | "neon" | "sunset" | "torch";

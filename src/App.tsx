@@ -1,4 +1,3 @@
-import { lazy, Suspense } from "react";
 import { MotionConfig } from "framer-motion";
 import Footer from "./components/layout/Footer";
 import Navbar from "./components/layout/Navbar";
@@ -17,12 +16,10 @@ import TourOverlay from "./components/tour/TourOverlay";
 import WhatsAppChat from "./components/layout/WhatsAppChat";
 import { HoverTicks } from "./components/layout/SoundToggle";
 import MakingOfRoute from "./components/making-of/MakingOfRoute";
+import WorldHost from "./worlds/WorldHost";
 import { useLenis } from "./hooks/useLenis";
 import { useWarmTourGuide } from "./hooks/useWarmTourGuide";
 
-// The R3F world pulls in three.js — lazy-load it so it streams in behind the
-// preloader instead of blocking first paint of the page content.
-const World = lazy(() => import("./components/three/World"));
 
 export default function App() {
   useLenis();
@@ -32,9 +29,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <Preloader />
       <ScrollProgress />
-      <Suspense fallback={null}>
-        <World />
-      </Suspense>
+      <WorldHost />
       <Navbar />
 
       {/* Section order must match SECTION_IDS in lib/world.ts (camera stations). */}

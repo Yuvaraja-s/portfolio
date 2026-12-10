@@ -1,41 +1,19 @@
 import { useEffect, useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 import { useIsMobile } from "../../hooks/useIsMobile";
-import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { bindPointer } from "../../lib/world";
 import { intro } from "../../lib/intro";
-import { isOff } from "../../lib/testSwitches";
-import RoomEnv from "./RoomEnv";
-import AdaptiveQuality from "./AdaptiveQuality";
-import CameraRig from "./world/CameraRig";
-import Starfield from "./world/Starfield";
-import Ocean from "./world/Ocean";
-import SeaStacks from "./world/SeaStacks";
-import NightSky from "./world/NightSky";
-import Seascape from "./Seascape";
-import { Bloom } from "./world/PostFX";
+import RoomEnv from "../shared/RoomEnv";
+import AdaptiveQuality from "../shared/AdaptiveQuality";
+import CameraRig from "./CameraRig";
+import Starfield from "./Starfield";
+import Ocean from "./Ocean";
+import SeaStacks from "./SeaStacks";
+import NightSky from "./NightSky";
+import { Bloom } from "./PostFX";
 
 const BG = "#000000";
 
-function StaticBackdrop() {
-  return (
-    <div
-      className="fixed inset-0 -z-10"
-      style={{
-        backgroundColor: BG,
-        backgroundImage:
-          "radial-gradient(circle at 54% 14%, rgba(238,242,247,0.2), transparent 22%), linear-gradient(#040507, #10141c 62%, #08090c)",
-      }}
-    >
-      <Seascape />
-    </div>
-  );
-}
-
-/**
- * The fixed, full-screen 3D world behind the page. Scrolling flies the camera
- * from section to section; see CameraRig and stations.ts.
- */
 /**
  * Dims the 3D world behind the page so body copy stays readable. Lighter on
  * the hero (where the world is the show), darker once you're reading.
@@ -64,17 +42,14 @@ function Scrim({ isMobile }: { isMobile: boolean }) {
   return <div ref={ref} className="pointer-events-none absolute inset-0" style={{ background: "#0b0b0d" }} />;
 }
 
-export default function World() {
+/**
+ * The Dive: the fixed, full-screen 3D world behind the page. Scrolling moves
+ * the camera from section to section; see CameraRig and stations.ts.
+ */
+export default function DiveWorld() {
   const isMobile = useIsMobile();
-  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(bindPointer, []);
-
-  useEffect(() => {
-    if (reducedMotion || isOff("world")) intro.markWorldReady();
-  }, [reducedMotion]);
-
-  if (reducedMotion || isOff("world")) return <StaticBackdrop />;
 
   // 100lvh: a phone's URL bar showing or hiding must not resize (and re-render) the canvas.
   return (
