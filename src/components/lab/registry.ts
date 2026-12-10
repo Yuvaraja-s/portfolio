@@ -89,4 +89,11 @@ export const LAB: LabEntry[] = [
     height: 640,
     load: () => import("./NightWindow"),
   },
+  {
+    id: "intro-loader",
+    name: "Intro Loader",
+    summary: "A page-load intro: the subtitle rises in word by word, gives way to the initials, picture cards stream up both sides and the screen splits open onto the page.",
+    height: 560,
+    load: () => import("./IntroLoader"),
+  },
 ];

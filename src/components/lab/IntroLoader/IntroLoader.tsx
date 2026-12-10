@@ -1,0 +1,200 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { labShots, profile } from "../demo";
+import { useLabReducedMotion } from "../shared/motion";
+import { useInView } from "../shared/useActive";
+import { introSchedule, type IntroVariant } from "./intro";
+import s from "./IntroLoader.module.css";
+
+/** The site's hero subtitle, word by word. */
+const SUBTITLE = "Full stack developer who builds end to end.".split(" ");
+/** Card columns that stream up each side: alternate frames so the two sides differ. */
+const LEFT = labShots.filter((_, i) => i % 2 === 0).slice(0, 5);
+const RIGHT = labShots.filter((_, i) => i % 2 === 1).slice(0, 5);
+
+type Props = {
+  words?: string[];
+  variant?: IntroVariant;
+  /** Play inside the parent box (with Replay and a sequence toggle) instead of over the whole page. */
+  contained?: boolean;
+  onDone?: () => void;
+};
+
+/**
+ * A page-load intro. The subtitle rises in word by word and gives way to the
+ * initials, picture cards stream up both sides, then the screen splits open
+ * onto the page: as doors (sequence A) or as a shutter (sequence B).
+ */
+export default function IntroLoader({ words = SUBTITLE, variant: initial = "a", contained = true, onDone }: Props) {
+  const reduced = useLabReducedMotion();
+  const [variant, setVariant] = useState<IntroVariant>(initial);
+  const [run, setRun] = useState(0);
+  const [gone, setGone] = useState(false);
+  const [status, setStatus] = useState("");
+  const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const inView = useInView(stage);
+  const [started, setStarted] = useState(!contained);
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
+
+  useEffect(() => {
+    if (inView) setStarted(true);
+  }, [inView]);
+
+  useLayoutEffect(() => {
+    const el = stage.current;
+    if (!el || !started) return;
+    const q = gsap.utils.selector(el);
+    const veil = q("[data-veil]");
+    const panels = q("[data-panel]");
+    const wordEls = q("[data-word]");
+    const letters = q("[data-letter]");
+    const bar = q("[data-bar]");
+    const cols = q("[data-col]");
+    const seam = q("[data-seam]");
+    const content = q("[data-content]");
+    const mark = q("[data-mark]");
+    const doors = variant === "a";
+    const finish = () => {
+      setStatus("Intro finished");
+      if (!contained) setGone(true);
+      doneRef.current?.();
+    };
+
+    gsap.set([veil, panels, wordEls, letters, bar, cols, seam, content, mark], { clearProps: "all" });
+    gsap.set(veil, { pointerEvents: "auto" });
+    setStatus(`Playing sequence ${variant.toUpperCase()}`);
+
+    if (reduced) {
+      // No movement: the initials over the page, faded out in 300 ms.
+      gsap.set(wordEls, { autoAlpha: 0 });
+      const t = gsap.timeline({ onComplete: finish });
+      t.to(veil, { autoAlpha: 0, duration: 0.3, ease: "none" });
+      return () => void t.kill();
+    }
+
+    const at = introSchedule(words, variant);
+    const h = el.clientHeight;
+    const tl = gsap.timeline({ onComplete: finish });
+
+    // The subtitle rises in, one word at a time.
+    gsap.set(letters, { yPercent: 115 });
+    gsap.set(bar, { scaleX: 0 });
+    gsap.set(cols, { y: h + 20, rotation: (i) => (doors ? 0 : i ? 7 : -7) });
+    gsap.set(seam, { [doors ? "scaleY" : "scaleX"]: 0, autoAlpha: 1 });
+    gsap.set(content, { scale: 1.08, autoAlpha: 0.4 });
+    wordEls.forEach((w, i) => {
+      tl.fromTo(w, { yPercent: 115, rotation: doors ? 0 : 4 }, { yPercent: 0, rotation: 0, duration: 0.55, ease: "power3.out" }, at.words[i]);
+    });
+
+    // …then gives way to the initials.
+    tl.to(wordEls, { yPercent: -115, duration: 0.35, ease: "power2.in", stagger: 0.02 }, at.logo - 0.3);
+    tl.to(letters, { yPercent: 0, duration: 0.7, ease: "power4.out", stagger: 0.08 }, at.logo);
+    tl.to(bar, { scaleX: 1, duration: 0.6, ease: "power3.inOut" }, at.logo + 0.25);
+
+    // Picture cards stream up both sides until the split.
+    const stream = at.split + 0.6 - at.cards;
+    cols.forEach((c, i) => {
+      tl.to(c, { y: -(c as HTMLElement).offsetHeight - 40, duration: stream - i * 0.15, ease: "power1.in" }, at.cards + i * 0.15);
+    });
+
+    // A ruby hairline marks the seam, then the screen splits open on it.
+    tl.to(seam, { [doors ? "scaleY" : "scaleX"]: 1, duration: 0.3, ease: "power2.out" }, at.split - 0.3);
+    tl.to(mark, { scale: 1.12, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, at.split - 0.1);
+    tl.set(veil, { pointerEvents: "none" }, at.split);
+    tl.to(seam, { autoAlpha: 0, duration: 0.2 }, at.split);
+    tl.to(panels[0], { [doors ? "xPercent" : "yPercent"]: -101, duration: 0.8, ease: "expo.inOut" }, at.split);
+    tl.to(panels[1], { [doors ? "xPercent" : "yPercent"]: 101, duration: 0.8, ease: "expo.inOut" }, at.split);
+    tl.to(content, { scale: 1, autoAlpha: 1, duration: 0.8, ease: "power3.out" }, at.split + 0.1);
+    tl.set(veil, { autoAlpha: 0 }, at.done);
+
+    return () => void tl.kill();
+  }, [started, run, variant, reduced, words, contained]);
+
+  if (gone) return null;
+
+  const veil = (
+    <div className={s.veil} data-veil data-variant={variant} aria-hidden="true">
+      <div className={`${s.panel} ${s.first}`} data-panel />
+      <div className={`${s.panel} ${s.second}`} data-panel />
+      <div className={`${s.col} ${s.left}`} data-col>
+        {LEFT.map((shot) => (
+          <img key={shot.src} src={shot.src} alt="" loading="lazy" decoding="async" />
+        ))}
+      </div>
+      <div className={`${s.col} ${s.right}`} data-col>
+        {RIGHT.map((shot) => (
+          <img key={shot.src} src={shot.src} alt="" loading="lazy" decoding="async" />
+        ))}
+      </div>
+      <div className={s.mark} data-mark>
+        <p className={s.words}>
+          {words.map((w, i) => (
+            <span key={i} className={s.mask}>
+              <span className={s.word} data-word>
+                {w}
+              </span>
+            </span>
+          ))}
+        </p>
+        <span className={s.logo}>
+          <span className={s.mask}>
+            <span data-letter>Y</span>
+          </span>
+          <span className={s.mask}>
+            <span data-letter>S</span>
+          </span>
+          <span className={s.bar} data-bar />
+        </span>
+      </div>
+      <span className={s.seam} data-seam />
+    </div>
+  );
+
+  if (!contained) {
+    return (
+      <div ref={stage} className={s.fixed}>
+        {veil}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={root} className={s.root}>
+      <div ref={stage} className={s.stage}>
+        <div className={s.content} data-content>
+          <p className={s.kicker}>{profile.subtitle}</p>
+          <h3 className={s.name}>{profile.name}</h3>
+          <p className={s.title}>{profile.title}</p>
+          <p className={s.tagline}>{profile.tagline}</p>
+        </div>
+        {veil}
+      </div>
+      <div className={s.controls}>
+        <div className={s.toggle} role="group" aria-label="Sequence">
+          {(["a", "b"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              className={`${s.chip} hit`}
+              aria-pressed={variant === v}
+              onClick={() => {
+                setVariant(v);
+                setRun((r) => r + 1);
+              }}
+            >
+              {v === "a" ? "A · Doors" : "B · Shutter"}
+            </button>
+          ))}
+        </div>
+        <button type="button" className={`${s.replay} hit`} onClick={() => setRun((r) => r + 1)}>
+          Replay
+        </button>
+        <span className={s.status} role="status">
+          {status}
+        </span>
+      </div>
+    </div>
+  );
+}
