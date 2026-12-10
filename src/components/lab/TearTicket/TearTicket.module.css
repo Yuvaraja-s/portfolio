@@ -1,0 +1,176 @@
+.root {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 22px;
+  height: 100%;
+  min-height: 400px;
+  padding: 40px 16px;
+  container-type: inline-size;
+}
+
+.ticket {
+  display: flex;
+  width: min(520px, 100%);
+  height: 160px;
+  filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.55));
+}
+
+.body,
+.perf,
+.stub {
+  background: #e9ecf1;
+  color: #11141a;
+}
+
+.body {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  padding: 18px 18px 18px 24px;
+  border-radius: 12px 0 0 12px;
+  background:
+    repeating-linear-gradient(135deg, rgba(17, 20, 26, 0.035) 0 2px, transparent 2px 9px),
+    #e9ecf1;
+}
+
+.admit,
+.stubAdmit {
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #b81a33;
+}
+
+.name {
+  font-family: "Space Grotesk Variable", system-ui, sans-serif;
+  font-size: clamp(19px, 5cqi, 27px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.line,
+.serial,
+.stubSerial,
+.grip {
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #4a5260;
+}
+
+.serial {
+  margin-top: 4px;
+  color: #11141a;
+}
+
+.perf {
+  position: relative;
+  flex: none;
+  width: 10px;
+  background: #e9ecf1;
+}
+
+.hole {
+  position: absolute;
+  left: 2px;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: #0b0d10;
+}
+
+.hole:nth-child(1) { top: 8px; }
+.hole:nth-child(2) { top: 24px; }
+.hole:nth-child(3) { top: 40px; }
+.hole:nth-child(4) { top: 56px; }
+.hole:nth-child(5) { top: 72px; }
+.hole:nth-child(6) { top: 88px; }
+.hole:nth-child(7) { top: 104px; }
+.hole:nth-child(8) { top: 120px; }
+.hole:nth-child(9) { top: 136px; }
+.hole:nth-child(10) { top: 152px; }
+
+/* A torn hole opens towards the stub. */
+.holeTorn {
+  width: 10px;
+  border-radius: 50% 0 0 50%;
+}
+
+.stub {
+  position: relative;
+  flex: none;
+  width: 112px;
+  display: grid;
+  align-content: space-between;
+  justify-items: start;
+  padding: 16px 14px 14px 18px;
+  border-radius: 0 12px 12px 0;
+  background: #dfe3ea;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stub:active {
+  cursor: grabbing;
+}
+
+.stubAdmit {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  letter-spacing: 0.28em;
+}
+
+.grip {
+  color: #b81a33;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(520px, 100%);
+}
+
+.tear {
+  padding: 8px 18px;
+  border: 1px solid rgba(242, 244, 247, 0.22);
+  border-radius: 999px;
+  background: transparent;
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f2f4f7;
+  cursor: pointer;
+}
+
+.tear:focus-visible {
+  outline: 2px solid #e0213f;
+  outline-offset: 3px;
+}
+
+.status {
+  margin: 0;
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: #a3acb9;
+}
+
+@container (max-width: 440px) {
+  .line {
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+  }
+}

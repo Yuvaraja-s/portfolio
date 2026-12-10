@@ -68,4 +68,11 @@ export const LAB: LabEntry[] = [
     height: 620,
     load: () => import("./WalletStack"),
   },
+  {
+    id: "tear-ticket",
+    name: "Tear Ticket",
+    summary: "An admission ticket whose stub tears off hole by hole as you pull it, then flutters away while a fresh one is printed.",
+    height: 460,
+    load: () => import("./TearTicket"),
+  },
 ];
