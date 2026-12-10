@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type ComponentType, type LazyExoticComponent } from "react";
+import { Component, lazy, Suspense, useEffect, useState, type ComponentType, type LazyExoticComponent, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { intro } from "../lib/intro";
 import { isOff } from "../lib/testSwitches";
@@ -16,12 +16,28 @@ const SCENES: Partial<Record<WorldKey, { scene: Lazy; backdrop: Lazy; hud: Compo
   },
 };
 
-/** Whether this browser can draw the 3D worlds at all (three.js needs WebGL 2). */
+/** Whether this browser can draw the 3D worlds at all (three.js needs WebGL 2). The probe's context is released at once. */
 function hasWebGL(): boolean {
   try {
-    return !!document.createElement("canvas").getContext("webgl2");
+    const gl = document.createElement("canvas").getContext("webgl2");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return !!gl;
   } catch {
     return false;
+  }
+}
+
+/** If the scene throws while starting (no context, a failed chunk), report it and draw nothing: the page itself stays. */
+class WorldBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
   }
 }
 
@@ -33,7 +49,7 @@ export default function WorldHost() {
   const [lost, setLost] = useState(false);
   const still = reduced || isOff("world") || noGL || lost;
 
-  // If the GPU drops the context (driver reset, too many tabs), stay on the still backdrop: no retry.
+  // If the GPU drops the context (driver reset, too many tabs) or the scene fails to start, stay on the still backdrop: no retry.
   // The event does not bubble, so listen while it travels down to the canvas.
   useEffect(() => {
     const onLost = () => setLost(true);
@@ -51,9 +67,12 @@ export default function WorldHost() {
   const Hud = entry.hud;
   return (
     <>
-      <Suspense fallback={null}>
-        <View />
-      </Suspense>
+      {/* Keyed so the backdrop gets a fresh boundary once the scene has failed. */}
+      <WorldBoundary key={still ? "still" : "scene"} onError={() => setLost(true)}>
+        <Suspense fallback={null}>
+          <View />
+        </Suspense>
+      </WorldBoundary>
       <Hud />
     </>
   );
