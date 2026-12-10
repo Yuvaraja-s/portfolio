@@ -17,7 +17,7 @@ export const MOON_COLOR = srgb("#eef2f7");
 export const ZENITH = srgb("#040507");
 export const HORIZON = srgb("#10141c");
 
-export const WATER_Y = -6;
+export { WATER_Y } from "./water";
 
 /** Distance haze shared by the sea and the rocks (GLSL). */
 export const HAZE_GLSL = /* glsl */ `
