@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { bindPointer, world } from "../../lib/world";
@@ -6,6 +6,8 @@ import { intro } from "../../lib/intro";
 import AdaptiveQuality from "../shared/AdaptiveQuality";
 import { useTabVisible } from "../shared/useTabVisible";
 import { cityQuality, isPhoneClass } from "./quality";
+import CameraDirector from "./camera/CameraDirector";
+import type { SceneState } from "./choreography";
 
 const OBSIDIAN = "#08090c";
 
@@ -57,8 +59,8 @@ function Ground() {
 
 declare global {
   interface Window {
-    /** Readouts for the browser checks: frames drawn, draw calls last frame, intro progress. */
-    __city?: { frames: () => number; calls: () => number; intro: () => number };
+    /** Readouts for the browser checks: frames drawn, draw calls last frame, intro progress, station, choreography state. */
+    __city?: { frames: () => number; calls: () => number; intro: () => number; station: () => number; scene: () => SceneState | null };
   }
 }
 
@@ -67,7 +69,7 @@ function Probe() {
   const gl = useThree((s) => s.gl);
   useEffect(() => {
     let frames = 0;
-    const api = { frames: () => frames, calls: () => gl.info.render.calls, intro: () => world.intro };
+    const api = { frames: () => frames, calls: () => gl.info.render.calls, intro: () => world.intro, station: () => world.station, scene: () => world.scene };
     window.__city = api;
     probeTick = () => void frames++;
     return () => {
@@ -94,6 +96,7 @@ export default function CityWorld() {
     }),
   );
   const visible = useTabVisible();
+  const fade = useRef<HTMLDivElement>(null);
 
   useEffect(bindPointer, []);
   useEffect(() => {
@@ -111,8 +114,7 @@ export default function CityWorld() {
         dpr={q.dpr}
         gl={{ antialias: q.tier !== "low", powerPreference: "high-performance" }}
         camera={{ position: [0, 64, 16], fov: 50, near: 0.1, far: 2000 }}
-        onCreated={({ camera }) => {
-          camera.lookAt(0, 58, -40);
+        onCreated={() => {
           // Two frames in, the scene (and its shaders) have actually drawn.
           requestAnimationFrame(() => requestAnimationFrame(() => intro.markWorldReady()));
         }}
@@ -122,10 +124,13 @@ export default function CityWorld() {
         <ambientLight intensity={0.25} color="#8a90a0" />
         <directionalLight position={[-40, 80, 30]} intensity={0.6} color="#b8c4ff" />
         <Probe />
+        <CameraDirector fade={fade} />
         <AdaptiveQuality min={1} max={q.dpr[1]} />
         <Sky />
         <Ground />
       </Canvas>
+      {/* The choreography's fade to black (intro, chapter cuts, behind the contact page). */}
+      <div ref={fade} className="pointer-events-none absolute inset-0 bg-black" />
     </div>
   );
 }

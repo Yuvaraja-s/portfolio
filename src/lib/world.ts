@@ -6,6 +6,8 @@
  * object keeps 60fps reads free of React re-renders.
  */
 
+import type { SceneState } from "../worlds/city/choreography";
+
 /** Section ids in page order. Each one is a camera "station" in the world. */
 export const SECTION_IDS = [
   "top",
@@ -54,6 +56,8 @@ export const world = {
   webShot: null as { x: number; y: number; t: number } | null,
   /** True while the 3D scene's camera is running. */
   sceneLive: false,
+  /** The city's choreography state for this frame (camera, hero, weather, set), written by its camera director; null without the city. */
+  scene: null as SceneState | null,
 };
 
 let pointerBound = false;
