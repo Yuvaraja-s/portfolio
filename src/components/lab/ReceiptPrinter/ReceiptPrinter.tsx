@@ -21,15 +21,25 @@ const tornTop = (teeth = 22) =>
  * the sky behind moves through the day. Pull the receipt down to tear it off
  * (on touch screens, from the grip at its foot, so the page still scrolls).
  */
-export default function ReceiptPrinter({ items = services }: { items?: Service[] }) {
-  return items.length ? <Printer items={items} /> : null;
+type Props = {
+  items?: Service[];
+  /** What a receipt prints for an item: title, time stamp, rows, then the total line. A service quote by default. */
+  lines?: (item: Service, at: Date) => ReceiptLine[];
+  /** The ink stamp on the total. */
+  stamp?: (item: Service) => string;
+  /** The name of the item picker. */
+  label?: string;
+};
+
+export default function ReceiptPrinter({ items = services, lines = buildReceipt, stamp = () => "Quote", label = "Service" }: Props) {
+  return items.length ? <Printer items={items} lines={lines} stampFor={stamp} label={label} /> : null;
 }
 
-function Printer({ items }: { items: Service[] }) {
+function Printer({ items, lines, stampFor, label }: { items: Service[]; lines: NonNullable<Props["lines"]>; stampFor: NonNullable<Props["stamp"]>; label: string }) {
   const reduced = useLabReducedMotion();
   const group = useId();
   const [selected, setSelected] = useState(0);
-  const [print, setPrint] = useState<Print>(() => ({ id: 0, service: 0, lines: buildReceipt(items[0], new Date()) }));
+  const [print, setPrint] = useState<Print>(() => ({ id: 0, service: 0, lines: lines(items[0], new Date()) }));
   const stage = useRef<HTMLDivElement>(null);
   const paper = useRef<HTMLDivElement>(null);
   const stamp = useRef<HTMLSpanElement>(null);
@@ -46,7 +56,7 @@ function Printer({ items }: { items: Service[] }) {
     if (reduced && tl.current?.isActive()) tl.current.progress(1);
   }, [reduced]);
 
-  const printNew = (service: number) => setPrint((p) => ({ id: p.id + 1, service, lines: buildReceipt(items[service], new Date()) }));
+  const printNew = (service: number) => setPrint((p) => ({ id: p.id + 1, service, lines: lines(items[service], new Date()) }));
 
   // The sky follows the chosen service through the day.
   useEffect(() => {
@@ -144,7 +154,7 @@ function Printer({ items }: { items: Service[] }) {
   const sky0 = skyFor(0, items.length);
   return (
     <div ref={stage} className={s.root} style={{ ["--sky-top" as string]: sky0.top, ["--sky-bottom" as string]: sky0.bottom }}>
-      <div className={s.options} role="radiogroup" aria-label="Service">
+      <div className={s.options} role="radiogroup" aria-label={label}>
         {items.map((sv, i) => (
           <label key={sv.key} className={`${s.option} ${i === selected ? s.optionOn : ""}`}>
             <input type="radio" name={group} className={s.radio} checked={i === selected} onChange={() => choose(i)} />
@@ -186,7 +196,7 @@ function Printer({ items }: { items: Service[] }) {
               <span>{rows[rows.length - 1].label}</span>
               <span>{rows[rows.length - 1].value}</span>
               <span ref={stamp} className={s.ink} aria-hidden>
-                Quote
+                {stampFor(items[print.service])}
               </span>
             </p>
             <div data-grip className={s.grip} aria-hidden />

@@ -1,0 +1,282 @@
+/* Chapter 05, The Final Mission: the roles as editorial rows, the mission log printer, the degree, certificates and the desk. */
+
+.mission-grid {
+  display: grid;
+  gap: 3rem;
+}
+
+@media (min-width: 900px) {
+  .mission-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    align-items: start;
+  }
+  .mission-grid-certs {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+  /* The printer and the desk are held beside the copy while it scrolls past. */
+  .mission-log,
+  .mission-desk {
+    position: sticky;
+    top: 6.5rem;
+  }
+}
+
+/* Plates: near-solid under the copy, so the storm and the lightning behind never take it under AA. */
+.mission-roles,
+.mission-certs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgb(244 241 238 / 0.12);
+}
+.mission-role,
+.mission-cert {
+  border-bottom: 1px solid rgb(244 241 238 / 0.12);
+  background: rgb(8 9 12 / 0.88);
+}
+
+.mission-row {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, auto) minmax(0, 1fr);
+  gap: 0.75rem 2rem;
+  padding: 2rem 1.5rem;
+}
+.mission-no {
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  color: rgb(244 241 238 / 0.22);
+}
+/* The role that runs to the present is the live mission. */
+.mission-role:first-child .mission-no {
+  color: var(--c-red);
+}
+
+.mission-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.8vw, 2.4rem);
+  color: var(--c-bone);
+}
+
+/* Company / location / period: brighter than the HUD's steel (it sits over a moving storm). */
+.mission-meta {
+  margin: 0.7rem 0 0;
+}
+/* These lines use the HUD type, whose steel comes later in the bundle than this file:
+   the doubled class keeps the chapter's lighter colour whatever the order. */
+.t-hud.mission-meta,
+.t-hud.mission-log-label,
+.t-hud.mission-school {
+  color: rgb(244 241 238 / 0.72);
+}
+.t-hud.mission-cv,
+.t-hud.mission-link {
+  color: var(--c-bone);
+}
+.mission-meta span + span::before {
+  content: "/";
+  margin: 0 0.8rem;
+  color: var(--c-red);
+}
+/* A role's company takes its own line, so "location / period" never breaks mid-phrase. */
+.mission-role .mission-meta span:first-child {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+.mission-role .mission-meta span:nth-child(2)::before {
+  content: none;
+}
+@media (min-width: 640px) {
+  .mission-meta span {
+    white-space: nowrap;
+  }
+}
+
+.mission-blurb {
+  margin: 0.9rem 0 0;
+}
+
+.mission-bullets {
+  display: grid;
+  gap: 0.7rem;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mission-bullets li {
+  position: relative;
+  padding-left: 1.4rem;
+  font-size: 1rem;
+}
+.mission-bullets li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.8em;
+  width: 0.7rem;
+  height: 2px;
+  background: var(--c-red);
+}
+
+/* The mission log: a label, the printer, the résumé. */
+.mission-log {
+  display: grid;
+  gap: 1rem;
+}
+/* On its own plate: the log's label sits over the lit towers, not over a row. */
+.mission-log-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: fit-content;
+  margin: 0;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: rgb(8 9 12 / 0.88);
+}
+.mission-log-label::before {
+  content: "";
+  width: 1.5rem;
+  height: 2px;
+  background: var(--c-red);
+}
+.mission-printer,
+.mission-desk {
+  overflow: hidden;
+  border: 1px solid rgb(133 137 148 / 0.22);
+  border-radius: 1.25rem;
+  background: rgb(8 9 12 / 0.92);
+  box-shadow: 0 0 0 1px rgb(8 9 12 / 0.6), 0 40px 90px -40px rgb(227 38 54 / 0.45);
+}
+.mission-printer {
+  height: 640px;
+}
+.mission-printer > *,
+.mission-desk > * {
+  height: 100%;
+}
+.mission-printer-plain {
+  background: linear-gradient(to bottom, #181a26, #5c2632);
+}
+
+/* "Download résumé": a blood bar sweeps in under the label and the arrow drops. */
+.mission-cv {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--c-red);
+  border-radius: 999px;
+  background: rgb(8 9 12 / 0.9);
+  text-decoration: none;
+}
+.mission-cv::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-blood);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mission-cv:hover::before,
+.mission-cv:focus-visible::before {
+  transform: scaleX(1);
+}
+.mission-cv:focus-visible {
+  outline: 2px solid var(--c-red);
+  outline-offset: 3px;
+}
+.mission-cv-arrow {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mission-cv:hover .mission-cv-arrow,
+.mission-cv:focus-visible .mission-cv-arrow {
+  transform: translateY(3px);
+}
+
+/* Training: the degree, then each certificate with its link. */
+.mission-training {
+  display: grid;
+  gap: 2rem;
+}
+.mission-degree {
+  padding: 2rem 1.5rem;
+  border-left: 2px solid var(--c-red);
+  background: rgb(8 9 12 / 0.88);
+}
+.mission-degree > .t-hud:first-child {
+  margin: 0 0 0.9rem;
+  color: rgb(244 241 238 / 0.72);
+}
+.mission-school {
+  margin: 0.6rem 0 0;
+}
+.mission-cert {
+  padding: 1.5rem;
+}
+.mission-cert-title {
+  margin: 0;
+  font-family: var(--f-section);
+  font-weight: 600;
+  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+  line-height: 1.25;
+  color: var(--c-bone);
+}
+.mission-cert-note {
+  margin: 0.7rem 0 0;
+  font-size: 0.95rem;
+}
+.mission-link {
+  display: inline-block;
+  margin-top: 0.9rem;
+  text-decoration: underline;
+  text-decoration-color: var(--c-red);
+  text-underline-offset: 0.35em;
+}
+.mission-link:focus-visible {
+  outline: 2px solid var(--c-red);
+  outline-offset: 3px;
+}
+
+/* The desk the certificates lie crumpled on. */
+.mission-desk {
+  height: 36rem;
+}
+.mission-desk-plain {
+  background: #0e1116;
+}
+
+@media (max-width: 639px) {
+  .mission-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 1.5rem 1rem 1.5rem 1.1rem;
+    gap: 0.6rem 1rem;
+  }
+  .mission-no {
+    font-size: 3rem;
+  }
+  /* Too narrow for the slashes on one line: a line each. */
+  .mission-meta span {
+    display: block;
+  }
+  .mission-meta span + span {
+    margin-top: 0.35rem;
+  }
+  .mission-meta span + span::before {
+    content: none;
+  }
+  .mission-desk {
+    height: 34rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mission-cv::before,
+  .mission-cv-arrow {
+    transition: none;
+  }
+}

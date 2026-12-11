@@ -29,6 +29,8 @@ export const profile = {
   whatsapp: "https://wa.me/919159124796",
   resumeUrl: `${BASE}resume.pdf`,
   photoUrl: `${BASE}profile.jpg`,
+  /** profile.jpg's size in pixels (width, height); update it with the photo. */
+  photoPx: [758, 900] as [number, number],
   /**
    * Your rigged 3D avatar for the guided tour. Drop a .glb at public/avatar.glb
    * and it is picked up automatically; until then a built-in 3D guide is used.
@@ -417,6 +419,8 @@ export type Certification = {
   year: string;
   note: string;
   certUrl?: string;
+  /** The certificate image's size in pixels (width, height); update it with the image. */
+  certPx?: [number, number];
 };
 
 export const certifications: Certification[] = [
@@ -432,6 +436,7 @@ export const certifications: Certification[] = [
     year: "2025",
     note: "Production MERN patterns plus applied GenAI tooling in real builds.",
     certUrl: `${BASE}certs/mern-genai-2025.jpg`,
+    certPx: [1100, 818],
   },
   {
     title: "The Complete Full-Stack Web Development Bootcamp",
@@ -439,5 +444,6 @@ export const certifications: Certification[] = [
     year: "2024",
     note: "Foundations end to end, from HTML/CSS/JS through full-stack deployment.",
     certUrl: `${BASE}certs/bootcamp-2024.jpg`,
+    certPx: [1100, 818],
   },
 ];

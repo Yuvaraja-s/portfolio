@@ -39,6 +39,11 @@
   line-height: 1.08;
   letter-spacing: -0.02em;
 }
+/* A section's "which chapter" line sits on a feathered plate over the city, the storm's
+   lightning included: lighter than the steel readouts so it holds AA there. */
+.t-chapter-no[data-chapter-readout] {
+  color: rgb(244 241 238 / 0.72);
+}
 .t-sub {
   font-family: var(--f-section);
   font-weight: 500;

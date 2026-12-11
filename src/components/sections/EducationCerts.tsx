@@ -1,61 +1,67 @@
-import { Award, ExternalLink, GraduationCap } from "lucide-react";
+import { lazy } from "react";
 import { certifications, education } from "../../data/resume";
 import ChapterHeading from "../ui/ChapterHeading";
 import Reveal from "../ui/Reveal";
+import LabSlot from "../lab/shared/LabSlot";
+import { certSheets } from "./mission";
+import "./mission.css";
 
-/** The degree, then one row per certificate. */
+// Loaded on demand; the list beside it carries every certificate and its link, so its stand-in only holds the room.
+const CrumpleReveal = lazy(() => import("../lab/CrumpleReveal/CrumpleReveal"));
+// Once: the desk rebuilds its paper whenever it is handed new sheets.
+const SHEETS = certSheets();
+
+/**
+ * Chapter 05, The Final Mission (second half): the degree, every certificate
+ * with its link, and the certificates' pictures as paper balls on a desk
+ * that smooth out when chosen.
+ */
 export default function EducationCerts() {
   return (
-    <section id="education" className="relative mx-auto max-w-6xl px-5 py-32 sm:px-8">
+    <section id="education" className="mission relative mx-auto max-w-6xl px-5 py-32 sm:px-8">
       <ChapterHeading
         id="education"
         title="Training"
         caption="Engineering fundamentals first, then deliberate practice in full-stack and applied AI."
       />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <Reveal>
-          <article data-tour="education-card" className="glass h-full p-7 sm:p-9">
-            <div className="flex items-center justify-between">
-              <GraduationCap size={22} strokeWidth={1.6} className="text-web-champagne" />
-              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-mist">{education.period}</span>
-            </div>
-            <h3 className="mt-6 font-display text-2xl text-paper sm:text-3xl">{education.degree}</h3>
-            <p className="mt-2 text-sm text-web-champagne">{education.school}</p>
-            <p className="mt-5 text-sm leading-relaxed text-mist sm:text-base">{education.note}</p>
-          </article>
-        </Reveal>
+      <div className="mission-grid mission-grid-certs">
+        <div className="mission-training">
+          <Reveal>
+            <article data-tour="education-card" className="mission-degree">
+              <p className="t-hud">{education.period}</p>
+              <h3 className="mission-title t-section">{education.degree}</h3>
+              <p className="mission-school t-hud">{education.school}</p>
+              <p className="mission-blurb t-body">{education.note}</p>
+            </article>
+          </Reveal>
 
-        <ol className="glass divide-y divide-ink-700/80">
-          {certifications.map((c, i) => (
-            <li key={c.title} data-tour={`cert-${i}`}>
-              <Reveal delay={i * 0.05}>
-                <div className="flex gap-4 p-6">
-                  <Award size={18} strokeWidth={1.6} className="mt-1 shrink-0 text-mist" />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                      <h3 className="font-display text-base text-paper sm:text-lg">{c.title}</h3>
-                      <span className="font-mono text-[11px] text-mist">
-                        {c.issuer} · {c.year}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-sm leading-relaxed text-mist">{c.note}</p>
-                    {c.certUrl && (
-                      <a
-                        href={c.certUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="hit mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-web-champagne underline-offset-4 hover:underline"
-                      >
-                        View certificate <ExternalLink size={12} />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
+          <ol className="mission-certs">
+            {certifications.map((c, i) => (
+              <li key={c.title} data-tour={`cert-${i}`} className="mission-cert">
+                <Reveal delay={i * 0.05}>
+                  <h3 className="mission-cert-title">{c.title}</h3>
+                  <p className="mission-meta t-hud">
+                    <span>{c.issuer}</span>
+                    <span>{c.year}</span>
+                  </p>
+                  <p className="mission-cert-note t-body">{c.note}</p>
+                  {c.certUrl && (
+                    <a href={c.certUrl} target="_blank" rel="noreferrer" className="mission-link t-hud">
+                      View certificate <span aria-hidden>↗</span>
+                    </a>
+                  )}
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="mission-desk">
+          <LabSlot fallback={<div className="mission-desk-plain" aria-hidden />}>
+            <CrumpleReveal sheets={SHEETS} />
+          </LabSlot>
+        </div>
       </div>
     </section>
   );

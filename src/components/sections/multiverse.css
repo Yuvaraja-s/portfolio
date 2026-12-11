@@ -163,7 +163,10 @@
 .mv-meta {
   width: fit-content;
   margin: 0.7rem 0 0;
-  /* Lighter than the HUD's steel: a lit structure behind the row's thinner side took steel under 4.5:1. */
+}
+/* Lighter than the HUD's steel: a lit structure behind the row's thinner side took steel under 4.5:1.
+   The doubled class wins over .t-hud, which comes later in the bundle than this file. */
+.t-hud.mv-meta {
   color: rgb(244 241 238 / 0.72);
 }
 .mv-meta span + span::before {

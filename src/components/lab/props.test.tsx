@@ -62,6 +62,20 @@ describe("lab components take their content as props", () => {
     for (const sv of services) expect(def).toContain(sv.title);
   });
 
+  it("ReceiptPrinter prints the lines, stamp and group name it is given; a service quote by default", () => {
+    const items = [{ key: "a", title: "Alpha · Co", copy: "c", tags: ["2020 — Present", "Here"] }];
+    const lines = (it: (typeof items)[number]) => [{ label: it.title.toUpperCase() }, { label: "WHEN" }, { label: "Period", value: it.tags[0] }, { label: "Status", value: "Active" }];
+    const custom = renderToStaticMarkup(<ReceiptPrinter items={items} lines={lines} stamp={() => "Active"} label="Mission" />);
+    expect(custom).toContain('aria-label="Mission"');
+    expect(custom).toContain("ALPHA · CO");
+    expect(custom).toContain("2020 — Present");
+    expect(custom).toMatch(/aria-hidden="true">Active<\/span>/);
+    expect(custom).not.toContain("Quote");
+    const plain = renderToStaticMarkup(<ReceiptPrinter />);
+    expect(plain).toContain('aria-label="Service"');
+    expect(plain).toContain("Quote on request");
+  });
+
   it("TearTicket prints the name, line and links it is given; today's text and no links by default", () => {
     const out = html(<TearTicket name="Night Pass" line="Gate 6" links={[{ label: "GitHub", href: "https://github.com/x" }]} />);
     expect(out).toContain("Night Pass");
