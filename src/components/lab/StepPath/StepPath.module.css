@@ -24,7 +24,7 @@
 
 .travel {
   fill: none;
-  stroke: #e0213f;
+  stroke: var(--c-red);
   stroke-width: 2;
   stroke-linecap: round;
   transition: opacity 0.4s ease;
@@ -71,9 +71,9 @@
   height: 14px;
   margin-top: 22px;
   border-radius: 50%;
-  border: 1.5px solid #d9dee6;
-  background: #0b0c0f;
-  box-shadow: 0 0 0 4px #0b0c0f;
+  border: 1.5px solid var(--c-platinum);
+  background: var(--c-page);
+  box-shadow: 0 0 0 4px var(--c-page);
 }
 
 .card {
@@ -88,7 +88,7 @@
   font-family: "JetBrains Mono Variable", ui-monospace, monospace;
   font-size: 11px;
   letter-spacing: 0.18em;
-  color: #d9dee6;
+  color: var(--c-platinum);
 }
 
 .title {
@@ -96,12 +96,12 @@
   font-family: "Space Grotesk Variable", system-ui, sans-serif;
   font-size: 20px;
   line-height: 1.2;
-  color: #f2f4f7;
+  color: var(--c-bone);
 }
 
 .text {
   margin-top: 8px;
   font-size: 14px;
   line-height: 1.6;
-  color: #a3acb9;
+  color: var(--c-steel);
 }

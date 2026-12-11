@@ -1,0 +1,14 @@
+/* The Motion Lab's own palette (Ruby & Platinum). Its components read these
+   tokens; on the homepage the same names carry the city palette (styles/tokens.css). */
+[data-lab-root] {
+  --c-red: #e0213f;
+  --c-red-rgb: 224 33 63;
+  --c-blood: #b81a33;
+  --c-bone: #f2f4f7;
+  --c-label: #e9ecf1;
+  --c-platinum: #d9dee6;
+  --c-steel: #a3acb9;
+  --c-graphite: #11141a;
+  --c-obsidian: #0b0d10;
+  --c-page: #0b0c0f;
+}

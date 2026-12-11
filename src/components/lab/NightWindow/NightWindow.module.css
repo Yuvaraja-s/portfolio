@@ -13,7 +13,7 @@
   border: 1px solid rgba(242, 244, 247, 0.1);
   border-radius: 20px;
   background:
-    radial-gradient(90% 60% at 100% 0%, rgba(224, 33, 63, 0.08), transparent 60%),
+    radial-gradient(90% 60% at 100% 0%, rgb(var(--c-red-rgb) / 0.08), transparent 60%),
     #12151b;
   box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.85);
 }
@@ -31,7 +31,7 @@
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #a3acb9;
+  color: var(--c-steel);
 }
 
 .clock {
@@ -39,7 +39,7 @@
   font-size: 22px;
   font-weight: 500;
   letter-spacing: 0.06em;
-  color: #f2f4f7;
+  color: var(--c-bone);
   font-variant-numeric: tabular-nums;
 }
 
@@ -118,11 +118,11 @@
 }
 
 .near .name {
-  color: #f2f4f7;
+  color: var(--c-bone);
 }
 
 .near .tick {
-  background: #e0213f;
+  background: var(--c-red);
 }
 
 .train {
@@ -139,19 +139,19 @@
 }
 
 .train svg rect:first-child {
-  fill: #e9ecf1;
+  fill: var(--c-label);
 }
 
 .pane {
-  fill: #11141a;
+  fill: var(--c-graphite);
 }
 
 .lamp {
-  fill: #e0213f;
+  fill: var(--c-red);
 }
 
 .train:focus-visible svg {
-  outline: 2px solid #e0213f;
+  outline: 2px solid var(--c-red);
   outline-offset: 4px;
   border-radius: 6px;
 }

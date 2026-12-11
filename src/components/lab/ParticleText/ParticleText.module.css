@@ -6,7 +6,7 @@
   touch-action: pan-y;
   cursor: crosshair;
   background:
-    radial-gradient(ellipse at 50% 120%, rgba(224, 33, 63, 0.12), transparent 60%),
+    radial-gradient(ellipse at 50% 120%, rgb(var(--c-red-rgb) / 0.12), transparent 60%),
     transparent;
 }
 
@@ -27,6 +27,6 @@
   font-size: 11px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #a3acb9;
+  color: var(--c-steel);
   pointer-events: none;
 }

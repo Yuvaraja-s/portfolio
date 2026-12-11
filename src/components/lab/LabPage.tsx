@@ -6,6 +6,7 @@ import LabTile from "./LabTile";
 import { LAB } from "./registry";
 import { LabMotionContext } from "./shared/motion";
 import { loops } from "./shared/loops";
+import "./shared/labTokens.css";
 
 declare global {
   interface Window {
@@ -90,7 +91,7 @@ export default function LabPage({ route }: { route: LabRoute }) {
 
   return (
     <LabMotionContext.Provider value={reduced}>
-      <div className="min-h-screen bg-ink-950 text-paper">
+      <div data-lab-root className="min-h-screen bg-ink-950 text-paper">
         {route.id ? (
           <Single id={route.id} frame={route.frame} />
         ) : (

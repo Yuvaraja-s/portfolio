@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { MotionConfig } from "framer-motion";
 import Footer from "./components/layout/Footer";
 import Navbar from "./components/layout/Navbar";
@@ -20,6 +20,7 @@ import WorldHost from "./worlds/WorldHost";
 import { useLenis } from "./hooks/useLenis";
 import { useWarmTourGuide } from "./hooks/useWarmTourGuide";
 import { useLabRoute } from "./lib/labRoute";
+import { glPool } from "./components/lab/shared/glPool";
 
 /** The hidden Motion Lab ("#/lab"): its own chunk, never downloaded by the homepage. */
 const LabRoot = lazy(() => import("./components/lab/LabRoot"));
@@ -44,6 +45,11 @@ export default function App() {
 function Home() {
   useLenis();
   useWarmTourGuide();
+  // The city holds a WebGL context of its own: lab components here get one between them.
+  useEffect(() => {
+    glPool.setCapacity(1);
+    return () => glPool.setCapacity(2);
+  }, []);
 
   return (
     <>

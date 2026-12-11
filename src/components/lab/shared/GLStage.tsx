@@ -1,4 +1,4 @@
-import { Component, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
 import { glPool } from "./glPool";
 import { loops } from "./loops";
@@ -18,13 +18,17 @@ class GLBoundary extends Component<{ fallback: ReactNode; onError: () => void; c
   }
 }
 
+/** R3F drops a canvas's context 500 ms after it unmounts; its slot is held a little longer. */
+const CONTEXT_GRACE = 700;
+
 /**
  * A WebGL stage for the lab. The canvas mounts only near the viewport and only
  * while it holds one of the pool's two slots; otherwise `poster` shows. It
  * draws every frame only while on screen in a visible tab (counted in loops),
  * and releases its slot and disposes its context when it leaves.
  * `overlay` (DOM over the canvas, e.g. buttons) shows only while it is live.
- * It fills its nearest positioned ancestor.
+ * It fills its nearest positioned ancestor. `id` names the component; each
+ * instance holds its own slot.
  */
 export function GLStage({
   id,
@@ -39,6 +43,7 @@ export function GLStage({
   dpr?: [number, number];
   overlay?: ReactNode;
 }) {
+  const slotId = `${id}:${useId()}`;
   const box = useRef<HTMLDivElement>(null);
   const near = useInView(box, "120px");
   const active = useActive(box);
@@ -50,18 +55,18 @@ export function GLStage({
   useEffect(() => {
     if (!near || failed) return;
     const tryTake = () => {
-      if (glPool.acquire(id)) setSlot(true);
+      if (glPool.acquire(slotId)) setSlot(true);
     };
     tryTake();
     const off = glPool.subscribe(() => {
-      if (!glPool.live().includes(id)) tryTake();
+      if (!glPool.live().includes(slotId)) tryTake();
     });
     return () => {
       off();
-      glPool.release(id);
+      glPool.releaseAfter(slotId, CONTEXT_GRACE);
       setSlot(false);
     };
-  }, [near, failed, id]);
+  }, [near, failed, slotId]);
 
   const drawing = live && active;
   useEffect(() => {

@@ -3,28 +3,26 @@ import { labShots } from "../demo";
 import { loops } from "../shared/loops";
 import { useLabReducedMotion } from "../shared/motion";
 import { useActive } from "../shared/useActive";
-import { SPEED, approach, wrapZ } from "./tunnel";
+import { SEGMENTS, SPEED, approach, pictureFor, wrapZ } from "./tunnel";
 import s from "./ImageTunnel.module.css";
 
 type Mode = keyof typeof SPEED;
 
-const SEGMENTS = 7;
 const WALLS = ["left", "right", "top", "bottom"] as const;
 const HOLD_MS = 220; // a press longer than this rushes instead of toggling
 const TILT = 6; // degrees the view turns towards the pointer
 
 const LABEL: Record<Mode, string> = { cruise: "Cruising", stopped: "Stopped", rush: "Rushing" };
-const shotFor = (lap: number, seg: number, wall: number) => {
-  const n = labShots.length;
-  return labShots[((((lap * SEGMENTS + seg) * WALLS.length + wall) % n) + n) % n];
-};
+const LAB_IMAGES = labShots.map((shot) => shot.src);
 
 /**
  * An endless corridor lined with pictures on all four walls, gliding towards
  * you. Click to stop or go, press and hold to rush ahead; it turns a little
  * towards the pointer. Wall segments are recycled as they pass the camera.
  */
-export default function ImageTunnel() {
+export default function ImageTunnel({ images = LAB_IMAGES }: { images?: string[] }) {
+  const pics = useRef(images);
+  pics.current = images;
   const reduced = useLabReducedMotion();
   const view = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
@@ -64,7 +62,7 @@ export default function ImageTunnel() {
       if (lap !== laps[i]) {
         laps[i] = lap;
         seg.querySelectorAll("img").forEach((img, k) => {
-          img.src = shotFor(lap, i, k).src;
+          img.src = pictureFor(pics.current, lap, i, k);
         });
       }
     });
@@ -206,7 +204,7 @@ export default function ImageTunnel() {
             <div key={i} className={s.seg} data-seg={i}>
               {WALLS.map((wall, k) => (
                 <div key={wall} className={`${s.wall} ${s[wall]}`}>
-                  <img src={shotFor(0, i, k).src} alt="" loading="lazy" decoding="async" draggable={false} />
+                  <img src={pictureFor(images, 0, i, k)} alt="" loading="lazy" decoding="async" draggable={false} />
                 </div>
               ))}
             </div>

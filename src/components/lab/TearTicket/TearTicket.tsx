@@ -20,7 +20,15 @@ const restAngle = (torn: number) => (torn / HOLES) * 4;
  * Let go early and it springs back, hanging by what's left; tear the last
  * hole and it flutters away while a fresh ticket is printed.
  */
-export default function TearTicket() {
+export default function TearTicket({
+  name = profile.name,
+  line = `Full Stack · ${profile.subtitle}`,
+  links = [],
+}: {
+  name?: string;
+  line?: string;
+  links?: { label: string; href: string }[];
+}) {
   const reduced = useLabReducedMotion();
   const [torn, setTorn] = useState(0);
   const [serial, setSerial] = useState(1);
@@ -80,7 +88,13 @@ export default function TearTicket() {
     for (let i = tornRef.current; i < n; i++) {
       audio.tick();
       const h = holes.current[i];
-      if (h && !reducedRef.current) gsap.fromTo(h, { scale: 1.8, backgroundColor: "#e0213f" }, { scale: 1, backgroundColor: "#0b0d10", duration: 0.35, ease: "power2.out", clearProps: "all" });
+      if (h && !reducedRef.current) {
+        // The flash runs between the palette's red and the hole's own colour (lab or city tokens).
+        const css = getComputedStyle(h);
+        const red = css.getPropertyValue("--c-red").trim() || "#e0213f";
+        const hole = css.getPropertyValue("--c-obsidian").trim() || "#0b0d10";
+        gsap.fromTo(h, { scale: 1.8, backgroundColor: red }, { scale: 1, backgroundColor: hole, duration: 0.35, ease: "power2.out", clearProps: "all" });
+      }
     }
     tornRef.current = n;
     setTorn(n);
@@ -125,8 +139,17 @@ export default function TearTicket() {
       <div ref={ticket} className={s.ticket}>
         <div className={s.body}>
           <span className={s.admit}>Admit one</span>
-          <span className={s.name}>{profile.name}</span>
-          <span className={s.line}>Full Stack · {profile.subtitle}</span>
+          <span className={s.name}>{name}</span>
+          <span className={s.line}>{line}</span>
+          {links.length > 0 && (
+            <span className={s.links}>
+              {links.map((l) => (
+                <a key={l.href} href={l.href} className={s.link} {...(/^https?:/.test(l.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                  {l.label}
+                </a>
+              ))}
+            </span>
+          )}
           <span className={s.serial}>{serialText(serial)}</span>
         </div>
         <div className={s.perf} aria-hidden>

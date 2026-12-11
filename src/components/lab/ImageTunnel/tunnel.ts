@@ -10,3 +10,14 @@ export function wrapZ(z: number, depth: number): number {
 export function approach(current: number, target: number, dt: number, rate = 4): number {
   return target + (current - target) * Math.exp(-rate * dt);
 }
+
+/** Segments in the corridor and walls per segment. */
+export const SEGMENTS = 7;
+export const WALL_COUNT = 4;
+
+/** The picture on `wall` of segment `seg` in lap `lap`: the list in order, wrapping ("" if empty). */
+export function pictureFor(images: readonly string[], lap: number, seg: number, wall: number): string {
+  const n = images.length;
+  if (!n) return "";
+  return images[((((lap * SEGMENTS + seg) * WALL_COUNT + wall) % n) + n) % n];
+}

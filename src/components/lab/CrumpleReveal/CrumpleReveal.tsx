@@ -10,9 +10,9 @@ import { rng } from "../shared/rng";
 import { ballLayout } from "./desk";
 import s from "./CrumpleReveal.module.css";
 
-type Sheet = { src: string; caption: string; size: [number, number] };
+export type Sheet = { src: string; caption: string; size: [number, number] };
 
-const SHEETS: Sheet[] = [
+const LAB_SHEETS: Sheet[] = [
   { src: profile.photoUrl, caption: profile.name, size: [1.2, 1.01] },
   ...labShots.slice(0, 5).map((shot) => ({ src: shot.src, caption: shot.caption, size: [1.6, 0.9] as [number, number] })),
 ];
@@ -24,22 +24,22 @@ const TAN = Math.tan(((FOV / 2) * Math.PI) / 180);
 const PHONE = typeof window !== "undefined" && Math.min(window.screen.width, window.screen.height) < 768;
 
 /** Everything the scene and the overlay share: desk size in world units, ball scale and positions. */
-function deskFor(width: number, height: number) {
+function deskFor(width: number, height: number, count: number) {
   const aspect = width / Math.max(1, height);
   const H = 2 * CAM_Z * TAN;
   const W = H * aspect;
   const b = Math.min(1, Math.max(0.5, W / 6.5));
-  const spots = ballLayout(SHEETS.length, 11, { w: W * 0.9 - b, h: H * 0.8 - b }, 1.55 * b);
+  const spots = ballLayout(count, 11, { w: W * 0.9 - b, h: H * 0.8 - b }, 1.55 * b);
   const Hz = 2 * (CAM_Z - OPEN_Z) * TAN;
   const Wz = Hz * aspect;
   const fit = (size: [number, number]) => Math.min((0.7 * Wz) / size[0], (0.52 * Hz) / size[1]);
   // While one sheet is open the others roll aside into a row along the front edge, clear of it.
   const bp = 0.7 * b;
-  const gap = Math.min(1.35 * bp, (W * 0.9) / (SHEETS.length - 1));
+  const gap = Math.min(1.35 * bp, (W * 0.9) / Math.max(1, count - 1));
   const spotFor = (i: number, open: number | null) => {
     if (open === null) return { ...spots[i], s: b };
     const k = i < open ? i : i - 1;
-    return { x: (k - (SHEETS.length - 2) / 2) * gap, y: -H / 2 + 0.85 * bp, s: bp };
+    return { x: (k - (count - 2) / 2) * gap, y: -H / 2 + 0.85 * bp, s: bp };
   };
   return { W, H, Wz, Hz, b, spotFor, fit, px: width / W, pxOpen: width / Wz };
 }
@@ -69,8 +69,8 @@ function Rig() {
   return null;
 }
 
-function Scene({ desk, open, hover, onSettle }: { desk: Desk; open: number | null; hover: number | null; onSettle: (i: number, state: "flat" | "ball" | "moving") => void }) {
-  const maps = useLoader(THREE.TextureLoader, SHEETS.map((sh) => sh.src));
+function Scene({ sheets, desk, open, hover, onSettle }: { sheets: Sheet[]; desk: Desk; open: number | null; hover: number | null; onSettle: (i: number, state: "flat" | "ball" | "moving") => void }) {
+  const maps = useLoader(THREE.TextureLoader, sheets.map((sh) => sh.src));
   const segs = PHONE ? 32 : 64;
   const geo = useMemo(() => new THREE.PlaneGeometry(1, 1, segs, segs), [segs]);
   const shadowMap = useMemo(shadowTexture, []);
@@ -79,14 +79,14 @@ function Scene({ desk, open, hover, onSettle }: { desk: Desk; open: number | nul
       maps.map((m, i) => {
         m.colorSpace = THREE.SRGBColorSpace;
         m.anisotropy = 4;
-        return createCrumpleMaterial(m, { size: SHEETS[i].size, seed: i * 1.37 + 0.3, segments: segs });
+        return createCrumpleMaterial(m, { size: sheets[i].size, seed: i * 1.37 + 0.3, segments: segs });
       }),
-    [maps, segs],
+    [maps, segs, sheets],
   );
   const spins = useMemo(() => {
     const r = rng(29);
-    return SHEETS.map(() => [(r() - 0.5) * 2 * Math.PI, (r() - 0.5) * 2 * Math.PI, (r() - 0.5) * 2 * Math.PI] as const);
-  }, []);
+    return sheets.map(() => [(r() - 0.5) * 2 * Math.PI, (r() - 0.5) * 2 * Math.PI, (r() - 0.5) * 2 * Math.PI] as const);
+  }, [sheets]);
   const groups = useRef<(THREE.Group | null)[]>([]);
   const shadows = useRef<(THREE.Mesh | null)[]>([]);
   const dim = useRef<THREE.MeshBasicMaterial>(null);
@@ -108,7 +108,7 @@ function Scene({ desk, open, hover, onSettle }: { desk: Desk; open: number | nul
   useEffect(() => {
     const instant = lastDesk.current !== desk;
     lastDesk.current = desk;
-    SHEETS.forEach((sheet, i) => {
+    sheets.forEach((sheet, i) => {
       const g = groups.current[i];
       const sh = shadows.current[i];
       if (!g || !sh) return;
@@ -174,7 +174,7 @@ function Scene({ desk, open, hover, onSettle }: { desk: Desk; open: number | nul
   return (
     <>
       <Rig />
-      {SHEETS.map((_, i) => (
+      {sheets.map((_, i) => (
         <group key={i}>
           <mesh ref={(m) => (shadows.current[i] = m)} renderOrder={-1}>
             <planeGeometry args={[1, 1]} />
@@ -194,7 +194,7 @@ function Scene({ desk, open, hover, onSettle }: { desk: Desk; open: number | nul
 }
 
 /** The flat version: a grid of the pictures; choosing one crossfades it in large. Used for reduced motion and while no canvas is free. */
-function Poster({ open, setOpen }: { open: number | null; setOpen: (i: number | null) => void }) {
+function Poster({ sheets, open, setOpen }: { sheets: Sheet[]; open: number | null; setOpen: (i: number | null) => void }) {
   // Keep the last picture while it fades out.
   const last = useRef(open);
   if (open !== null) last.current = open;
@@ -202,7 +202,7 @@ function Poster({ open, setOpen }: { open: number | null; setOpen: (i: number | 
   return (
     <div className={s.poster}>
       <ul className={s.grid}>
-        {SHEETS.map((sh, i) => (
+        {sheets.map((sh, i) => (
           <li key={sh.src}>
             <button type="button" className={s.thumb} aria-pressed={open === i} aria-label={`Open: ${sh.caption}`} onClick={() => setOpen(open === i ? null : i)}>
               <img src={sh.src} alt="" loading="lazy" decoding="async" />
@@ -213,8 +213,8 @@ function Poster({ open, setOpen }: { open: number | null; setOpen: (i: number | 
       <div className={`${s.focus} ${open !== null ? s.shown : ""}`} aria-hidden={open === null}>
         {pic !== null && (
           <figure>
-            <img src={SHEETS[pic].src} alt={SHEETS[pic].caption} decoding="async" />
-            <figcaption>{SHEETS[pic].caption}</figcaption>
+            <img src={sheets[pic].src} alt={sheets[pic].caption} decoding="async" />
+            <figcaption>{sheets[pic].caption}</figcaption>
           </figure>
         )}
         <button type="button" className={s.close} tabIndex={open === null ? -1 : 0} onClick={() => setOpen(null)}>
@@ -230,14 +230,18 @@ function Poster({ open, setOpen }: { open: number | null; setOpen: (i: number | 
  * into the picture it was (faint creases stay), while the one that was open
  * crumples back into a ball.
  */
-export default function CrumpleReveal() {
+export default function CrumpleReveal({ sheets = LAB_SHEETS }: { sheets?: Sheet[] }) {
+  return sheets.length ? <CrumpleDesk sheets={sheets} /> : null;
+}
+
+function CrumpleDesk({ sheets }: { sheets: Sheet[] }) {
   const reduced = useLabReducedMotion();
   const root = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 800, h: 520 });
   const [open, setOpen] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
-  const [states, setStates] = useState<("flat" | "ball" | "moving")[]>(() => SHEETS.map(() => "ball"));
-  const desk = useMemo(() => deskFor(size.w, size.h), [size]);
+  const [states, setStates] = useState<("flat" | "ball" | "moving")[]>(() => sheets.map(() => "ball"));
+  const desk = useMemo(() => deskFor(size.w, size.h, sheets.length), [size, sheets.length]);
 
   useLayoutEffect(() => {
     const el = root.current;
@@ -263,13 +267,13 @@ export default function CrumpleReveal() {
     setStates((p) => (p[i] === st ? p : p.map((v, k) => (k === i ? st : v))));
 
   const toggle = (i: number) => setOpen((o) => (o === i ? null : i));
-  const poster = <Poster open={open} setOpen={setOpen} />;
-  const sheet = open !== null ? SHEETS[open] : null;
+  const poster = <Poster sheets={sheets} open={open} setOpen={setOpen} />;
+  const sheet = open !== null ? sheets[open] : null;
   const sheetPx = sheet ? { w: sheet.size[0] * desk.fit(sheet.size) * desk.pxOpen, h: sheet.size[1] * desk.fit(sheet.size) * desk.pxOpen } : null;
 
   const overlay = (
     <div className={s.overlay}>
-      {SHEETS.map((sh, i) => {
+      {sheets.map((sh, i) => {
         const spot = desk.spotFor(i, open);
         const d = spot.s * desk.px * 1.05;
         return (
@@ -309,7 +313,7 @@ export default function CrumpleReveal() {
           poster
         ) : (
           <GLStage id="crumple-reveal" poster={poster} dpr={PHONE ? [1, 1.5] : [1, 2]} overlay={overlay}>
-            <Scene desk={desk} open={open} hover={hover} onSettle={onSettle} />
+            <Scene sheets={sheets} desk={desk} open={open} hover={hover} onSettle={onSettle} />
           </GLStage>
         )}
       </div>

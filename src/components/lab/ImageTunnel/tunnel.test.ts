@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SPEED, approach, wrapZ } from "./tunnel";
+import { SPEED, approach, pictureFor, wrapZ } from "./tunnel";
 
 describe("wrapZ", () => {
   it("wraps a depth into (−depth, 0]", () => {
@@ -22,5 +22,21 @@ describe("approach", () => {
 describe("SPEED", () => {
   it("names cruise, stopped and rush in segments per second", () => {
     expect(SPEED).toEqual({ cruise: 1, stopped: 0, rush: 4 });
+  });
+});
+
+describe("pictureFor", () => {
+  const imgs = ["a", "b", "c"];
+  it("walks the pictures wall by wall, segment by segment, lap by lap", () => {
+    expect(pictureFor(imgs, 0, 0, 0)).toBe("a");
+    expect(pictureFor(imgs, 0, 0, 1)).toBe("b");
+    expect(pictureFor(imgs, 0, 0, 3)).toBe("a"); // 4 walls: index 3 wraps to 0
+    expect(pictureFor(imgs, 0, 1, 0)).toBe("b"); // segment 1 starts at 4
+    expect(pictureFor(imgs, 1, 0, 0)).toBe("b"); // lap 1 starts at 7 × 4 = 28
+  });
+  it("wraps negative laps and copes with one picture or none", () => {
+    expect(pictureFor(imgs, -1, 0, 0)).toBe("c"); // −28 ≡ 2 (mod 3)
+    expect(pictureFor(["x"], 5, 3, 2)).toBe("x");
+    expect(pictureFor([], 0, 0, 0)).toBe("");
   });
 });

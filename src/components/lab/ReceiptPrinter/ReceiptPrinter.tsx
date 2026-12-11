@@ -1,12 +1,12 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import type { Service } from "../../../data/resume";
 import { services } from "../demo";
 import { useLabReducedMotion } from "../shared/motion";
 import { buildReceipt, skyFor, type ReceiptLine } from "./receipt";
 import s from "./ReceiptPrinter.module.css";
 
 const TEAR_AT = 60; // px of downward drag that tears the receipt off
-const SKY0 = skyFor(0, services.length);
 const clock = (hour: number) => `${String(Math.floor(hour)).padStart(2, "0")}:${String(Math.round((hour % 1) * 60)).padStart(2, "0")}`;
 
 type Print = { id: number; service: number; lines: ReceiptLine[] };
@@ -21,11 +21,15 @@ const tornTop = (teeth = 22) =>
  * the sky behind moves through the day. Pull the receipt down to tear it off
  * (on touch screens, from the grip at its foot, so the page still scrolls).
  */
-export default function ReceiptPrinter() {
+export default function ReceiptPrinter({ items = services }: { items?: Service[] }) {
+  return items.length ? <Printer items={items} /> : null;
+}
+
+function Printer({ items }: { items: Service[] }) {
   const reduced = useLabReducedMotion();
   const group = useId();
   const [selected, setSelected] = useState(0);
-  const [print, setPrint] = useState<Print>(() => ({ id: 0, service: 0, lines: buildReceipt(services[0], new Date()) }));
+  const [print, setPrint] = useState<Print>(() => ({ id: 0, service: 0, lines: buildReceipt(items[0], new Date()) }));
   const stage = useRef<HTMLDivElement>(null);
   const paper = useRef<HTMLDivElement>(null);
   const stamp = useRef<HTMLSpanElement>(null);
@@ -42,13 +46,13 @@ export default function ReceiptPrinter() {
     if (reduced && tl.current?.isActive()) tl.current.progress(1);
   }, [reduced]);
 
-  const printNew = (service: number) => setPrint((p) => ({ id: p.id + 1, service, lines: buildReceipt(services[service], new Date()) }));
+  const printNew = (service: number) => setPrint((p) => ({ id: p.id + 1, service, lines: buildReceipt(items[service], new Date()) }));
 
   // The sky follows the chosen service through the day.
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const sky = skyFor(selected, services.length);
+    const sky = skyFor(selected, items.length);
     const vars = { "--sky-top": sky.top, "--sky-bottom": sky.bottom };
     if (reduced) {
       gsap.set(el, vars);
@@ -56,7 +60,7 @@ export default function ReceiptPrinter() {
     }
     const t = gsap.to(el, { ...vars, duration: 0.9, ease: "sine.inOut" });
     return () => void t.kill();
-  }, [selected, reduced]);
+  }, [selected, reduced, items.length]);
 
   // Feed the receipt out line by line, then stamp the total.
   useLayoutEffect(() => {
@@ -137,10 +141,11 @@ export default function ReceiptPrinter() {
   };
 
   const rows = print.lines;
+  const sky0 = skyFor(0, items.length);
   return (
-    <div ref={stage} className={s.root} style={{ ["--sky-top" as string]: SKY0.top, ["--sky-bottom" as string]: SKY0.bottom }}>
+    <div ref={stage} className={s.root} style={{ ["--sky-top" as string]: sky0.top, ["--sky-bottom" as string]: sky0.bottom }}>
       <div className={s.options} role="radiogroup" aria-label="Service">
-        {services.map((sv, i) => (
+        {items.map((sv, i) => (
           <label key={sv.key} className={`${s.option} ${i === selected ? s.optionOn : ""}`}>
             <input type="radio" name={group} className={s.radio} checked={i === selected} onChange={() => choose(i)} />
             {sv.title}
@@ -150,7 +155,7 @@ export default function ReceiptPrinter() {
       <div className={s.printer}>
         <div className={s.body} aria-hidden>
           <span className={s.led} />
-          <span className={s.clock}>{clock(skyFor(selected, services.length).hour)}</span>
+          <span className={s.clock}>{clock(skyFor(selected, items.length).hour)}</span>
         </div>
         <svg className={s.blade} viewBox="0 0 280 8" preserveAspectRatio="none" aria-hidden>
           <polygon points={`0,0 280,0 ${Array.from({ length: 29 }, (_, i) => `${280 - i * 10},${i % 2 ? 8 : 3}`).join(" ")}`} />

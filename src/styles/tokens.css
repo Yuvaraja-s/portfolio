@@ -6,6 +6,12 @@
   --c-graphite: #191b22;
   --c-steel: #858994;
   --c-bone: #f4f1ee;
+  /* Derived shades the lab components use: red as rgb channels for alpha,
+     two lighter steps of bone for labels and highlights, the page behind them. */
+  --c-red-rgb: 227 38 54;
+  --c-label: #ebe9e7;
+  --c-platinum: #dedcdb;
+  --c-page: #08090c;
   --f-cinema: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
   --f-section: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
   --f-body: "Inter Variable", Inter, system-ui, sans-serif;
