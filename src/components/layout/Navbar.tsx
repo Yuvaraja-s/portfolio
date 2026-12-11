@@ -5,14 +5,16 @@ import { Download, Menu, Play, X } from "lucide-react";
 import { profile } from "../../data/resume";
 import { tour } from "../../lib/tour";
 import SoundToggle from "./SoundToggle";
+import { useChapter } from "../hud/useChapter";
 
+/** One link per chapter, in story order; `chapter` is the chapter it opens (0..5). */
 const links = [
-  { href: "#about", label: "About" },
-  { href: "#services", label: "Services" },
-  { href: "#stack", label: "Stack" },
-  { href: "#experience", label: "Experience" },
-  { href: "#projects", label: "Work" },
-  { href: "#contact", label: "Contact" },
+  { href: "#top", label: "Home", chapter: 0 },
+  { href: "#about", label: "About", chapter: 1 },
+  { href: "#services", label: "Skills", chapter: 2 },
+  { href: "#projects", label: "Projects", chapter: 3 },
+  { href: "#experience", label: "Experience", chapter: 4 },
+  { href: "#contact", label: "Contact", chapter: 5 },
 ];
 
 const springy = { type: "spring", stiffness: 420, damping: 32 } as const;
@@ -20,6 +22,7 @@ const springy = { type: "spring", stiffness: 420, damping: 32 } as const;
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const chapter = useChapter();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -30,6 +33,10 @@ export default function Navbar() {
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
   return (
@@ -64,17 +71,25 @@ export default function Navbar() {
           <span className={`hidden sm:inline ${scrolled ? "lg:hidden" : ""}`}>yuvaraja</span>
         </a>
 
-        <ul className="hidden shrink-0 items-center gap-5 font-mono text-xs uppercase tracking-[0.13em] text-mist md:flex lg:gap-7">
-          {links.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                className="relative whitespace-nowrap transition-colors hover:text-web-champagne"
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
+        <ul className="hidden shrink-0 items-center gap-5 font-display text-[13px] font-medium uppercase tracking-[0.12em] text-mist md:flex lg:gap-7">
+          {links.map((link) => {
+            const on = link.chapter === chapter;
+            return (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  aria-current={on ? "location" : undefined}
+                  className={`relative block whitespace-nowrap py-1 transition-colors hover:text-paper ${on ? "text-paper" : ""}`}
+                >
+                  {link.label}
+                  <span
+                    aria-hidden
+                    className={`absolute inset-x-0 -bottom-0.5 h-[2px] origin-left bg-night-red transition-transform duration-300 ${on ? "scale-x-100" : "scale-x-0"}`}
+                  />
+                </a>
+              </li>
+            );
+          })}
         </ul>
 
         <div className="flex shrink-0 items-center gap-3">
@@ -103,6 +118,7 @@ export default function Navbar() {
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle menu"
+            aria-expanded={open}
             whileTap={{ scale: 0.88 }}
             transition={springy}
             className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-paper md:hidden"
@@ -121,13 +137,14 @@ export default function Navbar() {
             transition={springy}
             className="absolute inset-x-3 top-[calc(100%+8px)] rounded-3xl border border-paper/10 bg-ink-950/95 px-5 pb-6 pt-4 shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:inset-x-6 md:hidden"
           >
-            <ul className="flex flex-col gap-1 font-mono text-sm uppercase tracking-widest text-mist">
+            <ul className="flex flex-col gap-1 font-display text-sm font-medium uppercase tracking-widest text-mist">
               {links.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className="block border-b border-paper/10 py-3 transition-colors hover:text-web-gold"
+                    aria-current={link.chapter === chapter ? "location" : undefined}
+                    className={`block border-b border-paper/10 py-3 transition-colors hover:text-web-gold ${link.chapter === chapter ? "text-paper" : ""}`}
                   >
                     {link.label}
                   </a>

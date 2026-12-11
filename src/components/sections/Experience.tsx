@@ -1,11 +1,14 @@
 import { experience } from "../../data/resume";
 import ChapterHeading from "../ui/ChapterHeading";
 import Reveal from "../ui/Reveal";
+import ChapterHeader from "../type/ChapterHeader";
+import { chapterOfSection } from "../../worlds/city/chapters";
 
 /** Every role, newest first, on one vertical line. */
 export default function Experience() {
   return (
     <section id="experience" className="relative mx-auto max-w-5xl px-5 py-32 sm:px-8">
+      <ChapterHeader chapter={chapterOfSection("experience")} />
       <ChapterHeading id="experience" title="Experience" caption="Where I have shipped production code." />
 
       <ol className="relative space-y-6 border-l border-ink-700/80 pl-6 sm:pl-10">

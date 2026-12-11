@@ -55,11 +55,11 @@ function Home() {
       <main>
         <Hero />
         <About />
+        <Approach />
         <Services />
         <Stack />
-        <Experience />
         <Projects />
-        <Approach />
+        <Experience />
         <EducationCerts />
         <Contact />
       </main>

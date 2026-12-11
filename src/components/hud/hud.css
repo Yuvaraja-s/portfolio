@@ -1,0 +1,109 @@
+/* The HUD: small mono readouts at the screen's edges, never in the way. */
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+.hud-corner {
+  position: absolute;
+  display: grid;
+  gap: 4px;
+}
+.hud-tl { left: 24px; top: 104px; }
+.hud-tr { right: 24px; top: 104px; text-align: right; }
+.hud-bl { left: 24px; bottom: 96px; }
+.hud-value { color: var(--c-bone); }
+.hud-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--c-red);
+  box-shadow: 0 0 8px var(--c-red);
+  vertical-align: 1px;
+  animation: hud-pulse 2.4s ease-in-out infinite;
+}
+@keyframes hud-pulse {
+  50% { opacity: 0.35; }
+}
+.hud-progress {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+}
+.hud-ticks {
+  display: grid;
+  gap: 8px;
+}
+.hud-tick {
+  width: 14px;
+  height: 2px;
+  background: var(--c-steel);
+  opacity: 0.45;
+  transform-origin: right;
+  transition: background-color 300ms, opacity 300ms, transform 300ms;
+}
+.hud-tick[data-on] {
+  background: var(--c-red);
+  opacity: 1;
+  transform: scaleX(1.8);
+}
+@media (max-width: 639px) {
+  .hud-corner,
+  .hud-progress .t-hud { display: none; }
+  .hud-progress { right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-dot { animation: none; }
+}
+
+/* The targeting cursor: a dot on the pointer and a ring that follows. */
+html[data-reticle],
+html[data-reticle] a,
+html[data-reticle] button,
+html[data-reticle] [role="button"] {
+  cursor: none;
+}
+html[data-reticle] input,
+html[data-reticle] textarea,
+html[data-reticle] [contenteditable] {
+  cursor: text;
+}
+.reticle {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 200;
+  pointer-events: none;
+}
+.reticle-dot,
+.reticle-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.reticle-dot {
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--c-bone);
+}
+.reticle-ring {
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  color: var(--c-bone);
+  transition: color 160ms, scale 160ms;
+}
+.reticle[data-hot] .reticle-ring {
+  color: var(--c-red);
+  scale: 1.5;
+}
+.reticle[data-off] { display: none; }

@@ -10,11 +10,11 @@
 export const SECTION_IDS = [
   "top",
   "about",
+  "approach",
   "services",
   "stack",
-  "experience",
   "projects",
-  "approach",
+  "experience",
   "education",
   "contact",
 ] as const;

@@ -3,10 +3,13 @@ import { profile } from "../../data/resume";
 import ChapterHeading from "../ui/ChapterHeading";
 import { tour } from "../../lib/tour";
 import BriefBuilder from "./BriefBuilder";
+import ChapterHeader from "../type/ChapterHeader";
+import { chapterOfSection } from "../../worlds/city/chapters";
 
 export default function Contact() {
   return (
     <section id="contact" className="relative mx-auto max-w-5xl overflow-x-clip px-5 py-32 text-center sm:px-8">
+      <ChapterHeader chapter={chapterOfSection("contact")} />
       <ChapterHeading
         id="contact"
         title="Let's Build Something Real"

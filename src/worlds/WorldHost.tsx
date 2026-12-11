@@ -3,14 +3,14 @@ import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { intro } from "../lib/intro";
 import { isOff } from "../lib/testSwitches";
 import { useWorldChoice, type WorldKey } from "../lib/experience";
+import Hud from "../components/hud/Hud";
 
 type Lazy = LazyExoticComponent<ComponentType>;
 
 /** Each world is its own chunk: only the chosen one is ever downloaded. */
-const NoHud = () => null;
 const SCENES: Partial<Record<WorldKey, { scene: Lazy; backdrop: Lazy; hud: ComponentType }>> = {
   city: {
-    hud: NoHud,
+    hud: Hud,
     scene: lazy(() => import("./city/CityWorld")),
     backdrop: lazy(() => import("./city/CityBackdrop")),
   },

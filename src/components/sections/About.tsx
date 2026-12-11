@@ -1,6 +1,8 @@
 import { profile, stats, yearsExperience } from "../../data/resume";
 import ChapterHeading from "../ui/ChapterHeading";
 import Reveal from "../ui/Reveal";
+import ChapterHeader from "../type/ChapterHeader";
+import { chapterOfSection } from "../../worlds/city/chapters";
 
 const FACTS: [string, string][] = [
   ["Stack", profile.subtitle],
@@ -14,6 +16,7 @@ const FACTS: [string, string][] = [
 export default function About() {
   return (
     <section id="about" className="relative mx-auto max-w-6xl px-5 py-32 sm:px-8">
+      <ChapterHeader chapter={chapterOfSection("about")} />
       <ChapterHeading
         id="about"
         title="Built End to End"

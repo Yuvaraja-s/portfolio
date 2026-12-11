@@ -5,6 +5,8 @@ import { type Project, type ProjectKind, projects } from "../../data/resume";
 import ChapterHeading from "../ui/ChapterHeading";
 import { world } from "../../lib/world";
 import CaseStudy from "./CaseStudy";
+import ChapterHeader from "../type/ChapterHeader";
+import { chapterOfSection } from "../../worlds/city/chapters";
 
 type Filter = "all" | ProjectKind;
 
@@ -110,6 +112,7 @@ export default function Projects() {
 
   return (
     <section id="projects" className="relative mx-auto max-w-6xl px-5 py-32 sm:px-8">
+      <ChapterHeader chapter={chapterOfSection("projects")} />
       <ChapterHeading
         id="projects"
         title="Selected Work"

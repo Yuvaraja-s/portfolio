@@ -2,6 +2,8 @@ import { Bot, Box, Gauge, Layers, type LucideIcon, ShieldCheck, Wallet } from "l
 import { services } from "../../data/resume";
 import ChapterHeading from "../ui/ChapterHeading";
 import Reveal from "../ui/Reveal";
+import ChapterHeader from "../type/ChapterHeader";
+import { chapterOfSection } from "../../worlds/city/chapters";
 
 const icons: Record<string, LucideIcon> = {
   fullstack: Layers,
@@ -16,6 +18,7 @@ const icons: Record<string, LucideIcon> = {
 export default function Services() {
   return (
     <section id="services" className="relative mx-auto max-w-6xl px-5 py-32 sm:px-8">
+      <ChapterHeader chapter={chapterOfSection("services")} />
       <ChapterHeading id="services" title="What I Build" caption="Six things I'm hired for." />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
