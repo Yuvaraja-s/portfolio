@@ -1,37 +1,59 @@
-import { stackLayers } from "../../data/resume";
+import { lazy } from "react";
 import ChapterHeading from "../ui/ChapterHeading";
-import Reveal from "../ui/Reveal";
+import LabSlot from "../lab/shared/LabSlot";
+import { RING_SKILLS, layersTopDown } from "./technology";
+import "./origin.css";
+import "./technology.css";
 
-/** The stack, top to bottom: each layer with its tools. */
-const LAYERS = [...stackLayers].reverse();
+const StackCards = lazy(() => import("./TechCards").then(async (m) => (await m.ready(), { default: m.StackCards })));
 
+const LAYERS = layersTopDown();
+
+/**
+ * The stack as plain copy, laid out like the ring and the layer cards (same
+ * boxes) so nothing moves when they arrive; it stays if they cannot load.
+ */
+function PlainStack() {
+  return (
+    <>
+      <div className="tech-ring">
+        <div className="tech-ring-plain">
+          <ul aria-label="Skills on the holo ring">
+            {RING_SKILLS.map((s) => (
+              <li key={s} className="chip">
+                {s}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="tech-layers">
+        <div className="tech-layers-plain">
+          <div>
+            {LAYERS.map((l, i) => (
+              <figure key={l.key} data-tour={`stack-layer-${l.key}`}>
+                <div className="tech-mark">
+                  <span className="t-hud">Layer {String(i + 1).padStart(2, "0")}</span>
+                  <h3>{l.label}</h3>
+                </div>
+                <figcaption>{`${l.blurb}\n${l.skills.join(" · ")}`}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** Chapter 03, Spider Technology (second half): the stack, as a holo ring of skills and six layer cards. */
 export default function Stack() {
   return (
-    <section id="stack" className="relative mx-auto max-w-6xl px-5 py-32 sm:px-8">
+    <section id="stack" className="technology relative mx-auto max-w-6xl px-5 py-32 sm:px-8">
       <ChapterHeading id="stack" title="My Stack" caption="Each layer of the stack, and the tools in it." />
-
-      <ol className="glass divide-y divide-ink-700/80 overflow-hidden">
-        {LAYERS.map((l, i) => (
-          <li key={l.key} data-tour={`stack-layer-${l.key}`}>
-            <Reveal delay={i * 0.04}>
-              <div className="grid gap-4 p-6 sm:p-7 md:grid-cols-[minmax(0,15rem)_1fr] md:gap-10">
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mist">Layer {String(i + 1).padStart(2, "0")}</p>
-                  <h3 className="mt-2 font-display text-xl text-paper">{l.label}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-mist">{l.blurb}</p>
-                </div>
-                <ul className="flex flex-wrap content-start gap-2">
-                  {l.skills.map((s) => (
-                    <li key={s} className="chip">
-                      {s}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-          </li>
-        ))}
-      </ol>
+      <LabSlot fallback={<PlainStack />}>
+        <StackCards />
+      </LabSlot>
     </section>
   );
 }

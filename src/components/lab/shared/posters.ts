@@ -1,4 +1,4 @@
-import { services, stackLayers } from "../demo";
+import { services, stackLayers } from "../../../data/resume";
 
 /** A typographic poster drawn in code: copy from the site's own data, colours from its palette. */
 export type PosterSpec = { title: string; kicker: string; bg: string; fg: string; layout: "stack" | "split" | "giant" | "grid" };

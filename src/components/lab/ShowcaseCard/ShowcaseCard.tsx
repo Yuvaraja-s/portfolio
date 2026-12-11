@@ -21,7 +21,20 @@ const KIND: Record<LabProject["kind"], string> = { professional: "Professional",
  * A project card with a progressive blur under its title. Click it (or press
  * Enter) and it grows into a summary whose lines come into focus one by one.
  */
-export default function ShowcaseCard({ project = labProjects[0], image = labShots[11] }: { project?: LabProject; image?: LabShot }) {
+/** What the card shows: a kicker and title on its face; a meta line, chips and a description in its summary. */
+export type Showcase = { title: string; kicker: string; meta: string; chips: string[]; chipsLabel: string; description: string };
+
+const showcaseOf = (p: LabProject): Showcase => ({
+  title: p.title,
+  kicker: KIND[p.kind],
+  meta: `${KIND[p.kind]} · ${p.period}`,
+  chips: p.stack,
+  chipsLabel: "Stack",
+  description: p.description,
+});
+
+export default function ShowcaseCard({ project = labProjects[0], item, image = labShots[11] }: { project?: LabProject; item?: Showcase; image?: LabShot }) {
+  const card = item ?? showcaseOf(project);
   const [open, setOpen] = useState(false);
   const reduced = useLabReducedMotion();
   const imgId = useId();
@@ -63,11 +76,11 @@ export default function ShowcaseCard({ project = labProjects[0], image = labShot
   const spring = reduced ? { duration: 0 } : { type: "spring" as const, stiffness: 240, damping: 30 };
 
   return (
-    <div className={s.root}>
+    <div className={s.root} data-open={open || undefined}>
       <figure className={s.figure}>
         <motion.div layout transition={spring} className={open ? s.cardOpen : s.card} style={{ borderRadius: 22 }}>
           {!open ? (
-            <button ref={face} type="button" className={s.face} onClick={() => setOpen(true)} aria-expanded={false} aria-label={`${project.title}: open the summary`}>
+            <button ref={face} type="button" className={s.face} onClick={() => setOpen(true)} aria-expanded={false} aria-label={`${card.title}: open the summary`}>
               <motion.img layoutId={imgId} transition={spring} src={image.src} alt="" className={s.img} draggable={false} />
               <span className={s.foot} aria-hidden>
                 {LAYERS.map((l) => (
@@ -79,24 +92,24 @@ export default function ShowcaseCard({ project = labProjects[0], image = labShot
                 ))}
               </span>
               <motion.span layout="position" transition={spring} className={s.title}>
-                <span className={s.kicker}>{KIND[project.kind]}</span>
-                {project.title}
+                <span className={s.kicker}>{card.kicker}</span>
+                {card.title}
               </motion.span>
             </button>
           ) : (
-            <div className={s.panel} role="group" aria-label={project.title}>
+            <div className={s.panel} role="group" aria-label={card.title}>
               <motion.img layoutId={imgId} transition={spring} src={image.src} alt="" className={s.imgOpen} draggable={false} />
               <motion.div layout="position" transition={spring} ref={body} className={s.body}>
-                <h3 data-in className={s.heading}>{project.title}</h3>
+                <h3 data-in className={s.heading}>{card.title}</h3>
                 <p data-in className={s.meta}>
-                  {KIND[project.kind]} · {project.period}
+                  {card.meta}
                 </p>
-                <ul data-in className={s.chips} aria-label="Stack">
-                  {project.stack.map((t) => (
+                <ul data-in className={s.chips} aria-label={card.chipsLabel}>
+                  {card.chips.map((t) => (
                     <li key={t}>{t}</li>
                   ))}
                 </ul>
-                <p data-in className={s.desc}>{project.description}</p>
+                <p data-in className={s.desc}>{card.description}</p>
               </motion.div>
               <button ref={close} type="button" className={`${s.close} hit`} onClick={() => setOpen(false)} aria-label="Close the summary">
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>

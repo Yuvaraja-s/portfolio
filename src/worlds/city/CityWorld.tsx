@@ -14,6 +14,7 @@ import Traffic from "./Traffic";
 import Hero from "./hero/Hero";
 import Webs from "./hero/Webs";
 import Weather from "./Weather";
+import Lab from "./Lab";
 import { CityEnvironment } from "./env";
 import { CITY, CITY_SEED, layoutSkyline } from "./skyline";
 import type { SceneState } from "./choreography";
@@ -106,6 +107,7 @@ export default function CityWorld() {
         <Streets phone={phone} />
         <Rooftops towers={towers} phone={phone} props={q.props} />
         <Traffic towers={towers} phone={phone} />
+        <Lab phone={phone} />
         <Hero phone={phone} />
         <Webs />
       </Canvas>

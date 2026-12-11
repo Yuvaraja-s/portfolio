@@ -17,7 +17,7 @@ const RADIUS = 1.55; // ring radius in card widths: leaves gaps the far side sho
  * on a whole card. The far side shows through the gaps, mirrored and dimmed,
  * so the ring reads as a cylinder. Arrow keys step one card.
  */
-export default function CircularSlider({ items = labShots.slice(0, 8) }: { items?: Item[] }) {
+export default function CircularSlider({ items = labShots.slice(0, 8), label = "Screenshots of this site" }: { items?: Item[]; label?: string }) {
   const reduced = useLabReducedMotion();
   const n = items.length;
   const step = 360 / n;
@@ -125,7 +125,7 @@ export default function CircularSlider({ items = labShots.slice(0, 8) }: { items
         className={s.scene}
         role="group"
         aria-roledescription="carousel"
-        aria-label="Screenshots of this site"
+        aria-label={label}
         tabIndex={0}
         data-active={active}
         onKeyDown={onKey}
@@ -138,7 +138,7 @@ export default function CircularSlider({ items = labShots.slice(0, 8) }: { items
           {items.map((it, i) => {
             const [, date, note] = it.caption.split(" · ");
             return (
-              <figure key={it.src} className={`${s.card} ${i === active ? s.on : ""}`} data-card={i} style={{ ["--i" as string]: i }}>
+              <figure key={`${i}:${it.src}`} className={`${s.card} ${i === active ? s.on : ""}`} data-card={i} style={{ ["--i" as string]: i }}>
                 <img src={it.src} alt="" loading="lazy" decoding="async" draggable={false} />
                 <figcaption>
                   <span>{date ?? ""}</span>

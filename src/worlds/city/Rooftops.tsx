@@ -1,11 +1,11 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
-import { assetUrl } from "./assets";
 import { ROOF_SIZE, ROOF_Y } from "./choreography";
 import { useCityEnv } from "./env";
 import { cityRoofProps, type PropKind, type RoofProp } from "./rooftops";
 import { HERO_ROOF, type Tower } from "./skyline";
-import { useCityModel } from "./useCityModel";
+import { ModelInstances, instance } from "./ModelInstances";
+import { useCityTexture } from "./useCityTexture";
 
 type Placed = { roof: Tower; prop: RoofProp };
 const m4 = new THREE.Matrix4();
@@ -17,59 +17,7 @@ const yAxis = new THREE.Vector3(0, 1, 0);
 const baseOf = ({ roof, prop }: Placed) =>
   new THREE.Matrix4().compose(v3.set(prop.x, roof.h, prop.z).clone(), q.setFromAxisAngle(yAxis, prop.rot).clone(), new THREE.Vector3(prop.s, prop.s, prop.s));
 
-/** One instanced mesh per part, each instance at base × part offset. */
-function instance(geo: THREE.BufferGeometry, mat: THREE.Material, bases: THREE.Matrix4[], parts: THREE.Matrix4[]) {
-  const mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, bases.length * parts.length));
-  mesh.count = bases.length * parts.length;
-  let i = 0;
-  for (const b of bases) for (const p of parts) mesh.setMatrixAt(i++, m4.multiplyMatrices(b, p));
-  mesh.frustumCulled = false;
-  return mesh;
-}
 const at = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1));
-
-/** Every mesh of a loaded model, instanced at each base transform; nothing until it loads (or if it fails). */
-function ModelInstances({ model, bases, phone }: { model: string; bases: THREE.Matrix4[]; phone?: boolean }) {
-  const group = useCityModel(model, phone);
-  const meshes = useMemo(() => {
-    if (!group || !bases.length) return [];
-    const out: THREE.InstancedMesh[] = [];
-    group.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (!m.isMesh) return;
-      out.push(instance(m.geometry, m.material as THREE.Material, bases, [m.matrixWorld]));
-    });
-    return out;
-  }, [group, bases]);
-  useEffect(() => () => meshes.forEach((m) => m.dispose()), [meshes]);
-  return (
-    <>
-      {meshes.map((m, i) => (
-        <primitive key={i} object={m} />
-      ))}
-    </>
-  );
-}
-
-function useTexture(key: string, phone: boolean, setup: (t: THREE.Texture) => void, onLoad: (t: THREE.Texture) => void) {
-  useEffect(() => {
-    let alive = true;
-    let tex: THREE.Texture | null = null;
-    new THREE.TextureLoader().load(assetUrl(key, phone), (t) => {
-      if (!alive) return t.dispose();
-      t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      setup(t);
-      tex = t;
-      onLoad(t);
-    });
-    return () => {
-      alive = false;
-      tex?.dispose();
-    };
-    // Loaded once per material set.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, phone]);
-}
 
 /**
  * Roofs: the hero's own (wet bitumen, a red neon strip under the parapet,
@@ -136,7 +84,7 @@ export default function Rooftops({ towers, phone, props }: { towers: Tower[]; ph
     return { meshes, neon, roof, tar, iron, mats: [iron, steel, glow, red, tar], geos };
   }, [byKind]);
 
-  useTexture("corrugated_iron.diff", phone, (t) => {
+  useCityTexture("corrugated_iron.diff", phone, (t) => {
     t.repeat.set(5, 1);
     t.colorSpace = THREE.SRGBColorSpace;
   }, (t) => {
@@ -144,7 +92,7 @@ export default function Rooftops({ towers, phone, props }: { towers: Tower[]; ph
     built.iron.color.set("#a4a8b0");
     built.iron.needsUpdate = true;
   });
-  useTexture("bitumen.diff", phone, (t) => {
+  useCityTexture("bitumen.diff", phone, (t) => {
     t.repeat.set(6, 6);
     t.colorSpace = THREE.SRGBColorSpace;
   }, (t) => {
@@ -152,7 +100,7 @@ export default function Rooftops({ towers, phone, props }: { towers: Tower[]; ph
     built.tar.color.set("#55575e");
     built.tar.needsUpdate = true;
   });
-  useTexture("bitumen.nor", phone, (t) => t.repeat.set(6, 6), (t) => {
+  useCityTexture("bitumen.nor", phone, (t) => t.repeat.set(6, 6), (t) => {
     built.tar.normalMap = t;
     built.tar.needsUpdate = true;
   });

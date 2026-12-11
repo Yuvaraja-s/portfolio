@@ -1,6 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { labShots, profile, services } from "./demo";
+import { labProjects, labShots, profile, services } from "./demo";
+import CardBookmark from "./CardBookmark/CardBookmark";
+import CircularSlider from "./CircularSlider/CircularSlider";
+import ShowcaseCard from "./ShowcaseCard/ShowcaseCard";
 import CrumpleReveal from "./CrumpleReveal/CrumpleReveal";
 import ImageTunnel from "./ImageTunnel/ImageTunnel";
 import IntroLoader from "./IntroLoader/IntroLoader";
@@ -72,5 +75,34 @@ describe("lab components take their content as props", () => {
     const out = html(<StepPath steps={[{ title: "First stop", text: "Yard · 2001" }, { title: "Second stop", text: "Pier · 2002" }]} />);
     expect(out).toContain("First stop");
     expect(out).toContain("Pier · 2002");
+  });
+  it("ShowcaseCard shows the item it is given (title, kicker, image, caption); the first project by default", () => {
+    const item = { title: "Night ops", kicker: "Service 01", meta: "Recon · Extraction", chips: ["Recon"], chipsLabel: "Tags", description: "Copy." };
+    const out = html(<ShowcaseCard item={item} image={{ src: "/p/card.webp", caption: "Recon · Extraction" }} />);
+    expect(out).toContain("Night ops");
+    expect(out).toContain("Service 01");
+    expect(out).toContain('src="/p/card.webp"');
+    expect(out).toContain("Recon · Extraction");
+    expect(out).not.toContain(labProjects[0].title);
+    expect(html(<ShowcaseCard />)).toContain(labProjects[0].title);
+  });
+
+  it("CardBookmark shows the cards it is given (title, tab, caption); the projects by default", () => {
+    const out = html(<CardBookmark items={[{ key: "l1", title: "Layer one", tab: "Layer 01", tour: "stack-layer-l1", image: { src: "/p/l1.webp", caption: "JWT · CSRF" } }]} />);
+    expect(out).toContain('data-tour="stack-layer-l1"');
+    expect(out).toContain("Layer one");
+    expect(out).toContain("Layer 01");
+    expect(out).toContain("JWT · CSRF");
+    expect(out).toContain('aria-label="Layer one, Layer 01"');
+    expect(out).not.toContain(labProjects[0].title);
+    expect(html(<CardBookmark />)).toContain(labProjects[0].title);
+  });
+
+  it("CircularSlider names its ring and captions its cards as given; the site's screenshots by default", () => {
+    const out = html(<CircularSlider label="Skills" items={[{ src: "/p/s1.webp", caption: "React.js" }, { src: "/p/s2.webp", caption: "Redis" }]} />);
+    expect(out).toContain('aria-label="Skills"');
+    expect(out).toContain("React.js");
+    expect(out).toContain('src="/p/s2.webp"');
+    expect(html(<CircularSlider />)).toContain('aria-label="Screenshots of this site"');
   });
 });

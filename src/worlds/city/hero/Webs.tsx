@@ -6,6 +6,7 @@ import { bindWebShooter } from "../../../components/hud/webShooter";
 import { SWING_ANCHORS } from "../choreography";
 import { WebRope } from "./WebRope";
 import { heroLink } from "./link";
+import { webTargets } from "./targets";
 
 type V3 = [number, number, number];
 
@@ -22,7 +23,6 @@ const FADE = 0.4;
 /** How far a shot into empty sky flies before it falls. */
 const REACH = 150;
 /** Objects a web can stick to. */
-const TARGETS = ["skyline", "rooftops", "streets"];
 
 type Shot = {
   rope: WebRope | null;
@@ -143,7 +143,7 @@ export default function Webs() {
     const shot = built.shots.reduce((a, b) => (b.born < a.born ? b : a));
     tmp.ray.setFromCamera(tmp.ndc.set(x, y), camera);
     tmp.ray.far = 900;
-    const targets = world.scene?.set === 0 ? TARGETS.map((n) => scene.getObjectByName(n)).filter(Boolean) as THREE.Object3D[] : [];
+    const targets = webTargets(world.scene?.set ?? 0).map((n) => scene.getObjectByName(n)).filter(Boolean) as THREE.Object3D[];
     const hit = tmp.ray.intersectObjects(targets, true)[0];
     wrist(shot.from);
     shot.stuck = !!hit;

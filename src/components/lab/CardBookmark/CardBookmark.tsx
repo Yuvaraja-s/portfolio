@@ -5,15 +5,20 @@ import { useLabReducedMotion } from "../shared/motion";
 import { bookmarkPath, noiseField } from "./bookmark";
 import s from "./CardBookmark.module.css";
 
-type Item = { project: LabProject; image: LabShot };
+/** One bookmark: its title and tab on the card, its image (greyscale until it blooms) and the caption under it. */
+export type BookmarkItem = { key: string; title: string; tab: string; image: LabShot; /** A guided-tour stop's id, if the card is one. */ tour?: string };
+type Item = BookmarkItem;
 
-const DEFAULT_ITEMS: Item[] = [
-  { project: labProjects[0], image: labShots[11] },
-  { project: labProjects[1], image: labShots[5] },
-  { project: labProjects[2], image: labShots[2] },
-];
+const fromProject = (project: LabProject, image: LabShot): Item => ({ key: project.key, title: project.title, tab: KIND[project.kind], image });
+
 
 const KIND: Record<LabProject["kind"], string> = { professional: "Professional", "open-source": "Open source" };
+
+const DEFAULT_ITEMS: Item[] = [
+  fromProject(labProjects[0], labShots[11]),
+  fromProject(labProjects[1], labShots[5]),
+  fromProject(labProjects[2], labShots[2]),
+];
 
 const N = 128; // noise resolution, upscaled (and so softened) onto the card; finer keeps the ruby front smooth
 const SOFT = 0.07; // half-width of the soft edge, in noise units
@@ -125,7 +130,7 @@ function Bookmark({ item, seed, reduced }: { item: Item; seed: number; reduced: 
   const path = size.w ? bookmarkPath(size.w, size.h, { cx: size.w / 2, r: NOTCH_R }) : "";
 
   return (
-    <figure className={s.item}>
+    <figure className={s.item} data-tour={item.tour}>
       <div className={`${s.glow} ${on ? s.glowOn : ""}`}>
         <div
           ref={card}
@@ -133,7 +138,7 @@ function Bookmark({ item, seed, reduced }: { item: Item; seed: number; reduced: 
           style={path ? { clipPath: `url(#${clipId})` } : undefined}
           tabIndex={0}
           role="img"
-          aria-label={`${item.project.title}, ${KIND[item.project.kind]}`}
+          aria-label={`${item.title}, ${item.tab}`}
           onPointerEnter={(e) => e.pointerType === "mouse" && setOn(true)}
           onPointerLeave={(e) => e.pointerType === "mouse" && setOn(false)}
           onPointerUp={(e) => e.pointerType !== "mouse" && setOn((v) => !v)}
@@ -146,8 +151,8 @@ function Bookmark({ item, seed, reduced }: { item: Item; seed: number; reduced: 
           ) : (
             <canvas ref={canvas} className={s.canvas} aria-hidden />
           )}
-          <span className={s.tab}>{KIND[item.project.kind]}</span>
-          <span className={s.title}>{item.project.title}</span>
+          <span className={s.tab}>{item.tab}</span>
+          <span className={s.title}>{item.title}</span>
         </div>
         {path && (
           <svg width="0" height="0" className={s.defs} aria-hidden>
@@ -169,7 +174,7 @@ export default function CardBookmark({ items = DEFAULT_ITEMS }: { items?: Item[]
     <div className={s.root}>
       <div className={s.row}>
         {items.map((item, i) => (
-          <Bookmark key={item.project.key} item={item} seed={11 + i * 7} reduced={reduced} />
+          <Bookmark key={item.key} item={item} seed={11 + i * 7} reduced={reduced} />
         ))}
       </div>
     </div>

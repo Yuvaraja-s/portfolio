@@ -1,0 +1,274 @@
+/* Chapter 03, Spider Technology: the lab's cards, ring and poster column. */
+
+.tech-grid {
+  display: grid;
+  gap: 3rem;
+}
+
+@media (min-width: 900px) {
+  .tech-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 19rem);
+    align-items: start;
+  }
+}
+
+/* The poster column: held beside the cards while they scroll past. */
+.tech-strip {
+  position: sticky;
+  top: 6.5rem;
+  height: min(76vh, 46rem);
+  overflow: hidden;
+  border: 1px solid rgb(133 137 148 / 0.22);
+  border-radius: 1.25rem;
+  background: rgb(8 9 12 / 0.92);
+  box-shadow: 0 0 0 1px rgb(8 9 12 / 0.6), 0 40px 90px -40px rgb(227 38 54 / 0.45);
+}
+
+.tech-strip > div {
+  min-height: 0;
+  height: 100%;
+}
+
+/* The services: holo cards, tilted until hovered, focused or opened. */
+.tech-services {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1.5rem 1.25rem;
+}
+
+.tech-card {
+  transform: perspective(1100px) rotateY(calc(var(--tilt, 1) * -7deg)) rotateX(3deg);
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tech-card:hover,
+.tech-card:focus-within,
+.tech-card:has([data-open]) {
+  transform: none;
+}
+
+.tech-card > div {
+  min-height: 0;
+  padding: 0.5rem 0 1rem;
+}
+
+/* The face's red rim: the card lit by the lab. */
+.tech-card figure > div {
+  border-color: rgb(227 38 54 / 0.35) !important;
+  box-shadow: 0 0 0 1px rgb(8 9 12 / 0.7), 0 30px 80px -30px rgb(227 38 54 / 0.4) !important;
+}
+
+.tech-card figcaption,
+.tech-caption {
+  position: relative;
+  max-width: 20rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.75rem;
+  background: rgb(8 9 12 / 0.86);
+  font-family: Inter Variable, Inter, system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.55;
+  text-align: left;
+  text-transform: none;
+  color: rgb(244 241 238 / 0.82);
+}
+
+/* Opened, the summary carries the copy: the caption steps aside. */
+.tech-card [data-open] figcaption {
+  visibility: hidden;
+}
+
+/* The holo ring of skills. */
+.tech-ring > div {
+  min-height: 30rem;
+}
+
+/* Twelve cards need a wider ring than the lab's eight: about w / (2·tan(15°)), with a little air. */
+.tech-ring [aria-hidden="true"][style*="--n"] {
+  --r: calc(var(--w) * 2.05);
+}
+
+.tech-ring [aria-live] {
+  justify-self: center;
+  min-width: 9rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: rgb(8 9 12 / 0.86);
+  color: #f4f1ee;
+}
+
+/* The six layers: bookmark cards in two rows of three on wide screens, a swipeable row on narrow ones. */
+.tech-layers {
+  margin-top: 2rem;
+}
+
+.tech-layers > div {
+  min-height: 0;
+  padding: 1rem 0;
+}
+
+@container (min-width: 721px) {
+  .tech-layers > div > div {
+    display: grid;
+    grid-template-columns: repeat(3, 13.125rem);
+    justify-content: center;
+    gap: 2.5rem 3rem;
+  }
+}
+
+.tech-layers figcaption {
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.75rem;
+  background: rgb(8 9 12 / 0.86);
+  font-family: Inter Variable, Inter, system-ui, sans-serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  line-height: 1.55;
+  text-align: left;
+  text-transform: none;
+  white-space: pre-line;
+  color: rgb(244 241 238 / 0.82);
+}
+
+/* ── The plain stand-ins: the same boxes as the pieces they stand in for. ── */
+
+.tech-plain {
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+.tech-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  height: 420px;
+  padding: 1.5rem;
+  overflow: hidden;
+  border: 1px solid rgb(227 38 54 / 0.35);
+  border-radius: 22px;
+  background: radial-gradient(120% 70% at 85% 100%, rgb(227 38 54 / 0.3), transparent 60%), linear-gradient(#08090c, #191b22);
+  box-shadow: 0 0 0 1px rgb(8 9 12 / 0.7), 0 30px 80px -30px rgb(227 38 54 / 0.4);
+}
+
+@container (max-width: 560px) {
+  .tech-face {
+    width: min(320px, 100%);
+    height: 400px;
+  }
+}
+
+.tech-no {
+  font-family: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+  font-size: 5.5rem;
+  line-height: 0.9;
+  color: #e32636;
+}
+
+.tech-tags {
+  margin-top: 0.75rem;
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: rgb(244 241 238 / 0.82);
+}
+
+.tech-tags li::before {
+  content: "";
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-right: 0.6rem;
+  background: #e32636;
+  vertical-align: 0.1em;
+}
+
+.tech-face-title {
+  margin-top: auto;
+  font-family: "Space Grotesk Variable", system-ui, sans-serif;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.12;
+  color: #f4f1ee;
+}
+
+.tech-ring-plain {
+  display: grid;
+  place-items: center;
+  min-height: 30rem;
+  padding: 1rem;
+}
+
+.tech-ring-plain ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 40rem;
+}
+
+.tech-layers-plain {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+}
+
+.tech-layers-plain > div {
+  display: flex;
+  justify-content: flex-start;
+  gap: 28px;
+  width: 100%;
+  padding: 8px 24px;
+  overflow-x: auto;
+}
+
+.tech-layers-plain figure {
+  flex: 0 0 auto;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 14px;
+  width: 210px;
+  margin: 0;
+}
+
+.tech-mark {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 210px;
+  height: 300px;
+  padding: 1rem;
+  border: 1px solid rgb(244 241 238 / 0.12);
+  border-radius: 16px;
+  background: linear-gradient(#08090c, #191b22);
+}
+
+.tech-mark h3 {
+  font-family: "Space Grotesk Variable", system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #f4f1ee;
+}
+
+@container (max-width: 720px) {
+  .tech-layers-plain > div {
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .tech-layers-plain figure,
+  .tech-mark {
+    width: 200px;
+    scroll-snap-align: center;
+  }
+
+  .tech-mark {
+    height: 290px;
+  }
+}
