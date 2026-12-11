@@ -70,7 +70,7 @@ export default function ShowcaseCard({ project = labProjects[0], item, image = l
   const spring = reduced ? { duration: 0 } : { type: "spring" as const, stiffness: 240, damping: 30 };
 
   return (
-    <div className={s.root} data-open={open || undefined}>
+    <div data-no-web className={s.root} data-open={open || undefined}>
       <figure className={s.figure}>
         <motion.div layout transition={spring} className={open ? s.cardOpen : s.card} style={{ borderRadius: 22 }}>
           {!open ? (

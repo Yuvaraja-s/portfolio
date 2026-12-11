@@ -119,7 +119,7 @@ export default function CircularSlider({ items = labShots.slice(0, 8), label = "
   const caption = items[active]?.caption ?? "";
 
   return (
-    <div className={s.root}>
+    <div data-no-web className={s.root}>
       <div
         ref={scene}
         className={s.scene}

@@ -548,7 +548,7 @@ export default function PleatedStrip() {
   );
 
   return (
-    <div className={s.root}>
+    <div data-no-web className={s.root}>
       <div ref={box} className={s.stage}>
         {reduced ? (
           column

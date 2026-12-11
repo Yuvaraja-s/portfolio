@@ -8,6 +8,7 @@ import { CharacterController } from "./CharacterController";
 import { fitHeight, tracksReader } from "./clips";
 import { HERO_MODEL, loadHero } from "./heroModel";
 import { heroLink } from "./link";
+import { measureModel } from "./measure";
 
 /** The pointer counts as something to look at within this distance of the hero's head (m). */
 const POINTER_REACH = 3;
@@ -54,7 +55,7 @@ export default function Hero({ phone }: { phone: boolean }) {
     model.traverse((o) => {
       if ((o as THREE.Mesh).isMesh) o.frustumCulled = false; // skinned bounds do not follow the pose
     });
-    const box = new THREE.Box3().setFromObject(model);
+    const box = measureModel(model);
     const s = fitHeight(box.min.toArray(), box.max.toArray(), HERO_MODEL.height);
     const centre = box.getCenter(new THREE.Vector3());
     model.scale.setScalar(s);

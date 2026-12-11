@@ -17,7 +17,8 @@ import WhatsAppChat from "./components/layout/WhatsAppChat";
 import { HoverTicks } from "./components/layout/SoundToggle";
 import MakingOfRoute from "./components/making-of/MakingOfRoute";
 import WorldHost from "./worlds/WorldHost";
-import { useLenis } from "./hooks/useLenis";
+import { getLenis, useLenis } from "./hooks/useLenis";
+import { bindRotationAnchor } from "./lib/anchor";
 import { useWarmTourGuide } from "./hooks/useWarmTourGuide";
 import { useLabRoute } from "./lib/labRoute";
 import { glPool } from "./components/lab/shared/glPool";
@@ -44,6 +45,16 @@ export default function App() {
 /** The portfolio itself. */
 function Home() {
   useLenis();
+  // A phone rotating keeps the reader on the same point of the same section.
+  useEffect(
+    () =>
+      bindRotationAnchor((y) => {
+        const lenis = getLenis();
+        if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+        else window.scrollTo(0, y);
+      }),
+    [],
+  );
   useWarmTourGuide();
   // The city holds a WebGL context of its own: lab components here get one between them.
   useEffect(() => {

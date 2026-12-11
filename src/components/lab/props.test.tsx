@@ -164,3 +164,16 @@ describe("lab components take their content as props", () => {
     expect(out).toMatch(/<span class="[^"]*sr[^"]*"[^>]*>Merci<\/span>/);
   });
 });
+
+describe("lab pieces never fire a web", () => {
+  it("each piece's root opts out of the city's web shooter, so dragging or tapping it never shoots one", () => {
+    const pieces = [
+      <CardBookmark />, <CircularSlider />, <ShowcaseCard />, <CrumpleReveal />, <ImageTunnel />, <NightWindow />,
+      <ReceiptPrinter />, <StepPath />, <TearTicket />, <WalletStack />, <CrumpleCarousel />, <Merci />,
+    ];
+    for (const el of pieces) {
+      const first = html(el).match(/^<[^>]*>/)?.[0] ?? "";
+      expect(first, String(el.type.name)).toContain("data-no-web");
+    }
+  });
+});

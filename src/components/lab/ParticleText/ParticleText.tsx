@@ -198,7 +198,7 @@ export default function ParticleText({ text = profile.first, color = "#d9dee6", 
   return (
     <div
       ref={root}
-      className={s.root}
+      data-no-web className={s.root}
       onPointerMove={move}
       onPointerDown={move}
       onPointerLeave={leave}

@@ -153,7 +153,7 @@ function Printer({ items, lines, stampFor, label }: { items: Service[]; lines: N
   const rows = print.lines;
   const sky0 = skyFor(0, items.length);
   return (
-    <div ref={stage} className={s.root} style={{ ["--sky-top" as string]: sky0.top, ["--sky-bottom" as string]: sky0.bottom }}>
+    <div ref={stage} data-no-web className={s.root} style={{ ["--sky-top" as string]: sky0.top, ["--sky-bottom" as string]: sky0.bottom }}>
       <div className={s.options} role="radiogroup" aria-label={label}>
         {items.map((sv, i) => (
           <label key={sv.key} className={`${s.option} ${i === selected ? s.optionOn : ""}`}>

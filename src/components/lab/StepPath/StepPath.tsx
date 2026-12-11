@@ -113,7 +113,7 @@ export default function StepPath({ steps = DEFAULT_STEPS }: { steps?: Step[] }) 
   }, [active, reduced, d]);
 
   return (
-    <div ref={root} className={s.root}>
+    <div ref={root} data-no-web className={s.root}>
       <svg className={s.svg} aria-hidden>
         <defs>
           <mask id={maskId} maskUnits="userSpaceOnUse">

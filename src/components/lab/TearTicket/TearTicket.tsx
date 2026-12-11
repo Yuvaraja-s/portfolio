@@ -135,7 +135,7 @@ export default function TearTicket({
   const clip = `path("${edge} L${STUB_W} ${HEIGHT} L${STUB_W} 0 Z")`;
 
   return (
-    <div className={s.root}>
+    <div data-no-web className={s.root}>
       <div ref={ticket} className={s.ticket}>
         <div className={s.body}>
           <span className={s.admit}>Admit one</span>

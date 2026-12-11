@@ -110,7 +110,7 @@ export default function FocusReveal({ text = profile.tagline, mode = "scroll" }:
   }, [reduced, mode, active, words]);
 
   return (
-    <div ref={root} className={s.root}>
+    <div ref={root} data-no-web className={s.root}>
       <p ref={para} className={s.text}>
         {words.map((w, i) => (
           <span key={i}>

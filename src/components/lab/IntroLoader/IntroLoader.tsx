@@ -203,7 +203,7 @@ export default function IntroLoader({ words = SUBTITLE, variant: initial = "a", 
   }
 
   return (
-    <div ref={root} className={s.root}>
+    <div ref={root} data-no-web className={s.root}>
       <div ref={stage} className={s.stage}>
         <div className={s.content} data-content>
           <p className={s.kicker}>{profile.subtitle}</p>

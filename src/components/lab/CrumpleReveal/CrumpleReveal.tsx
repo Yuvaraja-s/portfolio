@@ -301,7 +301,7 @@ function CrumpleDesk({ sheets }: { sheets: Sheet[] }) {
   );
 
   return (
-    <div className={s.root}>
+    <div data-no-web className={s.root}>
       <div ref={root} className={s.desk}>
         {reduced ? (
           poster

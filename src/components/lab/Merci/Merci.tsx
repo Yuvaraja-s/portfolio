@@ -125,7 +125,7 @@ export default function Merci({ phrases = THANKS }: { phrases?: { lang: string; 
   useEffect(() => () => gsap.killTweensOf(dot.current), []);
 
   return (
-    <div ref={root} className={s.root}>
+    <div ref={root} data-no-web className={s.root}>
       <p ref={phrase} key={index} lang={current.lang} dir={rtl ? "rtl" : "ltr"} className={s.phrase}>
         {/* The phrase as plain text for screen readers; the animated letters below are hidden from them. */}
         <span className={s.sr}>{current.text}</span>

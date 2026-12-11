@@ -171,7 +171,7 @@ function Bookmark({ item, seed, reduced }: { item: Item; seed: number; reduced: 
 export default function CardBookmark({ items = DEFAULT_ITEMS }: { items?: Item[] }) {
   const reduced = useLabReducedMotion();
   return (
-    <div className={s.root}>
+    <div data-no-web className={s.root}>
       <div className={s.row}>
         {items.map((item, i) => (
           <Bookmark key={item.key} item={item} seed={11 + i * 7} reduced={reduced} />

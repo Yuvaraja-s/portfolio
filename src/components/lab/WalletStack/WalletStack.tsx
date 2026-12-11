@@ -72,7 +72,7 @@ export default function WalletStack({ passes = DEFAULT_PASSES, active: shown, on
   });
 
   return (
-    <div className={s.root}>
+    <div data-no-web className={s.root}>
       <div
         className={s.wallet}
         style={{ height: Math.max((passes.length - 1) * STRIP + sheet, sheet + 8 * Math.max(0, passes.length - 2) + sheet + 8) }}

@@ -347,7 +347,7 @@ export default function NightWindow({ route = ROUTE, scenery = "country" }: { ro
   const clock = clockOf(t.hour);
 
   return (
-    <div ref={root} className={s.root}>
+    <div ref={root} data-no-web className={s.root}>
       <div className={s.ticket}>
         <div className={s.head}>
           <span className={s.route}>

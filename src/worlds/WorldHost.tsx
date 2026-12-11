@@ -3,6 +3,7 @@ import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { intro } from "../lib/intro";
 import { isOff } from "../lib/testSwitches";
 import { useWorldChoice, type WorldKey } from "../lib/experience";
+import HudSlot from "./HudSlot";
 
 type Lazy = LazyExoticComponent<ComponentType>;
 
@@ -76,9 +77,9 @@ export default function WorldHost() {
           <View />
         </Suspense>
       </WorldBoundary>
-      <Suspense fallback={null}>
+      <HudSlot>
         <Hud />
-      </Suspense>
+      </HudSlot>
     </>
   );
 }

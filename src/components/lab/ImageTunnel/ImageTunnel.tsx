@@ -183,7 +183,7 @@ export default function ImageTunnel({ images = LAB_IMAGES }: { images?: string[]
   };
 
   return (
-    <div className={s.root}>
+    <div data-no-web className={s.root}>
       <div
         ref={view}
         className={s.view}
