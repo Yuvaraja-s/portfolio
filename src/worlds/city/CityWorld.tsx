@@ -10,52 +10,17 @@ import CameraDirector from "./camera/CameraDirector";
 import Skyline from "./Skyline";
 import Streets from "./Streets";
 import Rooftops from "./Rooftops";
+import Weather from "./Weather";
 import { CityEnvironment } from "./env";
 import { CITY, CITY_SEED, layoutSkyline } from "./skyline";
 import type { SceneState } from "./choreography";
 
 const OBSIDIAN = "#08090c";
 
-/** A dome from obsidian overhead to a low red-orange city glow on the horizon. */
-function Sky() {
-  const mat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        side: THREE.BackSide,
-        depthWrite: false,
-        fog: false,
-        uniforms: { top: { value: new THREE.Color(OBSIDIAN) }, glow: { value: new THREE.Color("#3a1216") } },
-        vertexShader: /* glsl */ `
-          varying vec3 vDir;
-          void main() {
-            vDir = normalize(position);
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-          }`,
-        fragmentShader: /* glsl */ `
-          uniform vec3 top;
-          uniform vec3 glow;
-          varying vec3 vDir;
-          void main() {
-            float h = clamp(vDir.y, -0.2, 1.0);
-            vec3 c = mix(glow, top, smoothstep(-0.05, 0.45, h));
-            gl_FragColor = vec4(c, 1.0);
-            #include <colorspace_fragment>
-          }`,
-      }),
-    [],
-  );
-  useEffect(() => () => mat.dispose(), [mat]);
-  return (
-    <mesh material={mat} renderOrder={-1}>
-      <sphereGeometry args={[900, 32, 16]} />
-    </mesh>
-  );
-}
-
 declare global {
   interface Window {
     /** Readouts for the browser checks: frames drawn, draw calls last frame, intro progress, station, choreography state. */
-    __city?: { frames: () => number; calls: () => number; intro: () => number; station: () => number; scene: () => SceneState | null; groups: () => Record<string, number> };
+    __city?: { frames: () => number; calls: () => number; intro: () => number; station: () => number; scene: () => SceneState | null; groups: () => Record<string, number>; flash: () => number };
   }
 }
 
@@ -75,7 +40,7 @@ function Probe() {
       }
       return out;
     };
-    const api = { frames: () => frames, calls: () => gl.info.render.calls, intro: () => world.intro, station: () => world.station, scene: () => world.scene, groups };
+    const api = { frames: () => frames, calls: () => gl.info.render.calls, intro: () => world.intro, station: () => world.station, scene: () => world.scene, groups, flash: () => world.flash };
     window.__city = api;
     probeTick = () => void frames++;
     return () => {
@@ -128,13 +93,11 @@ export default function CityWorld() {
         }}
       >
         <color attach="background" args={[OBSIDIAN]} />
-        <fogExp2 attach="fog" args={[OBSIDIAN, 0.0035]} />
         <ambientLight intensity={0.25} color="#8a90a0" />
-        <directionalLight position={[-40, 80, 30]} intensity={0.6} color="#b8c4ff" />
         <Probe />
         <CameraDirector fade={fade} />
         <AdaptiveQuality min={1} max={q.dpr[1]} />
-        <Sky />
+        <Weather rain={q.rain} />
         <CityEnvironment phone={phone} />
         <Skyline towers={towers} phone={phone} />
         <Streets phone={phone} />

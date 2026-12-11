@@ -32,6 +32,7 @@ const towerFragment = /* glsl */ `
   uniform vec3 keyColor;
   uniform vec3 ambient;
   uniform float time;
+  uniform float flash;
   varying vec3 vWorld;
   varying vec3 vNormal;
   varying vec2 vTower;
@@ -48,7 +49,9 @@ const towerFragment = /* glsl */ `
     // Façade coordinates in metres: across the face and up.
     vec2 f = side ? vec2(abs(n.x) > 0.5 ? vWorld.z : vWorld.x, vWorld.y) : vWorld.xz;
     vec3 albedo = texture2D(map, f / 9.0).rgb;
-    vec3 col = albedo * (ambient + keyColor * max(dot(n, keyDir), 0.0));
+    // Lightning lights every face, roofs most.
+    vec3 bolt = vec3(0.8, 0.85, 1.0) * 1.5 * flash * (0.6 + 0.4 * max(n.y, 0.0));
+    vec3 col = albedo * (ambient + keyColor * max(dot(n, keyDir), 0.0) + bolt);
     if (side && vWorld.y > 4.5) {
       vec2 cell = f / vec2(3.2, 3.6);
       vec2 fw = fwidth(cell);
@@ -121,7 +124,7 @@ export default function Skyline({ towers, phone }: { towers: Tower[]; phone: boo
   const built = useMemo(() => {
     const box = new THREE.BoxGeometry(1, 1, 1);
     box.translate(0, 0.5, 0); // origin at the foot
-    const shared = { keyDir: { value: KEY_DIR }, keyColor: { value: new THREE.Color(0.7, 0.76, 1).multiplyScalar(0.35) }, ambient: { value: new THREE.Color(0.06, 0.065, 0.08) }, time: { value: 0 } };
+    const shared = { keyDir: { value: KEY_DIR }, keyColor: { value: new THREE.Color(0.7, 0.76, 1).multiplyScalar(0.35) }, ambient: { value: new THREE.Color(0.06, 0.065, 0.08) }, time: { value: 0 }, flash: { value: 0 } };
     const m4 = new THREE.Matrix4();
     const meshes = FACADES.map((_, style) => {
       const list = towers.filter((t) => t.style === style);
@@ -223,6 +226,7 @@ export default function Skyline({ towers, phone }: { towers: Tower[]; phone: boo
 
   useFrame(({ clock }) => {
     built.shared.time.value = clock.elapsedTime;
+    built.shared.flash.value = world.flash;
     const tint = world.scene?.weather.tint;
     if (tint) built.shared.keyColor.value.setRGB(tint[0], tint[1], tint[2]).multiplyScalar(0.35);
   });
