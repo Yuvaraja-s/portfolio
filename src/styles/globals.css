@@ -1,8 +1,11 @@
-/* Clean type: Space Grotesk for headings, Inter for reading, JetBrains Mono
-   for small readouts and labels. */
+/* Cinematic type: Bebas Neue for titles, Space Grotesk for headings, Inter
+   for reading, JetBrains Mono for small readouts and labels. */
+@import "@fontsource/bebas-neue/latin-400.css";
 @import "@fontsource-variable/space-grotesk/index.css";
 @import "@fontsource-variable/jetbrains-mono/index.css";
 @import "@fontsource-variable/inter/index.css";
+@import "./tokens.css";
+@import "../components/type/typography.css";
 
 @tailwind base;
 @tailwind components;

@@ -28,9 +28,19 @@ export default {
            Ruby for actions, platinum for highlights. */
         paper: "#f2f4f7",
         mist: "#a3acb9",
+        /* The Dark Web palette (also CSS vars in styles/tokens.css). */
+        night: {
+          obsidian: "#08090c",
+          blood: "#b50920",
+          red: "#e32636",
+          graphite: "#191b22",
+          steel: "#858994",
+          bone: "#f4f1ee",
+        },
       },
       /* Space Grotesk for headings, Inter for reading, JetBrains Mono for readouts. */
       fontFamily: {
+        cinema: ["Bebas Neue", "Impact", "Arial Narrow", "sans-serif"],
         hero: ["Space Grotesk Variable", "Inter Variable", "system-ui", "sans-serif"],
         display: ["Space Grotesk Variable", "Inter Variable", "system-ui", "sans-serif"],
         sans: ["Inter Variable", "Inter", "system-ui", "sans-serif"],

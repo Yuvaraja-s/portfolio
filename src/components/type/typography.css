@@ -1,0 +1,102 @@
+/* Cinematic type: Bebas Neue for titles, Space Grotesk for section heads,
+   Inter for reading, JetBrains Mono for the HUD and metadata. */
+.t-hero {
+  font-family: var(--f-cinema);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(4.5rem, 15vw, 15rem);
+  line-height: 0.82;
+  letter-spacing: -0.01em;
+}
+.t-chapter {
+  font-family: var(--f-cinema);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(3.5rem, 10vw, 10rem);
+  line-height: 0.86;
+  letter-spacing: 0;
+}
+.t-chapter-no,
+.t-hud {
+  font-family: var(--f-hud);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--c-steel);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 1024px) {
+  .t-chapter-no,
+  .t-hud {
+    font-size: 12px;
+  }
+}
+.t-section {
+  font-family: var(--f-section);
+  font-weight: 600;
+  font-size: clamp(1.75rem, 3.6vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.t-sub {
+  font-family: var(--f-section);
+  font-weight: 500;
+  font-size: clamp(0.95rem, 1.4vw, 1.2rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(244 241 238 / 0.7);
+}
+.t-body {
+  font-family: var(--f-body);
+  font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  line-height: 1.6;
+  color: rgb(244 241 238 / 0.82);
+}
+.t-accent {
+  color: var(--c-red);
+}
+
+/* SplitHeading / AnimatedText pieces. */
+.t-split {
+  position: relative;
+  display: block;
+}
+.t-split-vis,
+.t-split-line {
+  display: block;
+}
+.t-split-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.t-split-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* Room for glyphs that poke past the line box (Bebas Neue is tall). */
+  padding: 0.06em 0 0.04em;
+  margin: -0.06em 0 -0.04em;
+}
+.t-split-char {
+  display: inline-block;
+  will-change: transform;
+}
+.t-split-space {
+  display: inline-block;
+  width: 0.26em;
+}
+.t-split[data-effect="sweep"]::after {
+  content: "";
+  position: absolute;
+  inset: -0.05em -10%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 35%, rgb(227 38 54 / 0.85) 50%, transparent 65%);
+  mix-blend-mode: screen;
+  transform: translateX(var(--sweep, -120%));
+  opacity: var(--sweep-o, 0);
+}
+.t-anim-word {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}

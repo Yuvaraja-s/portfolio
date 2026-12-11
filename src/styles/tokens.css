@@ -1,0 +1,13 @@
+/* The Dark Web palette. The lab keeps its own values on [data-lab-root]. */
+:root {
+  --c-obsidian: #08090c;
+  --c-blood: #b50920;
+  --c-red: #e32636;
+  --c-graphite: #191b22;
+  --c-steel: #858994;
+  --c-bone: #f4f1ee;
+  --f-cinema: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+  --f-section: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
+  --f-body: "Inter Variable", Inter, system-ui, sans-serif;
+  --f-hud: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+}
