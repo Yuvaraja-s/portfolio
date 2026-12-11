@@ -59,3 +59,30 @@ describe("sampleCamera", () => {
     expect(inside).toEqual([]);
   });
 });
+
+describe("swing anchors", () => {
+  it("names an anchor for each swing and none elsewhere, also when scrubbed back", async () => {
+    const { SWING_ANCHORS } = await import("./choreography");
+    const s = createScene();
+    const tl = buildTimeline(s);
+    const at = (t: number) => (tl.time(t), { hero: s.hero, anchor: s.anchor });
+    expect(at(2.2)).toEqual({ hero: "swing", anchor: 1 });
+    expect(at(INTRO_SPAN)).toEqual({ hero: "idle", anchor: 0 });
+    expect(at(INTRO_SPAN + 7.6)).toEqual({ hero: "swing", anchor: 2 });
+    expect(at(2.2).anchor).toBe(1);
+    expect(at(0.5).anchor).toBe(0);
+    expect(SWING_ANCHORS[0]).toBeNull();
+  });
+
+  it("puts each anchor on a tower's top corner at every quality tier", async () => {
+    const { SWING_ANCHORS } = await import("./choreography");
+    const { layoutSkyline, CITY, CITY_SEED } = await import("./skyline");
+    for (const count of [300, 600, 900]) {
+      const towers = layoutSkyline(CITY_SEED, { ...CITY, count });
+      for (const a of SWING_ANCHORS.slice(1)) {
+        const on = towers.some((t) => Math.abs(t.h - a![1]) < 0.5 && Math.abs(Math.abs(a![0] - t.x) - t.w / 2) < 0.5 && Math.abs(Math.abs(a![2] - t.z) - t.d / 2) < 0.5);
+        expect(on, `anchor ${a} at ${count} towers`).toBe(true);
+      }
+    }
+  });
+});

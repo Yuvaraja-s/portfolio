@@ -12,6 +12,7 @@ import Streets from "./Streets";
 import Rooftops from "./Rooftops";
 import Traffic from "./Traffic";
 import Hero from "./hero/Hero";
+import Webs from "./hero/Webs";
 import Weather from "./Weather";
 import { CityEnvironment } from "./env";
 import { CITY, CITY_SEED, layoutSkyline } from "./skyline";
@@ -106,6 +107,7 @@ export default function CityWorld() {
         <Rooftops towers={towers} phone={phone} props={q.props} />
         <Traffic towers={towers} phone={phone} />
         <Hero phone={phone} />
+        <Webs />
       </Canvas>
       {/* The choreography's fade to black (intro, chapter cuts, behind the contact page). */}
       <div ref={fade} className="pointer-events-none absolute inset-0 bg-black" />

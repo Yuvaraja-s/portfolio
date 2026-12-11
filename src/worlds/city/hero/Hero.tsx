@@ -7,9 +7,12 @@ import { heroStateOverride } from "../../../lib/testSwitches";
 import { CharacterController } from "./CharacterController";
 import { fitHeight } from "./clips";
 import { HERO_MODEL, loadHero } from "./heroModel";
+import { heroLink } from "./link";
 
 /** The pointer counts as something to look at within this distance of the hero's head (m). */
 const POINTER_REACH = 3;
+/** How long the hero holds the web-shot pose after a web the visitor fires (ms). */
+const SHOT_HOLD = 600;
 
 /** Frees a loaded model's GPU resources. */
 function disposeModel(root: THREE.Object3D) {
@@ -61,12 +64,14 @@ export default function Hero({ phone }: { phone: boolean }) {
     holder.visible = false;
     holder.add(model);
     holder.updateMatrixWorld(true);
-    return { holder, ctl: new CharacterController(model, gltf.animations) };
+    const ctl = new CharacterController(model, gltf.animations);
+    return { holder, ctl, wrist: (out: THREE.Vector3) => ctl.wrist(out) };
   }, [gltf]);
 
   useEffect(
     () => () => {
       if (!rig || !gltf) return;
+      heroLink.wrist = null;
       rig.ctl.dispose();
       disposeModel(gltf.scene);
     },
@@ -77,8 +82,13 @@ export default function Hero({ phone }: { phone: boolean }) {
   useFrame((_, dt) => {
     if (!rig) return;
     const sc = world.scene;
-    const state = heroStateOverride() ?? sc?.hero ?? "hidden";
+    const forced = heroStateOverride();
+    let state = forced ?? sc?.hero ?? "hidden";
+    // A web the visitor fires: the idle hero shoots it and watches where it goes.
+    const shot = world.webShot && performance.now() - world.webShot.t < SHOT_HOLD;
+    if (shot && state === "idle" && !forced) state = "webShot";
     rig.holder.visible = state !== "hidden";
+    heroLink.wrist = rig.holder.visible ? rig.wrist : null;
     if (sc) {
       rig.holder.position.set(sc.heroPos[0], sc.heroPos[1], sc.heroPos[2]);
       rig.holder.rotation.y = sc.heroYaw;
@@ -90,7 +100,7 @@ export default function Hero({ phone }: { phone: boolean }) {
       tmp.ray.setFromCamera(tmp.ndc.set(world.pointer.x, world.pointer.y), camera);
       tmp.ray.ray.closestPointToPoint(tmp.head, tmp.near);
       rig.ctl.lookAt(tmp.near.distanceTo(tmp.head) < POINTER_REACH ? tmp.near : camera.position);
-    } else rig.ctl.lookAt(null);
+    } else rig.ctl.lookAt(shot && heroLink.aim ? heroLink.aim : null);
     rig.ctl.update(dt);
   });
 

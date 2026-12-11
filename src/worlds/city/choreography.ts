@@ -24,6 +24,8 @@ export type SceneState = {
   heroPos: [number, number, number];
   /** The hero's facing about +y, radians; 0 faces +z. */
   heroYaw: number;
+  /** Which of SWING_ANCHORS the hero's swing web hangs from; 0 = none. */
+  anchor: number;
   weather: Weather;
   /** 0 the city, 1 the underground lab, 2 the multiverse. */
   set: 0 | 1 | 2;
@@ -59,6 +61,14 @@ const bezier = (a: V3, c: V3, b: V3, u: number, dst: V3) => {
   put(dst, k0 * a[0] + k1 * c[0] + k2 * b[0], k0 * a[1] + k1 * c[1] + k2 * b[1], k0 * a[2] + k1 * c[2] + k2 * b[2]);
 };
 
+/**
+ * Where the swing webs hang from: index 1, the intro swing (a top corner of
+ * the 93 m tower ahead of it); 2, the final swing (the 102 m tower beyond
+ * the hero's roof). Both are corners of towers that layoutSkyline places at
+ * every quality tier (choreography.test checks).
+ */
+export const SWING_ANCHORS: (V3 | null)[] = [null, [-37.88, 93.18, -63.13], [56.23, 101.81, -99.08]];
+
 const CITY_TINT: V3 = [0.7, 0.76, 1];
 const LAB_TINT: V3 = [1, 0.32, 0.3];
 const MULTI_TINT: V3 = [0.78, 0.46, 1];
@@ -72,6 +82,7 @@ export function createScene(): SceneState {
     hero: "hidden",
     heroPos: [-46, 88, 34],
     heroYaw: 2.2,
+    anchor: 0,
     weather: { rain: 0.35, fog: 0.005, storm: 0, tint: [...CITY_TINT] },
     set: 0,
     portal: 0,
@@ -138,8 +149,10 @@ export function buildTimeline(s: SceneState): gsap.core.Timeline {
   move(s.camTarget, [-4, 62, 2], 0, 2.8, "power2.inOut");
   to({ fov: 50 }, 0, 3);
   hero("swing", 1.4);
+  tl.set(s, { anchor: 1 }, 1.4);
   heroArc([-46, 88, 34], [-24, 58, 18], roofTop, 1.4, 1.6, "sine.in");
   hero("land", 3.0);
+  tl.set(s, { anchor: 0 }, 3.0);
   hero("crouch", 3.25);
   to({ heroYaw: 0.6 }, 3.0, 1.5);
   hero("idle", 4.1);
@@ -232,6 +245,7 @@ export function buildTimeline(s: SceneState): gsap.core.Timeline {
   // ── 05 → 06 The Final Swing: the camera pulls back over the city as the hero swings away; fade behind the contact UI.
   hero("jump", I + 7.15);
   hero("swing", I + 7.35);
+  tl.set(s, { anchor: 2 }, I + 7.35);
   heroArc(roofTop, [30, 52, -40], [70, 95, -110], I + 7.15, 0.85, "sine.inOut");
   to({ heroYaw: 2.5 }, I + 7.15, 0.4);
   move(s.camPos, [36, 128, 150], I + 7.05, 0.95, "power2.inOut");
