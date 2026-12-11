@@ -5,6 +5,9 @@ import { ROOF_SIZE, ROOF_Y, sampleCamera } from "./choreography";
 export type Tower = { x: number; z: number; w: number; d: number; h: number; style: number };
 type Layout = { radius: number; count: number; block: number; street: number };
 
+/** The city's layout seed. */
+export const CITY_SEED = 7;
+
 /** The city's grid: blocks centred on multiples of `block`, streets centred between them. */
 export const CITY = { radius: 560, block: 60, street: 14 } as const;
 
@@ -29,7 +32,7 @@ const CLEAR = 4;
 
 let cameraPath: [number, number, number][] | null = null;
 /** City-set camera positions along the whole choreography (computed once). */
-function cityCamera() {
+export function cityCamera() {
   return (cameraPath ??= sampleCamera(0.02).filter((s) => s.set === 0).map((s) => s.pos));
 }
 

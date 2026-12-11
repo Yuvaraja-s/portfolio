@@ -1,9 +1,8 @@
 import { useEffect, useMemo } from "react";
-import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 import { assetUrl } from "./assets";
 import { AVENUES, CITY } from "./skyline";
+import { useCityEnv } from "./env";
 
 const SIZE = CITY.radius * 2 + 400;
 /** Asphalt texture repeat, metres per tile. */
@@ -15,7 +14,7 @@ const TILE = 8;
  * mirror the night sky from the HDRI, and kerbs line every avenue.
  */
 export default function Streets({ phone }: { phone: boolean }) {
-  const gl = useThree((s) => s.gl);
+  const env = useCityEnv(phone);
 
   const built = useMemo(() => {
     const mat = new THREE.MeshStandardMaterial({ color: "#7d8088", roughness: 1, metalness: 0, envMapIntensity: 0.9 });
@@ -61,7 +60,7 @@ export default function Streets({ phone }: { phone: boolean }) {
     return { ground, mat, kerbs, kerbGeo };
   }, []);
 
-  // Asphalt maps and the HDRI load after first paint.
+  // Asphalt maps load after first paint.
   useEffect(() => {
     let alive = true;
     const owned: THREE.Texture[] = [];
@@ -82,22 +81,17 @@ export default function Streets({ phone }: { phone: boolean }) {
         built.mat[slot] = t;
         built.mat.needsUpdate = true;
       });
-    const pmrem = new THREE.PMREMGenerator(gl);
-    new RGBELoader().load(assetUrl("night", phone), (hdr) => {
-      if (!alive) return hdr.dispose();
-      hdr.mapping = THREE.EquirectangularReflectionMapping;
-      const env = pmrem.fromEquirectangular(hdr).texture;
-      hdr.dispose();
-      owned.push(env);
-      built.mat.envMap = env;
-      built.mat.needsUpdate = true;
-    });
     return () => {
       alive = false;
-      pmrem.dispose();
       owned.forEach((t) => t.dispose());
     };
-  }, [built, gl, phone]);
+  }, [built, phone]);
+
+  // Puddles mirror the night sky at full strength (the rest of the city gets it faintly).
+  useEffect(() => {
+    built.mat.envMap = env;
+    built.mat.needsUpdate = true;
+  }, [built, env]);
 
   useEffect(
     () => () => {
@@ -111,7 +105,7 @@ export default function Streets({ phone }: { phone: boolean }) {
   );
 
   return (
-    <group>
+    <group name="streets">
       <primitive object={built.ground} />
       <primitive object={built.kerbs} />
     </group>

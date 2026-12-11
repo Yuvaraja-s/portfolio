@@ -9,6 +9,9 @@ import { cityQuality, isPhoneClass } from "./quality";
 import CameraDirector from "./camera/CameraDirector";
 import Skyline from "./Skyline";
 import Streets from "./Streets";
+import Rooftops from "./Rooftops";
+import { CityEnvironment } from "./env";
+import { CITY, CITY_SEED, layoutSkyline } from "./skyline";
 import type { SceneState } from "./choreography";
 
 const OBSIDIAN = "#08090c";
@@ -52,23 +55,34 @@ function Sky() {
 declare global {
   interface Window {
     /** Readouts for the browser checks: frames drawn, draw calls last frame, intro progress, station, choreography state. */
-    __city?: { frames: () => number; calls: () => number; intro: () => number; station: () => number; scene: () => SceneState | null };
+    __city?: { frames: () => number; calls: () => number; intro: () => number; station: () => number; scene: () => SceneState | null; groups: () => Record<string, number> };
   }
 }
 
 /** Counts drawn frames and exposes renderer stats for the checks. */
 function Probe() {
   const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
   useEffect(() => {
     let frames = 0;
-    const api = { frames: () => frames, calls: () => gl.info.render.calls, intro: () => world.intro, station: () => world.station, scene: () => world.scene };
+    const groups = () => {
+      const out: Record<string, number> = {};
+      for (const c of scene.children) {
+        if (!c.name) continue;
+        let n = 0;
+        c.traverseVisible((o) => void ((o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints ? n++ : 0));
+        out[c.name] = n;
+      }
+      return out;
+    };
+    const api = { frames: () => frames, calls: () => gl.info.render.calls, intro: () => world.intro, station: () => world.station, scene: () => world.scene, groups };
     window.__city = api;
     probeTick = () => void frames++;
     return () => {
       if (window.__city === api) delete window.__city;
       probeTick = () => {};
     };
-  }, [gl]);
+  }, [gl, scene]);
   useFrame(() => probeTick());
   return null;
 }
@@ -88,6 +102,8 @@ export default function CityWorld() {
     }),
   );
   const visible = useTabVisible();
+  const towers = useMemo(() => layoutSkyline(CITY_SEED, { ...CITY, count: q.towers }), [q.towers]);
+  const phone = q.tier === "low";
   const fade = useRef<HTMLDivElement>(null);
 
   useEffect(bindPointer, []);
@@ -119,8 +135,10 @@ export default function CityWorld() {
         <CameraDirector fade={fade} />
         <AdaptiveQuality min={1} max={q.dpr[1]} />
         <Sky />
-        <Skyline count={q.towers} phone={q.tier === "low"} />
-        <Streets phone={q.tier === "low"} />
+        <CityEnvironment phone={phone} />
+        <Skyline towers={towers} phone={phone} />
+        <Streets phone={phone} />
+        <Rooftops towers={towers} phone={phone} props={q.props} />
       </Canvas>
       {/* The choreography's fade to black (intro, chapter cuts, behind the contact page). */}
       <div ref={fade} className="pointer-events-none absolute inset-0 bg-black" />

@@ -4,11 +4,10 @@ import * as THREE from "three";
 import { world } from "../../lib/world";
 import { rng } from "../../components/lab/shared/rng";
 import { assetUrl } from "./assets";
-import { CITY, layoutSkyline, type Tower } from "./skyline";
+import { CITY_SEED, type Tower } from "./skyline";
 
 /** Façade colour map per style. */
 const FACADES = ["concrete_tile_facade", "concrete_wall_005", "brick_4"];
-const SEED = 7;
 const KEY_DIR = new THREE.Vector3(-40, 80, 30).normalize();
 
 const towerVertex = /* glsl */ `
@@ -117,8 +116,7 @@ const blank = () => {
  * warm/cool mix, a few flickering), a parapet round every roof and blinking
  * red aircraft lights on the tallest 5 %.
  */
-export default function Skyline({ count, phone }: { count: number; phone: boolean }) {
-  const towers = useMemo(() => layoutSkyline(SEED, { ...CITY, count }), [count]);
+export default function Skyline({ towers, phone }: { towers: Tower[]; phone: boolean }) {
 
   const built = useMemo(() => {
     const box = new THREE.BoxGeometry(1, 1, 1);
@@ -128,7 +126,7 @@ export default function Skyline({ count, phone }: { count: number; phone: boolea
     const meshes = FACADES.map((_, style) => {
       const list = towers.filter((t) => t.style === style);
       const geo = box.clone();
-      const r = rng(SEED * 31 + style);
+      const r = rng(CITY_SEED * 31 + style);
       geo.setAttribute("aTower", new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(() => [r(), 0.25 + 0.3 * r()])), 2));
       const mat = new THREE.ShaderMaterial({
         uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...shared, map: { value: blank() } },
@@ -162,7 +160,7 @@ export default function Skyline({ count, phone }: { count: number; phone: boolea
     const tall = [...towers].sort((a, b) => b.h - a.h).slice(0, Math.max(1, Math.round(towers.length * 0.05)));
     const pts = new THREE.BufferGeometry();
     pts.setAttribute("position", new THREE.Float32BufferAttribute(tall.flatMap((t: Tower) => [t.x, t.h + 3, t.z]), 3));
-    const lr = rng(SEED + 99);
+    const lr = rng(CITY_SEED + 99);
     pts.setAttribute("aSeed", new THREE.Float32BufferAttribute(tall.map(() => lr()), 1));
     const lights = new THREE.Points(
       pts,
@@ -230,7 +228,7 @@ export default function Skyline({ count, phone }: { count: number; phone: boolea
   });
 
   return (
-    <group>
+    <group name="skyline">
       {built.meshes.map((m, i) => (
         <primitive key={i} object={m} />
       ))}
