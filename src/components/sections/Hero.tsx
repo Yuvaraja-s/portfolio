@@ -1,70 +1,85 @@
-import { motion } from "framer-motion";
-import { ArrowDown, Download, FolderGit2, Play } from "lucide-react";
+import { Component, lazy, Suspense, type ReactNode } from "react";
+import { ArrowDown } from "lucide-react";
 import { profile } from "../../data/resume";
-import { tour } from "../../lib/tour";
-import { useEntered } from "../../lib/intro";
+import AnimatedText from "../type/AnimatedText";
+import SplitHeading from "../type/SplitHeading";
+import { CITY_CHAPTERS } from "../../worlds/city/chapters";
+import { useAwakening } from "./useAwakening";
+import "./awakening.css";
 
-const ease = [0.16, 1, 0.3, 1] as const;
+/** The particle name is not needed until the hero lands, so it stays out of the first download. */
+const ParticleText = lazy(() => import("../lab/ParticleText/ParticleText"));
 
-/** The surface: name, the one line to remember, and the ways in. */
+const CHAPTER = CITY_CHAPTERS[0];
+const NAME_FONT = '400 100px "Bebas Neue", Impact, "Arial Narrow", sans-serif';
+
+/**
+ * Chapter 01, The Awakening: the title as the black lifts, the name rains
+ * into place as the hero lands, the role as they rise, the line as the
+ * camera starts round them, then the way in. Each piece waits for its beat
+ * of the city's intro (useAwakening); a reader who skips ahead gets them all
+ * at once, without their entrances.
+ */
 export default function Hero() {
-  // Intro plays once the visitor has come through the loader.
-  const go = useEntered();
-  const show = (delay: number) => ({
-    initial: { opacity: 0, y: 18 },
-    animate: go ? { opacity: 1, y: 0 } : undefined,
-    transition: { duration: 0.9, delay, ease },
-  });
+  const { reached, instant } = useAwakening();
+  const on = (n: number) => reached >= n;
 
   return (
-    <section id="top" className="relative flex min-h-[100svh] flex-col justify-center px-5 pb-28 pt-32 sm:px-8">
-      <div className="mx-auto w-full max-w-6xl">
-        <motion.h1
-          {...show(0.25)}
-          data-tour="hero-name"
-          className="mt-5 w-fit font-hero text-[clamp(2.75rem,7vw,5.5rem)] leading-[1] text-paper"
-        >
-          {profile.name}
-        </motion.h1>
-
-        <motion.p {...show(0.45)} className="mt-5 max-w-3xl text-balance font-display text-[clamp(1.35rem,2.6vw,2rem)] leading-snug text-web-champagne">
-          Full stack developer who builds end to end.
-        </motion.p>
-
-        <motion.p {...show(0.6)} className="mt-6 max-w-xl text-balance text-base leading-relaxed text-mist">
-          {profile.tagline}
-        </motion.p>
-
-        <motion.p {...show(0.7)} className="mt-4 font-mono text-[11px] uppercase tracking-[0.24em] text-mist">
-          {profile.subtitle}
-        </motion.p>
-
-        <motion.div {...show(0.85)} data-tour="hero-cta" className="mt-10 flex w-fit flex-wrap items-center gap-3">
-          <button type="button" onClick={() => tour.start()} className="btn-primary">
-            <Play size={15} className="fill-current" /> Take the 3D tour
-          </button>
-          <a href="#projects" className="btn-ghost">
-            <FolderGit2 size={15} /> View work
+    <section id="top" className="awakening relative flex min-h-[100svh] flex-col justify-end px-5 pb-10 pt-28 sm:px-8 [@media(min-aspect-ratio:1/1)]:justify-center [@media(min-aspect-ratio:1/1)]:py-36">
+      <div className="awakening-scrim" aria-hidden />
+      <div className="relative mx-auto w-full max-w-6xl">
+        <div className="max-w-[46rem] [@media(min-aspect-ratio:1/1)]:max-w-[min(40rem,46vw)]">
+          <p className={`t-chapter-no awakening-cue ${on(1) ? "is-on" : ""}`}>
+            <span className="t-accent">{String(CHAPTER.n).padStart(2, "0")}</span> · {CHAPTER.title}
+          </p>
+          <SplitHeading
+            as="p"
+            text={"THE CITY\nNEVER\nSLEEPS."}
+            effect="rise"
+            className="t-hero awakening-title mt-3"
+            lineClassNames={[undefined, undefined, "awakening-last"]}
+            play={on(1)}
+            instant={instant}
+          />
+          <div className="awakening-name mt-4" data-tour="hero-name">
+            <h1 className="sr-only">{profile.name}</h1>
+            <NameFallback fallback={<PlainName show={on(2)} />}>
+              <Suspense fallback={<PlainName show={on(2)} />}>
+                <ParticleText text={profile.first.toUpperCase()} font={NAME_FONT} color="#f4f1ee" glow="rgba(227,38,54,0.9)" hint={false} decorative rainIn={on(2)} align="left" />
+              </Suspense>
+            </NameFallback>
+          </div>
+          <SplitHeading as="p" text="FULL STACK DEVELOPER" by="words" effect="track" className="awakening-role mt-2" play={on(3)} instant={instant} />
+          <AnimatedText text="BUILDING DIGITAL EXPERIENCES BEYOND LIMITS." className="t-sub awakening-line mt-3" play={on(4)} instant={instant} />
+          <a
+            href="#about"
+            data-tour="hero-cta"
+            className={`btn-primary awakening-cta mt-6 inline-flex ${on(5) ? "is-on" : ""} ${instant ? "is-instant" : ""}`}
+          >
+            EXPLORE MY WORLD <ArrowDown size={15} aria-hidden />
           </a>
-          <a href={profile.resumeUrl} download className="btn-ghost">
-            <Download size={15} /> Resume
-          </a>
-        </motion.div>
+        </div>
       </div>
-
-      <motion.a
-        href="#about"
-        aria-label="Scroll to the About section"
-        initial={{ opacity: 0 }}
-        animate={go ? { opacity: 1 } : undefined}
-        transition={{ duration: 0.8, delay: 1.3 }}
-        className="hit absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-mist transition-colors hover:text-paper"
-      >
-        Scroll to explore
-        <motion.span animate={{ y: [0, 6, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}>
-          <ArrowDown size={14} />
-        </motion.span>
-      </motion.a>
     </section>
   );
+}
+
+/** The name as plain cinema type: while the particles load, or if they cannot. */
+function PlainName({ show }: { show: boolean }) {
+  return (
+    <span aria-hidden className={`awakening-plain t-hero awakening-cue ${show ? "is-on" : ""}`}>
+      {profile.first}
+    </span>
+  );
+}
+
+/** A failed download of the particle name leaves the plain name, not a broken page. */
+class NameFallback extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
 }

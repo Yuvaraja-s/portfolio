@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { labShots, profile, services } from "./demo";
 import CrumpleReveal from "./CrumpleReveal/CrumpleReveal";
 import ImageTunnel from "./ImageTunnel/ImageTunnel";
+import IntroLoader from "./IntroLoader/IntroLoader";
+import LabIntroLoader from "./IntroLoader";
 import ReceiptPrinter from "./ReceiptPrinter/ReceiptPrinter";
 import TearTicket from "./TearTicket/TearTicket";
 
@@ -43,5 +45,15 @@ describe("lab components take their content as props", () => {
     expect(out).not.toContain(labShots[0].caption);
     const def = html(<CrumpleReveal />);
     for (const shot of labShots.slice(0, 5)) expect(def).toContain(shot.caption);
+  });
+
+  it("IntroLoader streams the cards it is given (none for a black screen); the lab's streams its shots", () => {
+    const out = html(<IntroLoader contained={false} cards={[]} words={["THE", "CITY", "NEVER", "SLEEPS."]} />);
+    expect(out).toContain("SLEEPS.");
+    expect(out).not.toContain("<img");
+    expect(html(<IntroLoader />)).not.toContain("<img");
+    const def = html(<LabIntroLoader />);
+    expect(def).toContain(`src="${labShots[0].src}"`);
+    expect(def).toContain(`src="${labShots[1].src}"`);
   });
 });

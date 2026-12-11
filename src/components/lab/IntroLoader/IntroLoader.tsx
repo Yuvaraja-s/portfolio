@@ -1,22 +1,25 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { labShots, profile } from "../demo";
+import { profile } from "../../../data/resume";
 import { useLabReducedMotion } from "../shared/motion";
 import { useInView } from "../shared/useActive";
 import { introSchedule, type IntroVariant } from "./intro";
 import s from "./IntroLoader.module.css";
 
+const NO_CARDS: string[] = [];
 /** The site's hero subtitle, word by word. */
 const SUBTITLE = "Full stack developer who builds end to end.".split(" ");
-/** Card columns that stream up each side: alternate frames so the two sides differ. */
-const LEFT = labShots.filter((_, i) => i % 2 === 0).slice(0, 5);
-const RIGHT = labShots.filter((_, i) => i % 2 === 1).slice(0, 5);
-
 type Props = {
   words?: string[];
   variant?: IntroVariant;
   /** Play inside the parent box (with Replay and a sequence toggle) instead of over the whole page. */
   contained?: boolean;
+  /** Pictures for the side columns, alternating left and right, five a side (none by default; the lab passes its shots). */
+  cards?: string[];
+  /** While false the doors stay shut, just before the split; they open once it turns true. */
+  ready?: boolean;
+  /** Called as the screen splits open. */
+  onOpen?: () => void;
   onDone?: () => void;
 };
 
@@ -25,7 +28,7 @@ type Props = {
  * initials, picture cards stream up both sides, then the screen splits open
  * onto the page: as doors (sequence A) or as a shutter (sequence B).
  */
-export default function IntroLoader({ words = SUBTITLE, variant: initial = "a", contained = true, onDone }: Props) {
+export default function IntroLoader({ words = SUBTITLE, variant: initial = "a", contained = true, cards = NO_CARDS, ready = true, onOpen, onDone }: Props) {
   const reduced = useLabReducedMotion();
   const [variant, setVariant] = useState<IntroVariant>(initial);
   const [run, setRun] = useState(0);
@@ -37,6 +40,24 @@ export default function IntroLoader({ words = SUBTITLE, variant: initial = "a", 
   const [started, setStarted] = useState(!contained);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
+  const openRef = useRef(onOpen);
+  openRef.current = onOpen;
+  const readyRef = useRef(ready);
+  readyRef.current = ready;
+  /** The running timeline, and whether it is waiting at the doors for `ready`. */
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const held = useRef(false);
+  // The same words in a new array must not restart the intro.
+  const wordsKey = words.join("\u0001");
+  const left = cards.filter((_, i) => i % 2 === 0).slice(0, 5);
+  const right = cards.filter((_, i) => i % 2 === 1).slice(0, 5);
+
+  useEffect(() => {
+    if (ready && held.current) {
+      held.current = false;
+      tlRef.current?.play();
+    }
+  }, [ready]);
 
   useEffect(() => {
     if (inView) setStarted(true);
@@ -62,21 +83,36 @@ export default function IntroLoader({ words = SUBTITLE, variant: initial = "a", 
       doneRef.current?.();
     };
 
-    gsap.set([veil, panels, wordEls, letters, bar, cols, seam, content, mark], { clearProps: "all" });
+    // Spread: GSAP takes an empty list nested in a target list (no content box when uncontained) as a target itself.
+    gsap.set([...veil, ...panels, ...wordEls, ...letters, ...bar, ...cols, ...seam, ...content, ...mark], { clearProps: "all" });
     gsap.set(veil, { pointerEvents: "auto" });
     setStatus(`Playing sequence ${variant.toUpperCase()}`);
+
+    /** Wait at the doors until `ready`. */
+    const hold = (t: gsap.core.Timeline) => () => {
+      if (readyRef.current) return;
+      held.current = true;
+      t.pause();
+    };
+    const open = () => openRef.current?.();
 
     if (reduced) {
       // No movement: the initials over the page, faded out in 300 ms.
       gsap.set(wordEls, { autoAlpha: 0 });
       const t = gsap.timeline({ onComplete: finish });
-      t.to(veil, { autoAlpha: 0, duration: 0.3, ease: "none" });
-      return () => void t.kill();
+      tlRef.current = t;
+      t.call(hold(t), [], 0).call(open, [], 0.001);
+      t.to(veil, { autoAlpha: 0, duration: 0.3, ease: "none" }, 0.001);
+      return () => {
+        t.kill();
+        held.current = false;
+      };
     }
 
     const at = introSchedule(words, variant);
     const h = el.clientHeight;
     const tl = gsap.timeline({ onComplete: finish });
+    tlRef.current = tl;
 
     // The subtitle rises in, one word at a time.
     gsap.set(letters, { yPercent: 115 });
@@ -100,17 +136,23 @@ export default function IntroLoader({ words = SUBTITLE, variant: initial = "a", 
     });
 
     // A ruby hairline marks the seam, then the screen splits open on it.
+    tl.call(hold(tl), [], at.split - 0.3);
     tl.to(seam, { [doors ? "scaleY" : "scaleX"]: 1, duration: 0.3, ease: "power2.out" }, at.split - 0.3);
     tl.to(mark, { scale: 1.12, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, at.split - 0.1);
     tl.set(veil, { pointerEvents: "none" }, at.split);
+    tl.call(open, [], at.split);
     tl.to(seam, { autoAlpha: 0, duration: 0.2 }, at.split);
     tl.to(panels[0], { [doors ? "xPercent" : "yPercent"]: -101, duration: 0.8, ease: "expo.inOut" }, at.split);
     tl.to(panels[1], { [doors ? "xPercent" : "yPercent"]: 101, duration: 0.8, ease: "expo.inOut" }, at.split);
     tl.to(content, { scale: 1, autoAlpha: 1, duration: 0.8, ease: "power3.out" }, at.split + 0.1);
     tl.set(veil, { autoAlpha: 0 }, at.done);
 
-    return () => void tl.kill();
-  }, [started, run, variant, reduced, words, contained]);
+    return () => {
+      tl.kill();
+      held.current = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [started, run, variant, reduced, wordsKey, contained]);
 
   if (gone) return null;
 
@@ -119,13 +161,13 @@ export default function IntroLoader({ words = SUBTITLE, variant: initial = "a", 
       <div className={`${s.panel} ${s.first}`} data-panel />
       <div className={`${s.panel} ${s.second}`} data-panel />
       <div className={`${s.col} ${s.left}`} data-col>
-        {LEFT.map((shot) => (
-          <img key={shot.src} src={shot.src} alt="" loading="lazy" decoding="async" />
+        {left.map((src) => (
+          <img key={src} src={src} alt="" loading="lazy" decoding="async" />
         ))}
       </div>
       <div className={`${s.col} ${s.right}`} data-col>
-        {RIGHT.map((shot) => (
-          <img key={shot.src} src={shot.src} alt="" loading="lazy" decoding="async" />
+        {right.map((src) => (
+          <img key={src} src={src} alt="" loading="lazy" decoding="async" />
         ))}
       </div>
       <div className={s.mark} data-mark>

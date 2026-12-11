@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildTimeline, createScene, INTRO_SPAN, ROOF_SIZE, ROOF_Y, sampleCamera, timeAt } from "./choreography";
+import { HERO_ROOF } from "./skyline";
 
 describe("timeAt", () => {
   it("plays the intro at the top and follows the station after it", () => {
@@ -84,5 +85,21 @@ describe("swing anchors", () => {
         expect(on, `anchor ${a} at ${count} towers`).toBe(true);
       }
     }
+  });
+});
+
+describe("chapter 01: the awakening", () => {
+  it("lands the hero on the roof's pad and ends the intro orbiting close round them", () => {
+    const s = createScene();
+    const tl = buildTimeline(s);
+    const angle = () => (Math.atan2(s.camPos[2] - s.heroPos[2], s.camPos[0] - s.heroPos[0]) * 180) / Math.PI;
+    tl.time(0.8 * INTRO_SPAN);
+    const before = angle();
+    tl.time(INTRO_SPAN);
+    expect(s.heroPos[1]).toBeCloseTo(HERO_ROOF.h, 5);
+    expect(Math.hypot(s.heroPos[0] - HERO_ROOF.x, s.heroPos[2] - HERO_ROOF.z)).toBeLessThan(3); // the landing pad
+    expect(Math.hypot(s.camPos[0] - s.heroPos[0], s.camPos[1] - s.heroPos[1], s.camPos[2] - s.heroPos[2])).toBeLessThanOrEqual(9);
+    const turned = Math.abs(((angle() - before + 540) % 360) - 180);
+    expect(turned).toBeGreaterThanOrEqual(90);
   });
 });

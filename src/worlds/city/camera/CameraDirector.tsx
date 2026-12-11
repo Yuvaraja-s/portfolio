@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { readStation, world } from "../../../lib/world";
 import { intro } from "../../../lib/intro";
 import { buildTimeline, createScene, INTRO_SPAN, timeAt } from "../choreography";
+import { heroFraming } from "./framing";
 
 /** How far the view leans towards the pointer: ±1.5°. */
 const PARALLAX = (1.5 * Math.PI) / 180;
@@ -17,19 +18,21 @@ const PARALLAX = (1.5 * Math.PI) / 180;
  */
 export default function CameraDirector({ fade }: { fade: RefObject<HTMLDivElement> }) {
   const camera = useThree((st) => st.camera) as THREE.PerspectiveCamera;
+  const size = useThree((st) => st.size);
   const [rig] = useState(() => {
     const s = createScene();
     return { s, tl: buildTimeline(s) };
   });
-  const tmp = useMemo(() => ({ target: new THREE.Vector3(), lean: { x: 0, y: 0 }, shownFade: -1 }), []);
+  const tmp = useMemo(() => ({ target: new THREE.Vector3(), lean: { x: 0, y: 0 }, shownFade: -1, frame: { x: 0, y: 0, w: 0, h: 0 } }), []);
 
   useEffect(() => {
     world.scene = rig.s;
     return () => {
+      camera.clearViewOffset();
       rig.tl.kill();
       if (world.scene === rig.s) world.scene = null;
     };
-  }, [rig]);
+  }, [rig, camera]);
 
   useFrame((_, dt) => {
     const { s, tl } = rig;
@@ -50,7 +53,16 @@ export default function CameraDirector({ fade }: { fade: RefObject<HTMLDivElemen
     camera.rotateY(-tmp.lean.x * PARALLAX);
     camera.rotateX(tmp.lean.y * PARALLAX);
     if (s.roll) camera.rotateZ(s.roll);
-    if (camera.fov !== s.fov) {
+    // Chapter 01 frames the hero off centre, clear of the copy (framing.ts).
+    const f = heroFraming(size.width / Math.max(1, size.height), station);
+    const fr = tmp.frame;
+    const reframe = f.x !== fr.x || f.y !== fr.y || size.width !== fr.w || size.height !== fr.h;
+    if (reframe) {
+      Object.assign(fr, { x: f.x, y: f.y, w: size.width, h: size.height });
+      if (f.x || f.y) camera.setViewOffset(size.width, size.height, f.x * size.width, f.y * size.height, size.width, size.height);
+      else camera.clearViewOffset();
+    }
+    if (camera.fov !== s.fov || reframe) {
       camera.fov = s.fov;
       camera.updateProjectionMatrix();
     }

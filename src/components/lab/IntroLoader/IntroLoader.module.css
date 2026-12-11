@@ -19,6 +19,8 @@
   inset: 0;
   z-index: 200;
   container-type: size;
+  /* Only the veil catches clicks, and only until the split. */
+  pointer-events: none;
 }
 
 /* What the intro opens onto: a small hero with the owner's real copy. */

@@ -1,0 +1,90 @@
+/* Chapter 01, The Awakening: the copy takes the side the camera leaves free
+   (left on wide screens, the bottom on tall ones: worlds/city/camera/framing.ts),
+   over a scrim that keeps it at WCAG AA against any frame. */
+.awakening-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(8 9 12 / 0.86) 0%, rgb(8 9 12 / 0.66) 34%, rgb(8 9 12 / 0.2) 56%, transparent 66%);
+}
+@media (max-aspect-ratio: 1/1) {
+  .awakening-scrim {
+    background: linear-gradient(0deg, rgb(8 9 12 / 0.92) 0%, rgb(8 9 12 / 0.72) 40%, rgb(8 9 12 / 0.2) 60%, transparent 70%);
+  }
+}
+/* Sized by the shorter side so the whole column fits between the HUD's top and bottom rows
+   (scoped: the shared .t-hero rule loads later). */
+.awakening .awakening-title {
+  font-size: clamp(2.75rem, min(9.2vw, 11.5svh), 9.5rem);
+  color: var(--c-bone);
+}
+/* SLEEPS. in red, tucked up under the line above. */
+.awakening-title .awakening-last {
+  color: var(--c-red);
+  margin-top: -0.08em;
+}
+.awakening-name {
+  position: relative;
+  height: clamp(3rem, 9.5svh, 7rem);
+  width: min(100%, 30rem);
+}
+.awakening .awakening-name > * {
+  min-height: 0;
+  background: none;
+}
+.awakening-role {
+  font-family: var(--f-section);
+  font-weight: 600;
+  font-size: clamp(1.05rem, 1.9vw, 1.6rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--c-bone);
+}
+.awakening .awakening-line {
+  max-width: 34rem;
+  color: rgb(244 241 238 / 0.82);
+}
+.awakening-cta {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.awakening-cta.is-on,
+.awakening-cta:focus-visible {
+  opacity: 1;
+  transform: none;
+}
+.awakening-cta.is-instant {
+  transition: none;
+}
+.awakening-cue {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.awakening-cue.is-on {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .awakening-cta,
+  .awakening-cue {
+    transition-duration: 0.2s;
+    transform: none;
+  }
+}
+.awakening .awakening-cta {
+  background: var(--c-blood);
+  font-family: var(--f-hud);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+}
+.awakening .awakening-cta:hover {
+  background: var(--c-red);
+  box-shadow: 0 8px 28px -10px rgb(var(--c-red-rgb) / 0.7);
+}
+.awakening .awakening-plain {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  font-size: clamp(3.25rem, 9svh, 6.5rem);
+  color: var(--c-bone);
+}

@@ -27,6 +27,20 @@ export function homeDots(d: Dots): void {
   d.vy.fill(0);
 }
 
+/**
+ * Every dot lifted above its home and falling, a little off its own column:
+ * the springs then pull them down into the word, like rain forming letters.
+ * `h` is the box height; dots start 0.4–1.6 h above home.
+ */
+export function rainDots(d: Dots, h: number, rand: () => number = Math.random): void {
+  for (let i = 0; i < d.x.length; i++) {
+    d.x[i] = d.hx[i] + (rand() - 0.5) * 8;
+    d.y[i] = d.hy[i] - h * (0.4 + rand() * 1.2);
+    d.vx[i] = 0;
+    d.vy[i] = 300 + rand() * 500;
+  }
+}
+
 /** One semi-implicit Euler step: a spring home, damping, and a radial push inside the pointer's radius. */
 export function stepDots(d: Dots, pointer: { x: number; y: number; r: number; active: boolean }, dt: number): void {
   const n = d.x.length;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { dotBudget, homeDots, makeDots, stepDots } from "./particles";
+import { rng } from "../shared/rng";
+import { dotBudget, homeDots, makeDots, rainDots, stepDots } from "./particles";
 
 const off = { x: 0, y: 0, r: 40, active: false };
 
@@ -47,5 +48,26 @@ describe("homeDots", () => {
     expect(Array.from(d.y)).toEqual(Array.from(d.hy));
     expect(Array.from(d.vx)).toEqual([0, 0]);
     expect(Array.from(d.vy)).toEqual([0, 0]);
+  });
+});
+
+describe("rainDots", () => {
+  const homes = Array.from({ length: 200 }, (_, i) => ({ x: 10 + (i % 20) * 5, y: 40 + Math.floor(i / 20) * 4 }));
+  it("starts every dot above its home, falling, close to its own column", () => {
+    const d = makeDots(homes);
+    rainDots(d, 100, rng(7));
+    for (let i = 0; i < homes.length; i++) {
+      expect(d.y[i]).toBeLessThan(d.hy[i] - 30);
+      expect(d.y[i]).toBeGreaterThanOrEqual(d.hy[i] - 160);
+      expect(Math.abs(d.x[i] - d.hx[i])).toBeLessThanOrEqual(4);
+      expect(d.vy[i]).toBeGreaterThan(0);
+      expect(d.vx[i]).toBe(0);
+    }
+  });
+  it("settles into the word within three seconds", () => {
+    const d = makeDots(homes);
+    rainDots(d, 100, rng(7));
+    for (let t = 0; t < 3; t += 1 / 60) stepDots(d, { x: 0, y: 0, r: 40, active: false }, 1 / 60);
+    for (let i = 0; i < homes.length; i++) expect(Math.hypot(d.x[i] - d.hx[i], d.y[i] - d.hy[i])).toBeLessThan(0.5);
   });
 });

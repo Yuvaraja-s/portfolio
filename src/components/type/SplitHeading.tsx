@@ -18,6 +18,10 @@ type Props = {
   className?: string;
   /** Extra class per line (e.g. the red last line of the hero title). */
   lineClassNames?: (string | undefined)[];
+  /** Set to drive the animation yourself instead of on scroll: false holds it hidden, true plays it. */
+  play?: boolean;
+  /** With play: jump straight to the end (the reader skipped ahead). */
+  instant?: boolean;
 };
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -27,7 +31,7 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
  * search, the split letters (aria-hidden) animate once the heading scrolls
  * into view, and reverse when it scrolls back out below.
  */
-export default function SplitHeading({ as = "h2", text, by = "chars", effect = "rise", className, lineClassNames }: Props) {
+export default function SplitHeading({ as = "h2", text, by = "chars", effect = "rise", className, lineClassNames, play, instant = false }: Props) {
   const root = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
   const lines = useMemo(() => text.split("\n").map((l) => splitText(l, "words")), [text]);
@@ -38,11 +42,18 @@ export default function SplitHeading({ as = "h2", text, by = "chars", effect = "
     const ctx = gsap.context(() => {
       const units = el.querySelectorAll<HTMLElement>(".t-split-char");
       const scrollTrigger = { trigger: el, start: "top 88%", toggleActions: "play none none reverse" };
+      const driven = play !== undefined;
+      const drive = (t: gsap.core.Animation) => {
+        if (!driven) return;
+        if (!play) t.progress(0).pause();
+        else if (instant) t.progress(1).pause();
+        else t.play(0);
+      };
       if (reduced) {
-        gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none", scrollTrigger });
+        drive(gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none", ...(driven ? { paused: true } : { scrollTrigger }) }));
         return;
       }
-      const tl = gsap.timeline({ scrollTrigger });
+      const tl = gsap.timeline(driven ? { paused: true } : { scrollTrigger });
       if (effect === "rise" || effect === "sweep") {
         tl.from(units, { yPercent: 115, duration: 0.9, ease: "power4.out", stagger: by === "chars" ? 0.028 : 0.08 });
       }
@@ -59,9 +70,10 @@ export default function SplitHeading({ as = "h2", text, by = "chars", effect = "
           .set(el, { x: -2, textShadow: "-2px 0 var(--c-red), 2px 0 var(--c-steel)" }, "+=0.08")
           .set(el, { x: 0, textShadow: "none" }, "+=0.08");
       }
+      drive(tl);
     }, el);
     return () => ctx.revert();
-  }, [effect, by, reduced, text]);
+  }, [effect, by, reduced, text, play, instant]);
 
   const pieces = lines.map((words, li) => (
     <span key={li} className={lineClassNames?.[li] ? `t-split-line ${lineClassNames[li]}` : "t-split-line"}>

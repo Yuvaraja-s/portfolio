@@ -1,27 +1,27 @@
 import { useEffect, useRef } from "react";
 import { useIsMobile } from "../../../hooks/useIsMobile";
-import { profile } from "../demo";
+import { profile } from "../../../data/resume";
 import { loops } from "../shared/loops";
 import { useLabReducedMotion } from "../shared/motion";
 import { useActive } from "../shared/useActive";
-import { dotBudget, homeDots, makeDots, stepDots, type Dots } from "./particles";
+import { dotBudget, homeDots, makeDots, rainDots, stepDots, type Dots } from "./particles";
 import s from "./ParticleText.module.css";
 
 const FONT = '700 100px "Space Grotesk Variable", system-ui, sans-serif';
 
 /** Dots for a word drawn to fit a w×h box: every n-th opaque pixel, to about `budget` dots. */
-function sampleWord(text: string, w: number, h: number, budget: number) {
+function sampleWord(text: string, w: number, h: number, budget: number, font = FONT, align: CanvasTextAlign = "center") {
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.floor(w));
   c.height = Math.max(1, Math.floor(h));
   const g = c.getContext("2d", { willReadFrequently: true })!;
-  g.font = FONT;
+  g.font = font;
   const size = Math.min((100 * w * 0.86) / Math.max(1, g.measureText(text).width), h * 0.62);
-  g.font = FONT.replace("100px", `${size}px`);
-  g.textAlign = "center";
+  g.font = font.replace("100px", `${size}px`);
+  g.textAlign = align;
   g.textBaseline = "middle";
   g.fillStyle = "#fff";
-  g.fillText(text, w / 2, h / 2);
+  g.fillText(text, align === "left" ? 0 : w / 2, h / 2);
   const data = g.getImageData(0, 0, c.width, c.height).data;
   let opaque = 0;
   for (let i = 3; i < data.length; i += 4) if (data[i] > 128) opaque++;
@@ -35,16 +35,45 @@ function sampleWord(text: string, w: number, h: number, budget: number) {
   return homes;
 }
 
+type Props = {
+  text?: string;
+  color?: string;
+  /** Canvas font at 100px, e.g. '400 100px "Bebas Neue", sans-serif'. */
+  font?: string;
+  /** Glow on moving dots. */
+  glow?: string;
+  /** Show the "Sweep through the letters" hint (default true). */
+  hint?: boolean;
+  /** Hidden from assistive tech, for use beside the real text (default false: role img, labelled). */
+  decorative?: boolean;
+  /** Leave unset for the plain word; false hides it; turning true rains the dots down into it. */
+  rainIn?: boolean;
+  /** Where the word sits in its box (default centre; left to line up with type beside it). */
+  align?: "center" | "left";
+};
+
 /** A word made of thousands of dots: the pointer sweeps them aside and they spring home, wobbling, brighter while they move. */
-export default function ParticleText({ text = profile.first, color = "#d9dee6" }: { text?: string; color?: string }) {
+export default function ParticleText({ text = profile.first, color = "#d9dee6", font = FONT, glow = "rgba(224,33,63,0.9)", hint = true, decorative = false, rainIn, align = "center" }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = useLabReducedMotion();
   const active = useActive(root);
   const isMobile = useIsMobile();
-  const state = useRef<{ dots: Dots | null; w: number; h: number; pointer: { x: number; y: number; r: number; active: boolean }; moved: number; wake: () => void }>({
-    dots: null, w: 0, h: 0, pointer: { x: 0, y: 0, r: 60, active: false }, moved: 0, wake: () => {},
+  const state = useRef<{ dots: Dots | null; w: number; h: number; pointer: { x: number; y: number; r: number; active: boolean }; moved: number; wake: () => void; rained: boolean }>({
+    dots: null, w: 0, h: 0, pointer: { x: 0, y: 0, r: 60, active: false }, moved: 0, wake: () => {}, rained: false,
   });
+  const rainRef = useRef(rainIn);
+  rainRef.current = rainIn;
+  const reducedRef = useRef(reduced);
+  reducedRef.current = reduced;
+
+  /** The rain, once, when rainIn turns true and the dots exist (the still word when reduced). */
+  const maybeRain = () => {
+    const st = state.current;
+    if (rainRef.current !== true || st.rained || !st.dots) return;
+    st.rained = true;
+    if (!reducedRef.current) rainDots(st.dots, st.h);
+  };
 
   // Build the dots for the current size (and again on resize or font load).
   useEffect(() => {
@@ -61,22 +90,31 @@ export default function ParticleText({ text = profile.first, color = "#d9dee6" }
       st.w = r.width;
       st.h = r.height;
       st.pointer.r = Math.max(40, Math.min(r.width, r.height) * 0.14);
-      st.dots = makeDots(sampleWord(text, r.width, r.height, dotBudget(isMobile)));
+      st.dots = makeDots(sampleWord(text, r.width, r.height, dotBudget(isMobile), font, align));
+      maybeRain(); // rebuilt after the rain (a resize, the font arriving): just the word
       draw();
       st.wake();
     };
     const ro = new ResizeObserver(build);
     ro.observe(el);
-    document.fonts?.load(FONT).then(build).catch(() => {});
+    document.fonts?.load(font).then(build).catch(() => {});
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, isMobile]);
+  }, [text, isMobile, font, align]);
+
+  useEffect(() => {
+    maybeRain();
+    draw();
+    state.current.wake();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rainIn]);
 
   const draw = () => {
     const cv = canvas.current, st = state.current, d = st.dots;
     if (!cv || !d) return;
     const g = cv.getContext("2d")!;
     g.clearRect(0, 0, st.w, st.h);
+    if (rainRef.current === false) return;
     const slow = new Path2D(), fast = new Path2D();
     for (let i = 0; i < d.x.length; i++) {
       const speed = Math.abs(d.vx[i]) + Math.abs(d.vy[i]);
@@ -88,7 +126,7 @@ export default function ParticleText({ text = profile.first, color = "#d9dee6" }
     g.fill(slow);
     g.globalAlpha = 1;
     g.fillStyle = "#ffffff";
-    g.shadowColor = "rgba(224,33,63,0.9)";
+    g.shadowColor = glow;
     g.shadowBlur = 6;
     g.fill(fast);
     g.shadowBlur = 0;
@@ -141,7 +179,7 @@ export default function ParticleText({ text = profile.first, color = "#d9dee6" }
       st.wake = () => {};
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, reduced, color]);
+  }, [active, reduced, color, glow]);
 
   const move = (e: React.PointerEvent) => {
     const r = root.current!.getBoundingClientRect();
@@ -166,13 +204,14 @@ export default function ParticleText({ text = profile.first, color = "#d9dee6" }
       onPointerLeave={leave}
       onPointerUp={(e) => e.pointerType !== "mouse" && leave()}
       onPointerCancel={leave}
-      role="img"
-      aria-label={text}
+      {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": text })}
     >
       <canvas ref={canvas} className={s.canvas} />
-      <p className={s.hint} aria-hidden>
-        {reduced ? text : "Sweep through the letters"}
-      </p>
+      {hint && (
+        <p className={s.hint} aria-hidden>
+          {reduced ? text : "Sweep through the letters"}
+        </p>
+      )}
     </div>
   );
 }
