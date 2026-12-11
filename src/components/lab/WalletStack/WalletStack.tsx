@@ -5,6 +5,7 @@ import { labProjects, type LabProject } from "../demo";
 import { useLabReducedMotion } from "../shared/motion";
 import { walletLayout } from "./wallet";
 import s from "./WalletStack.module.css";
+import { useEscape } from "../../../lib/escape";
 
 gsap.registerPlugin(Flip);
 
@@ -65,16 +66,10 @@ export default function WalletStack({ passes = DEFAULT_PASSES, active: shown, on
   }, [active, reduced, sheet]);
 
   // Esc returns to the stack, with focus on the pass that was raised.
-  useEffect(() => {
-    if (active === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      heads.current[active]?.focus({ preventScroll: true });
-      setActive(null);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [active]);
+  useEscape(active !== null, () => {
+    if (active !== null) heads.current[active]?.focus({ preventScroll: true });
+    setActive(null);
+  });
 
   return (
     <div className={s.root}>

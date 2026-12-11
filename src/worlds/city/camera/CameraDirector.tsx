@@ -9,6 +9,7 @@ import { visitView, visitWeight, worldFor } from "../multiverse";
 import { projects } from "../../../data/resume";
 import { senseShake } from "../../../components/hud/sense";
 import { useSpiderSense } from "../../../components/hud/useSpiderSense";
+import { readingAt } from "./reading";
 
 const WORLDS = projects.map(worldFor);
 
@@ -49,6 +50,7 @@ export default function CameraDirector({ fade }: { fade: RefObject<HTMLDivElemen
     const { s, tl } = rig;
     const station = readStation();
     world.station = station;
+    world.reading = readingAt(station);
     // Scrolling (or a nav jump) away from the top skips the rest of the intro for good.
     if (station > 0.02) world.intro = 1;
     else if (world.intro < 1 && intro.hasEntered()) world.intro = Math.min(1, world.intro + Math.min(dt, 0.1) / INTRO_SPAN);

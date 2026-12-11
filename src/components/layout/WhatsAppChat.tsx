@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Send, X } from "lucide-react";
 import { profile } from "../../data/resume";
 import { useTour } from "../../lib/tour";
+import { useEscape } from "../../lib/escape";
 
 const QUICK = [
   "Hi Yuvaraja! I'd like to discuss a project.",
@@ -27,10 +28,8 @@ export default function WhatsAppChat() {
 
   useEffect(() => {
     if (open) input.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
   }, [open]);
+  useEscape(open, () => setOpen(false));
 
   if (t.active) return null;
 

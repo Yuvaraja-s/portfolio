@@ -5,6 +5,7 @@ import { labProjects, labShots, type LabProject, type LabShot } from "../demo";
 import { useLabReducedMotion } from "../shared/motion";
 import { blurStack } from "./blurStack";
 import s from "./ShowcaseCard.module.css";
+import { useEscape } from "../../../lib/escape";
 
 const LAYERS = blurStack(4, 16);
 
@@ -51,14 +52,7 @@ export default function ShowcaseCard({ project = labProjects[0], item, image = l
   }, [open]);
 
   // Esc closes.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  useEscape(open, () => setOpen(false));
 
   // The summary's lines come into focus one after another.
   useLayoutEffect(() => {

@@ -13,6 +13,8 @@
 .hud-tl { left: 24px; top: 104px; }
 .hud-tr { right: 24px; top: 104px; text-align: right; }
 .hud-bl { left: 24px; bottom: 96px; }
+.hud-corner { transition: opacity 400ms ease; }
+.hud[data-reading="on"] .hud-corner { opacity: 0; }
 .hud-value { color: var(--c-bone); }
 /* The status flips red while the hero senses the pointer. */
 .hud-status[data-sense="on"] { color: var(--c-red); letter-spacing: 0.24em; }
@@ -61,8 +63,13 @@
   .hud-progress .t-hud { display: none; }
   .hud-progress { right: 8px; }
 }
+/* Short landscape screens (a phone on its side) have no margin to spare. */
+@media (max-height: 520px) {
+  .hud-corner { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .hud-dot { animation: none; }
+  .hud-corner { transition: none; }
 }
 
 /* The targeting cursor: a dot on the pointer and a ring that follows. */

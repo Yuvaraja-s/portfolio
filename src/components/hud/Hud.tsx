@@ -2,7 +2,8 @@ import { CITY_CHAPTERS } from "../../worlds/city/chapters";
 import ChapterProgress from "./ChapterProgress";
 import Cursor from "./Cursor";
 import { useEffect, useRef } from "react";
-import { world } from "../../lib/world";
+import { readStation, world } from "../../lib/world";
+import { readingAt } from "../../worlds/city/camera/reading";
 import { senseAlert } from "./sense";
 import { useChapter } from "./useChapter";
 import "./hud.css";
@@ -10,9 +11,27 @@ import "./hud.css";
 /** The city's heads-up display: location, system status, scene and chapter progress, plus the reticle. */
 export default function Hud() {
   const index = useChapter();
+  const hud = useRef<HTMLDivElement>(null);
+  // The corner readouts step aside while a section is being read, so copy never runs under them.
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      if (hud.current) hud.current.dataset.reading = readingAt(readStation()) > 0.5 ? "on" : "off";
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    return () => {
+      removeEventListener("scroll", queue);
+      removeEventListener("resize", queue);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
   return (
     <>
-      <div className="hud" aria-hidden data-hud>
+      <div ref={hud} className="hud" aria-hidden data-hud data-reading="off">
         <div className="hud-corner hud-tl t-hud">
           <span className="hud-value">NEW YORK CITY</span>
           <span>

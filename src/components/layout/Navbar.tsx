@@ -6,6 +6,7 @@ import { profile } from "../../data/resume";
 import { tour } from "../../lib/tour";
 import SoundToggle from "./SoundToggle";
 import { useChapter } from "../hud/useChapter";
+import { useEscape } from "../../lib/escape";
 
 /** One link per chapter, in story order; `chapter` is the chapter it opens (0..5). */
 const links = [
@@ -33,11 +34,8 @@ export default function Navbar() {
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
   }, [open]);
+  useEscape(open, () => setOpen(false));
 
   return (
     <header className="fixed inset-x-0 top-0 z-[80] flex justify-center px-3 pt-3 sm:px-6 sm:pt-4">

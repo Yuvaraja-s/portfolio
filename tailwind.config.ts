@@ -5,29 +5,29 @@ export default {
   theme: {
     extend: {
       colors: {
-        /* Ruby & Platinum: cool obsidian base, graphite cards.
+        /* Dark Web City: obsidian page, graphite cards.
            950 is the page, 900 cards, 700 borders. */
         ink: {
-          950: "#0b0c0f",
-          900: "#16181d",
-          800: "#1d2027",
-          700: "#2a2e37",
-          600: "#3a3f4a",
+          950: "#08090c",
+          900: "#14161c",
+          800: "#191b22",
+          700: "#2a2c35",
+          600: "#3a3d47",
         },
         web: {
-          /* Token names kept from the old theme; values are now Ruby & Platinum. */
-          gold: "#e0213f", // ruby: primary, buttons, actions
-          bronze: "#f2f4f7", // paper: secondary accents
-          champagne: "#d9dee6", // platinum: highlights, labels, live data
-          red: "#e0213f",
-          "ruby-text": "#ea3a56", // ruby for small text: 4.9:1 on ink-950 (#e0213f is 4.2:1)
-          wine: "#7a1023",
-          platinum: "#d9dee6",
+          /* Token names kept from older themes; values are the city palette. */
+          gold: "#e32636", // red: primary, buttons, actions
+          bronze: "#f4f1ee", // bone: secondary accents
+          champagne: "#f4f1ee", // bone: highlights, labels, live data
+          red: "#e32636",
+          "ruby-text": "#ee3d4c", // red for small text: 5.1:1 on ink-950 (#e32636 is 4.4:1)
+          wine: "#b50920",
+          platinum: "#f4f1ee",
         },
         /* Text: off-white for headings and key text, mist for paragraphs.
-           Ruby for actions, platinum for highlights. */
-        paper: "#f2f4f7",
-        mist: "#a3acb9",
+           Red for actions, bone for highlights. */
+        paper: "#f4f1ee",
+        mist: "#a8a9ae",
         /* The Dark Web palette (also CSS vars in styles/tokens.css). */
         night: {
           obsidian: "#08090c",

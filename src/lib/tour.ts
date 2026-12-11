@@ -44,7 +44,7 @@ export type Chapter = {
 export const chapters: Chapter[] = [
   {
     id: "top",
-    chapter: "Prologue",
+    chapter: "Chapter 01",
     title: "Welcome in",
     beats: [
       {
@@ -64,7 +64,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: "about",
-    chapter: "Chapter 01",
+    chapter: "Chapter 02",
     title: "Origin",
     beats: [
       {
@@ -83,8 +83,35 @@ export const chapters: Chapter[] = [
     ],
   },
   {
-    id: "services",
+    id: "approach",
     chapter: "Chapter 02",
+    title: "Field manual",
+    beats: [
+      {
+        target: "principle-0",
+        title: "Rules on file",
+        text: "Four rules I hold to on every build. One: ship fast, break nothing.",
+        gesture: "think",
+        touch: [0.4, 0.4],
+      },
+      {
+        target: "principle-1",
+        title: "Secure by default",
+        text: "Two: security is part of the first commit, not something added after launch.",
+        touch: [0.4, 0.4],
+      },
+      {
+        target: "principle-3",
+        title: "Measure, then optimise",
+        text: "Four: the 70% speed-up came from real metrics, not guesses.",
+        say: "Four: the seventy percent speed-up came from real metrics, not guesses.",
+        touch: [0.4, 0.4],
+      },
+    ],
+  },
+  {
+    id: "services",
+    chapter: "Chapter 03",
     title: "What I build",
     beats: [
       {
@@ -102,7 +129,7 @@ export const chapters: Chapter[] = [
       {
         target: "service-5",
         title: "3D web experiences",
-        text: "3D web experiences, like the one you're diving through right now.",
+        text: "3D web experiences, like the city you're moving through right now.",
         touch: [0.3, 0.3],
       },
     ],
@@ -122,29 +149,8 @@ export const chapters: Chapter[] = [
     ],
   },
   {
-    id: "experience",
-    chapter: "Chapter 04",
-    title: "Missions",
-    beats: [
-      {
-        target: "job-0",
-        title: "Thai Green Power Solutions",
-        text: "My current role: a 13-module staking platform, API responses up to 70% faster with Redis, and 10+ security issues fixed before launch.",
-        say: "My current role: a thirteen-module staking platform, API responses up to seventy percent faster with Redis, and over ten security issues fixed before launch.",
-        touch: [0.8, 0.15],
-      },
-      {
-        target: "job-1",
-        title: "Personiv",
-        text: "Before that, at Personiv, I validated 4,000+ records a month at 99%+ accuracy.",
-        say: "Before that, at Personiv, I validated four thousand records a month at over ninety-nine percent accuracy.",
-        touch: [0.8, 0.15],
-      },
-    ],
-  },
-  {
     id: "projects",
-    chapter: "Chapter 05",
+    chapter: "Chapter 04",
     title: "The work",
     beats: [
       {
@@ -157,7 +163,7 @@ export const chapters: Chapter[] = [
       {
         target: "project-list",
         title: "Every project",
-        text: "Every project I've shipped or open-sourced. Pick one and its details open here, and its light comes up on the seabed below.",
+        text: "Every project I've shipped or open-sourced. Pick one and its details open here, each in its own world.",
         action: "click",
         touch: [0.5, 0.3],
       },
@@ -185,35 +191,29 @@ export const chapters: Chapter[] = [
     ],
   },
   {
-    id: "approach",
-    chapter: "Chapter 06",
-    title: "Field manual",
+    id: "experience",
+    chapter: "Chapter 05",
+    title: "Missions",
     beats: [
       {
-        target: "principle-0",
-        title: "Rules on file",
-        text: "Four rules I hold to on every build. One: ship fast, break nothing.",
-        gesture: "think",
-        touch: [0.4, 0.4],
+        target: "job-0",
+        title: "Thai Green Power Solutions",
+        text: "My current role: a 13-module staking platform, API responses up to 70% faster with Redis, and 10+ security issues fixed before launch.",
+        say: "My current role: a thirteen-module staking platform, API responses up to seventy percent faster with Redis, and over ten security issues fixed before launch.",
+        touch: [0.8, 0.15],
       },
       {
-        target: "principle-1",
-        title: "Secure by default",
-        text: "Two: security is part of the first commit, not something added after launch.",
-        touch: [0.4, 0.4],
-      },
-      {
-        target: "principle-3",
-        title: "Measure, then optimise",
-        text: "Four: the 70% speed-up came from real metrics, not guesses.",
-        say: "Four: the seventy percent speed-up came from real metrics, not guesses.",
-        touch: [0.4, 0.4],
+        target: "job-1",
+        title: "Personiv",
+        text: "Before that, at Personiv, I validated 4,000+ records a month at 99%+ accuracy.",
+        say: "Before that, at Personiv, I validated four thousand records a month at over ninety-nine percent accuracy.",
+        touch: [0.8, 0.15],
       },
     ],
   },
   {
     id: "education",
-    chapter: "Chapter 07",
+    chapter: "Chapter 05",
     title: "Training",
     beats: [
       {
@@ -232,7 +232,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: "contact",
-    chapter: "Finale",
+    chapter: "Chapter 06",
     title: "Let's build",
     beats: [
       {
@@ -256,7 +256,7 @@ export const chapters: Chapter[] = [
       {
         target: "making-of",
         title: "How it was built",
-        text: "Curious how all this works? The making-of page has a timelapse of the site's own history. Thanks for diving with me.",
+        text: "Curious how all this works? The making-of page has a timelapse of the site's own history. Thanks for taking the tour.",
         gesture: "celebrate",
       },
     ],

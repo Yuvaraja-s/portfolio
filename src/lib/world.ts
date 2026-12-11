@@ -35,7 +35,7 @@ export const world = {
    * while Work is on screen. Tints the horizon; hover accents still win.
    */
   sceneAccent: null as string | null,
-  /** Key of the picked project while Work is on screen (its light on the seabed), else null. */
+  /** Key of the picked project while Work is on screen (its world in the multiverse), else null. */
   project: null as string | null,
   /** Key of the project row under the pointer, else null. */
   hoverProject: null as string | null,
@@ -50,7 +50,7 @@ export const world = {
   warp: 0,
   /**
    * 0 in the hero or mid-flight, 1 when parked on a content section: the
-   * world dims its brightest effects while you read. Set by CameraRig.
+   * world dims its brightest effects while you read. Set by the city camera (readingAt).
    */
   reading: 0,
   /** True while the guided tour is running. */

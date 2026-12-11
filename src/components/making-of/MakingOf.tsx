@@ -3,6 +3,7 @@ import { motion, useMotionValueEvent } from "framer-motion";
 import { useTrackProgress } from "../../hooks/useTrackProgress";
 import { MoveHorizontal, X } from "lucide-react";
 import { FRAMES } from "../../data/makingOf";
+import { useEscape } from "../../lib/escape";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -152,14 +153,12 @@ export default function MakingOf({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
     scroller.current?.focus();
     return () => {
       document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
     };
-  }, [onClose]);
+  }, []);
+  useEscape(true, onClose);
 
   return (
     <motion.div

@@ -9,6 +9,7 @@ import { useLabReducedMotion } from "../shared/motion";
 import { rng } from "../shared/rng";
 import { ballLayout } from "./desk";
 import s from "./CrumpleReveal.module.css";
+import { useEscape } from "../../../lib/escape";
 
 export type Sheet = { src: string; caption: string; size: [number, number] };
 
@@ -254,14 +255,7 @@ function CrumpleDesk({ sheets }: { sheets: Sheet[] }) {
     return () => ro.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (open === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  useEscape(open !== null, () => setOpen(null));
 
   const onSettle = (i: number, st: "flat" | "ball" | "moving") =>
     setStates((p) => (p[i] === st ? p : p.map((v, k) => (k === i ? st : v))));
@@ -326,7 +320,7 @@ function CrumpleDesk({ sheets }: { sheets: Sheet[] }) {
         ) : (
           <>
             <span className={s.label}>{reduced ? "Pictures" : "Paper balls"}</span>
-            {reduced ? "Choose one to see it large." : "Choose a ball to smooth it out · Esc crumples it back"}
+            {reduced ? "Choose one to see it large." : "Choose a ball to smooth it out · tap it or press Esc to crumple it back"}
           </>
         )}
       </p>

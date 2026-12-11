@@ -6,6 +6,7 @@ import { chapters, firstStopOf, stops, tour, useTour } from "../../lib/tour";
 import { getLenis, scrollToY } from "../../hooks/useLenis";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { audio, useAudio } from "../../lib/audio";
+import { useEscape } from "../../lib/escape";
 
 // Only needed while a tour runs; kept out of the first download.
 const TourRig = lazy(() => import("./TourRig"));
@@ -110,8 +111,7 @@ export default function TourOverlay() {
   useEffect(() => {
     if (!t.active) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") tour.stop();
-      else if (e.key === "ArrowRight") tour.next();
+      if (e.key === "ArrowRight") tour.next();
       else if (e.key === "ArrowLeft") tour.prev();
       else if (e.key === " ") {
         e.preventDefault();
@@ -121,6 +121,8 @@ export default function TourOverlay() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [t.active]);
+
+  useEscape(t.active, () => tour.stop());
 
   const chapter = chapters[stop.chapterIndex];
 
@@ -186,7 +188,7 @@ export default function TourOverlay() {
               className="glass max-w-md p-7 text-center"
             >
               <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-web-champagne">Tour complete</p>
-              <p className="mt-3 font-display text-3xl font-semibold leading-tight text-paper">Thanks for diving with me.</p>
+              <p className="mt-3 font-display text-3xl font-semibold leading-tight text-paper">Thanks for taking the tour.</p>
               <div className="mt-6 flex flex-wrap justify-center gap-2">
                 <a href={`mailto:${profile.email}`} className="seg flex items-center gap-1.5" onClick={() => tour.stop()}>
                   <Mail size={12} /> Email me
