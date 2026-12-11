@@ -253,3 +253,6 @@ export function buildStandInClips(bones: string[]): Record<HeroClip, THREE.Anima
 
 /** Whether a state's clip plays once and holds its last frame. */
 export const isOneShot = (s: HeroClip) => !DEFS[s].loop;
+
+/** States in which the head turns to the reader (the camera, or the pointer within reach): idle on the roof, crawling the wall. */
+export const tracksReader = (s: HeroState): boolean => s === "idle" || s === "crawl";

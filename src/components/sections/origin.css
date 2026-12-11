@@ -1,0 +1,45 @@
+/* Chapter 02, The Origin. The lab pieces keep their own looks; these rules
+   fit them into the chapter's column (their roots are padded for the lab's
+   stage) and set the summary at reading size. */
+.origin-reveal > div {
+  padding: 8px 0 0;
+  min-height: 0;
+}
+.origin-reveal p,
+.origin-reveal .origin-plain {
+  margin: 0;
+  max-width: 54rem;
+  font-family: var(--f-section);
+  font-size: clamp(1.35rem, 2.5vw, 2.1rem);
+  line-height: 1.38;
+  color: var(--c-bone);
+}
+.origin-path > div {
+  padding: 0;
+  /* Deeper cards than the lab's: the city's windows pass right behind them. */
+  --step-card-bg: rgb(17 19 24 / 0.92);
+}
+.origin-ticket > div {
+  min-height: 0;
+  padding: 0;
+}
+.origin-panel {
+  border: 1px solid rgb(133 137 148 / 0.2);
+  border-radius: 0.9rem;
+  background: linear-gradient(160deg, rgb(25 27 34 / 0.92), rgb(8 9 12 / 0.88));
+  box-shadow: 0 30px 60px -36px rgb(0 0 0 / 0.9);
+}
+.origin .origin-caption {
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+  color: var(--c-bone);
+}
+.origin-fact {
+  border-bottom: 1px solid rgb(133 137 148 / 0.22);
+}
+.origin-stat {
+  font-family: var(--f-cinema);
+  font-size: clamp(2.5rem, 4.4vw, 3.5rem);
+  line-height: 0.9;
+  color: var(--c-bone);
+}

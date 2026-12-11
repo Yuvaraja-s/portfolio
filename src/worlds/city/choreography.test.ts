@@ -103,3 +103,24 @@ describe("chapter 01: the awakening", () => {
     expect(turned).toBeGreaterThanOrEqual(90);
   });
 });
+
+describe("chapter 02: the origin", () => {
+  it("crawls down the tower's +z face, chest to the wall, the camera outside and rolled −20° with it", () => {
+    const s = createScene();
+    const tl = buildTimeline(s);
+    const face = ROOF_SIZE / 2;
+    let lastY = ROOF_Y;
+    for (const st of [1, 1.25, 1.5, 1.75, 2]) {
+      tl.time(INTRO_SPAN + st);
+      expect(s.hero).toBe("crawl");
+      expect(s.heroPos[2] - face).toBeGreaterThan(0); // on the face, not inside the tower
+      expect(s.heroPos[2] - face).toBeLessThan(1);
+      expect(Math.sin(s.heroYaw)).toBeCloseTo(0, 5); // facing −z: against the face's normal, chest to the wall
+      expect(Math.cos(s.heroYaw)).toBeCloseTo(-1, 5);
+      expect((s.roll * 180) / Math.PI).toBeCloseTo(-20, 1);
+      expect(s.camPos[2] - s.heroPos[2]).toBeGreaterThan(4);
+      expect(s.heroPos[1]).toBeLessThanOrEqual(lastY); // only ever down the face
+      lastY = s.heroPos[1];
+    }
+  });
+});

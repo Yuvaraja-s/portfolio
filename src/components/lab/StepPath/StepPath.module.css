@@ -80,7 +80,7 @@
   flex: 1;
   border: 1px solid #2a2e37;
   border-radius: 16px;
-  background: rgba(22, 24, 29, 0.72);
+  background: var(--step-card-bg, rgba(22, 24, 29, 0.72));
   padding: 18px 20px;
 }
 

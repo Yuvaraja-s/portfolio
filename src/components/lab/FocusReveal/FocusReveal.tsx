@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { profile } from "../demo";
+import { profile } from "../../../data/resume";
 import { loops } from "../shared/loops";
 import { useLabReducedMotion } from "../shared/motion";
 import { useActive } from "../shared/useActive";

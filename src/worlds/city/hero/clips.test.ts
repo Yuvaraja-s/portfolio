@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildStandInClips, clipFor, fitHeight } from "./clips";
+import { buildStandInClips, clipFor, fitHeight, tracksReader } from "./clips";
 
 const BONES = ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "RightArm", "RightForeArm", "RightHand"];
 
@@ -38,5 +38,15 @@ describe("fitHeight", () => {
   it("leaves a flat or broken box at scale 1", () => {
     expect(fitHeight([0, 2, 0], [1, 2, 1], 1.8)).toBe(1);
     expect(fitHeight([0, Number.NaN, 0], [1, 2, 1], 1.8)).toBe(1);
+  });
+});
+
+describe("tracksReader", () => {
+  it("turns the head to the reader while idle on the roof or crawling the wall", () => {
+    expect(tracksReader("idle")).toBe(true);
+    expect(tracksReader("crawl")).toBe(true); // spec chapter 02: "wall crawl; head tracks the reader"
+  });
+  it("keeps the head forward in flight and in the set moves", () => {
+    for (const st of ["swing", "jump", "land", "heroPose", "transition", "hidden"] as const) expect(tracksReader(st)).toBe(false);
   });
 });

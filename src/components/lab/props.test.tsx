@@ -5,7 +5,9 @@ import CrumpleReveal from "./CrumpleReveal/CrumpleReveal";
 import ImageTunnel from "./ImageTunnel/ImageTunnel";
 import IntroLoader from "./IntroLoader/IntroLoader";
 import LabIntroLoader from "./IntroLoader";
+import NightWindow from "./NightWindow/NightWindow";
 import ReceiptPrinter from "./ReceiptPrinter/ReceiptPrinter";
+import StepPath from "./StepPath/StepPath";
 import TearTicket from "./TearTicket/TearTicket";
 
 const html = (el: JSX.Element) => renderToStaticMarkup(el);
@@ -55,5 +57,20 @@ describe("lab components take their content as props", () => {
     const def = html(<LabIntroLoader />);
     expect(def).toContain(`src="${labShots[0].src}"`);
     expect(def).toContain(`src="${labShots[1].src}"`);
+  });
+
+  it("NightWindow runs the route it is given, the overnight train by default", () => {
+    const route = { stations: [{ name: "North Yard", at: 0 }, { name: "South Pier", at: 1 }], segments: [] };
+    const out = html(<NightWindow route={route} scenery="city" />);
+    expect(out).toContain("North Yard");
+    expect(out).toContain("South Pier");
+    expect(out).not.toContain("Coimbatore");
+    expect(html(<NightWindow />)).toContain("Chennai Central");
+  });
+
+  it("StepPath walks the steps it is given", () => {
+    const out = html(<StepPath steps={[{ title: "First stop", text: "Yard · 2001" }, { title: "Second stop", text: "Pier · 2002" }]} />);
+    expect(out).toContain("First stop");
+    expect(out).toContain("Pier · 2002");
   });
 });

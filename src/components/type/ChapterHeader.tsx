@@ -4,7 +4,7 @@ import SplitHeading from "./SplitHeading";
 /** A chapter's title card: its number, the title in cinema type, and a subtitle. */
 export default function ChapterHeader({ chapter }: { chapter: CityChapter }) {
   return (
-    <header className="mb-10 sm:mb-14" data-chapter={chapter.n}>
+    <header className="t-plate mb-10 sm:mb-14" data-chapter={chapter.n}>
       <p className="t-chapter-no">
         <span className="t-accent">{String(chapter.n).padStart(2, "0")}</span> · CHAPTER
       </p>

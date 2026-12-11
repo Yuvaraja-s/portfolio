@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useLabReducedMotion } from "../shared/motion";
 import { useActive } from "../shared/useActive";
-import { ROUTE, timeOfDay, type Segment } from "./journey";
+import { building, ROUTE, timeOfDay, type Route, type Segment, type Station } from "./journey";
 import s from "./NightWindow.module.css";
 
 type RGB = [number, number, number];
@@ -18,10 +18,13 @@ const DUSK = { top: [24, 28, 46] as RGB, low: [138, 52, 64] as RGB };
 const DAWN = { top: [36, 48, 76] as RGB, low: [178, 126, 124] as RGB };
 const INK: RGB = [7, 8, 11];
 
+/** What the window looks out on between the stations: open country, or a city's towers. */
+export type Scenery = "country" | "city";
+
 /** How far inside any segment of this kind p is: 0 outside, 1 inside, eased over `ramp` at each end. */
-function inside(p: number, kind: Segment["kind"], ramp: number): number {
+function inside(p: number, kind: Segment["kind"], ramp: number, segments: Segment[]): number {
   let v = 0;
-  for (const sg of ROUTE.segments) {
+  for (const sg of segments) {
     if (sg.kind !== kind) continue;
     v = Math.max(v, smoothstep(sg.from - ramp, sg.from + ramp, p) * (1 - smoothstep(sg.to - ramp, sg.to + ramp, p)));
   }
@@ -32,7 +35,7 @@ const clockOf = (hour: number) => {
   const m = Math.round(hour * 60) % (24 * 60);
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 };
-const nearest = (p: number) => ROUTE.stations.reduce((a, b) => (Math.abs(b.at - p) < Math.abs(a.at - p) ? b : a));
+const nearest = (p: number, stations: Station[]) => stations.reduce((a, b) => (Math.abs(b.at - p) < Math.abs(a.at - p) ? b : a));
 
 /** Fixed star field (x, y in 0–1, size, phase). */
 const STARS = Array.from({ length: 150 }, (_, i) => {
@@ -47,8 +50,39 @@ const STARS = Array.from({ length: 150 }, (_, i) => {
 const ridge = (x: number, layer: number) =>
   0.5 + 0.28 * Math.sin(x * (0.004 + layer * 0.002) + layer * 1.7) + 0.16 * Math.sin(x * (0.011 + layer * 0.003) + layer * 4.1) + 0.06 * Math.sin(x * 0.031 + layer);
 
+/** Three layers of towers, nearer ones darker and faster; at night their windows light up, a few in red. */
+function city(ctx: CanvasRenderingContext2D, W: number, H: number, p: number, horizon: number, low: RGB, stars: number, river: number) {
+  const SPEEDS = [2, 6, 18];
+  for (let layer = 0; layer < 3; layer++) {
+    const alpha = layer === 2 ? 1 - river : 1;
+    if (alpha <= 0.01) continue;
+    const slot = W * [0.06, 0.085, 0.13][layer];
+    const off = p * W * SPEEDS[layer];
+    const base = horizon + layer * H * 0.09;
+    const band = H * [0.3, 0.38, 0.5][layer];
+    const body = mix(low, INK, [0.62, 0.82, 0.94][layer]);
+    const win = Math.max(1, slot / 9);
+    for (let i = Math.floor(off / slot) - 1; i * slot - off < W; i++) {
+      const b = building(i, layer);
+      const x = i * slot - off, w = slot * b.fill, top = base - band * b.h;
+      ctx.fillStyle = css(body, alpha);
+      ctx.fillRect(x, top, w, H - top);
+      if (layer === 0 || stars < 0.02) continue;
+      // Windows on a grid; how many are lit follows the night and the tower.
+      for (let wy = top + win * 1.5; wy < H - win; wy += win * 2.2)
+        for (let wx = x + win; wx < x + w - win; wx += win * 2) {
+          const k = Math.sin(wx * 12.9898 + wy * 78.233 + i) * 43758.5453;
+          const r = k - Math.floor(k);
+          if (r > b.lit * stars * 0.7) continue;
+          ctx.fillStyle = r < 0.015 ? `rgba(227,38,54,${0.9 * alpha})` : `rgba(246,228,198,${(0.6 + 0.4 * r) * alpha})`;
+          ctx.fillRect(wx, wy, win, win * 1.2);
+        }
+    }
+  }
+}
+
 /** Paint the window for progress p. */
-function paint(ctx: CanvasRenderingContext2D, W: number, H: number, p: number) {
+function paint(ctx: CanvasRenderingContext2D, W: number, H: number, p: number, route: Route, scenery: Scenery) {
   const { stars, sun } = timeOfDay(p);
   const day = p < 0.5 ? DUSK : DAWN;
   const top = mix(NIGHT.top, day.top, sun);
@@ -96,11 +130,12 @@ function paint(ctx: CanvasRenderingContext2D, W: number, H: number, p: number) {
     ctx.fillRect(sx - W * 0.22, sy - W * 0.22, W * 0.44, W * 0.44);
   }
 
-  const river = inside(p, "river", 0.008);
+  const river = inside(p, "river", 0.008, route.segments);
 
-  // Three hill layers, nearer ones darker and faster (parallax).
+  // Three hill layers, nearer ones darker and faster (parallax); or the city's towers.
   const SPEEDS = [2, 6, 18];
-  for (let layer = 0; layer < 3; layer++) {
+  if (scenery === "city") city(ctx, W, H, p, horizon, low, stars, river);
+  else for (let layer = 0; layer < 3; layer++) {
     const alpha = layer === 2 ? 1 - river : 1;
     if (alpha <= 0.01) continue;
     const off = p * W * SPEEDS[layer];
@@ -162,7 +197,7 @@ function paint(ctx: CanvasRenderingContext2D, W: number, H: number, p: number) {
   }
 
   // A tunnel: black, with lamps flickering past.
-  const tunnel = inside(p, "tunnel", 0.006);
+  const tunnel = inside(p, "tunnel", 0.006, route.segments);
   if (tunnel > 0.01) {
     ctx.fillStyle = `rgba(2,2,3,${0.97 * tunnel})`;
     ctx.fillRect(0, 0, W, H);
@@ -194,9 +229,10 @@ function paint(ctx: CanvasRenderingContext2D, W: number, H: number, p: number) {
 /**
  * A sleeper ticket for an overnight run. Drag the train along the route (or
  * use the arrow keys) and the window time-lapses through dusk, tunnels and a
- * river to dawn.
+ * river to dawn. Give it a route of your own, and city scenery for towers
+ * in place of the hills.
  */
-export default function NightWindow() {
+export default function NightWindow({ route = ROUTE, scenery = "country" }: { route?: Route; scenery?: Scenery }) {
   const reduced = useLabReducedMotion();
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -210,6 +246,8 @@ export default function NightWindow() {
   const dirty = useRef(true);
   const activeRef = useRef(active);
   activeRef.current = active;
+  const look = useRef({ route, scenery });
+  look.current = { route, scenery };
 
   const draw = () => {
     raf.current = 0;
@@ -221,7 +259,7 @@ export default function NightWindow() {
       return;
     }
     dirty.current = false;
-    paint(ctx, c.width, c.height, pRef.current);
+    paint(ctx, c.width, c.height, pRef.current, look.current.route, look.current.scenery);
   };
   const schedule = () => {
     if (!raf.current) raf.current = requestAnimationFrame(draw);
@@ -233,6 +271,10 @@ export default function NightWindow() {
     schedule();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p]);
+  useEffect(() => {
+    schedule();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route, scenery]);
   useEffect(() => {
     if (active && dirty.current) schedule();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -301,7 +343,7 @@ export default function NightWindow() {
   };
 
   const t = timeOfDay(p);
-  const near = nearest(p);
+  const near = nearest(p, route.stations);
   const clock = clockOf(t.hour);
 
   return (
@@ -309,7 +351,7 @@ export default function NightWindow() {
       <div className={s.ticket}>
         <div className={s.head}>
           <span className={s.route}>
-            {ROUTE.stations[0].name} <span aria-hidden>→</span> {ROUTE.stations[ROUTE.stations.length - 1].name}
+            {route.stations[0].name} <span aria-hidden>→</span> {route.stations[route.stations.length - 1].name}
           </span>
           <span className={s.clock} aria-hidden>
             {clock}
@@ -320,8 +362,8 @@ export default function NightWindow() {
         </div>
         <div ref={track} className={s.track} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
           <span className={s.line} aria-hidden />
-          {ROUTE.stations.map((st, i) => (
-            <span key={st.name} className={`${s.stop} ${st === near ? s.near : ""} ${i % 2 ? s.below : ""}`} style={{ left: `${st.at * 100}%` }} aria-hidden>
+          {route.stations.map((st, i) => (
+            <span key={st.name} className={`${s.stop} ${st === near ? s.near : ""} ${i % 2 ? s.below : ""} ${i === 0 ? s.first : ""} ${i === route.stations.length - 1 ? s.last : ""}`} style={{ left: `${st.at * 100}%` }} aria-hidden>
               <span className={s.tick} />
               <span className={s.name}>{st.name}</span>
             </span>

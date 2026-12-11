@@ -56,6 +56,25 @@
 .t-accent {
   color: var(--c-red);
 }
+/* A soft dark plate behind type that sits over the city: solid under the
+   words and feathered past them, so the text holds AA over any frame while
+   the scene shows round it. */
+.t-plate {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  max-width: 100%;
+}
+.t-plate::before {
+  content: "";
+  position: absolute;
+  inset: -0.6rem -1rem;
+  z-index: -1;
+  border-radius: 1.25rem;
+  background: rgb(8 9 12 / 0.84);
+  box-shadow: 0 0 36px 24px rgb(8 9 12 / 0.84);
+  pointer-events: none;
+}
 
 /* SplitHeading / AnimatedText pieces. */
 .t-split {

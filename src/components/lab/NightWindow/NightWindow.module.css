@@ -109,11 +109,12 @@
   bottom: auto;
 }
 
-.stop:nth-child(2) .name {
+/* The end stations' names hang inward, so they stay on the ticket. */
+.first .name {
   transform: none;
 }
 
-.stop:nth-child(9) .name {
+.last .name {
   transform: translateX(-100%);
 }
 

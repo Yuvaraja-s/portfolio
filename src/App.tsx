@@ -12,7 +12,7 @@ import Projects from "./components/sections/Projects";
 import Approach from "./components/sections/Approach";
 import EducationCerts from "./components/sections/EducationCerts";
 import Contact from "./components/sections/Contact";
-import TourOverlay from "./components/tour/TourOverlay";
+import TourHost from "./components/tour/TourHost";
 import WhatsAppChat from "./components/layout/WhatsAppChat";
 import { HoverTicks } from "./components/layout/SoundToggle";
 import MakingOfRoute from "./components/making-of/MakingOfRoute";
@@ -71,7 +71,7 @@ function Home() {
       </main>
 
       <Footer />
-      <TourOverlay />
+      <TourHost />
       <WhatsAppChat />
       <HoverTicks />
       <MakingOfRoute />

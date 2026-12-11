@@ -1,10 +1,13 @@
 export type Segment = { from: number; to: number; kind: "tunnel" | "river" };
+export type Station = { name: string; at: number };
+/** A run along the track: stations (the only text shown) at 0–1, and unlabelled scenery segments. */
+export type Route = { stations: Station[]; segments: Segment[] };
 
 /**
  * An overnight run, Coimbatore to Chennai Central. Stations are the only text
  * shown; the tunnels and rivers are unlabelled scenery for the window.
  */
-export const ROUTE: { stations: { name: string; at: number }[]; segments: Segment[] } = {
+export const ROUTE: Route = {
   stations: [
     { name: "Coimbatore", at: 0 },
     { name: "Tiruppur", at: 0.1 },
@@ -38,4 +41,22 @@ export function timeOfDay(p: number): { hour: number; stars: number; sun: number
 /** What the window passes through at p. */
 export function segmentAt(p: number, segments: Segment[]): "open" | "tunnel" | "river" {
   return segments.find((s) => p >= s.from && p <= s.to)?.kind ?? "open";
+}
+
+const hash = (i: number, k: number) => {
+  const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+/**
+ * Tower i of a skyline layer (the city scenery): its height as a share of
+ * the layer's band (1/3–1), how much of its slot it fills (0.6–0.96), and
+ * how many of its windows are lit at night (0–1). The same city every time.
+ */
+export function building(i: number, layer: number): { h: number; fill: number; lit: number } {
+  return {
+    h: 1 / 3 + (2 / 3) * hash(i, layer + 1),
+    fill: 0.6 + 0.36 * hash(i, layer + 11),
+    lit: hash(i, layer + 21),
+  };
 }

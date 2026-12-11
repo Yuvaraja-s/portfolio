@@ -5,7 +5,7 @@ import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { world } from "../../../lib/world";
 import { heroStateOverride } from "../../../lib/testSwitches";
 import { CharacterController } from "./CharacterController";
-import { fitHeight } from "./clips";
+import { fitHeight, tracksReader } from "./clips";
 import { HERO_MODEL, loadHero } from "./heroModel";
 import { heroLink } from "./link";
 
@@ -94,8 +94,8 @@ export default function Hero({ phone }: { phone: boolean }) {
       rig.holder.rotation.y = sc.heroYaw;
     }
     rig.ctl.setState(state);
-    if (state === "idle") {
-      // The camera, unless the pointer's ray passes within reach of the head.
+    if (tracksReader(state)) {
+      // The camera, unless the pointer's ray passes within reach of the head (over the shoulder on the wall, clamped).
       tmp.head.copy(rig.holder.position).y += HERO_MODEL.height * 0.9; // eye height is near enough for a 3 m test
       tmp.ray.setFromCamera(tmp.ndc.set(world.pointer.x, world.pointer.y), camera);
       tmp.ray.ray.closestPointToPoint(tmp.head, tmp.near);

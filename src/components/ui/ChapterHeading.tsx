@@ -27,7 +27,7 @@ export default function ChapterHeading({ id, title, caption, align = "left" }: P
   const readout = chapter.sections[0] === id ? null : `${String(chapter.n).padStart(2, "0")} · ${chapter.title}`;
 
   return (
-    <motion.header {...rise} data-heading={id} className={`mb-12 sm:mb-16 ${centered ? "mx-auto max-w-2xl text-center" : "max-w-3xl"}`}>
+    <motion.header {...rise} data-heading={id} className={`t-plate mb-12 sm:mb-16 ${centered ? "mx-auto max-w-2xl text-center" : "max-w-3xl"}`}>
       {readout && (
         <p data-chapter-readout className="t-chapter-no mb-4">
           {readout}
