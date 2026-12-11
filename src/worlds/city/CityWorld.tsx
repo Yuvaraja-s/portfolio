@@ -7,6 +7,8 @@ import AdaptiveQuality from "../shared/AdaptiveQuality";
 import { useTabVisible } from "../shared/useTabVisible";
 import { cityQuality, isPhoneClass } from "./quality";
 import CameraDirector from "./camera/CameraDirector";
+import Skyline from "./Skyline";
+import Streets from "./Streets";
 import type { SceneState } from "./choreography";
 
 const OBSIDIAN = "#08090c";
@@ -43,16 +45,6 @@ function Sky() {
   return (
     <mesh material={mat} renderOrder={-1}>
       <sphereGeometry args={[900, 32, 16]} />
-    </mesh>
-  );
-}
-
-/** Wet asphalt far below (the streets replace it). */
-function Ground() {
-  return (
-    <mesh rotation-x={-Math.PI / 2}>
-      <planeGeometry args={[2000, 2000]} />
-      <meshStandardMaterial color="#0d0e12" roughness={0.3} metalness={0.6} />
     </mesh>
   );
 }
@@ -127,7 +119,8 @@ export default function CityWorld() {
         <CameraDirector fade={fade} />
         <AdaptiveQuality min={1} max={q.dpr[1]} />
         <Sky />
-        <Ground />
+        <Skyline count={q.towers} phone={q.tier === "low"} />
+        <Streets phone={q.tier === "low"} />
       </Canvas>
       {/* The choreography's fade to black (intro, chapter cuts, behind the contact page). */}
       <div ref={fade} className="pointer-events-none absolute inset-0 bg-black" />
