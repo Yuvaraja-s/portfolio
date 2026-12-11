@@ -3,8 +3,6 @@ import { ArrowDown, Download, FolderGit2, Play } from "lucide-react";
 import { profile } from "../../data/resume";
 import { tour } from "../../lib/tour";
 import { useEntered } from "../../lib/intro";
-import { useWorldChoice } from "../../lib/experience";
-import { chapterReadout } from "../../worlds/chapters";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -12,7 +10,6 @@ const ease = [0.16, 1, 0.3, 1] as const;
 export default function Hero() {
   // Intro plays once the visitor has come through the loader.
   const go = useEntered();
-  const world = useWorldChoice();
   const show = (delay: number) => ({
     initial: { opacity: 0, y: 18 },
     animate: go ? { opacity: 1, y: 0 } : undefined,
@@ -22,10 +19,6 @@ export default function Hero() {
   return (
     <section id="top" className="relative flex min-h-[100svh] flex-col justify-center px-5 pb-28 pt-32 sm:px-8">
       <div className="mx-auto w-full max-w-6xl">
-        <motion.p {...show(0.1)} className="font-mono text-[11px] uppercase tracking-[0.24em] text-web-champagne">
-          {chapterReadout("top", world)}
-        </motion.p>
-
         <motion.h1
           {...show(0.25)}
           data-tour="hero-name"
@@ -61,13 +54,13 @@ export default function Hero() {
 
       <motion.a
         href="#about"
-        aria-label="Scroll to dive to the About section"
+        aria-label="Scroll to the About section"
         initial={{ opacity: 0 }}
         animate={go ? { opacity: 1 } : undefined}
         transition={{ duration: 0.8, delay: 1.3 }}
         className="hit absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-mist transition-colors hover:text-paper"
       >
-        Scroll to dive
+        Scroll to explore
         <motion.span animate={{ y: [0, 6, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}>
           <ArrowDown size={14} />
         </motion.span>

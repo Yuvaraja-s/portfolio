@@ -3,16 +3,16 @@ import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { intro } from "../lib/intro";
 import { isOff } from "../lib/testSwitches";
 import { useWorldChoice, type WorldKey } from "../lib/experience";
-import DepthGauge from "./dive/DepthGauge";
 
 type Lazy = LazyExoticComponent<ComponentType>;
 
 /** Each world is its own chunk: only the chosen one is ever downloaded. */
+const NoHud = () => null;
 const SCENES: Partial<Record<WorldKey, { scene: Lazy; backdrop: Lazy; hud: ComponentType }>> = {
-  dive: {
-    hud: DepthGauge,
-    scene: lazy(() => import("./dive/DiveWorld")),
-    backdrop: lazy(() => import("./dive/DiveBackdrop")),
+  city: {
+    hud: NoHud,
+    scene: lazy(() => import("./city/CityWorld")),
+    backdrop: lazy(() => import("./city/CityBackdrop")),
   },
 };
 
@@ -56,7 +56,7 @@ export default function WorldHost() {
     document.addEventListener("webglcontextlost", onLost, true);
     return () => document.removeEventListener("webglcontextlost", onLost, true);
   }, []);
-  const entry = SCENES[choice] ?? SCENES.dive!;
+  const entry = SCENES[choice] ?? SCENES.city!;
 
   // A still backdrop has nothing to wait for.
   useEffect(() => {

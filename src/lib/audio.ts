@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from "react";
 import { world } from "./world";
-import { cutoffFor, humFor } from "./audioDepth";
 
 /**
  * All sound on the site: the theme track (public/audio/theme.mp3, looped
@@ -45,11 +44,6 @@ let songBus: GainNode | null = null;
 let songBuffer: Promise<AudioBuffer | null> | null = null;
 let songSource: AudioBufferSourceNode | null = null;
 let musicOn = false;
-/** Underwater: everything through master is low-passed by depth, with a low hum at depth. */
-let depthFilter: BiquadFilterNode | null = null;
-let humGain: GainNode | null = null;
-/** The latest depth (0..1), kept even before there is an AudioContext, so sound starts at the right depth. */
-let depthNow = 0;
 
 const MUSIC_LEVEL = 0.22;
 const DUCKED = 0.08;
@@ -73,20 +67,7 @@ function ensureContext() {
   ctx = new AC();
   master = ctx.createGain();
   master.gain.value = 0;
-  depthFilter = ctx.createBiquadFilter();
-  depthFilter.type = "lowpass";
-  depthFilter.Q.value = 0.7;
-  depthFilter.frequency.value = cutoffFor(depthNow);
-  master.connect(depthFilter).connect(ctx.destination);
-
-  // A 42 Hz pressure hum, silent in the shallows.
-  const hum = ctx.createOscillator();
-  hum.type = "sine";
-  hum.frequency.value = 42;
-  humGain = ctx.createGain();
-  humGain.gain.value = humFor(depthNow);
-  hum.connect(humGain).connect(master);
-  hum.start();
+  master.connect(ctx.destination);
 
   musicBus = ctx.createGain();
   musicBus.gain.value = MUSIC_LEVEL;
@@ -262,14 +243,6 @@ function duck(on: boolean) {
 }
 
 export const audio = {
-  /** Depth of the dive, 0 (surface) … 1 (seabed): muffles the sound and brings in the hum. */
-  setDepth(norm: number) {
-    depthNow = norm;
-    if (!ctx || !depthFilter || !humGain) return;
-    depthFilter.frequency.setTargetAtTime(cutoffFor(norm), ctx.currentTime, 0.15);
-    humGain.gain.setTargetAtTime(humFor(norm), ctx.currentTime, 0.15);
-  },
-
   get: () => state,
   subscribe(l: () => void) {
     listeners.add(l);

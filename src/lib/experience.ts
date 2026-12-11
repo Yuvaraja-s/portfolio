@@ -4,15 +4,15 @@ import { useSyncExternalStore } from "react";
  * Which world the visitor sees the portfolio in. The content is shared; a
  * world is only the scene, camera path, colour and sound around it.
  */
-export type WorldKey = "dive" | "blueprint" | "request";
+export type WorldKey = "city" | "blueprint" | "request";
 
 export const WORLDS: Record<WorldKey, { label: string; ready: boolean }> = {
-  dive: { label: "The Dive", ready: true },
+  city: { label: "The Dark Web", ready: true },
   blueprint: { label: "Blueprint to Production", ready: false },
   request: { label: "Request Lifecycle", ready: false },
 };
 
-const DEFAULT: WorldKey = "dive";
+const DEFAULT: WorldKey = "city";
 const KEY = "ys-world";
 
 const isReady = (v: string | null | undefined): v is WorldKey =>

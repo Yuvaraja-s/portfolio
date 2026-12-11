@@ -46,11 +46,13 @@ export const world = {
   reading: 0,
   /** True while the guided tour is running. */
   touring: false,
-  /** Current depth in metres (0 at the surface, negative below). Set by the Dive. */
-  depth: 0,
-  /** 0 with the camera above the water, 1 once fully under it. Set by the Dive. */
-  under: 0,
-  /** True while the 3D scene's camera is running (it then drives the music's depth; otherwise the gauge does). */
+  /** Chapter 01's entry, 0 → 1, advanced by the city's camera once the visitor has entered. */
+  intro: 0,
+  /** Spider Sense, 0 → 1: the pointer (or a long press) near the hero. */
+  sense: 0,
+  /** The last web shot: screen point in NDC and when (performance.now()), or null. */
+  webShot: null as { x: number; y: number; t: number } | null,
+  /** True while the 3D scene's camera is running. */
   sceneLive: false,
 };
 
