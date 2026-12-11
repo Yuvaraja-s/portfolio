@@ -5,6 +5,10 @@ import { readStation, world } from "../../../lib/world";
 import { intro } from "../../../lib/intro";
 import { buildTimeline, createScene, INTRO_SPAN, timeAt } from "../choreography";
 import { heroFraming } from "./framing";
+import { visitView, visitWeight, worldFor } from "../multiverse";
+import { projects } from "../../../data/resume";
+
+const WORLDS = projects.map(worldFor);
 
 /** How far the view leans towards the pointer: ±1.5°. */
 const PARALLAX = (1.5 * Math.PI) / 180;
@@ -23,7 +27,10 @@ export default function CameraDirector({ fade }: { fade: RefObject<HTMLDivElemen
     const s = createScene();
     return { s, tl: buildTimeline(s) };
   });
-  const tmp = useMemo(() => ({ target: new THREE.Vector3(), lean: { x: 0, y: 0 }, shownFade: -1, frame: { x: 0, y: 0, w: 0, h: 0 } }), []);
+  const tmp = useMemo(
+    () => ({ target: new THREE.Vector3(), lean: { x: 0, y: 0 }, shownFade: -1, frame: { x: 0, y: 0, w: 0, h: 0 }, focus: 0, pos: [0, 0, 0], look: [0, 0, 0] }),
+    [],
+  );
 
   useEffect(() => {
     world.scene = rig.s;
@@ -48,8 +55,22 @@ export default function CameraDirector({ fade }: { fade: RefObject<HTMLDivElemen
     tmp.lean.x += (world.pointer.x - tmp.lean.x) * k;
     tmp.lean.y += (world.pointer.y - tmp.lean.y) * k;
 
-    camera.position.set(s.camPos[0], s.camPos[1], s.camPos[2]);
-    camera.lookAt(tmp.target.set(s.camTarget[0], s.camTarget[1], s.camTarget[2]));
+    // Chapter 04: the camera leaves the choreography's path to visit the structure of the project being read.
+    const { pos, look } = tmp;
+    for (let k = 0; k < 3; k++) (pos[k] = s.camPos[k]), (look[k] = s.camTarget[k]);
+    const visit = s.set === 2 ? visitWeight(station) : 0;
+    if (visit > 0) {
+      // Glides from structure to structure (outside the chapter it tracks the list directly, so entering starts in place).
+      tmp.focus += (world.projectFocus - tmp.focus) * (1 - Math.pow(1 - 0.08, Math.min(10, dt * 60)));
+      // Wide screens frame the structure right of the list's copy; portrait ones keep it centred.
+      const v = visitView(tmp.focus, WORLDS, Math.min(1, Math.max(0, (size.width / Math.max(1, size.height) - 1) / 0.6)));
+      for (let k = 0; k < 3; k++) {
+        pos[k] += (v.pos[k] - pos[k]) * visit;
+        look[k] += (v.target[k] - look[k]) * visit;
+      }
+    } else tmp.focus = world.projectFocus;
+    camera.position.set(pos[0], pos[1], pos[2]);
+    camera.lookAt(tmp.target.set(look[0], look[1], look[2]));
     camera.rotateY(-tmp.lean.x * PARALLAX);
     camera.rotateX(tmp.lean.y * PARALLAX);
     if (s.roll) camera.rotateZ(s.roll);

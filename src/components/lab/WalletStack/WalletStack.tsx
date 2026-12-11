@@ -12,12 +12,29 @@ const STRIP = 56;
 const SHEET = 240;
 const DEFAULT_PASSES = labProjects.filter((p) => p.kind === "professional").slice(0, 4);
 
+/** A pass: a project, and where the data has them its contributions and links. */
+export type Pass = LabProject & { points?: string[]; live?: string; repo?: string };
+
+type Props = {
+  passes?: Pass[];
+  /** The raised pass, when the page decides it (e.g. a "view" button elsewhere); otherwise the stack keeps its own. */
+  active?: number | null;
+  onActiveChange?: (i: number | null) => void;
+  /** A pass's full height in px, for longer detail sheets. */
+  sheet?: number;
+};
+
 /**
  * Project passes stacked like a wallet: each shows its header strip. Raise one
  * and the others slide down and tuck under it while its detail sheet comes out.
  */
-export default function WalletStack({ passes = DEFAULT_PASSES }: { passes?: LabProject[] }) {
-  const [active, setActive] = useState<number | null>(null);
+export default function WalletStack({ passes = DEFAULT_PASSES, active: shown, onActiveChange, sheet = SHEET }: Props) {
+  const [own, setOwn] = useState<number | null>(null);
+  const active = shown !== undefined ? shown : own;
+  const setActive = (i: number | null) => {
+    if (shown === undefined) setOwn(i);
+    onActiveChange?.(i);
+  };
   const reduced = useLabReducedMotion();
   const els = useRef<(HTMLDivElement | null)[]>([]);
   const heads = useRef<(HTMLButtonElement | null)[]>([]);
@@ -27,7 +44,7 @@ export default function WalletStack({ passes = DEFAULT_PASSES }: { passes?: LabP
   // Place the passes: instantly the first time (and when reduced), otherwise a Flip from where they were.
   useLayoutEffect(() => {
     const nodes = els.current.filter(Boolean) as HTMLDivElement[];
-    const layout = walletLayout(nodes.length, active, { strip: STRIP, sheet: SHEET });
+    const layout = walletLayout(nodes.length, active, { strip: STRIP, sheet });
     const place = () => nodes.forEach((el, i) => gsap.set(el, { y: layout[i].y, scale: layout[i].scale, zIndex: layout[i].z, transformOrigin: "50% 0%" }));
     const sheets = nodes.map((el) => el.querySelectorAll("[data-sheet-in]"));
     if (first.current || reduced) {
@@ -45,7 +62,7 @@ export default function WalletStack({ passes = DEFAULT_PASSES }: { passes?: LabP
     return () => {
       tl.progress(1).kill();
     };
-  }, [active, reduced]);
+  }, [active, reduced, sheet]);
 
   // Esc returns to the stack, with focus on the pass that was raised.
   useEffect(() => {
@@ -61,16 +78,20 @@ export default function WalletStack({ passes = DEFAULT_PASSES }: { passes?: LabP
 
   return (
     <div className={s.root}>
-      <div className={s.wallet} style={{ height: SHEET + 8 * Math.max(0, passes.length - 2) + SHEET + 8 }}>
+      <div
+        className={s.wallet}
+        style={{ height: Math.max((passes.length - 1) * STRIP + sheet, sheet + 8 * Math.max(0, passes.length - 2) + sheet + 8) }}
+      >
         {passes.map((p, i) => {
           const raised = active === i;
+          const rich = !!p.points?.length;
           const sheetId = `${base}-sheet-${i}`;
           return (
             <div
               key={p.key}
               ref={(el) => (els.current[i] = el)}
               className={`${s.pass} ${raised ? s.raised : ""} ${reduced ? s.reduced : ""}`}
-              style={{ ["--accent" as string]: p.accent }}
+              style={{ ["--accent" as string]: p.accent, ["--sheet" as string]: `${sheet}px` }}
               onClick={(e) => {
                 // Tapping anywhere on the raised pass (outside its header button) returns to the stack.
                 if (raised && !(e.target as HTMLElement).closest("button")) setActive(null);
@@ -93,15 +114,41 @@ export default function WalletStack({ passes = DEFAULT_PASSES }: { passes?: LabP
                 <span className={s.number}>{String(i + 1).padStart(2, "0")}</span>
                 <span className={s.kind}>{p.kind === "professional" ? "Professional" : "Open source"}</span>
               </div>
-              <div id={sheetId} className={s.sheet} aria-hidden={!raised}>
+              <div id={sheetId} className={s.sheet} aria-hidden={!raised} data-lenis-prevent>
+                {rich && (
+                  <p data-sheet-in className={s.meta}>
+                    {p.period} · {p.kind === "professional" ? "Production" : "Open source"}
+                  </p>
+                )}
                 <p data-sheet-in className={s.desc}>
                   {p.description}
                 </p>
                 <ul data-sheet-in className={s.chips} aria-label="Stack">
-                  {p.stack.slice(0, 8).map((t) => (
+                  {(rich ? p.stack : p.stack.slice(0, 8)).map((t) => (
                     <li key={t}>{t}</li>
                   ))}
                 </ul>
+                {rich && (
+                  <ul data-sheet-in className={s.points} aria-label="What I built">
+                    {p.points!.map((pt) => (
+                      <li key={pt}>{pt}</li>
+                    ))}
+                  </ul>
+                )}
+                {(p.live || p.repo) && (
+                  <p data-sheet-in className={s.links}>
+                    {p.live && (
+                      <a href={p.live} target="_blank" rel="noreferrer" tabIndex={raised ? 0 : -1}>
+                        Live <span aria-hidden>↗</span>
+                      </a>
+                    )}
+                    {p.repo && (
+                      <a href={p.repo} target="_blank" rel="noreferrer" tabIndex={raised ? 0 : -1}>
+                        Code <span aria-hidden>↗</span>
+                      </a>
+                    )}
+                  </p>
+                )}
               </div>
             </div>
           );

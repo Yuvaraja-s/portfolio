@@ -15,6 +15,8 @@ import Hero from "./hero/Hero";
 import Webs from "./hero/Webs";
 import Weather from "./Weather";
 import Lab from "./Lab";
+import Portal from "./Portal";
+import Multiverse from "./Multiverse";
 import { CityEnvironment } from "./env";
 import { CITY, CITY_SEED, layoutSkyline } from "./skyline";
 import type { SceneState } from "./choreography";
@@ -24,7 +26,7 @@ const OBSIDIAN = "#08090c";
 declare global {
   interface Window {
     /** Readouts for the browser checks: frames drawn, draw calls last frame, intro progress, station, choreography state. */
-    __city?: { frames: () => number; calls: () => number; intro: () => number; station: () => number; scene: () => SceneState | null; groups: () => Record<string, number>; flash: () => number };
+    __city?: { frames: () => number; calls: () => number; intro: () => number; station: () => number; scene: () => SceneState | null; groups: () => Record<string, number>; flash: () => number; cam: () => number[] };
   }
 }
 
@@ -32,6 +34,7 @@ declare global {
 function Probe() {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
   useEffect(() => {
     let frames = 0;
     const groups = () => {
@@ -44,14 +47,14 @@ function Probe() {
       }
       return out;
     };
-    const api = { frames: () => frames, calls: () => gl.info.render.calls, intro: () => world.intro, station: () => world.station, scene: () => world.scene, groups, flash: () => world.flash };
+    const api = { frames: () => frames, calls: () => gl.info.render.calls, intro: () => world.intro, station: () => world.station, scene: () => world.scene, groups, flash: () => world.flash, cam: () => camera.position.toArray() };
     window.__city = api;
     probeTick = () => void frames++;
     return () => {
       if (window.__city === api) delete window.__city;
       probeTick = () => {};
     };
-  }, [gl, scene]);
+  }, [gl, scene, camera]);
   useFrame(() => probeTick());
   return null;
 }
@@ -108,8 +111,10 @@ export default function CityWorld() {
         <Rooftops towers={towers} phone={phone} props={q.props} />
         <Traffic towers={towers} phone={phone} />
         <Lab phone={phone} />
+        <Multiverse />
         <Hero phone={phone} />
         <Webs />
+        <Portal />
       </Canvas>
       {/* The choreography's fade to black (intro, chapter cuts, behind the contact page). */}
       <div ref={fade} className="pointer-events-none absolute inset-0 bg-black" />

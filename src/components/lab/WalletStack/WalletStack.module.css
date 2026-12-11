@@ -9,12 +9,15 @@
 .wallet {
   position: relative;
   width: min(400px, 100%);
+  /* The passes are placed by transforms, so they make a poor scroll anchor: Chrome
+     anchored to one after a long jump and then moved the page ~2,500 px away. */
+  overflow-anchor: none;
 }
 
 .pass {
   position: absolute;
   inset: 0 0 auto 0;
-  height: 240px;
+  height: var(--sheet, 240px);
   overflow: hidden;
   border-radius: 18px;
   border: 1px solid rgba(242, 244, 247, 0.1);
@@ -74,7 +77,8 @@
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--c-steel);
+  /* Bone, not steel: they sit under the accent's corner glow, and steel fell to 3:1 on the light accent. */
+  color: rgb(244 241 238 / 0.72);
 }
 
 .face {
@@ -112,6 +116,9 @@
 .raised .sheet {
   opacity: 1;
   pointer-events: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .reduced .sheet {
@@ -142,4 +149,72 @@
   font-family: "JetBrains Mono Variable", ui-monospace, monospace;
   font-size: 10.5px;
   color: var(--c-platinum);
+}
+
+.meta {
+  margin: 0;
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(244 241 238 / 0.72);
+}
+
+.points {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.points li {
+  position: relative;
+  padding-left: 16px;
+  font-family: "Inter Variable", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgb(244 241 238 / 0.84);
+}
+
+.points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 8px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding-bottom: 4px;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgb(244 241 238 / 0.22);
+  border-radius: 999px;
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-bone);
+  text-decoration: none;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.links a:hover,
+.links a:focus-visible {
+  border-color: var(--c-red);
+  background: rgb(var(--c-red-rgb) / 0.14);
+  outline: none;
 }

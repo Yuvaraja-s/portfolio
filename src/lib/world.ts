@@ -39,6 +39,13 @@ export const world = {
   project: null as string | null,
   /** Key of the project row under the pointer, else null. */
   hoverProject: null as string | null,
+  /**
+   * The reader's place in chapter 04's project list, as an index into the
+   * projects: fractional between two, projects.length past the list (the
+   * multiverse's overview). Set by the Projects section; the city's camera
+   * visits that project's structure.
+   */
+  projectFocus: 0,
   /** 0 at rest on a section, 1 mid-flight between two: drives zoom effects. */
   warp: 0,
   /**

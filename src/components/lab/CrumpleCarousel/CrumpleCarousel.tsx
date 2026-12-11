@@ -113,9 +113,9 @@ function Scene({ items, row, motion, onIndex }: { items: Item[]; row: Row; motio
 }
 
 /** The flat version: a horizontal scroller that snaps to each poster. */
-function Scroller({ items }: { items: Item[] }) {
+function Scroller({ items, label }: { items: Item[]; label: string }) {
   return (
-    <ul className={s.scroller} aria-label="Screenshots of this site">
+    <ul className={s.scroller} aria-label={label}>
       {items.map((it) => (
         <li key={it.src}>
           <figure>
@@ -133,7 +133,7 @@ function Scroller({ items }: { items: Item[] }) {
  * crinkle and the outer ones are balled up, smoothing out as they reach the
  * middle. Drag, flick or scroll sideways; it coasts and settles on a poster.
  */
-export default function CrumpleCarousel({ items = labShots }: { items?: Item[] }) {
+export default function CrumpleCarousel({ items = labShots, label = "Screenshots of this site" }: { items?: Item[]; label?: string }) {
   const reduced = useLabReducedMotion();
   const box = useRef<HTMLDivElement>(null);
   const [surface, setSurface] = useState<HTMLDivElement | null>(null);
@@ -246,14 +246,14 @@ export default function CrumpleCarousel({ items = labShots }: { items?: Item[] }
     go(snapTo(projectedRest(m.pos, Math.max(-12, Math.min(12, v)), FRICTION), 1));
   };
 
-  const scroller = <Scroller items={items} />;
+  const scroller = <Scroller items={items} label={label} />;
   const overlay = (
     <div
       ref={setSurface}
       className={s.surface}
       role="group"
       aria-roledescription="carousel"
-      aria-label="Screenshots of this site"
+      aria-label={label}
       tabIndex={0}
       data-index={index}
       onKeyDown={onKey}

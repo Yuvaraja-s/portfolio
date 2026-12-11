@@ -12,10 +12,47 @@ import NightWindow from "./NightWindow/NightWindow";
 import ReceiptPrinter from "./ReceiptPrinter/ReceiptPrinter";
 import StepPath from "./StepPath/StepPath";
 import TearTicket from "./TearTicket/TearTicket";
+import WalletStack from "./WalletStack/WalletStack";
+import CrumpleCarousel from "./CrumpleCarousel/CrumpleCarousel";
+import { projects } from "../../data/resume";
 
 const html = (el: JSX.Element) => renderToStaticMarkup(el);
 
 describe("lab components take their content as props", () => {
+  it("WalletStack's detail sheets show each pass's points, period and links where it has them", () => {
+    const out = html(<WalletStack passes={projects} />);
+    for (const p of projects) {
+      for (const pt of p.points) expect(out).toContain(pt.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;"));
+      if (p.live) expect(out).toContain(`href="${p.live}"`);
+      if (p.repo) expect(out).toContain(`href="${p.repo}"`);
+    }
+    // Links in a sheet that is not out cannot be tabbed to.
+    const tabbable = out.match(/<a [^>]*>/g) ?? [];
+    expect(tabbable.length).toBe(projects.filter((p) => p.live).length + projects.filter((p) => p.repo).length);
+    for (const a of tabbable) expect(a).toContain('tabindex="-1"');
+    // The lab demo's passes (no points, no links) render as before.
+    expect(html(<WalletStack />)).not.toContain("<a ");
+  });
+
+  it("CrumpleCarousel names itself as it is told (screenshots of this site by default)", () => {
+    const items = [{ src: "data:image/jpeg;base64,AA", caption: "Poster one" }];
+    expect(html(<CrumpleCarousel items={items} label="Project posters" />)).toContain('aria-label="Project posters"');
+    expect(html(<CrumpleCarousel items={items} />)).toContain('aria-label="Screenshots of this site"');
+  });
+
+  it("WalletStack can be raised from outside and sized for longer sheets", () => {
+    const out = html(<WalletStack passes={projects} active={2} sheet={480} />);
+    const heads = out.match(/aria-expanded="(true|false)"/g) ?? [];
+    expect(heads).toHaveLength(projects.length);
+    expect(heads.filter((h) => h.includes("true"))).toHaveLength(1);
+    const raisedHead = /aria-expanded="true"[^>]*><span[^>]*>([^<]*)<\/span>/.exec(out)?.[1];
+    expect(raisedHead).toBe(projects[2].title);
+    expect(out).toContain("--sheet:480px");
+    // Tall enough for the closed stack of all of them.
+    const h = Number(/height:(\d+)px/.exec(out)?.[1]);
+    expect(h).toBeGreaterThanOrEqual((projects.length - 1) * 56 + 480);
+  });
+
   it("ReceiptPrinter lists the items it is given, and the services by default", () => {
     const out = html(<ReceiptPrinter items={[{ key: "m1", title: "Mission one", copy: "c", tags: ["Recon", "Extraction"] }]} />);
     expect(out).toContain("Mission one");

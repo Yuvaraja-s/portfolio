@@ -1,4 +1,5 @@
 import gsap from "gsap";
+import { MULTIVERSE_ORIGIN } from "./multiverse";
 
 /**
  * The one timeline behind the city: every camera move, hero beat, weather
@@ -46,8 +47,8 @@ export const ROOF_SIZE = 26;
 /** Floor centre of the underground lab (chapter 03) and the spot its portal opens. */
 export const LAB_ORIGIN: V3 = [0, -120, 0];
 export const LAB_PORTAL: V3 = [0, -117.5, -8];
-/** Where the multiverse floats (chapter 04). */
-export const MULTIVERSE_ORIGIN: V3 = [0, -400, 0];
+/** Where the multiverse floats (chapter 04): defined with its structures. */
+export { MULTIVERSE_ORIGIN };
 
 const r4 = (n: number) => Math.round(n * 1e4) / 1e4;
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
