@@ -122,7 +122,8 @@
   line-height: 1.5;
   box-shadow: 0 14px 24px -14px rgba(0, 0, 0, 0.6);
   cursor: grab;
-  touch-action: none;
+  /* Touch scrolls the page over the paper; only the grip at the foot tears it. */
+  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
   /* The classic zigzag foot. */
@@ -132,6 +133,28 @@
 
 .paper:active {
   cursor: grabbing;
+}
+
+/* The tear grip: the paper's foot, a 44 px strip that takes the touch tear gesture. */
+.grip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  touch-action: none;
+}
+
+.grip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  width: 34px;
+  height: 4px;
+  margin-left: -17px;
+  border-radius: 2px;
+  background: rgba(17, 20, 26, 0.28);
 }
 
 .paper p {

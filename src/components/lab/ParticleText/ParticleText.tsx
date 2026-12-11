@@ -4,7 +4,7 @@ import { profile } from "../demo";
 import { loops } from "../shared/loops";
 import { useLabReducedMotion } from "../shared/motion";
 import { useActive } from "../shared/useActive";
-import { dotBudget, makeDots, stepDots, type Dots } from "./particles";
+import { dotBudget, homeDots, makeDots, stepDots, type Dots } from "./particles";
 import s from "./ParticleText.module.css";
 
 const FONT = '700 100px "Space Grotesk Variable", system-ui, sans-serif';
@@ -98,6 +98,8 @@ export default function ParticleText({ text = profile.first, color = "#d9dee6" }
   useEffect(() => {
     const st = state.current;
     if (reduced || !active) {
+      // Reduced motion shows the still word, even if it flips on mid-sweep.
+      if (reduced && st.dots) homeDots(st.dots);
       draw();
       st.wake = () => {};
       return;

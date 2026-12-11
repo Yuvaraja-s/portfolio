@@ -24,7 +24,7 @@ const CELL = PHONE ? { w: 360, h: 450 } : { w: 480, h: 600 };
 const FRICTION = 3; // a flick coasts with v·e^(−3t)
 const CHASE = 14; // the strip follows the wheel this fast
 const GLIDE = 5; // and glides to the nearest poster this fast
-const HOLD = 150; // ms a touch must rest before a vertical swipe turns the strip
+const HOLD = 320; // ms a touch must rest on the strip before a vertical swipe turns it
 const PAPER = "#e2e6ec";
 const BG = "#0e1116";
 
@@ -307,10 +307,10 @@ function PosterCanvas({ k, ready }: { k: number; ready: boolean }) {
   return <canvas ref={ref} width={320} height={400} role="img" aria-label={`${spec.title}: ${spec.kicker}`} />;
 }
 
-/** The flat version: the posters in a plain column that scrolls and snaps. */
+/** The flat version: the posters in a row that scrolls sideways and snaps; vertical scrolling stays with the page. */
 function Column({ ready }: { ready: boolean }) {
   return (
-    <ul className={s.column} aria-label="Posters set in code" data-lenis-prevent>
+    <ul className={s.column} aria-label="Posters set in code">
       {Array.from({ length: POSTER_COUNT }, (_, k) => (
         <li key={k}>
           <PosterCanvas k={k} ready={ready} />
@@ -400,21 +400,31 @@ export default function PleatedStrip() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [surface, drum]);
 
-  // Touch: a quick vertical swipe scrolls the page; one that starts after a
-  // 150 ms press turns the strip instead.
+  // Touch: a swipe scrolls the page; a long press on the strip itself (a red
+  // frame shows it has been picked up), then a swipe, turns the strip instead.
   useEffect(() => {
     const el = surface;
     if (!el) return;
-    let t: { id: number; y: number; t0: number; own: boolean | null; samples: { t: number; p: number }[] } | null = null;
+    el.style.setProperty("--strip-w", `${drum.Wp * drum.px}px`);
+    el.style.setProperty("--strip-h", `${drum.halfPx * 2}px`);
+    let t: { id: number; y: number; t0: number; over: boolean; own: boolean | null; samples: { t: number; p: number }[] } | null = null;
+    let cue = 0;
+    const unheld = () => {
+      window.clearTimeout(cue);
+      el.removeAttribute("data-held");
+    };
     const start = (e: TouchEvent) => {
+      unheld();
       if (e.touches.length !== 1) {
         if (t?.own) settle(motion.current.pos);
         t = null;
         return;
       }
       const tt = e.touches[0];
-      t = { id: tt.identifier, y: tt.clientY, t0: e.timeStamp, own: null, samples: [] };
+      const over = overStrip(el, tt.clientX);
+      t = { id: tt.identifier, y: tt.clientY, t0: e.timeStamp, over, own: null, samples: [] };
       moved.current = 0;
+      if (over) cue = window.setTimeout(() => el.setAttribute("data-held", ""), HOLD);
     };
     const move = (e: TouchEvent) => {
       const st = t;
@@ -423,7 +433,8 @@ export default function PleatedStrip() {
       if (!tt) return;
       const m = motion.current;
       if (st.own === null) {
-        st.own = e.cancelable && e.timeStamp - st.t0 >= HOLD;
+        st.own = e.cancelable && st.over && e.timeStamp - st.t0 >= HOLD;
+        if (!st.own) unheld();
         if (st.own) {
           m.held = true;
           st.samples = [{ t: e.timeStamp, p: m.pos }];
@@ -443,6 +454,7 @@ export default function PleatedStrip() {
       const st = t;
       if (!st || !Array.from(e.changedTouches).some((c) => c.identifier === st.id)) return;
       t = null;
+      unheld();
       if (st.own) fling(st.samples, e.timeStamp);
     };
     el.addEventListener("touchstart", start, { passive: true });
@@ -450,6 +462,7 @@ export default function PleatedStrip() {
     el.addEventListener("touchend", end, { passive: true });
     el.addEventListener("touchcancel", end, { passive: true });
     return () => {
+      unheld();
       el.removeEventListener("touchstart", start);
       el.removeEventListener("touchmove", move);
       el.removeEventListener("touchend", end);

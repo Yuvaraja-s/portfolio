@@ -19,6 +19,14 @@ export function makeDots(homes: { x: number; y: number }[]): Dots {
   return d;
 }
 
+/** Every dot back on its home, at rest: the still word (reduced motion). */
+export function homeDots(d: Dots): void {
+  d.x.set(d.hx);
+  d.y.set(d.hy);
+  d.vx.fill(0);
+  d.vy.fill(0);
+}
+
 /** One semi-implicit Euler step: a spring home, damping, and a radial push inside the pointer's radius. */
 export function stepDots(d: Dots, pointer: { x: number; y: number; r: number; active: boolean }, dt: number): void {
   const n = d.x.length;

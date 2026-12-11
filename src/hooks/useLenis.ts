@@ -30,11 +30,12 @@ export function scrollToY(y: number, duration = 1.6, onComplete?: () => void) {
   }
 }
 
-export function useLenis() {
+/** Smooth page scrolling. Off with reduced motion, or when `enabled` is false (e.g. inside a preview frame). */
+export function useLenis(enabled = true) {
   const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    if (reducedMotion) return;
+    if (reducedMotion || !enabled) return;
 
     const lenis = new Lenis({
       duration: 1.1,
@@ -62,5 +63,5 @@ export function useLenis() {
       lenis.destroy();
       instance = null;
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, enabled]);
 }

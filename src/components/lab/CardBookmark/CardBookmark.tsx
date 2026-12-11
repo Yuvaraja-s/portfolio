@@ -101,7 +101,7 @@ function Bookmark({ item, seed, reduced }: { item: Item; seed: number; reduced: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced, item.image.src, seed]);
 
-  // Canvas backing size follows the card (DPR ≤ 2).
+  // Canvas backing size follows the card (DPR ≤ 2); the canvas remounts when reduced motion turns off.
   useEffect(() => {
     const c = canvas.current;
     if (!c || !size.w) return;
@@ -110,7 +110,7 @@ function Bookmark({ item, seed, reduced }: { item: Item; seed: number; reduced: 
     c.height = Math.round(size.h * dpr);
     draw();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [size]);
+  }, [size, reduced]);
 
   // The bloom: tween the threshold down to show colour, back up to hide it.
   useEffect(() => {

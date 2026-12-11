@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { getLenis } from "../../hooks/useLenis";
 import type { LabRoute } from "../../lib/labRoute";
 import { openLab } from "../../lib/labRoute";
 import LabTile from "./LabTile";
@@ -59,6 +60,29 @@ export default function LabPage({ route }: { route: LabRoute }) {
       delete window.__labLoops;
     };
   }, []);
+
+  // Opening one component starts at its top; "All components" returns to where the list was left.
+  const listY = useRef(0);
+  const shownId = useRef(route.id);
+  useEffect(() => {
+    if (route.id) return;
+    // Kept while the list shows: by the time the route changes the page has already shortened.
+    const keep = () => void (listY.current = window.scrollY);
+    window.addEventListener("scroll", keep, { passive: true });
+    return () => window.removeEventListener("scroll", keep);
+  }, [route.id]);
+  useLayoutEffect(() => {
+    const from = shownId.current;
+    shownId.current = route.id;
+    if (from === route.id) return;
+    const y = route.id ? 0 : listY.current;
+    const lenis = getLenis();
+    if (lenis) {
+      lenis.resize();
+      lenis.scrollTo(y, { immediate: true, force: true });
+    }
+    window.scrollTo(0, y);
+  }, [route.id]);
 
   useEffect(() => {
     document.title = route.id ? `${LAB.find((e) => e.id === route.id)?.name ?? route.id} · Motion Lab` : "Motion Lab";

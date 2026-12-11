@@ -79,9 +79,18 @@ export default function FocusReveal({ text = profile.tagline, mode = "scroll" }:
         paint(focus.current.f);
       },
     });
+    // Paint now: onUpdate only fires when progress changes, and the frame may have just remounted.
+    focus.current.f = st.progress * (words.length - 1);
+    paint(focus.current.f);
     return () => st.kill();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced, mode, words]);
+
+  // The frame remounts when reduced motion turns off: draw it where the focus is.
+  useLayoutEffect(() => {
+    if (!reduced) paint(focus.current.f);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced]);
 
   // Timer mode: one word every 0.9 s while on screen, then round again.
   useEffect(() => {

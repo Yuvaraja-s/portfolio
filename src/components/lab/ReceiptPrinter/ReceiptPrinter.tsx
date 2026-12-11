@@ -18,7 +18,8 @@ const tornTop = (teeth = 22) =>
 /**
  * A receipt printer. Pick a service and the last receipt winds back into the
  * slot, the new one feeds out line by line, an ink stamp lands on the total and
- * the sky behind moves through the day. Pull the receipt down to tear it off.
+ * the sky behind moves through the day. Pull the receipt down to tear it off
+ * (on touch screens, from the grip at its foot, so the page still scrolls).
  */
 export default function ReceiptPrinter() {
   const reduced = useLabReducedMotion();
@@ -35,6 +36,11 @@ export default function ReceiptPrinter() {
   reducedRef.current = reduced;
 
   useEffect(() => () => void tl.current?.kill(), []);
+
+  // Reduced motion switched on mid-feed: finish the print at once.
+  useEffect(() => {
+    if (reduced && tl.current?.isActive()) tl.current.progress(1);
+  }, [reduced]);
 
   const printNew = (service: number) => setPrint((p) => ({ id: p.id + 1, service, lines: buildReceipt(services[service], new Date()) }));
 
@@ -111,6 +117,8 @@ export default function ReceiptPrinter() {
 
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (busy.current || e.button !== 0) return;
+    // A finger on the paper scrolls the page; the tear gesture starts on the grip.
+    if (e.pointerType !== "mouse" && !(e.target as HTMLElement).closest("[data-grip]")) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { id: e.pointerId, y0: e.clientY };
   };
@@ -176,6 +184,7 @@ export default function ReceiptPrinter() {
                 Quote
               </span>
             </p>
+            <div data-grip className={s.grip} aria-hidden />
           </div>
         </div>
       </div>

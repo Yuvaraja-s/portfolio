@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dotBudget, makeDots, stepDots } from "./particles";
+import { dotBudget, homeDots, makeDots, stepDots } from "./particles";
 
 const off = { x: 0, y: 0, r: 40, active: false };
 
@@ -35,5 +35,17 @@ describe("stepDots", () => {
 describe("dotBudget", () => {
   it("gives phones fewer dots", () => {
     expect(dotBudget(true)).toBeLessThan(dotBudget(false));
+  });
+});
+
+describe("homeDots", () => {
+  it("puts every dot back on its home, at rest (reduced motion mid-sweep)", () => {
+    const d = makeDots([{ x: 5, y: 7 }, { x: -3, y: 2 }]);
+    d.x[0] = 40; d.y[1] = -9; d.vx[0] = 120; d.vy[1] = -80;
+    homeDots(d);
+    expect(Array.from(d.x)).toEqual(Array.from(d.hx));
+    expect(Array.from(d.y)).toEqual(Array.from(d.hy));
+    expect(Array.from(d.vx)).toEqual([0, 0]);
+    expect(Array.from(d.vy)).toEqual([0, 0]);
   });
 });
