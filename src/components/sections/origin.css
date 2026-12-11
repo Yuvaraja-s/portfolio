@@ -18,6 +18,8 @@
   padding: 0;
   /* Deeper cards than the lab's: the city's windows pass right behind them. */
   --step-card-bg: rgb(17 19 24 / 0.92);
+  /* Details read in mist, not steel: the frosted card lifts with the glow behind it. */
+  --c-steel: #a8a9ae;
 }
 .origin-ticket > div {
   min-height: 0;
