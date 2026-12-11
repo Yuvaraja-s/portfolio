@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Mail, MessageSquareOff, MessageSquareText, Pause, Play, RotateCcw, X } from "lucide-react";
 import { profile } from "../../data/resume";
 import { chapters, firstStopOf, stops, tour, useTour } from "../../lib/tour";
 import { getLenis, scrollToY } from "../../hooks/useLenis";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
-import TourRig from "./TourRig";
 import { audio, useAudio } from "../../lib/audio";
+
+// Only needed while a tour runs; kept out of the first download.
+const TourRig = lazy(() => import("./TourRig"));
 
 /**
  * Scroll offset that frames an element with room for its callout. Uses layout
@@ -130,7 +132,11 @@ export default function TourOverlay() {
       <div className="letterbox bottom" aria-hidden />
       <div className="tour-warp-lines" aria-hidden />
 
-      {t.active && <TourRig stop={stop} step={t.step} phase={t.phase} playing={t.playing} reduced={reduced} />}
+      {t.active && (
+        <Suspense fallback={null}>
+          <TourRig stop={stop} step={t.step} phase={t.phase} playing={t.playing} reduced={reduced} />
+        </Suspense>
+      )}
 
       {/* Chapter title card while warping between chapters */}
       <AnimatePresence>

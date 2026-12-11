@@ -3,14 +3,14 @@ import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { intro } from "../lib/intro";
 import { isOff } from "../lib/testSwitches";
 import { useWorldChoice, type WorldKey } from "../lib/experience";
-import Hud from "../components/hud/Hud";
 
 type Lazy = LazyExoticComponent<ComponentType>;
 
 /** Each world is its own chunk: only the chosen one is ever downloaded. */
-const SCENES: Partial<Record<WorldKey, { scene: Lazy; backdrop: Lazy; hud: ComponentType }>> = {
+const SCENES: Partial<Record<WorldKey, { scene: Lazy; backdrop: Lazy; hud: Lazy }>> = {
   city: {
-    hud: Hud,
+    // The HUD and reticle are not needed for the first paint: their own small chunk.
+    hud: lazy(() => import("../components/hud/Hud")),
     scene: lazy(() => import("./city/CityWorld")),
     backdrop: lazy(() => import("./city/CityBackdrop")),
   },
@@ -73,7 +73,9 @@ export default function WorldHost() {
           <View />
         </Suspense>
       </WorldBoundary>
-      <Hud />
+      <Suspense fallback={null}>
+        <Hud />
+      </Suspense>
     </>
   );
 }

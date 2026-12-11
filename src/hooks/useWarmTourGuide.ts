@@ -16,6 +16,7 @@ export function useWarmTourGuide() {
       ? (cb: () => void) => window.requestIdleCallback(cb)
       : (cb: () => void) => window.setTimeout(cb, 1500);
     const id = idle(() => {
+      void import("../components/tour/TourRig").catch(() => undefined);
       if (LITE_DEVICE) return preloadGuideSprites();
       import("../components/tour/AvatarStage")
         .then((m) => m.checkAvatarModel(profile.avatarModelUrl))
