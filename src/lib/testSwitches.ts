@@ -3,9 +3,10 @@ import type { HeroState } from "../worlds/city/choreography";
 /**
  * Switches for heavy effects, for tracking down device-only problems. Add
  * ?off=world to the address to turn the 3D world off (a still backdrop
- * instead), or ?off=all for everything. Without the parameter nothing changes.
+ * instead), ?off=fx for the city without its glow and depth of field, or
+ * ?off=all for everything. Without the parameter nothing changes.
  */
-export type Switch = "world";
+export type Switch = "world" | "fx";
 
 const off = new Set(
   (typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("off") ?? "")

@@ -52,7 +52,10 @@ export default function WorldHost() {
   // If the GPU drops the context (driver reset, too many tabs) or the scene fails to start, stay on the still backdrop: no retry.
   // The event does not bubble, so listen while it travels down to the canvas.
   useEffect(() => {
-    const onLost = () => setLost(true);
+    // Only the city's own canvas: a lab stage releasing its context on the way out is not a loss.
+    const onLost = (e: Event) => {
+      if (e.target instanceof Element && e.target.closest("[data-city-quality]")) setLost(true);
+    };
     document.addEventListener("webglcontextlost", onLost, true);
     return () => document.removeEventListener("webglcontextlost", onLost, true);
   }, []);

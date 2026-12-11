@@ -18,9 +18,9 @@ const LOW: CityQuality = { tier: "low", dpr: [1, 1.5], rain: 3000, towers: 300, 
 const MID: CityQuality = { tier: "mid", dpr: [1, 1.75], rain: 8000, towers: 600, bloom: true, dof: false, props: true };
 const HIGH: CityQuality = { tier: "high", dpr: [1, 2], rain: 16000, towers: 900, bloom: true, dof: true, props: true };
 
-/** Phones get the low tier; desktops by core count. */
+/** Phones and weak desktops (≤ 2 cores) get the low tier; other desktops by core count. */
 export function cityQuality(i: { phone: boolean; cores: number; dpr: number }): CityQuality {
-  if (i.phone) return LOW;
+  if (i.phone || i.cores <= 2) return LOW;
   return i.cores >= 8 ? HIGH : MID;
 }
 
