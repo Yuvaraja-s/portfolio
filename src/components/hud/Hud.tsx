@@ -1,6 +1,9 @@
 import { CITY_CHAPTERS } from "../../worlds/city/chapters";
 import ChapterProgress from "./ChapterProgress";
 import Cursor from "./Cursor";
+import { useEffect, useRef } from "react";
+import { world } from "../../lib/world";
+import { senseAlert } from "./sense";
 import { useChapter } from "./useChapter";
 import "./hud.css";
 
@@ -17,10 +20,7 @@ export default function Hud() {
           </span>
         </div>
         <div className="hud-corner hud-tr t-hud">
-          <span className="hud-value">
-            <span className="hud-dot" />
-            SYSTEM ONLINE
-          </span>
+          <SenseStatus />
           <span>WEB SHOOTER READY</span>
         </div>
         <div className="hud-corner hud-bl t-hud">
@@ -33,5 +33,31 @@ export default function Hud() {
       </div>
       <Cursor />
     </>
+  );
+}
+
+/** "SYSTEM ONLINE", flipping to "SIXTH SENSE" in red while the hero senses the pointer (world.sense > 0.6). */
+function SenseStatus() {
+  const el = useRef<HTMLSpanElement>(null);
+  const text = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    let on = false, raf = 0;
+    const tick = () => {
+      const next = senseAlert(world.sense, on);
+      if (next !== on && el.current && text.current) {
+        on = next;
+        el.current.dataset.sense = on ? "on" : "off";
+        text.current.textContent = on ? "SIXTH SENSE" : "SYSTEM ONLINE";
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return (
+    <span ref={el} className="hud-value hud-status" data-sense="off">
+      <span className="hud-dot" />
+      <span ref={text}>SYSTEM ONLINE</span>
+    </span>
   );
 }

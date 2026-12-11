@@ -12,6 +12,8 @@ import Streets from "./Streets";
 import Rooftops from "./Rooftops";
 import Traffic from "./Traffic";
 import Hero from "./hero/Hero";
+import PostFX from "./PostFX";
+import { sense } from "../../components/hud/useSpiderSense";
 import Webs from "./hero/Webs";
 import Weather from "./Weather";
 import Lab from "./Lab";
@@ -26,7 +28,7 @@ const OBSIDIAN = "#08090c";
 declare global {
   interface Window {
     /** Readouts for the browser checks: frames drawn, draw calls last frame, intro progress, station, choreography state. */
-    __city?: { frames: () => number; calls: () => number; intro: () => number; station: () => number; scene: () => SceneState | null; groups: () => Record<string, number>; flash: () => number; cam: () => number[] };
+    __city?: { frames: () => number; calls: () => number; intro: () => number; station: () => number; scene: () => SceneState | null; groups: () => Record<string, number>; flash: () => number; cam: () => number[]; sense: () => { level: number; x: number; y: number; on: boolean; holding: boolean } };
   }
 }
 
@@ -47,7 +49,7 @@ function Probe() {
       }
       return out;
     };
-    const api = { frames: () => frames, calls: () => gl.info.render.calls, intro: () => world.intro, station: () => world.station, scene: () => world.scene, groups, flash: () => world.flash, cam: () => camera.position.toArray() };
+    const api = { frames: () => frames, calls: () => gl.info.render.calls, intro: () => world.intro, station: () => world.station, scene: () => world.scene, groups, flash: () => world.flash, cam: () => camera.position.toArray(), sense: () => ({ level: world.sense, x: sense.ndc.x, y: sense.ndc.y, on: sense.ndc.on, holding: sense.holding }) };
     window.__city = api;
     probeTick = () => void frames++;
     return () => {
@@ -115,6 +117,7 @@ export default function CityWorld() {
         <Hero phone={phone} />
         <Webs />
         <Portal />
+        <PostFX />
       </Canvas>
       {/* The choreography's fade to black (intro, chapter cuts, behind the contact page). */}
       <div ref={fade} className="pointer-events-none absolute inset-0 bg-black" />

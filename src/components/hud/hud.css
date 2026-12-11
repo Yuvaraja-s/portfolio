@@ -14,6 +14,8 @@
 .hud-tr { right: 24px; top: 104px; text-align: right; }
 .hud-bl { left: 24px; bottom: 96px; }
 .hud-value { color: var(--c-bone); }
+/* The status flips red while the hero senses the pointer. */
+.hud-status[data-sense="on"] { color: var(--c-red); letter-spacing: 0.24em; }
 .hud-dot {
   display: inline-block;
   width: 6px;

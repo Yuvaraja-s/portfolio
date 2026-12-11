@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { sense } from "../../components/hud/useSpiderSense";
 import { world } from "../../lib/world";
 import { lightningAt } from "./weather";
 
@@ -81,6 +82,8 @@ const rainVertex = /* glsl */ `
   uniform vec3 box;
   uniform vec3 wind;
   uniform float len;
+  uniform vec3 hero;
+  uniform float sense;
   varying float vFade;
   varying float vWarm;
   void main() {
@@ -89,6 +92,15 @@ const rainVertex = /* glsl */ `
     vec3 p = aSeed * box + fall * time;
     p = cameraPosition + (fract((p - cameraPosition) / box) - 0.5) * box;
     vec3 dir = normalize(fall);
+    // The sixth sense: within 4 m of the hero's head the rain bends away from them.
+    vec3 off = p - hero;
+    float dd = length(off);
+    if (sense > 0.0 && dd < 4.0) {
+      vec3 out_ = normalize(vec3(off.x, 0.0, off.z) + vec3(1e-4, 0.0, 0.0));
+      float k = 1.0 - dd / 4.0;
+      p += out_ * k * k * 2.5 * sense;
+      dir = normalize(dir + out_ * k * 1.6 * sense);
+    }
     vec3 toCam = normalize(cameraPosition - p);
     vec3 side = normalize(cross(dir, toCam));
     vec3 pos = p + side * position.x * 0.012 + dir * position.y * len;
@@ -149,7 +161,7 @@ export default function Weather({ rain }: { rain: number }) {
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      uniforms: { time: { value: 0 }, box: { value: new THREE.Vector3(46, 30, 46) }, wind: { value: new THREE.Vector3(0.08, 0, 0.04) }, len: { value: 0.75 }, flash: { value: 0 } },
+      uniforms: { time: { value: 0 }, box: { value: new THREE.Vector3(46, 30, 46) }, wind: { value: new THREE.Vector3(0.08, 0, 0.04) }, len: { value: 0.75 }, flash: { value: 0 }, hero: { value: new THREE.Vector3() }, sense: { value: 0 } },
       vertexShader: rainVertex,
       fragmentShader: rainFragment,
     });
@@ -187,6 +199,8 @@ export default function Weather({ rain }: { rain: number }) {
     built.clouds.uniforms.flash.value = flash;
     built.drops.uniforms.time.value = t;
     built.drops.uniforms.flash.value = flash;
+    built.drops.uniforms.hero.value.copy(sense.head);
+    built.drops.uniforms.sense.value = world.sense;
     built.drops.uniforms.wind.value.set(0.08 + storm * 0.25, 0, 0.04 + storm * 0.12);
     built.quad.instanceCount = Math.floor(rain * Math.min(1, Math.max(0, rainK)));
 

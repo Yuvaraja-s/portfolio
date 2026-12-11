@@ -7,11 +7,15 @@ import { buildTimeline, createScene, INTRO_SPAN, timeAt } from "../choreography"
 import { heroFraming } from "./framing";
 import { visitView, visitWeight, worldFor } from "../multiverse";
 import { projects } from "../../../data/resume";
+import { senseShake } from "../../../components/hud/sense";
+import { useSpiderSense } from "../../../components/hud/useSpiderSense";
 
 const WORLDS = projects.map(worldFor);
 
 /** How far the view leans towards the pointer: ±1.5°. */
 const PARALLAX = (1.5 * Math.PI) / 180;
+
+const REDUCED = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * Drives the city camera from the scroll position: each frame it seeks the
@@ -41,7 +45,7 @@ export default function CameraDirector({ fade }: { fade: RefObject<HTMLDivElemen
     };
   }, [rig, camera]);
 
-  useFrame((_, dt) => {
+  useFrame(({ clock }, dt) => {
     const { s, tl } = rig;
     const station = readStation();
     world.station = station;
@@ -74,6 +78,12 @@ export default function CameraDirector({ fade }: { fade: RefObject<HTMLDivElemen
     camera.rotateY(-tmp.lean.x * PARALLAX);
     camera.rotateX(tmp.lean.y * PARALLAX);
     if (s.roll) camera.rotateZ(s.roll);
+    // The sixth sense trembles the view, at most 0.4° (none with reduced motion).
+    if (world.sense > 0 && !REDUCED) {
+      const [sx, sy] = senseShake(world.sense, clock.elapsedTime);
+      camera.rotateX(sx);
+      camera.rotateY(sy);
+    }
     // Chapter 01 frames the hero off centre, clear of the copy (framing.ts).
     const f = heroFraming(size.width / Math.max(1, size.height), station);
     const fr = tmp.frame;
@@ -92,5 +102,7 @@ export default function CameraDirector({ fade }: { fade: RefObject<HTMLDivElemen
       tmp.shownFade = s.fade;
     }
   });
+  // After the camera is placed: the hero's head is projected with this frame's view.
+  useSpiderSense();
   return null;
 }
