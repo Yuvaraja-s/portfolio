@@ -4,12 +4,12 @@ import { profile } from "../../data/resume";
 import { openMakingOf } from "../../lib/route";
 
 const socials = [
-  { href: `mailto:${profile.email}`, label: "Email", icon: Mail, hover: "hover:border-web-gold hover:text-web-gold" },
-  { href: profile.whatsapp, label: "WhatsApp", icon: MessageCircle, hover: "hover:border-emerald-400 hover:text-emerald-400", external: true },
-  { href: profile.github, label: "GitHub", icon: Github, hover: "hover:border-web-gold hover:text-web-gold", external: true },
-  { href: profile.linkedin, label: "LinkedIn", icon: Linkedin, hover: "hover:border-web-champagne hover:text-web-champagne", external: true },
-  { href: profile.instagram, label: "Instagram", icon: Instagram, hover: "hover:border-web-champagne hover:text-web-champagne", external: true },
-  { href: profile.facebook, label: "Facebook", icon: Facebook, hover: "hover:border-sky-400 hover:text-sky-400", external: true },
+  { href: `mailto:${profile.email}`, label: "Email", icon: Mail, hover: "hover:border-[color:var(--c-red)] hover:text-[color:var(--c-bone)]" },
+  { href: profile.whatsapp, label: "WhatsApp", icon: MessageCircle, hover: "hover:border-[color:var(--c-red)] hover:text-[color:var(--c-bone)]", external: true },
+  { href: profile.github, label: "GitHub", icon: Github, hover: "hover:border-[color:var(--c-red)] hover:text-[color:var(--c-bone)]", external: true },
+  { href: profile.linkedin, label: "LinkedIn", icon: Linkedin, hover: "hover:border-[color:var(--c-red)] hover:text-[color:var(--c-bone)]", external: true },
+  { href: profile.instagram, label: "Instagram", icon: Instagram, hover: "hover:border-[color:var(--c-red)] hover:text-[color:var(--c-bone)]", external: true },
+  { href: profile.facebook, label: "Facebook", icon: Facebook, hover: "hover:border-[color:var(--c-red)] hover:text-[color:var(--c-bone)]", external: true },
 ];
 
 export default function Footer() {
@@ -56,7 +56,7 @@ export default function Footer() {
           </p>
           <p>
             Hand-built with React, Three.js and a lot of shaders. No templates.{" "}
-            <button type="button" data-tour="making-of" onClick={openMakingOf} className="hit text-web-ruby-text underline-offset-4 hover:underline">
+            <button type="button" data-tour="making-of" onClick={openMakingOf} className="hit text-[color:var(--c-bone)] underline decoration-[color:var(--c-red)] underline-offset-4">
               See how it was built →
             </button>
           </p>

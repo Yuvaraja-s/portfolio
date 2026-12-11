@@ -126,7 +126,9 @@ export default function Merci({ phrases = THANKS }: { phrases?: { lang: string; 
 
   return (
     <div ref={root} className={s.root}>
-      <p ref={phrase} key={index} lang={current.lang} dir={rtl ? "rtl" : "ltr"} className={s.phrase} aria-label={current.text}>
+      <p ref={phrase} key={index} lang={current.lang} dir={rtl ? "rtl" : "ltr"} className={s.phrase}>
+        {/* The phrase as plain text for screen readers; the animated letters below are hidden from them. */}
+        <span className={s.sr}>{current.text}</span>
         {pieces.map((piece, k) => (
           <span key={k} ref={(el) => (units.current[k] = el)} className={s.unit} aria-hidden>
             {piece}

@@ -250,7 +250,8 @@ export function buildTimeline(s: SceneState): gsap.core.Timeline {
   hero("jump", I + 7.15);
   hero("swing", I + 7.35);
   tl.set(s, { anchor: 2 }, I + 7.35);
-  heroArc(roofTop, [30, 52, -40], [70, 95, -110], I + 7.15, 0.85, "sine.inOut");
+  // Out along the x = 30 street, under anchor 2 and up past it: clear of every tower (the old end, [70, 95, −110], was inside the 107 m one).
+  heroArc(roofTop, [26, 55, -60], [30, 100, -110], I + 7.15, 0.85, "sine.inOut");
   to({ heroYaw: 2.5 }, I + 7.15, 0.4);
   move(s.camPos, [36, 128, 150], I + 7.05, 0.95, "power2.inOut");
   move(s.camTarget, [10, 70, -40], I + 7.05, 0.95, "power2.inOut");

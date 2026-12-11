@@ -14,6 +14,7 @@ import StepPath from "./StepPath/StepPath";
 import TearTicket from "./TearTicket/TearTicket";
 import WalletStack from "./WalletStack/WalletStack";
 import CrumpleCarousel from "./CrumpleCarousel/CrumpleCarousel";
+import Merci from "./Merci/Merci";
 import { projects } from "../../data/resume";
 
 const html = (el: JSX.Element) => renderToStaticMarkup(el);
@@ -155,5 +156,11 @@ describe("lab components take their content as props", () => {
     expect(out).toContain("React.js");
     expect(out).toContain('src="/p/s2.webp"');
     expect(html(<CircularSlider />)).toContain('aria-label="Screenshots of this site"');
+  });
+
+  it("Merci's current phrase is real text for screen readers, not an aria-label on a paragraph", () => {
+    const out = html(<Merci phrases={[{ lang: "fr", text: "Merci" }]} />);
+    expect(out).not.toMatch(/<p[^>]*aria-label/);
+    expect(out).toMatch(/<span class="[^"]*sr[^"]*"[^>]*>Merci<\/span>/);
   });
 });

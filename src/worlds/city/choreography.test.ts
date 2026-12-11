@@ -88,6 +88,24 @@ describe("swing anchors", () => {
   });
 });
 
+describe("chapter 06: the final swing", () => {
+  it("swings the hero away clear of every tower, at every quality tier", async () => {
+    const { layoutSkyline, CITY, CITY_SEED } = await import("./skyline");
+    const s = createScene();
+    const tl = buildTimeline(s);
+    for (const count of [300, 600, 900]) {
+      const towers = layoutSkyline(CITY_SEED, { ...CITY, count });
+      for (let t = INTRO_SPAN + 7.1; t <= INTRO_SPAN + 8; t += 0.02) {
+        tl.time(t);
+        const [x, y, z] = s.heroPos;
+        // Standing on the hero's own roof is fine; dropping through it is not.
+        const inside = towers.find((k) => y < k.h + (k.x === 0 && k.z === 0 ? -0.5 : 1) && Math.abs(x - k.x) < k.w / 2 + 1 && Math.abs(z - k.z) < k.d / 2 + 1);
+        expect(inside, `hero at ${s.heroPos.map((v) => v.toFixed(1))} (t ${t.toFixed(2)}, ${count} towers)`).toBeUndefined();
+      }
+    }
+  });
+});
+
 describe("chapter 01: the awakening", () => {
   it("lands the hero on the roof's pad and ends the intro orbiting close round them", () => {
     const s = createScene();

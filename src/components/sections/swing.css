@@ -1,0 +1,86 @@
+/* Chapter 06, The Final Swing: the call to action, the contact panel beside
+   the torn ticket, the links as plain text, and the thank-you closing the page. */
+.swing-call {
+  margin-bottom: 3.5rem;
+}
+/* Hero type, a size down: a sentence, not a name. Doubled class: .t-hero comes later in the bundle. */
+.t-hero.swing-hero {
+  font-size: clamp(3.25rem, 9.5vw, 9rem);
+  line-height: 0.88;
+  color: var(--c-bone);
+  max-width: 14ch;
+}
+.swing-caption {
+  margin: 1.25rem 0 0;
+  max-width: 34rem;
+  color: rgb(244 241 238 / 0.82);
+}
+
+.swing-grid {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .swing-grid {
+    grid-template-columns: 1.1fr 0.9fr;
+  }
+}
+/* The ticket and its stand-in take the same room. */
+.swing-ticket,
+.swing-ticket-plain {
+  height: 420px;
+}
+.swing-ticket > * {
+  height: 100%;
+}
+
+.swing-links {
+  margin-top: 2.5rem;
+}
+.swing-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.t-hud.swing-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid rgb(244 241 238 / 0.22);
+  border-radius: 999px;
+  background: rgb(8 9 12 / 0.88);
+  color: var(--c-bone);
+  text-decoration: none;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+.t-hud.swing-link:hover {
+  border-color: var(--c-red);
+  background: var(--c-blood);
+}
+.t-hud.swing-link:focus-visible {
+  outline: 2px solid var(--c-red);
+  outline-offset: 3px;
+}
+
+/* The thank-you closes the page above the footer; its stand-in takes the same room. */
+.swing-merci,
+.swing-merci-plain {
+  height: 360px;
+}
+.swing-merci {
+  margin-top: 4rem;
+}
+.swing-merci > * {
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-hud.swing-link {
+    transition: none;
+  }
+}
