@@ -4,7 +4,7 @@ import { CITY_CHAPTERS, chapterAt, chapterOfSection } from "./chapters";
 
 describe("city chapters", () => {
   it("are the owner's six, in order", () => {
-    expect(CITY_CHAPTERS.map((c) => c.title)).toEqual(["THE AWAKENING", "THE ORIGIN", "SPIDER TECHNOLOGY", "THE MULTIVERSE", "THE FINAL MISSION", "THE FINAL SWING"]);
+    expect(CITY_CHAPTERS.map((c) => c.title)).toEqual(["THE AWAKENING", "THE ORIGIN", "THE LAB", "THE MULTIVERSE", "THE FINAL MISSION", "THE FINAL SWING"]);
   });
 
   it("cover every section once, in page order", () => {

@@ -46,7 +46,7 @@ function PlainStack() {
   );
 }
 
-/** Chapter 03, Spider Technology (second half): the stack, as a holo ring of skills and six layer cards. */
+/** Chapter 03, The Lab (second half): the stack, as a holo ring of skills and six layer cards. */
 export default function Stack() {
   return (
     <section id="stack" className="technology relative mx-auto max-w-6xl px-5 py-32 sm:px-8">

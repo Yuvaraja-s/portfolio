@@ -51,7 +51,7 @@ function PlainCards() {
 }
 
 /**
- * Chapter 03, Spider Technology (first half): what I'm hired for, as six
+ * Chapter 03, The Lab (first half): what I'm hired for, as six
  * tilted holo cards, with a pleated column of posters (services and stack)
  * beside them on wide screens while the camera circles the lab.
  */

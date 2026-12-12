@@ -202,7 +202,7 @@ export function buildTimeline(s: SceneState): gsap.core.Timeline {
   to({ fade: 0 }, I + 2.5, 0.3, "power1.out");
   move(s.camPos, lab([-3.2, 1.9, 6.4]), I + 2.5, 0.5);
 
-  // ── 03 Spider Technology: Services → Stack, round the lab; a web shot at the holo panels.
+  // ── 03 The Lab: Services → Stack, round the lab; a web shot at the holo panels.
   orbit(lab([0, 1.2, 0]), [7.16, 6.5], [LAB_ORIGIN[1] + 1.9, LAB_ORIGIN[1] + 2.4], 117, 40, I + 3, 1, "sine.inOut");
   hero("webShot", I + 3.35);
   hero("idle", I + 3.7);
