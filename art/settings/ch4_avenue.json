@@ -4,10 +4,10 @@
   "engine": "CYCLES",
   "samples": 256,
   "resolution": [
-    640,
-    360
+    1920,
+    1080
   ],
-  "seconds": 120,
+  "seconds": 1500,
   "seed": 7,
   "assets": [
     "asph_arm.jpg",
@@ -27,7 +27,7 @@
     "modular_fire_escape_2k.gltf",
     "street_lamp_01.gltf"
   ],
-  "elapsed_s": 124.7,
+  "elapsed_s": 1512.0,
   "bpy": "5.3.1",
   "exposure": 0.3,
   "look": "AgX - Medium High Contrast",

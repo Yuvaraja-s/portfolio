@@ -4,10 +4,10 @@
   "engine": "CYCLES",
   "samples": 256,
   "resolution": [
-    640,
-    360
+    1920,
+    1080
   ],
-  "seconds": 120,
+  "seconds": 1500,
   "seed": 7,
   "assets": [
     "chemistry_set_2k.gltf",
@@ -26,7 +26,7 @@
     "painted_concrete/painted_concrete_diff_2k.jpg",
     "painted_concrete/painted_concrete_nor_gl_2k.jpg"
   ],
-  "elapsed_s": 57.7,
+  "elapsed_s": 504.1,
   "bpy": "5.3.1",
   "exposure": 0.2,
   "look": "AgX - Medium High Contrast",
