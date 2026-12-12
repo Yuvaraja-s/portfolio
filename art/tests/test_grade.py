@@ -27,3 +27,9 @@ def test_grain_is_seeded_and_small():
     b = grade(img, lift=0, grain=0.01, vignette=0, seed=3)
     assert (a == b).all()
     assert 0 < np.abs(a.astype(int) - 60).mean() < 4
+
+
+def test_grain_never_digs_below_the_lift():
+    img = np.zeros((300, 300, 3), np.uint8)
+    out = grade(img, lift=0.02, grain=0.02, vignette=0, seed=5)
+    assert out.min() >= 5

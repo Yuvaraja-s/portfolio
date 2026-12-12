@@ -132,16 +132,20 @@ def sky_world(*, sun_elevation_deg: float, sun_rotation_deg: float = 180, streng
 
 # ---------------------------------------------------------------- materials
 
-def _mapping(n, l, scale):
+def _mapping(n, l, scale, world=False):
     tc = n.new("ShaderNodeTexCoord")
     mp = n.new("ShaderNodeMapping")
     mp.inputs["Scale"].default_value = (scale, scale, scale)
-    l.new(tc.outputs["Object"], mp.inputs["Vector"])
+    if world:
+        geo = n.new("ShaderNodeNewGeometry")
+        l.new(geo.outputs["Position"], mp.inputs["Vector"])
+    else:
+        l.new(tc.outputs["Object"], mp.inputs["Vector"])
     return tc, mp
 
 
 def pbr(name: str, diff: str, nor: str, arm: str, scale: float, wet: float = 0,
-        rough_mul: float = 1.0, tint=(1, 1, 1)) -> bpy.types.Material:
+        rough_mul: float = 1.0, tint=(1, 1, 1), world: bool = False) -> bpy.types.Material:
     """Box-projected PBR set. wet > 0 adds puddles: a noise mask of near-mirror,
     darker, flat-normal pools, and darkens the rest 25% (wet surface)."""
     m = bpy.data.materials.new(name)
@@ -149,7 +153,7 @@ def pbr(name: str, diff: str, nor: str, arm: str, scale: float, wet: float = 0,
     nt = m.node_tree
     n, l = nt.nodes, nt.links
     bsdf = n["Principled BSDF"]
-    tc, mp = _mapping(n, l, scale)
+    tc, mp = _mapping(n, l, scale, world)
     td = n.new("ShaderNodeTexImage"); td.image = image(diff)
     tn = n.new("ShaderNodeTexImage"); tn.image = image(nor, True)
     ta = n.new("ShaderNodeTexImage"); ta.image = image(arm, True)
@@ -506,7 +510,7 @@ def kelvin_rgb(k: float) -> tuple[float, float, float]:
     return tuple(v ** 2.2 for v in c)
 
 
-def sodium_lamp(loc, *, power: float = 1600, facing: float = 0.0, arm: float = 1.6,
+def sodium_lamp(loc, *, power: float = 2800, facing: float = 0.0, arm: float = 1.6,
                 height: float = 6.0) -> list[bpy.types.Object]:
     """Poly Haven street_lamp_01 with a 2200 K spot under the head, aimed down.
     The volume (fog) turns it into a visible cone and the wet road into a pool."""
@@ -734,7 +738,8 @@ def avenue(*, x0: float = 14, width: float = 18, walk: float = 5, y0: float = -3
            cross_every: float = 95, cross_w: float = 14, seed: int = 1, lit: float = 0.28,
            height=(24, 70), grow: float = 0.08, mats=None, lamps_every: float = 27,
            lamp_props_until: float = 120, shops_until: float = 0, cars: int = 40, depth: float = 24,
-           wet: float = 0.5, tanks: float = 0.15, rows_from: float | None = None) -> dict:
+           wet: float = 0.5, tanks: float = 0.15, rows_from: float | None = None,
+           mats_east=None, lamp_sides=(-1, 1)) -> dict:
     """An avenue along +y from x0 to x0+width, sidewalks, building rows on both
     sides broken by cross streets, sodium lamps, and traffic lights (head/tail).
     Buildings get taller with distance (grow m per m of y).
@@ -762,7 +767,8 @@ def avenue(*, x0: float = 14, width: float = 18, walk: float = 5, y0: float = -3
             hgt = rng.uniform(*height) + max(0, y) * grow * rng.uniform(0.5, 1.5)
             d = depth
             bx = face_x + side * d / 2
-            m = mats[rng.randrange(len(mats))]
+            pool = mats_east if (side > 0 and mats_east) else mats
+            m = pool[rng.randrange(len(pool))]
             objs = building(f"b{side}_{int(y)}", (bx, y + w / 2, 0), (d, w - 0.4, hgt), m, trim=trim,
                             tank=rng.random() < tanks, rng=rng)
             blds.append(objs[0])
@@ -775,13 +781,13 @@ def avenue(*, x0: float = 14, width: float = 18, walk: float = 5, y0: float = -3
     # lamps
     y = y0 + 8
     while y < y1:
-        for side in (-1, 1):
+        for side in lamp_sides:
             x = cx + side * (width / 2 + 0.7)
             if y < lamp_props_until:
                 sodium_lamp((x, y + (side > 0) * lamps_every / 2, 0.15), facing=0.0 if side < 0 else math.pi)
             else:
                 spot((x, y + (side > 0) * lamps_every / 2, 6.0), (x - side * 2, y + (side > 0) * lamps_every / 2, 0),
-                     power=1600, kelvin=2200, size_deg=115, blend=0.7)
+                     power=2800, kelvin=2200, size_deg=115, blend=0.7)
         y += lamps_every
     traffic(cx, width, y0 + 20, y1, cars, rng)
     return {"buildings": blds, "centre_x": cx}
@@ -864,3 +870,103 @@ def night_sky(*, zenith=(0.003, 0.003, 0.0033), horizon=(0.045, 0.03, 0.018), hd
     l.new(bg_c.outputs["Background"], mix.inputs[2])
     out = n.new("ShaderNodeOutputWorld")
     l.new(mix.outputs["Shader"], out.inputs["Surface"])
+
+
+# ---------------------------------------------------------------- close-up facade
+
+BRICK2K = ("brick_4/brick_4_diff_2k.jpg", "brick_4/brick_4_nor_gl_2k.jpg", "brick_4/brick_4_arm_2k.jpg")
+
+
+def close_facade(*, x_face: float, y0: float, cols: int, floors: tuple[int, int], col: float = 1.9,
+                 floor_h: float = 3.3, win_w: float = 1.0, win_h: float = 1.75, sill: float = 0.85,
+                 lit: float = 0.35, seed: int = 5, ac: float = 0.12, curtains: float = 0.35,
+                 brick=None, escapes: tuple[int, ...] = (), wet_tint=(0.62, 0.58, 0.56)) -> dict:
+    """A modelled masonry facade in the y-z plane at x = x_face, facing +x.
+    Windows are recessed 0.28 m with stone sills and lintels, double-hung sashes,
+    and a room behind each pane: lit rooms have a ceiling light (2700–4000 K),
+    some have curtains; some windows carry an AC unit. Fire escapes stack on the
+    given column indices. Building mass sits at x < x_face."""
+    rng = random.Random(seed)
+    brick = brick or pbr("brick_close", *BRICK2K, scale=0.9, rough_mul=0.75, tint=wet_tint, world=True)
+    stone = plain("sill", (0.32, 0.3, 0.27), 0.45)
+    sash = plain("sash", (0.012, 0.012, 0.013), 0.35, 0.3)
+    room_wall = plain("room_wall", (0.35, 0.3, 0.25), 0.8)
+    pane = glass("pane", 0.015)
+    t = 0.45  # wall thickness
+    rec = 0.28
+    f0, f1 = floors
+    width = cols * col
+    yc = y0 + width / 2
+    out = {"objects": []}
+
+    def B(name, loc, size, mat):
+        o = box(name, loc, size, mat)
+        out["objects"].append(o)
+        return o
+
+    # ground floor + parapet as solid brick, a cornice of stone
+    B("fac_base", (x_face - t / 2, yc, f0 * floor_h / 2), (t, width, f0 * floor_h), brick)
+    top = f1 * floor_h
+    B("fac_top", (x_face - t / 2, yc, top + 0.9), (t, width, 1.8), brick)
+    B("fac_cornice", (x_face + 0.1, yc, top + 1.9), (0.6, width + 0.4, 0.3), stone)
+    B("mass", (x_face - t - 3.4 - 8, yc, (top + 1.8) / 2), (16, width, top + 1.8), plain("mass", (0.02, 0.02, 0.02)))
+    pier_w = col - win_w
+    for f in range(f0, f1):
+        z = f * floor_h
+        # spandrel below sill, band above lintel
+        B("spand", (x_face - t / 2, yc, z + sill / 2), (t, width, sill), brick)
+        head = floor_h - sill - win_h
+        B("band", (x_face - t / 2, yc, z + sill + win_h + head / 2), (t, width, head), brick)
+        for c in range(cols):
+            yy = y0 + c * col
+            B("pier", (x_face - t / 2, yy + pier_w / 2, z + sill + win_h / 2), (t, pier_w, win_h), brick)
+            wy = yy + pier_w + win_w / 2
+            wz = z + sill + win_h / 2
+            # stone sill and lintel
+            B("sill", (x_face + 0.03, wy, z + sill - 0.05), (0.16 + rec, win_w + 0.16, 0.1), stone)
+            B("lintel", (x_face - 0.02, wy, z + sill + win_h + 0.09), (0.08, win_w + 0.2, 0.18), stone)
+            # sash: outer frame, meeting rail, glass
+            gx = x_face - rec
+            for dz in (-win_h / 2 + 0.03, win_h / 2 - 0.03, 0.0):
+                B("rail", (gx, wy, wz + dz), (0.07, win_w, 0.06), sash)
+            for dy in (-win_w / 2 + 0.03, win_w / 2 - 0.03):
+                B("stile", (gx, wy + dy, wz), (0.07, 0.06, win_h), sash)
+            B("pane", (gx, wy, wz), (0.01, win_w - 0.06, win_h - 0.06), pane)
+            # room behind
+            lit_here = rng.random() < lit
+            rd = 3.2
+            rx = x_face - t - rd / 2
+            B("room", (rx - rd / 2 + 0.05, wy, z + floor_h / 2), (0.1, col, floor_h), room_wall)
+            B("room_fl", (rx, wy, z + 0.02), (rd, col, 0.04), plain("room_fl", (0.08, 0.06, 0.045), 0.5))
+            B("room_ce", (rx, wy, z + floor_h - 0.02), (rd, col, 0.04), room_wall)
+            if lit_here:
+                k = rng.choice([2700, 3000, 3000, 3500, 4000])
+                L = bpy.data.lights.new("roomL", "AREA")
+                L.energy = rng.uniform(70, 160)
+                L.shape = "RECTANGLE"; L.size, L.size_y = 0.8, 0.8
+                L.color = kelvin_rgb(k)
+                lo = bpy.data.objects.new("roomL", L); bpy.context.collection.objects.link(lo)
+                lo.location = (rx - 0.4, wy, z + floor_h - 0.1)
+                lo.rotation_euler = (0, 0, 0)  # area lights emit along -z: down
+                # a lamp on a table makes a warm hotspot on the back wall
+                if rng.random() < 0.4:
+                    point((rx - 1.0, wy + rng.uniform(-0.5, 0.5), z + 1.1), power=rng.uniform(8, 20), kelvin=2600,
+                          radius=0.15)
+            if rng.random() < curtains:
+                cm = bpy.data.materials.new("curtain"); cm.use_nodes = True
+                cb = cm.node_tree.nodes["Principled BSDF"]
+                cb.inputs["Base Color"].default_value = (*rng.choice([(0.6, 0.5, 0.35), (0.5, 0.45, 0.4), (0.4, 0.15, 0.1)]), 1)
+                cb.inputs["Roughness"].default_value = 0.9
+                cb.inputs["Subsurface Weight"].default_value = 0.0
+                cb.inputs["Transmission Weight"].default_value = 0.35
+                drawn = rng.uniform(0.35, 1.0)
+                B("curtain", (gx - 0.15, wy - win_w / 2 + win_w * drawn / 2, wz), (0.02, win_w * drawn, win_h + 0.1), cm)
+            if ac and rng.random() < ac and f > f0:
+                prop(str(MODELS / "exterior_aircon_unit.glb"), (x_face + 0.05, wy, z + sill - 0.02),
+                     rot_z=math.pi / 2, height=0.5)
+    for c in escapes:
+        yy = y0 + c * col + col
+        for f in range(f0, f1, 3):
+            prop(str(ASSETS / "modular_fire_escape/modular_fire_escape_2k.gltf"),
+                 (x_face + 0.75, yy, f * floor_h - 0.2), rot_z=math.pi / 2, height=3 * floor_h)
+    return out

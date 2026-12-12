@@ -26,6 +26,7 @@ def grade(img: np.ndarray, *, lift: float = 0.018, grain: float = 0.01, vignette
         n = rng.normal(0, grain, (h, w))[..., None]
         # grain is strongest in the mid-tones, as with film/sensor noise
         f += n * (0.35 + 0.65 * np.sqrt(np.clip(f.mean(axis=2, keepdims=True), 0, 1)))
+    f = np.clip(f, 0, 1)
     if lift:
         f = lift + f * (1 - lift)
     return (np.clip(f, 0, 1) * 255 + 0.5).astype(np.uint8)
