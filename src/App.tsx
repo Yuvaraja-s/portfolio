@@ -26,6 +26,10 @@ import { glPool } from "./components/lab/shared/glPool";
 /** The hidden Motion Lab ("#/lab"): its own chunk, never downloaded by the homepage. */
 const LabRoot = lazy(() => import("./components/lab/LabRoot"));
 
+/** ?debug=1: the phone debug panel, its own chunk, never downloaded otherwise. */
+const DebugPanel = lazy(() => import("./components/debug/DebugPanel"));
+const DEBUG = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("debug") === "1";
+
 
 export default function App() {
   const lab = useLabRoute();
@@ -65,6 +69,11 @@ function Home() {
   return (
     <>
       <Loader />
+      {DEBUG && (
+        <Suspense fallback={null}>
+          <DebugPanel />
+        </Suspense>
+      )}
       <WorldHost />
       <Navbar />
 
