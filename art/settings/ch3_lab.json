@@ -1,0 +1,38 @@
+{
+  "shot": "ch3_lab",
+  "chapter": 3,
+  "engine": "CYCLES",
+  "samples": 256,
+  "resolution": [
+    640,
+    360
+  ],
+  "seconds": 120,
+  "seed": 7,
+  "assets": [
+    "chemistry_set_2k.gltf",
+    "concrete_floor_worn_001/concrete_floor_worn_001_arm_2k.jpg",
+    "concrete_floor_worn_001/concrete_floor_worn_001_diff_2k.jpg",
+    "concrete_floor_worn_001/concrete_floor_worn_001_nor_gl_2k.jpg",
+    "concrete_wall_008/concrete_wall_008_arm_2k.jpg",
+    "concrete_wall_008/concrete_wall_008_diff_2k.jpg",
+    "concrete_wall_008/concrete_wall_008_nor_gl_2k.jpg",
+    "hdri.hdr",
+    "industrial_microscope_2k.gltf",
+    "metal_office_desk_2k.gltf",
+    "modular_airduct_rectangular_01.glb",
+    "mounted_fluorescent_lights_2k.gltf",
+    "painted_concrete/painted_concrete_arm_2k.jpg",
+    "painted_concrete/painted_concrete_diff_2k.jpg",
+    "painted_concrete/painted_concrete_nor_gl_2k.jpg"
+  ],
+  "elapsed_s": 57.7,
+  "bpy": "5.3.1",
+  "exposure": 0.2,
+  "look": "AgX - Medium High Contrast",
+  "grade": {
+    "lift": 0.018,
+    "grain": 0.01,
+    "vignette": 0.14
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "shot": "ch4_avenue",
+  "chapter": 4,
+  "engine": "CYCLES",
+  "samples": 256,
+  "resolution": [
+    640,
+    360
+  ],
+  "seconds": 120,
+  "seed": 7,
+  "assets": [
+    "asph_arm.jpg",
+    "asph_diff.jpg",
+    "asph_nor.jpg",
+    "brick_4/brick_4_arm_2k.jpg",
+    "brick_4/brick_4_diff_2k.jpg",
+    "brick_4/brick_4_nor_gl_2k.jpg",
+    "brk_arm.jpg",
+    "brk_diff.jpg",
+    "brk_nor.jpg",
+    "exterior_aircon_unit.glb",
+    "fac_arm.jpg",
+    "fac_diff.jpg",
+    "fac_nor.jpg",
+    "hdri.hdr",
+    "modular_fire_escape_2k.gltf",
+    "street_lamp_01.gltf"
+  ],
+  "elapsed_s": 124.7,
+  "bpy": "5.3.1",
+  "exposure": 0.3,
+  "look": "AgX - Medium High Contrast",
+  "grade": {
+    "lift": 0.018,
+    "grain": 0.01,
+    "vignette": 0.14
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "ch1_rooftop": {
+    "prompt": "night city seen from a rooftop edge in the rain, rain streaks falling steadily, haze drifting slowly over the avenue far below, tiny car lights moving along the avenue, a red beacon on a water tower blinking once, very slow push-in, photographic, static buildings",
+    "negative": "people, person, figure, text, letters, logo, watermark, signage text, distortion, morphing buildings, warping, flicker of the whole frame, camera shake",
+    "seed": 7,
+    "steps": 30,
+    "cfg": 5.0,
+    "frames": 121
+  },
+  "ch2_facade": {
+    "prompt": "wet brick apartment facade at night with fire escapes, rain falling past lit windows, a curtain moving slightly in one window, cars driving slowly on the wet street below, puddles rippling, very slow tilt, photographic, static buildings",
+    "negative": "people, person, figure, text, letters, logo, watermark, signage text, distortion, morphing buildings, warping, flicker of the whole frame, camera shake",
+    "seed": 7,
+    "steps": 30,
+    "cfg": 5.0,
+    "frames": 121
+  },
+  "ch3_lab": {
+    "prompt": "underground concrete workshop at night, a fluorescent tube flickering briefly, dust drifting through the light, faint steam from a beaker on the workbench, a red work lamp glowing steadily, very slow dolly forward, photographic, still objects",
+    "negative": "people, person, figure, text, letters, logo, watermark, signage text, distortion, morphing buildings, warping, flicker of the whole frame, camera shake",
+    "seed": 7,
+    "steps": 30,
+    "cfg": 5.0,
+    "frames": 121
+  },
+  "ch4_avenue": {
+    "prompt": "rainy city avenue at street level at night, rain falling, puddles rippling and reflecting shop windows, distant car tail lights moving away, light haze drifting, very slow push-in, photographic, static buildings",
+    "negative": "people, person, figure, text, letters, logo, watermark, signage text, distortion, morphing buildings, warping, flicker of the whole frame, camera shake",
+    "seed": 7,
+    "steps": 30,
+    "cfg": 5.0,
+    "frames": 121
+  },
+  "ch5_storm": {
+    "prompt": "heavy storm over a night city seen from a high ledge, dense rain blown at an angle, a distant lightning glow pulsing inside the clouds, clouds rolling slowly, car lights moving in the avenue below, photographic, static buildings",
+    "negative": "people, person, figure, text, letters, logo, watermark, signage text, distortion, morphing buildings, warping, flicker of the whole frame, camera shake",
+    "seed": 7,
+    "steps": 30,
+    "cfg": 5.0,
+    "frames": 121
+  },
+  "ch6_dawn": {
+    "prompt": "city skyline at dawn after rain, amber light growing slowly in the sky, the last light rain thinning, haze lifting between towers, a few windows switching off, very slow push-in, photographic, static buildings",
+    "negative": "people, person, figure, text, letters, logo, watermark, signage text, distortion, morphing buildings, warping, flicker of the whole frame, camera shake",
+    "seed": 7,
+    "steps": 30,
+    "cfg": 5.0,
+    "frames": 121
+  }
+}

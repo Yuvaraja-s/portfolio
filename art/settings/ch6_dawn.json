@@ -1,0 +1,29 @@
+{
+  "shot": "ch6_dawn",
+  "chapter": 6,
+  "engine": "CYCLES",
+  "samples": 256,
+  "resolution": [
+    640,
+    360
+  ],
+  "seconds": 120,
+  "seed": 7,
+  "assets": [
+    "brk_arm.jpg",
+    "brk_diff.jpg",
+    "brk_nor.jpg",
+    "fac_arm.jpg",
+    "fac_diff.jpg",
+    "fac_nor.jpg"
+  ],
+  "elapsed_s": 121.9,
+  "bpy": "5.3.1",
+  "exposure": -2.2,
+  "look": "AgX - Medium High Contrast",
+  "grade": {
+    "lift": 0.018,
+    "grain": 0.01,
+    "vignette": 0.14
+  }
+}

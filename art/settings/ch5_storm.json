@@ -1,0 +1,34 @@
+{
+  "shot": "ch5_storm",
+  "chapter": 5,
+  "engine": "CYCLES",
+  "samples": 256,
+  "resolution": [
+    640,
+    360
+  ],
+  "seconds": 120,
+  "seed": 7,
+  "assets": [
+    "asph_arm.jpg",
+    "asph_diff.jpg",
+    "asph_nor.jpg",
+    "brk_arm.jpg",
+    "brk_diff.jpg",
+    "brk_nor.jpg",
+    "fac_arm.jpg",
+    "fac_diff.jpg",
+    "fac_nor.jpg",
+    "hdri.hdr",
+    "street_lamp_01.gltf"
+  ],
+  "elapsed_s": 125.8,
+  "bpy": "5.3.1",
+  "exposure": 0.5,
+  "look": "AgX - Medium High Contrast",
+  "grade": {
+    "lift": 0.018,
+    "grain": 0.01,
+    "vignette": 0.14
+  }
+}
