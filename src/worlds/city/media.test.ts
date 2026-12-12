@@ -33,8 +33,11 @@ describe("city2 media", () => {
     expect(shouldLoad(1, 1)).toBe(true);
   });
 
+  it("keeps the all-3D city: the pictures are off", () => {
+    expect(hasCity2()).toBe(false);
+  });
+
   it("has six chapters in order, each with a focus inside the frame", () => {
-    expect(hasCity2()).toBe(true);
     expect(manifest.chapters.map((c) => c.n)).toEqual([1, 2, 3, 4, 5, 6]);
     for (const c of manifest.chapters) {
       expect(c.focus).toBeGreaterThanOrEqual(0);
