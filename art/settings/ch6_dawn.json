@@ -4,10 +4,10 @@
   "engine": "CYCLES",
   "samples": 256,
   "resolution": [
-    640,
-    360
+    1920,
+    1080
   ],
-  "seconds": 120,
+  "seconds": 1500,
   "seed": 7,
   "assets": [
     "brk_arm.jpg",
@@ -17,7 +17,7 @@
     "fac_diff.jpg",
     "fac_nor.jpg"
   ],
-  "elapsed_s": 121.9,
+  "elapsed_s": 1285.2,
   "bpy": "5.3.1",
   "exposure": -2.2,
   "look": "AgX - Medium High Contrast",
