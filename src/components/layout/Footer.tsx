@@ -58,7 +58,10 @@ export default function Footer() {
             Hand-built with React, Three.js and a lot of shaders. No templates.{" "}
             <button type="button" data-tour="making-of" onClick={openMakingOf} className="hit text-[color:var(--c-bone)] underline decoration-[color:var(--c-red)] underline-offset-4">
               See how it was built →
-            </button>
+            </button>{" "}
+            <a href={`${import.meta.env.BASE_URL}themes/`} className="hit text-[color:var(--c-bone)] underline decoration-[color:var(--c-red)] underline-offset-4">
+              Past versions →
+            </a>
           </p>
         </div>
       </div>
