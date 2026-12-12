@@ -51,3 +51,13 @@ def test_manifest_shape():
     assert [c["n"] for c in m["chapters"]] == [1, 2, 3, 4, 5, 6]
     assert [c["video"] for c in m["chapters"]] == [False, True, False, False, False, False]
     assert set(m["chapters"][0]) == {"n", "focus", "copy", "video"}
+
+
+def test_missing_stills_are_listed():
+    from encode import missing_stills
+
+    f = stills()
+    assert missing_stills(f) == []
+    del f["ch4-828.webp"]
+    assert missing_stills(f) == ["ch4-828.webp"]
+    assert len(missing_stills({})) == 36

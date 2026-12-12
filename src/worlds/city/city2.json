@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "widths": [
+    828,
+    1280,
+    1920
+  ],
+  "chapters": [
+    {
+      "n": 1,
+      "focus": 0.7,
+      "copy": "left",
+      "video": false
+    },
+    {
+      "n": 2,
+      "focus": 0.3,
+      "copy": "right",
+      "video": false
+    },
+    {
+      "n": 3,
+      "focus": 0.68,
+      "copy": "left",
+      "video": false
+    },
+    {
+      "n": 4,
+      "focus": 0.5,
+      "copy": "center",
+      "video": false
+    },
+    {
+      "n": 5,
+      "focus": 0.3,
+      "copy": "right",
+      "video": false
+    },
+    {
+      "n": 6,
+      "focus": 0.5,
+      "copy": "center",
+      "video": false
+    }
+  ]
+}

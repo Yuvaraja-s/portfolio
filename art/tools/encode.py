@@ -52,6 +52,11 @@ def budget_failures(files: dict[str, int]) -> list[str]:
     return out
 
 
+def missing_stills(files: dict[str, int]) -> list[str]:
+    return [f"ch{n}-{w}.{ext}" for n in range(1, 7) for w in WIDTHS for ext in ("avif", "webp")
+            if f"ch{n}-{w}.{ext}" not in files]
+
+
 def manifest(shots: list[dict], files: dict[str, int]) -> dict:
     chapters = []
     for s in sorted(shots, key=lambda s: s["chapter"]):
@@ -140,7 +145,7 @@ def main(argv=None) -> int:
             if mp4.exists():
                 video(mp4, n)
     files = sizes()
-    fails = budget_failures(files)
+    fails = budget_failures(files) + [f"missing {m}" for m in missing_stills(files)]
     for f in fails:
         print("FAIL", f)
     if fails:
