@@ -1,10 +1,9 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import manifest from "./city2.json";
 
-const DIR = fileURLToPath(new URL("../../../public/city2/", import.meta.url));
+const DIR = join(process.cwd(), "public", "city2");
 const size = (f: string) => statSync(join(DIR, f)).size;
 
 describe("city2 pictures on disk", () => {
