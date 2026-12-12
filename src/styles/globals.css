@@ -43,8 +43,8 @@
   }
 
   :focus-visible {
-    outline: 2px solid theme("colors.web.champagne");
-    outline-offset: 3px;
+    outline: 2px solid #f4f1ee;
+    outline-offset: 2px;
   }
 
   html {
@@ -74,14 +74,29 @@
   .glass-soft {
     position: relative;
     border-radius: 1.25rem;
-    border: 1px solid rgb(42 46 55 / 0.8);
-    background: rgb(16 18 22 / 0.62);
+    border: 1px solid rgb(133 137 148 / 0.2);
+    background: rgb(8 9 12 / 0.9);
   }
   @media (pointer: fine) {
     .glass,
     .glass-soft {
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
+    }
+  }
+
+  /* Copy straight on a chapter picture: near-opaque obsidian, a hairline, no glow. */
+  .plate {
+    position: relative;
+    border-radius: 14px;
+    border: 1px solid rgb(133 137 148 / 0.2);
+    background: rgb(8 9 12 / 0.9);
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+  @media (pointer: fine) {
+    .plate {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
   }
 
@@ -128,6 +143,15 @@
   }
   .btn-ghost:hover {
     @apply border-web-champagne/70 text-web-champagne;
+  }
+  .btn-primary,
+  .btn-ghost {
+    transition-property: background-color, box-shadow, border-color, color, transform;
+  }
+  .btn-primary:active,
+  .btn-ghost:active {
+    transform: scale(.97);
+    transition-duration: 140ms;
   }
 
   .seg {
@@ -579,3 +603,14 @@ main section svg text {
 .city2-in-fast { animation: city2-in 200ms linear both; }
 .city2-settle { animation: city2-settle 1.6s cubic-bezier(.23, 1, .32, 1) both; }
 .city2-video { transition: opacity 600ms cubic-bezier(.23, 1, .32, 1); }
+
+/* Less transparency asked for: plates and cards go solid. */
+@media (prefers-reduced-transparency: reduce) {
+  .plate,
+  .glass,
+  .glass-soft {
+    background: #08090c;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
