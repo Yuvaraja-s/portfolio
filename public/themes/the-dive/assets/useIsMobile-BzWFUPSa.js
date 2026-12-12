@@ -1,0 +1,1 @@
+import{r as i}from"./motion-DcVx5YuJ.js";function r(e=768){const[t,s]=i.useState(()=>typeof window<"u"&&window.innerWidth<e);return i.useEffect(()=>{const n=()=>s(window.innerWidth<e);return window.addEventListener("resize",n),()=>window.removeEventListener("resize",n)},[e]),t}export{r as u};

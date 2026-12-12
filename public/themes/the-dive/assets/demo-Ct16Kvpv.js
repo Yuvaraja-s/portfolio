@@ -1,0 +1,1 @@
+import{p as e}from"./index-opg00ItK.js";import{F as m}from"./makingOf-Bz4J5r3U.js";const l=e.map(({key:s,title:o,period:t,kind:a,accent:r,description:p,stack:c})=>({key:s,title:o,period:t,kind:a,accent:r,description:p,stack:c})),b=m.map(s=>({src:s.src,caption:`This site · ${s.date} · ${s.note}`}));export{b as a,l};
