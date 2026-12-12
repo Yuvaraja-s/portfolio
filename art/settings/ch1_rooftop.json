@@ -1,0 +1,30 @@
+{
+  "shot": "ch1_rooftop",
+  "chapter": 1,
+  "engine": "CYCLES",
+  "samples": 256,
+  "resolution": [
+    640,
+    360
+  ],
+  "seconds": 120,
+  "seed": 7,
+  "assets": [
+    "asph_arm.jpg",
+    "asph_diff.jpg",
+    "asph_nor.jpg",
+    "brk_arm.jpg",
+    "brk_diff.jpg",
+    "brk_nor.jpg",
+    "exterior_aircon_unit.glb",
+    "fac_arm.jpg",
+    "fac_diff.jpg",
+    "fac_nor.jpg",
+    "hdri.hdr",
+    "street_lamp_01.gltf"
+  ],
+  "elapsed_s": 122.3,
+  "bpy": "5.3.1",
+  "exposure": -0.3,
+  "look": "AgX - Medium High Contrast"
+}

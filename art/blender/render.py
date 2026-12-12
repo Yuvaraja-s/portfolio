@@ -19,7 +19,7 @@ sys.path.insert(0, str(HERE))
 
 def settings_record(shot: str, res: tuple[int, int], seconds: int, seed: int, assets: list[str],
                     elapsed: float, bpy_version: str, *, chapter: int, samples: int, exposure: float,
-                    look: str) -> dict:
+                    look: str, grade: dict) -> dict:
     return {
         "shot": shot,
         "chapter": chapter,
@@ -33,6 +33,7 @@ def settings_record(shot: str, res: tuple[int, int], seconds: int, seed: int, as
         "bpy": bpy_version,
         "exposure": exposure,
         "look": look,
+        "grade": grade,
     }
 
 
@@ -60,15 +61,28 @@ def main(argv: list[str] | None = None) -> int:
     exposure = mod.SHOT.get("exposure", -0.9)
     city.setup_render(scene, res=res, seconds=a.seconds, samples=a.samples, exposure=exposure, look=look)
     scene.cycles.seed = a.seed
+    tb = time.time()
     mod.build(a.assets)
-    scene.render.filepath = str(pathlib.Path(a.out).resolve())
+    print(f"BUILT in {time.time() - tb:.0f}s, {len(bpy.data.objects)} objects", flush=True)
+    out = pathlib.Path(a.out).resolve()
+    linear = out.with_name(out.stem + "-ungraded.png")
+    scene.render.filepath = str(linear)
     if a.blend:
         bpy.ops.wm.save_as_mainfile(filepath=str(pathlib.Path(a.blend).resolve()))
     t0 = time.time()
     bpy.ops.render.render(write_still=True)
     elapsed = time.time() - t0
+    sys.path.insert(0, str(ART / "tools"))
+    import numpy as np
+    from PIL import Image
+    from grade import DEFAULTS, grade
+
+    g = {**DEFAULTS, **mod.SHOT.get("grade", {})}
+    img = np.asarray(Image.open(linear).convert("RGB"))
+    Image.fromarray(grade(img, seed=a.seed, **g)).save(out)
     rec = settings_record(a.shot, res, a.seconds, a.seed, list(city.USED), elapsed, bpy.app.version_string,
-                          chapter=mod.SHOT["chapter"], samples=a.samples, exposure=exposure, look=look)
+                          chapter=mod.SHOT["chapter"], samples=a.samples, exposure=exposure, look=look,
+                          grade=g)
     (ART / "settings").mkdir(exist_ok=True)
     (ART / "settings" / f"{a.shot}.json").write_text(json.dumps(rec, indent=2) + "\n")
     print("RENDERED", a.out, f"{elapsed:.0f}s")

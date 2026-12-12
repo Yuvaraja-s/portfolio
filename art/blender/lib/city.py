@@ -14,6 +14,7 @@ import bmesh
 from mathutils import Vector
 
 ASSETS: Path = Path(".")
+MODELS: Path = Path(__file__).resolve().parents[2] / "raw/models"  # decoded site glbs (meshopt stripped)
 USED: list[str] = []
 _IMAGES: dict[str, bpy.types.Image] = {}
 _COLLECTIONS: dict[str, bpy.types.Collection] = {}
@@ -251,6 +252,10 @@ def facade(name: str, brick_set=BRICK, *, lit: float = 0.28, warm_ratio: float =
     # no windows in the ground floor band (shopfronts live there)
     above = math_("GREATER_THAN", sep.outputs["Z"], floor * 1.2)
     pane = math_("MULTIPLY", pane, above)
+    nsep = n.new("ShaderNodeSeparateXYZ")
+    l.new(geo.outputs["Normal"], nsep.inputs["Vector"])
+    wall = math_("LESS_THAN", math_("ABSOLUTE", nsep.outputs["Z"]), 0.5)
+    pane = math_("MULTIPLY", pane, wall)
 
     obj = n.new("ShaderNodeObjectInfo")
     cell = n.new("ShaderNodeCombineXYZ")
@@ -706,3 +711,156 @@ def camera(loc, look_at, *, lens_mm: float, fstop: float = 2.8, focus: float | N
     look(o, look_at)
     bpy.context.scene.camera = o
     return o
+
+
+# ---------------------------------------------------------------- districts
+
+def facade_set(seed: int, *, lit: float = 0.28, strength: float = 1.3) -> list[bpy.types.Material]:
+    """Four facade looks so neighbours differ: warm brick, dark brick, two concretes.
+    Window bays are 1.5–2.4 m with panes about 0.8–1.2 m wide (pre-war to postwar)."""
+    return [
+        facade(f"brick_a{seed}", BRICK, lit=lit, seed=seed, strength=strength, col=1.7, floor=3.3,
+               win_w=0.5, win_h=0.5),
+        facade(f"brick_b{seed}", BRICK, lit=lit * 0.8, seed=seed + 1, strength=strength, tint=(0.55, 0.5, 0.48),
+               col=1.5, floor=3.1, win_w=0.55, win_h=0.52),
+        facade(f"conc_a{seed}", CONCRETE, lit=lit, seed=seed + 2, strength=strength, warm_ratio=0.4,
+               col=2.4, floor=3.6, win_w=0.5, win_h=0.55),
+        facade(f"conc_b{seed}", CONCRETE, lit=lit * 0.9, seed=seed + 3, strength=strength, tint=(0.4, 0.4, 0.42),
+               col=1.6, floor=3.4, win_w=0.6, win_h=0.58),
+    ]
+
+
+def avenue(*, x0: float = 14, width: float = 18, walk: float = 5, y0: float = -30, y1: float = 700,
+           cross_every: float = 95, cross_w: float = 14, seed: int = 1, lit: float = 0.28,
+           height=(24, 70), grow: float = 0.08, mats=None, lamps_every: float = 27,
+           lamp_props_until: float = 120, shops_until: float = 0, cars: int = 40, depth: float = 24,
+           wet: float = 0.5, tanks: float = 0.15, rows_from: float | None = None) -> dict:
+    """An avenue along +y from x0 to x0+width, sidewalks, building rows on both
+    sides broken by cross streets, sodium lamps, and traffic lights (head/tail).
+    Buildings get taller with distance (grow m per m of y).
+    Returns {"buildings": [...], "centre_x": float}."""
+    rng = random.Random(seed)
+    mats = mats or facade_set(seed, lit=lit)
+    trim = plain("trim", (0.04, 0.04, 0.045), 0.7)
+    road = pbr("asphalt", *ASPHALT, scale=0.18, wet=wet, rough_mul=0.6)
+    pave = pbr("pavement", *CONCRETE, scale=0.5, wet=wet * 1.2, rough_mul=0.5, tint=(0.5, 0.5, 0.5))
+    cx = x0 + width / 2
+    L = y1 - y0
+    plane("road", (cx, (y0 + y1) / 2, 0), (width + 2 * walk + 600, L + 200), road)
+    for side in (-1, 1):
+        box("curb", (cx + side * (width / 2 + walk / 2), (y0 + y1) / 2, 0.075), (walk, L, 0.15), pave)
+    blds = []
+    for side in (-1, 1):
+        face_x = cx + side * (width / 2 + walk)
+        y = y0 if rows_from is None or side > 0 else rows_from
+        while y < y1:
+            # cross street gap
+            if (y - y0) % cross_every > cross_every - cross_w:
+                y += cross_w
+                continue
+            w = rng.uniform(12, 28)
+            hgt = rng.uniform(*height) + max(0, y) * grow * rng.uniform(0.5, 1.5)
+            d = depth
+            bx = face_x + side * d / 2
+            m = mats[rng.randrange(len(mats))]
+            objs = building(f"b{side}_{int(y)}", (bx, y + w / 2, 0), (d, w - 0.4, hgt), m, trim=trim,
+                            tank=rng.random() < tanks, rng=rng)
+            blds.append(objs[0])
+            if y < shops_until:
+                facing = math.pi if side > 0 else 0.0
+                sw = min(w - 3, rng.uniform(5, 9))
+                shopfront((face_x, y + w / 2, 0), (sw, 3.4), kind=rng.choice(["warm", "warm", "cool", "dim"]),
+                          facing=facing, seed=rng.randrange(1 << 20), wall=objs[0])
+            y += w
+    # lamps
+    y = y0 + 8
+    while y < y1:
+        for side in (-1, 1):
+            x = cx + side * (width / 2 + 0.7)
+            if y < lamp_props_until:
+                sodium_lamp((x, y + (side > 0) * lamps_every / 2, 0.15), facing=0.0 if side < 0 else math.pi)
+            else:
+                spot((x, y + (side > 0) * lamps_every / 2, 6.0), (x - side * 2, y + (side > 0) * lamps_every / 2, 0),
+                     power=1600, kelvin=2200, size_deg=115, blend=0.7)
+        y += lamps_every
+    traffic(cx, width, y0 + 20, y1, cars, rng)
+    return {"buildings": blds, "centre_x": cx}
+
+
+def traffic(cx: float, width: float, y0: float, y1: float, count: int, rng: random.Random) -> None:
+    """Cars as dark bodies with head lights (towards camera, right lanes) and
+    tail lights (away, left lanes)."""
+    body = plain("car", (0.02, 0.02, 0.022), 0.25, 0.6)
+    tail = emissive("tail", (1.0, 0.04, 0.03), 30)
+    head = emissive("head", (1.0, 0.92, 0.8), 40)
+    for _ in range(count):
+        y = rng.uniform(y0, y1)
+        lane = rng.choice([-1, 1]) * rng.choice([width * 0.17, width * 0.36])
+        x = cx + lane
+        away = lane < 0
+        box("car", (x, y, 0.75), (1.9, 4.5, 1.1), body)
+        box("car_top", (x, y + 0.3, 1.55), (1.7, 2.2, 0.6), body)
+        ly = y - 2.26 if away else y + 2.26
+        for dx in (-0.7, 0.7):
+            box("lamp", (x + dx, ly, 0.85), (0.3, 0.06, 0.12), tail if away else head)
+
+
+def blocks(*, xmin: float, xmax: float, ymin: float, ymax: float, seed: int, lit: float = 0.2,
+           height=(20, 80), street: float = 16, size=(30, 60), mats=None, grow: float = 0.0,
+           tanks: float = 0.2) -> list[bpy.types.Object]:
+    """Fill an area with blocks of buildings (skyline filler, no lamps)."""
+    rng = random.Random(seed)
+    mats = mats or facade_set(seed + 100, lit=lit)
+    trim = plain("trim", (0.04, 0.04, 0.045), 0.7)
+    out = []
+    x = xmin
+    while x < xmax:
+        bw = rng.uniform(*size)
+        y = ymin
+        while y < ymax:
+            bd = rng.uniform(*size)
+            hgt = rng.uniform(*height) + max(0, y) * grow * rng.uniform(0.5, 1.5)
+            objs = building(f"k{int(x)}_{int(y)}", (x + bw / 2, y + bd / 2, 0), (bw - 1, bd - 1, hgt),
+                            mats[rng.randrange(len(mats))], trim=trim, cornice=rng.random() < 0.6,
+                            tank=rng.random() < tanks, rng=rng)
+            out.append(objs[0])
+            y += bd + (street if rng.random() < 0.5 else 0.5)
+        x += bw + street
+    return out
+
+
+def night_sky(*, zenith=(0.003, 0.003, 0.0033), horizon=(0.045, 0.03, 0.018), hdri: str = "hdri.hdr",
+              light: float = 0.03, glow_height: float = 0.18, light_tint=(1.0, 0.82, 0.66)) -> None:
+    """What the camera sees: a dark zenith fading to a warm light-pollution glow
+    at the horizon. What lights the scene: the dim night HDRI."""
+    w = bpy.data.worlds.new("night_sky")
+    bpy.context.scene.world = w
+    w.use_nodes = True
+    n, l = w.node_tree.nodes, w.node_tree.links
+    n.clear()
+    env = n.new("ShaderNodeTexEnvironment"); env.image = image(hdri)
+    bg_l = n.new("ShaderNodeBackground"); bg_l.inputs["Strength"].default_value = light
+    tint = n.new("ShaderNodeMixRGB"); tint.blend_type = "MULTIPLY"; tint.inputs["Fac"].default_value = 1
+    tint.inputs["Color2"].default_value = (*light_tint, 1)
+    l.new(env.outputs["Color"], tint.inputs["Color1"])
+    l.new(tint.outputs["Color"], bg_l.inputs["Color"])
+    tc = n.new("ShaderNodeTexCoord")
+    sep = n.new("ShaderNodeSeparateXYZ"); l.new(tc.outputs["Generated"], sep.inputs["Vector"])
+    mr = n.new("ShaderNodeMapRange")
+    mr.inputs["From Min"].default_value = 0.0
+    mr.inputs["From Max"].default_value = glow_height
+    l.new(sep.outputs["Z"], mr.inputs["Value"])
+    ramp = n.new("ShaderNodeValToRGB")
+    ramp.color_ramp.interpolation = "EASE"
+    ramp.color_ramp.elements[0].color = (*horizon, 1)
+    ramp.color_ramp.elements[1].color = (*zenith, 1)
+    l.new(mr.outputs["Result"], ramp.inputs["Fac"])
+    bg_c = n.new("ShaderNodeBackground"); bg_c.inputs["Strength"].default_value = 1.0
+    l.new(ramp.outputs["Color"], bg_c.inputs["Color"])
+    lp = n.new("ShaderNodeLightPath")
+    mix = n.new("ShaderNodeMixShader")
+    l.new(lp.outputs["Is Camera Ray"], mix.inputs["Fac"])
+    l.new(bg_l.outputs["Background"], mix.inputs[1])
+    l.new(bg_c.outputs["Background"], mix.inputs[2])
+    out = n.new("ShaderNodeOutputWorld")
+    l.new(mix.outputs["Shader"], out.inputs["Surface"])
