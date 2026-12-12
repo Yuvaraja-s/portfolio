@@ -126,7 +126,7 @@ const rainFragment = /* glsl */ `
  * camera (count = tier maximum × rain), height fog, the tinted key light,
  * and lightning that lights the clouds, sky, fog, rain and a flash light.
  */
-export default function Weather({ rain }: { rain: number }) {
+export default function Weather({ rain, sky = true }: { rain: number; sky?: boolean }) {
   const scene = useThree((s) => s.scene);
   const key = useRef<THREE.DirectionalLight>(null);
   const flashLight = useRef<THREE.DirectionalLight>(null);
@@ -210,12 +210,16 @@ export default function Weather({ rain }: { rain: number }) {
 
   return (
     <>
-      <mesh material={built.sky} renderOrder={-1}>
-        <sphereGeometry args={[900, 32, 16]} />
-      </mesh>
-      <mesh material={built.clouds} position={[0, 320, 0]} rotation-x={-Math.PI / 2} renderOrder={-1}>
-        <planeGeometry args={[3600, 3600]} />
-      </mesh>
+      {sky && (
+        <>
+          <mesh material={built.sky} renderOrder={-1}>
+            <sphereGeometry args={[900, 32, 16]} />
+          </mesh>
+          <mesh material={built.clouds} position={[0, 320, 0]} rotation-x={-Math.PI / 2} renderOrder={-1}>
+            <planeGeometry args={[3600, 3600]} />
+          </mesh>
+        </>
+      )}
       <primitive object={built.rainMesh} />
       <directionalLight ref={key} position={[-40, 80, 30]} intensity={0.6} color="#b8c4ff" />
       <directionalLight ref={flashLight} position={[60, 200, -80]} intensity={0} color="#c8d4ff" />

@@ -56,8 +56,13 @@ const blurShader = /* glsl */ `
 const glowShader = /* glsl */ `
   uniform sampler2D frame;
   uniform float amount;
+  uniform float keepAlpha;
   varying vec2 vUv;
-  void main() { gl_FragColor = vec4(texture2D(frame, vUv).rgb * amount, 1.0); }`;
+  void main() {
+    vec3 g = texture2D(frame, vUv).rgb * amount;
+    // Over the pictures the canvas is transparent: the glow adds its own coverage.
+    gl_FragColor = vec4(g, keepAlpha > 0.5 ? clamp(max(g.r, max(g.g, g.b)), 0.0, 1.0) : 1.0);
+  }`;
 
 /** Lays the blurred city over the screen away from the hero (normal blending, alpha = how far out of focus). */
 const focusShader = /* glsl */ `
@@ -80,6 +85,7 @@ const senseShader = /* glsl */ `
   uniform vec2 center;
   uniform float aspect;
   uniform float time;
+  uniform float keepAlpha;
   varying vec2 vUv;
   void main() {
     vec2 d = vUv - center;
@@ -96,7 +102,8 @@ const senseShader = /* glsl */ `
     float edge = smoothstep(0.55, 1.15, max(e.x, e.y) * 0.6 + length(e) * 0.4);
     c = mix(c, c * vec3(1.3, 0.4, 0.42) + vec3(0.22, 0.0, 0.02), edge * strength);
     c += vec3(0.3, 0.02, 0.04) * max(ring, 0.0) * strength;
-    gl_FragColor = vec4(c, 1.0);
+    float a = keepAlpha > 0.5 ? max(texture2D(frame, uv).a, edge * strength) : 1.0;
+    gl_FragColor = vec4(c, a);
   }`;
 
 type Pass = THREE.ShaderMaterial;
@@ -110,6 +117,8 @@ export type PostFXOptions = {
   dof: boolean;
   /** Fewer blur passes (low tier). */
   lite: boolean;
+  /** The canvas is transparent over the chapter pictures: keep its alpha through every pass. */
+  media?: boolean;
 };
 
 /** Live readouts for the browser checks. */
@@ -119,7 +128,7 @@ export const postfx = { bloom: false, dof: 0, glow: 0 };
  * Takes over the city's rendering: the scene, then the post effects above
  * drawn back over it. With ?off=fx only the scene and the sixth sense.
  */
-export default function PostFX({ bloom, dof, lite }: PostFXOptions) {
+export default function PostFX({ bloom, dof, lite, media = false }: PostFXOptions) {
   const gl = useThree((st) => st.gl);
   const scene = useThree((st) => st.scene);
   const camera = useThree((st) => st.camera);
@@ -143,12 +152,18 @@ export default function PostFX({ bloom, dof, lite }: PostFXOptions) {
       bright: pass(brightShader, {}),
       copy: pass(copyShader, {}),
       blur: pass(blurShader, { step: { value: new THREE.Vector2() } }),
-      glow: pass(glowShader, { amount: { value: 0 } }, THREE.AdditiveBlending),
+      glow: (() => {
+        const m = pass(glowShader, { amount: { value: 0 }, keepAlpha: { value: media ? 1 : 0 } }, media ? THREE.CustomBlending : THREE.AdditiveBlending);
+        if (media) {
+          m.blendSrc = m.blendDst = m.blendSrcAlpha = m.blendDstAlpha = THREE.OneFactor;
+        }
+        return m;
+      })(),
       focus: pass(focusShader, { center: { value: new THREE.Vector2(0.5, 0.5) }, aspect: { value: 1 }, amount: { value: 0 } }, THREE.NormalBlending),
-      sense: pass(senseShader, { strength: { value: 0 }, center: { value: new THREE.Vector2(0.5, 0.5) }, aspect: { value: 1 }, time: { value: 0 } }),
+      sense: pass(senseShader, { strength: { value: 0 }, center: { value: new THREE.Vector2(0.5, 0.5) }, aspect: { value: 1 }, time: { value: 0 }, keepAlpha: { value: media ? 1 : 0 } }),
       dofK: 0,
     };
-  }, []);
+  }, [media]);
 
   useEffect(() => () => {
     fx.frame?.dispose();
@@ -164,7 +179,7 @@ export default function PostFX({ bloom, dof, lite }: PostFXOptions) {
     const s = world.scene;
     const heroOn = !!s && s.set === 0 && s.hero !== "hidden" && sense.ndc.on;
     // The depth of field eases in while the hero is on screen, and out while you read.
-    const dofTarget = !fxOff && dof && heroOn ? 1 - 0.6 * world.reading : 0;
+    const dofTarget = !fxOff && dof && !media && heroOn ? 1 - 0.6 * world.reading : 0;
     fx.dofK += (dofTarget - fx.dofK) * (1 - Math.pow(0.9, Math.min(dt, 0.5) * 60));
     const glowOn = !fxOff && bloom;
     postfx.bloom = glowOn;

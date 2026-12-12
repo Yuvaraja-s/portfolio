@@ -43,3 +43,6 @@ export const shouldLoad = (n: number, current: number) => Math.abs(n - current) 
 
 /** The pictures exist: the manifest lists all six chapters. */
 export const hasCity2 = () => CHAPTERS.length === 6;
+
+/** Any chapter has a moving loop (the pause-motion button is pointless otherwise). */
+export const hasVideo = () => CHAPTERS.some((c) => c.video);

@@ -5,6 +5,8 @@ import { Download, Menu, Play, X } from "lucide-react";
 import { profile } from "../../data/resume";
 import { tour } from "../../lib/tour";
 import SoundToggle from "./SoundToggle";
+import MotionToggle from "./MotionToggle";
+import { hasVideo } from "../../worlds/city/media";
 import { useChapter } from "../hud/useChapter";
 import { useEscape } from "../../lib/escape";
 
@@ -92,6 +94,7 @@ export default function Navbar() {
 
         <div className="flex shrink-0 items-center gap-3">
           <SoundToggle />
+          {hasVideo() && <MotionToggle />}
           <motion.button
             type="button"
             onClick={() => tour.start()}

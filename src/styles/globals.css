@@ -571,3 +571,11 @@ main section svg text {
 @media (prefers-reduced-motion: reduce) {
   .case-flow { animation: none; }
 }
+
+/* City2: the photographic chapter pictures (ChapterMedia). */
+@keyframes city2-in { from { opacity: 0; filter: blur(2px); } to { opacity: 1; filter: blur(0); } }
+@keyframes city2-settle { from { transform: scale(1.04); } to { transform: scale(1); } }
+.city2-in { animation: city2-in 450ms cubic-bezier(.77, 0, .175, 1) both; }
+.city2-in-fast { animation: city2-in 200ms linear both; }
+.city2-settle { animation: city2-settle 1.6s cubic-bezier(.23, 1, .32, 1) both; }
+.city2-video { transition: opacity 600ms cubic-bezier(.23, 1, .32, 1); }

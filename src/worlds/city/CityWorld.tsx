@@ -22,6 +22,9 @@ import Multiverse from "./Multiverse";
 import { CityEnvironment } from "./env";
 import { CITY, CITY_SEED, layoutSkyline } from "./skyline";
 import type { SceneState } from "./choreography";
+import { hasCity2 } from "./media";
+import { cityLayers } from "./mediaMode";
+import { isOff } from "../../lib/testSwitches";
 
 const OBSIDIAN = "#08090c";
 
@@ -79,6 +82,9 @@ export default function CityWorld() {
   const towers = useMemo(() => layoutSkyline(CITY_SEED, { ...CITY, count: q.towers }), [q.towers]);
   const phone = q.tier === "low";
   const fade = useRef<HTMLDivElement>(null);
+  // Over the photographic pictures the canvas is transparent and draws only the live pieces.
+  const [media] = useState(() => hasCity2() && !isOff("media"));
+  const L = cityLayers(media);
 
   useEffect(bindPointer, []);
   useEffect(() => {
@@ -90,34 +96,34 @@ export default function CityWorld() {
 
   // 100lvh: a phone's URL bar showing or hiding must not resize (and re-render) the canvas.
   return (
-    <div className="fixed inset-x-0 top-0 -z-10 h-screen supports-[height:100lvh]:h-[100lvh]" aria-hidden data-city-quality={q.tier}>
+    <div className="fixed inset-x-0 top-0 -z-10 h-screen supports-[height:100lvh]:h-[100lvh]" aria-hidden data-city-quality={q.tier} data-city-media={media ? "1" : "0"}>
       <Canvas
         frameloop={visible ? "always" : "never"}
         dpr={q.dpr}
-        gl={{ antialias: q.tier !== "low", powerPreference: "high-performance" }}
+        gl={{ antialias: q.tier !== "low", powerPreference: "high-performance", alpha: media, premultipliedAlpha: true }}
         camera={{ position: [0, 64, 16], fov: 50, near: 0.1, far: 2000 }}
         onCreated={() => {
           // Two frames in, the scene (and its shaders) have actually drawn.
           requestAnimationFrame(() => requestAnimationFrame(() => intro.markWorldReady()));
         }}
       >
-        <color attach="background" args={[OBSIDIAN]} />
+        {!media && <color attach="background" args={[OBSIDIAN]} />}
         <ambientLight intensity={0.25} color="#8a90a0" />
         <Probe />
         <CameraDirector fade={fade} />
         <AdaptiveQuality min={1} max={q.dpr[1]} />
-        <Weather rain={q.rain} />
+        <Weather rain={media ? Math.floor(q.rain * 0.4) : q.rain} sky={L.sky} />
         <CityEnvironment phone={phone} />
-        <Skyline towers={towers} phone={phone} />
-        <Streets phone={phone} />
-        <Rooftops towers={towers} phone={phone} props={q.props} />
-        <Traffic towers={towers} phone={phone} />
-        <Lab phone={phone} />
-        <Multiverse />
-        <Hero phone={phone} />
-        <Webs />
-        <Portal />
-        <PostFX bloom={q.bloom} dof={q.dof} lite={q.tier === "low"} />
+        {L.skyline && <Skyline towers={towers} phone={phone} />}
+        {L.streets && <Streets phone={phone} />}
+        {L.rooftops && <Rooftops towers={towers} phone={phone} props={q.props} />}
+        {L.traffic && <Traffic towers={towers} phone={phone} />}
+        {L.lab && <Lab phone={phone} />}
+        {L.multiverse && <Multiverse />}
+        {L.hero && <Hero phone={phone} />}
+        {L.webs && <Webs />}
+        {L.portal && <Portal />}
+        <PostFX bloom={q.bloom} dof={q.dof} lite={q.tier === "low"} media={media} />
       </Canvas>
       {/* The choreography's fade to black (intro, chapter cuts, behind the contact page). */}
       <div ref={fade} className="pointer-events-none absolute inset-0 bg-black" />

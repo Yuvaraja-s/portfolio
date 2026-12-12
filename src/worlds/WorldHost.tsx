@@ -4,6 +4,7 @@ import { intro } from "../lib/intro";
 import { isOff } from "../lib/testSwitches";
 import { useWorldChoice, type WorldKey } from "../lib/experience";
 import HudSlot from "./HudSlot";
+import { hasCity2 } from "./city/media";
 
 type Lazy = LazyExoticComponent<ComponentType>;
 
@@ -16,6 +17,18 @@ const SCENES: Partial<Record<WorldKey, { scene: Lazy; backdrop: Lazy; hud: Lazy 
     backdrop: lazy(() => import("./city/CityBackdrop")),
   },
 };
+
+/** The photographic chapter pictures (their own chunk). */
+const ChapterMedia = lazy(() => import("./city/ChapterMedia"));
+
+/**
+ * What draws. With the pictures (media) they are always there, under the scene,
+ * so a lost context or a scene that throws leaves the city on screen; the old
+ * still backdrop is only for the all-3D mode (?off=media), as the scene's stand-in.
+ */
+export function layers({ still, media }: { still: boolean; media: boolean }) {
+  return { media, backdrop: !media && still, scene: !still };
+}
 
 /** Whether this browser can draw the 3D worlds at all (three.js needs WebGL 2). The probe's context is released at once. */
 function hasWebGL(): boolean {
@@ -67,16 +80,25 @@ export default function WorldHost() {
     if (still) intro.markWorldReady();
   }, [still]);
 
+  const [media] = useState(() => hasCity2() && !isOff("media"));
+  const show = layers({ still, media });
   const View = still ? entry.backdrop : entry.scene;
   const Hud = entry.hud;
   return (
     <>
-      {/* Keyed so the backdrop gets a fresh boundary once the scene has failed. */}
-      <WorldBoundary key={still ? "still" : "scene"} onError={() => setLost(true)}>
+      {show.media && (
         <Suspense fallback={null}>
-          <View />
+          <ChapterMedia gl={!noGL && !lost} />
         </Suspense>
-      </WorldBoundary>
+      )}
+      {/* Keyed so the backdrop gets a fresh boundary once the scene has failed. */}
+      {(show.scene || show.backdrop) && (
+        <WorldBoundary key={still ? "still" : "scene"} onError={() => setLost(true)}>
+          <Suspense fallback={null}>
+            <View />
+          </Suspense>
+        </WorldBoundary>
+      )}
       <HudSlot>
         <Hud />
       </HudSlot>
