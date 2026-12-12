@@ -149,19 +149,22 @@ export function buildTimeline(s: SceneState): gsap.core.Timeline {
   to({ roll: -0.06 }, 0, 1.4);
   to({ roll: 0 }, 1.4, 1.4);
   move(s.camPos, [-14, 66, 16], 0, 2.8, "power2.out");
-  move(s.camTarget, [-4, 62, 2], 0, 2.8, "power2.inOut");
   to({ fov: 50 }, 0, 3);
   const B = INTRO_BEATS;
+  // The camera finds the hero before it swings, then follows the arc down to the roof, so the swing-in is always on screen.
+  const ARC: [V3, V3] = [[-46, 88, 34], [-24, 58, 18]];
+  move(s.camTarget, ARC[0], 0, B.swing, "power2.inOut");
+  path(B.swing, B.land - B.swing, "sine.in", (u) => bezier(ARC[0], ARC[1], roofTop, u, s.camTarget));
   hero("swing", B.swing);
   tl.set(s, { anchor: 1 }, B.swing);
-  heroArc([-46, 88, 34], [-24, 58, 18], roofTop, B.swing, B.land - B.swing, "sine.in");
+  heroArc(ARC[0], ARC[1], roofTop, B.swing, B.land - B.swing, "sine.in");
   hero("land", B.land);
   tl.set(s, { anchor: 0 }, B.land);
   hero("crouch", B.crouch);
   to({ heroYaw: 0.6 }, B.land, 1.5);
   hero("idle", B.idle);
   move(s.camPos, [7.2 * Math.cos(deg(135)), 62.6, 7.2 * Math.sin(deg(135))], 2.8, 1.4);
-  move(s.camTarget, chest, 2.8, 1.4);
+  move(s.camTarget, chest, B.land, B.orbit - B.land);
   orbit(chest, [7.2, 7.2], [62.6, 62.6], 135, -5, B.orbit, I - B.orbit, "power1.inOut");
   to({ fov: 44 }, B.orbit, I - B.orbit);
 

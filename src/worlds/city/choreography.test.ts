@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildTimeline, createScene, INTRO_SPAN, ROOF_SIZE, ROOF_Y, sampleCamera, timeAt } from "./choreography";
+import * as THREE from "three";
+import { buildTimeline, createScene, INTRO_BEATS, INTRO_SPAN, ROOF_SIZE, ROOF_Y, sampleCamera, timeAt } from "./choreography";
 import { HERO_ROOF } from "./skyline";
 
 describe("timeAt", () => {
@@ -140,5 +141,33 @@ describe("chapter 02: the origin", () => {
       expect(s.heroPos[1]).toBeLessThanOrEqual(lastY); // only ever down the face
       lastY = s.heroPos[1];
     }
+  });
+});
+
+describe("the intro swing", () => {
+  /** Where the hero is on screen at time t: NDC x, y and whether it is in front of the camera. */
+  const onScreen = (s: ReturnType<typeof createScene>, aspect: number) => {
+    const cam = new THREE.PerspectiveCamera(s.fov, aspect, 0.1, 2000);
+    cam.position.set(...s.camPos);
+    cam.lookAt(...s.camTarget);
+    cam.updateMatrixWorld(true);
+    const p = new THREE.Vector3(s.heroPos[0], s.heroPos[1] + 0.9, s.heroPos[2]).project(cam);
+    return { x: p.x, y: p.y, front: p.z < 1 && p.z > -1 };
+  };
+
+  it.each([
+    ["desktop", 1440 / 900],
+    ["phone", 390 / 844],
+  ])("keeps the hero in frame while it swings in and lands (%s)", (_, aspect) => {
+    const s = createScene();
+    const tl = buildTimeline(s);
+    let inFrame = 0, n = 0;
+    for (let t = INTRO_BEATS.swing + 0.1; t <= INTRO_BEATS.land; t += 0.05) {
+      tl.time(t);
+      const p = onScreen(s, aspect);
+      n++;
+      if (p.front && Math.abs(p.x) < 0.9 && Math.abs(p.y) < 0.9) inFrame++;
+    }
+    expect(inFrame / n).toBeGreaterThanOrEqual(0.8);
   });
 });

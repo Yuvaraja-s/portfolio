@@ -56,13 +56,41 @@ type Pose = Record<string, number[] | undefined>;
 type ClipDef = { duration: number; loop: boolean; at: (t: number) => Pose };
 
 /** Bones the stand-ins move, Mixamo names. Every clip gets a track on each one the model has. */
+const FINGERS = ["Index", "Middle", "Ring", "Pinky"] as const;
+const FINGER_BONES = FINGERS.flatMap((f) => [1, 2, 3].flatMap((j) => [`LeftHand${f}${j}`, `RightHand${f}${j}`]));
+
 export const STAND_IN_BONES = [
   "Spine", "Spine1", "Spine2", "Neck", "Head",
   "RightArm", "RightForeArm", "RightHand", "LeftArm", "LeftForeArm", "LeftHand",
   "RightUpLeg", "RightLeg", "RightFoot", "LeftUpLeg", "LeftLeg", "LeftFoot",
+  ...FINGER_BONES, "LeftHandThumb1", "LeftHandThumb2", "RightHandThumb1", "RightHandThumb2",
 ];
 
 const TAU = Math.PI * 2;
+/**
+ * Fingers curled toward the palm by `left` and `right` (radians at the first
+ * knuckle; ~0.35 relaxed, ~1.4 a fist). In the T-pose rest the left fingers
+ * point +x and the right −x, palms down, so a curl is a turn about −z on the
+ * left and +z on the right; the little finger curls a little more.
+ */
+const hands = (left: number, right: number): Pose => {
+  const out: Pose = {};
+  FINGERS.forEach((f, n) => {
+    const k = 1 + n * 0.08;
+    [1, 1.15, 0.85].forEach((j, i) => {
+      out[`LeftHand${f}${i + 1}`] = [0, 0, -left * k * j];
+      out[`RightHand${f}${i + 1}`] = [0, 0, right * k * j];
+    });
+  });
+  out.LeftHandThumb1 = [0, 0.25 + left * 0.2, -0.1];
+  out.LeftHandThumb2 = [0, 0, -left * 0.4];
+  out.RightHandThumb1 = [0, -0.25 - right * 0.2, 0.1];
+  out.RightHandThumb2 = [0, 0, right * 0.4];
+  return out;
+};
+/** Hands at rest: loosely curled, as nobody holds them flat. */
+const RELAXED = hands(0.35, 0.35);
+
 /** Arms relaxed at the sides, elbows a little forward. */
 const ARMS: Pose = { RightArm: [0, 0, 1.3], LeftArm: [0, 0, -1.3], RightForeArm: [0, 0.25, 0], LeftForeArm: [0, -0.25, 0] };
 /** A deep squat with feet flat. */
@@ -93,12 +121,19 @@ function keyed(ts: number[], poses: Pose[]): (t: number) => Pose {
 
 const DEFS: Record<HeroClip, ClipDef> = {
   // Breathing: the chest rises and falls ±2° over 4 s.
+  // Breathing over 4 s, with a slow side-to-side shift of weight through the spine, so a standing hero never reads as frozen.
   idle: {
     duration: 4,
     loop: true,
     at: (t) => {
       const b = Math.sin((TAU * t) / 4);
-      return { ...ARMS, Spine: [-0.02 * b, 0, 0], Spine1: [-0.03 * b, 0, 0], Spine2: [-0.035 * b, 0, 0], Head: [0.02 * b, 0, 0], RightArm: [0, 0, 1.3 - 0.03 * b], LeftArm: [0, 0, -1.3 + 0.03 * b] };
+      const sway = Math.sin((TAU * t) / 4 + 0.6);
+      return {
+        ...ARMS,
+        Spine: [-0.03 * b, 0, 0.06 * sway], Spine1: [-0.04 * b, 0, -0.02 * sway], Spine2: [-0.045 * b, 0, -0.015 * sway],
+        Head: [0.025 * b, 0, -0.03 * sway], // no turn: the look-at owns where the head points
+        RightArm: [0, 0, 1.36 - 0.04 * b], LeftArm: [0, 0, -1.36 + 0.04 * b],
+      };
     },
   },
   // Touch-down: legs reaching, then the squash with one hand to the roof.
@@ -191,7 +226,7 @@ const DEFS: Record<HeroClip, ClipDef> = {
       return {
         LeftUpLeg: [-1.5, 0, 0.1], LeftLeg: [1.5, 0, 0], LeftFoot: [0, 0, 0],
         RightUpLeg: [0.15, 0, -0.1], RightLeg: [1.55, 0, 0], RightFoot: [0.3, 0, 0],
-        RightArm: [0, 0.15, 1.5], RightHand: [0, 0, 0.3],
+        RightArm: [0, 0.15, 1.5], RightHand: [0, 0, 0.3], ...hands(0.45, 1.4),
         LeftArm: [0, -0.6, -1.0], LeftForeArm: [0, -0.4, 0],
         Spine: [0.6, 0, 0], Spine1: [0.25, 0, 0], Spine2: [0.02 * b, 0, 0], Head: [-0.8, 0, 0],
         hips: [-0.5, 0],
@@ -231,7 +266,8 @@ export function buildStandInClips(bones: string[]): Record<HeroClip, THREE.Anima
     const def = DEFS[name];
     const n = Math.max(2, Math.round(def.duration * FPS) + 1);
     const times = Array.from({ length: n }, (_, i) => (i / (n - 1)) * def.duration);
-    const poses = times.map((t, i) => def.at(def.loop && i === n - 1 ? 0 : t));
+    // Every pose starts from relaxed hands; a clip that sets its own fingers wins.
+    const poses = times.map((t, i) => ({ ...RELAXED, ...def.at(def.loop && i === n - 1 ? 0 : t) }));
     const tracks: THREE.KeyframeTrack[] = [];
     for (const bone of used) {
       const values: number[] = [];
