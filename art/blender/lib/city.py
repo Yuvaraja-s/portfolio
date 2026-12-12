@@ -145,7 +145,7 @@ def _mapping(n, l, scale, world=False):
 
 
 def pbr(name: str, diff: str, nor: str, arm: str, scale: float, wet: float = 0,
-        rough_mul: float = 1.0, tint=(1, 1, 1), world: bool = False) -> bpy.types.Material:
+        rough_mul: float = 1.0, tint=(1, 1, 1), world: bool = False, puddle: float = 0.47) -> bpy.types.Material:
     """Box-projected PBR set. wet > 0 adds puddles: a noise mask of near-mirror,
     darker, flat-normal pools, and darkens the rest 25% (wet surface)."""
     m = bpy.data.materials.new(name)
@@ -181,8 +181,8 @@ def pbr(name: str, diff: str, nor: str, arm: str, scale: float, wet: float = 0,
     noise.inputs["Roughness"].default_value = 0.6
     l.new(mp.outputs["Vector"], noise.inputs["Vector"])
     ramp = n.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.47
-    ramp.color_ramp.elements[1].position = 0.56
+    ramp.color_ramp.elements[0].position = puddle
+    ramp.color_ramp.elements[1].position = puddle + 0.09
     l.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     # Wet film everywhere: lower roughness, darker albedo.
     wet_r = n.new("ShaderNodeMath"); wet_r.operation = "MULTIPLY"; wet_r.inputs[1].default_value = 0.55
@@ -739,7 +739,8 @@ def avenue(*, x0: float = 14, width: float = 18, walk: float = 5, y0: float = -3
            height=(24, 70), grow: float = 0.08, mats=None, lamps_every: float = 27,
            lamp_props_until: float = 120, shops_until: float = 0, cars: int = 40, depth: float = 24,
            wet: float = 0.5, tanks: float = 0.15, rows_from: float | None = None,
-           mats_east=None, lamp_sides=(-1, 1)) -> dict:
+           rows_from_east: float | None = None,
+           mats_east=None, lamp_sides=(-1, 1), puddle: float = 0.47, road_tint=(1, 1, 1)) -> dict:
     """An avenue along +y from x0 to x0+width, sidewalks, building rows on both
     sides broken by cross streets, sodium lamps, and traffic lights (head/tail).
     Buildings get taller with distance (grow m per m of y).
@@ -747,7 +748,7 @@ def avenue(*, x0: float = 14, width: float = 18, walk: float = 5, y0: float = -3
     rng = random.Random(seed)
     mats = mats or facade_set(seed, lit=lit)
     trim = plain("trim", (0.04, 0.04, 0.045), 0.7)
-    road = pbr("asphalt", *ASPHALT, scale=0.18, wet=wet, rough_mul=0.6)
+    road = pbr("asphalt", *ASPHALT, scale=0.18, wet=wet, rough_mul=0.6, puddle=puddle, tint=road_tint)
     pave = pbr("pavement", *CONCRETE, scale=0.5, wet=wet * 1.2, rough_mul=0.5, tint=(0.5, 0.5, 0.5))
     cx = x0 + width / 2
     L = y1 - y0
@@ -757,7 +758,8 @@ def avenue(*, x0: float = 14, width: float = 18, walk: float = 5, y0: float = -3
     blds = []
     for side in (-1, 1):
         face_x = cx + side * (width / 2 + walk)
-        y = y0 if rows_from is None or side > 0 else rows_from
+        start = rows_from if side < 0 else rows_from_east
+        y = y0 if start is None else start
         while y < y1:
             # cross street gap
             if (y - y0) % cross_every > cross_every - cross_w:
@@ -821,10 +823,14 @@ def blocks(*, xmin: float, xmax: float, ymin: float, ymax: float, seed: int, lit
     out = []
     x = xmin
     while x < xmax:
-        bw = rng.uniform(*size)
+        bw = min(rng.uniform(*size), xmax - x)
+        if bw < 8:
+            break
         y = ymin
         while y < ymax:
-            bd = rng.uniform(*size)
+            bd = min(rng.uniform(*size), ymax - y)
+            if bd < 8:
+                break
             hgt = rng.uniform(*height) + max(0, y) * grow * rng.uniform(0.5, 1.5)
             objs = building(f"k{int(x)}_{int(y)}", (x + bw / 2, y + bd / 2, 0), (bw - 1, bd - 1, hgt),
                             mats[rng.randrange(len(mats))], trim=trim, cornice=rng.random() < 0.6,
@@ -880,12 +886,16 @@ BRICK2K = ("brick_4/brick_4_diff_2k.jpg", "brick_4/brick_4_nor_gl_2k.jpg", "bric
 def close_facade(*, x_face: float, y0: float, cols: int, floors: tuple[int, int], col: float = 1.9,
                  floor_h: float = 3.3, win_w: float = 1.0, win_h: float = 1.75, sill: float = 0.85,
                  lit: float = 0.35, seed: int = 5, ac: float = 0.12, curtains: float = 0.35,
-                 brick=None, escapes: tuple[int, ...] = (), wet_tint=(0.62, 0.58, 0.56)) -> dict:
+                 brick=None, escapes: tuple[int, ...] = (), wet_tint=(0.62, 0.58, 0.56), facing: int = 1,
+                 shops: int = 0) -> dict:
     """A modelled masonry facade in the y-z plane at x = x_face, facing +x.
     Windows are recessed 0.28 m with stone sills and lintels, double-hung sashes,
     and a room behind each pane: lit rooms have a ceiling light (2700–4000 K),
     some have curtains; some windows carry an AC unit. Fire escapes stack on the
-    given column indices. Building mass sits at x < x_face."""
+    given column indices. Building mass sits at x < x_face (facing=+1) or x > x_face
+    (facing=-1, built mirrored by a half-turn about the facade's centre line).
+    shops > 0 opens the ground floor into storefronts every `shops` bays."""
+    before = set(bpy.data.objects)
     rng = random.Random(seed)
     brick = brick or pbr("brick_close", *BRICK2K, scale=0.9, rough_mul=0.75, tint=wet_tint, world=True)
     stone = plain("sill", (0.32, 0.3, 0.27), 0.45)
@@ -905,7 +915,13 @@ def close_facade(*, x_face: float, y0: float, cols: int, floors: tuple[int, int]
         return o
 
     # ground floor + parapet as solid brick, a cornice of stone
-    B("fac_base", (x_face - t / 2, yc, f0 * floor_h / 2), (t, width, f0 * floor_h), brick)
+    base = B("fac_base", (x_face - t / 2, yc, f0 * floor_h / 2), (t, width, f0 * floor_h), brick)
+    if shops:
+        for c in range(0, cols - shops + 1, shops):
+            sy = y0 + (c + shops / 2) * col
+            shopfront((x_face, sy, 0), (shops * col - 1.0, min(3.4, f0 * floor_h - 0.9)),
+                      kind=rng.choice(["warm", "warm", "cool", "dim", "warm"]), facing=0.0,
+                      seed=rng.randrange(1 << 20), wall=base)
     top = f1 * floor_h
     B("fac_top", (x_face - t / 2, yc, top + 0.9), (t, width, 1.8), brick)
     B("fac_cornice", (x_face + 0.1, yc, top + 1.9), (0.6, width + 0.4, 0.3), stone)
@@ -969,4 +985,59 @@ def close_facade(*, x_face: float, y0: float, cols: int, floors: tuple[int, int]
         for f in range(f0, f1, 3):
             prop(str(ASSETS / "modular_fire_escape/modular_fire_escape_2k.gltf"),
                  (x_face + 0.75, yy, f * floor_h - 0.2), rot_z=math.pi / 2, height=3 * floor_h)
+    if facing < 0:
+        pivot = bpy.data.objects.new("facade_pivot", None)
+        bpy.context.collection.objects.link(pivot)
+        pivot.location = (x_face, yc, 0)
+        pivot.rotation_euler = (0, 0, math.pi)
+        for o in set(bpy.data.objects) - before:
+            if o.parent is None and o is not pivot and o.name.startswith("cutter") is False:
+                o.parent = pivot
+                o.location = (o.location.x - x_face, o.location.y - yc, o.location.z)
+        for o in set(bpy.data.objects) - before:
+            if o.name.startswith("cutter") and o.parent is None:
+                o.parent = pivot
+                o.location = (o.location.x - x_face, o.location.y - yc, o.location.z)
     return out
+
+
+def storm_clouds(*, z0: float = 140, z1: float = 320, size: float = 3000, density: float = 0.02,
+                 scale: float = 0.004, seed: float = 1.0) -> bpy.types.Object:
+    """A volumetric cloud deck: noise-shaped density, flat-ish bottom."""
+    m = bpy.data.materials.new("clouds")
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    n.remove(n["Principled BSDF"])
+    geo = n.new("ShaderNodeNewGeometry")
+    noise = n.new("ShaderNodeTexNoise")
+    noise.noise_dimensions = "4D"
+    noise.inputs["W"].default_value = seed
+    noise.inputs["Scale"].default_value = scale * 100
+    noise.inputs["Detail"].default_value = 8
+    noise.inputs["Roughness"].default_value = 0.6
+    mp = n.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (0.01, 0.01, 0.025)
+    l.new(geo.outputs["Position"], mp.inputs["Vector"])
+    l.new(mp.outputs["Vector"], noise.inputs["Vector"])
+    ramp = n.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.45
+    ramp.color_ramp.elements[1].position = 0.7
+    l.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    sep = n.new("ShaderNodeSeparateXYZ")
+    l.new(geo.outputs["Position"], sep.inputs["Vector"])
+    base = n.new("ShaderNodeMapRange")
+    base.inputs["From Min"].default_value = z0
+    base.inputs["From Max"].default_value = z0 + 40
+    l.new(sep.outputs["Z"], base.inputs["Value"])
+    mul = n.new("ShaderNodeMath"); mul.operation = "MULTIPLY"
+    l.new(ramp.outputs["Color"], mul.inputs[0]); l.new(base.outputs["Result"], mul.inputs[1])
+    d = n.new("ShaderNodeMath"); d.operation = "MULTIPLY"; d.inputs[1].default_value = density
+    l.new(mul.outputs[0], d.inputs[0])
+    v = n.new("ShaderNodeVolumePrincipled")
+    v.inputs["Color"].default_value = (0.5, 0.5, 0.52, 1)
+    v.inputs["Anisotropy"].default_value = 0.3
+    l.new(d.outputs[0], v.inputs["Density"])
+    l.new(v.outputs["Volume"], n["Material Output"].inputs["Volume"])
+    o = box("clouds", (0, size / 3, (z0 + z1) / 2), (size, size, z1 - z0), m)
+    o.visible_shadow = True
+    return o
