@@ -1,0 +1,708 @@
+"""Shared builders for the city key frames (bpy 5.3, Cycles CPU).
+
+Everything here works on the current scene. Shots call these from build().
+Units are metres; +z is up. Assets are read from the assets dir set by use_assets().
+"""
+from __future__ import annotations
+
+import math
+import random
+from pathlib import Path
+
+import bpy
+import bmesh
+from mathutils import Vector
+
+ASSETS: Path = Path(".")
+USED: list[str] = []
+_IMAGES: dict[str, bpy.types.Image] = {}
+_COLLECTIONS: dict[str, bpy.types.Collection] = {}
+
+
+def use_assets(path: str | Path) -> None:
+    global ASSETS
+    ASSETS = Path(path)
+
+
+def _note(name: str) -> None:
+    if name not in USED:
+        USED.append(name)
+
+
+def image(name: str, non_color: bool = False) -> bpy.types.Image:
+    key = f"{name}:{non_color}"
+    if key not in _IMAGES:
+        img = bpy.data.images.load(str(ASSETS / name))
+        if non_color:
+            img.colorspace_settings.name = "Non-Color"
+        _IMAGES[key] = img
+        _note(name)
+    return _IMAGES[key]
+
+
+def reset() -> bpy.types.Scene:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    USED.clear()
+    _IMAGES.clear()
+    _COLLECTIONS.clear()
+    return bpy.context.scene
+
+
+# ---------------------------------------------------------------- render
+
+def setup_render(scene, *, res: tuple[int, int], seconds: int, samples: int = 256,
+                 exposure: float = -0.9, look: str = "AgX - Medium High Contrast") -> None:
+    scene.render.engine = "CYCLES"
+    cy = scene.cycles
+    cy.device = "CPU"
+    cy.samples = samples
+    cy.use_adaptive_sampling = True
+    cy.adaptive_threshold = 0.02
+    cy.time_limit = seconds
+    cy.use_denoising = True
+    cy.denoiser = "OPENIMAGEDENOISE"
+    cy.max_bounces = 8
+    cy.diffuse_bounces = 3
+    cy.glossy_bounces = 4
+    cy.transmission_bounces = 4
+    cy.volume_bounces = 1
+    cy.sample_clamp_indirect = 6.0
+    cy.blur_glossy = 0.5
+    scene.render.resolution_x, scene.render.resolution_y = res
+    scene.render.resolution_percentage = 100
+    scene.view_settings.view_transform = "AgX"
+    try:
+        scene.view_settings.look = look
+    except TypeError:
+        pass
+    scene.view_settings.exposure = exposure
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_depth = "16"
+
+
+# ---------------------------------------------------------------- world
+
+def night_world(hdri: str = "hdri.hdr", strength: float = 0.06, tint=(0.6, 0.63, 0.68)) -> None:
+    w = bpy.data.worlds.new("night")
+    bpy.context.scene.world = w
+    w.use_nodes = True
+    n, l = w.node_tree.nodes, w.node_tree.links
+    n.clear()
+    env = n.new("ShaderNodeTexEnvironment")
+    env.image = image(hdri)
+    mul = n.new("ShaderNodeMixRGB")
+    mul.blend_type = "MULTIPLY"
+    mul.inputs["Fac"].default_value = 1
+    mul.inputs["Color2"].default_value = (*tint, 1)
+    bg = n.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = strength
+    out = n.new("ShaderNodeOutputWorld")
+    l.new(env.outputs["Color"], mul.inputs["Color1"])
+    l.new(mul.outputs["Color"], bg.inputs["Color"])
+    l.new(bg.outputs["Background"], out.inputs["Surface"])
+
+
+def sky_world(*, sun_elevation_deg: float, sun_rotation_deg: float = 180, strength: float = 0.25,
+              air: float = 1.0, dust: float = 2.5, ozone: float = 1.0) -> None:
+    """Physical (Nishita) sky; low sun for dawn."""
+    w = bpy.data.worlds.new("sky")
+    bpy.context.scene.world = w
+    w.use_nodes = True
+    n, l = w.node_tree.nodes, w.node_tree.links
+    n.clear()
+    sky = n.new("ShaderNodeTexSky")
+    for kind in ("NISHITA", "MULTIPLE_SCATTERING", "SINGLE_SCATTERING"):
+        try:
+            sky.sky_type = kind
+            break
+        except TypeError:
+            continue
+    sky.sun_elevation = math.radians(sun_elevation_deg)
+    sky.sun_rotation = math.radians(sun_rotation_deg)
+    for attr, val in (("air_density", air), ("dust_density", dust), ("ozone_density", ozone)):
+        if hasattr(sky, attr):
+            setattr(sky, attr, val)
+    bg = n.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = strength
+    out = n.new("ShaderNodeOutputWorld")
+    l.new(sky.outputs["Color"], bg.inputs["Color"])
+    l.new(bg.outputs["Background"], out.inputs["Surface"])
+
+
+# ---------------------------------------------------------------- materials
+
+def _mapping(n, l, scale):
+    tc = n.new("ShaderNodeTexCoord")
+    mp = n.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (scale, scale, scale)
+    l.new(tc.outputs["Object"], mp.inputs["Vector"])
+    return tc, mp
+
+
+def pbr(name: str, diff: str, nor: str, arm: str, scale: float, wet: float = 0,
+        rough_mul: float = 1.0, tint=(1, 1, 1)) -> bpy.types.Material:
+    """Box-projected PBR set. wet > 0 adds puddles: a noise mask of near-mirror,
+    darker, flat-normal pools, and darkens the rest 25% (wet surface)."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    n, l = nt.nodes, nt.links
+    bsdf = n["Principled BSDF"]
+    tc, mp = _mapping(n, l, scale)
+    td = n.new("ShaderNodeTexImage"); td.image = image(diff)
+    tn = n.new("ShaderNodeTexImage"); tn.image = image(nor, True)
+    ta = n.new("ShaderNodeTexImage"); ta.image = image(arm, True)
+    for t in (td, tn, ta):
+        t.projection = "BOX"
+        t.projection_blend = 0.2
+        l.new(mp.outputs["Vector"], t.inputs["Vector"])
+    tintn = n.new("ShaderNodeMixRGB"); tintn.blend_type = "MULTIPLY"; tintn.inputs["Fac"].default_value = 1
+    tintn.inputs["Color2"].default_value = (*tint, 1)
+    l.new(td.outputs["Color"], tintn.inputs["Color1"])
+    nm = n.new("ShaderNodeNormalMap")
+    l.new(tn.outputs["Color"], nm.inputs["Color"])
+    sep = n.new("ShaderNodeSeparateColor")
+    l.new(ta.outputs["Color"], sep.inputs["Color"])
+    rough = n.new("ShaderNodeMath"); rough.operation = "MULTIPLY"; rough.inputs[1].default_value = rough_mul
+    l.new(sep.outputs["Green"], rough.inputs[0])
+    if not wet:
+        l.new(tintn.outputs["Color"], bsdf.inputs["Base Color"])
+        l.new(rough.outputs[0], bsdf.inputs["Roughness"])
+        l.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+        return m
+    noise = n.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = wet
+    noise.inputs["Detail"].default_value = 8
+    noise.inputs["Roughness"].default_value = 0.6
+    l.new(mp.outputs["Vector"], noise.inputs["Vector"])
+    ramp = n.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.47
+    ramp.color_ramp.elements[1].position = 0.56
+    l.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    # Wet film everywhere: lower roughness, darker albedo.
+    wet_r = n.new("ShaderNodeMath"); wet_r.operation = "MULTIPLY"; wet_r.inputs[1].default_value = 0.55
+    l.new(rough.outputs[0], wet_r.inputs[0])
+    r_mix = n.new("ShaderNodeMix"); r_mix.data_type = "FLOAT"
+    l.new(ramp.outputs["Color"], r_mix.inputs["Factor"])
+    l.new(wet_r.outputs[0], r_mix.inputs["A"])
+    r_mix.inputs["B"].default_value = 0.015
+    l.new(r_mix.outputs["Result"], bsdf.inputs["Roughness"])
+    dark = n.new("ShaderNodeMixRGB"); dark.blend_type = "MULTIPLY"; dark.inputs["Fac"].default_value = 1
+    dark.inputs["Color2"].default_value = (0.75, 0.75, 0.75, 1)
+    l.new(tintn.outputs["Color"], dark.inputs["Color1"])
+    c_mix = n.new("ShaderNodeMix"); c_mix.data_type = "RGBA"
+    l.new(ramp.outputs["Color"], c_mix.inputs["Factor"])
+    l.new(dark.outputs["Color"], c_mix.inputs["A"])
+    c_mix.inputs["B"].default_value = (0.012, 0.012, 0.014, 1)
+    l.new(c_mix.outputs["Result"], bsdf.inputs["Base Color"])
+    n_mix = n.new("ShaderNodeMix"); n_mix.data_type = "VECTOR"
+    l.new(ramp.outputs["Color"], n_mix.inputs["Factor"])
+    l.new(nm.outputs["Normal"], n_mix.inputs["A"])
+    geo = n.new("ShaderNodeNewGeometry")
+    l.new(geo.outputs["Normal"], n_mix.inputs["B"])
+    l.new(n_mix.outputs["Result"], bsdf.inputs["Normal"])
+    return m
+
+
+BRICK = ("brk_diff.jpg", "brk_nor.jpg", "brk_arm.jpg")
+CONCRETE = ("fac_diff.jpg", "fac_nor.jpg", "fac_arm.jpg")
+ASPHALT = ("asph_diff.jpg", "asph_nor.jpg", "asph_arm.jpg")
+
+
+def facade(name: str, brick_set=BRICK, *, lit: float = 0.28, warm_ratio: float = 0.55, seed: int = 0,
+           col: float = 2.6, floor: float = 3.4, win_w: float = 0.6, win_h: float = 0.55,
+           strength: float = 2.4, tint=(1, 1, 1)) -> bpy.types.Material:
+    """Masonry with a window grid. Per window (seeded by cell, object and seed):
+    lit with probability `lit`; 3000 K or 4000 K (warm_ratio picks 3000 K);
+    brightness 0.4–1.6x; 10% have curtains (dim, warmer); ceiling-light falloff
+    inside each pane; a mullion; unlit panes are dark reflective glass."""
+    m = pbr(name, *brick_set, scale=0.35, rough_mul=0.9, tint=tint)
+    nt = m.node_tree
+    n, l = nt.nodes, nt.links
+    bsdf = n["Principled BSDF"]
+    geo = n.new("ShaderNodeNewGeometry")
+    sep = n.new("ShaderNodeSeparateXYZ")
+    l.new(geo.outputs["Position"], sep.inputs["Vector"])
+    h = n.new("ShaderNodeMath"); h.operation = "ADD"
+    l.new(sep.outputs["X"], h.inputs[0]); l.new(sep.outputs["Y"], h.inputs[1])
+
+    def math_(op, a, b=None, v=None):
+        node = n.new("ShaderNodeMath"); node.operation = op
+        (l.new(a, node.inputs[0]) if not isinstance(a, (int, float)) else
+         setattr(node.inputs[0], "default_value", a))
+        if b is not None:
+            (l.new(b, node.inputs[1]) if not isinstance(b, (int, float)) else
+             setattr(node.inputs[1], "default_value", b))
+        return node.outputs[0]
+
+    def grid(src, size, fill):
+        d = math_("DIVIDE", src, size)
+        fr = math_("FRACT", d)
+        # centred pane: |fr - .5| < fill/2
+        c = math_("ABSOLUTE", math_("SUBTRACT", fr, 0.5))
+        inside = math_("LESS_THAN", c, fill / 2)
+        return inside, math_("FLOOR", d), fr
+
+    wx, cx, fx = grid(h.outputs[0], col, win_w)
+    wz, cz, fz = grid(sep.outputs["Z"], floor, win_h)
+    # mullion: a thin bar in the middle of each pane
+    mull = math_("GREATER_THAN", math_("ABSOLUTE", math_("SUBTRACT", fx, 0.5)), 0.012)
+    pane = math_("MULTIPLY", math_("MULTIPLY", wx, wz), mull)
+    # no windows in the ground floor band (shopfronts live there)
+    above = math_("GREATER_THAN", sep.outputs["Z"], floor * 1.2)
+    pane = math_("MULTIPLY", pane, above)
+
+    obj = n.new("ShaderNodeObjectInfo")
+    cell = n.new("ShaderNodeCombineXYZ")
+    l.new(cx, cell.inputs["X"]); l.new(cz, cell.inputs["Y"])
+    l.new(math_("ADD", obj.outputs["Random"], seed * 0.137 + 0.5), cell.inputs["Z"])
+    wn1 = n.new("ShaderNodeTexWhiteNoise"); wn1.noise_dimensions = "3D"
+    l.new(cell.outputs["Vector"], wn1.inputs["Vector"])
+    rnd = n.new("ShaderNodeSeparateColor")
+    l.new(wn1.outputs["Color"], rnd.inputs["Color"])
+    on = math_("GREATER_THAN", wn1.outputs["Value"], 1 - lit)
+    lit_pane = math_("MULTIPLY", pane, on)
+
+    # colour temperature: 3000 K or 4000 K
+    warm = math_("LESS_THAN", rnd.outputs["Red"], warm_ratio)
+    temp = math_("ADD", math_("MULTIPLY", warm, -1000), 4000)
+    bb = n.new("ShaderNodeBlackbody")
+    l.new(temp, bb.inputs["Temperature"])
+    # curtains: 10% of lit panes dim to 30% and warm up
+    curtain = math_("LESS_THAN", rnd.outputs["Blue"], 0.10)
+    cur_k = math_("ADD", math_("MULTIPLY", curtain, -0.7), 1.0)
+    bright = math_("ADD", math_("MULTIPLY", rnd.outputs["Green"], 1.2), 0.4)
+    # ceiling light: brighter near the top of the pane
+    fall = math_("ADD", math_("MULTIPLY", fz, 0.7), 0.45)
+    s = math_("MULTIPLY", math_("MULTIPLY", math_("MULTIPLY", lit_pane, bright), cur_k), fall)
+    s = math_("MULTIPLY", s, strength)
+    l.new(bb.outputs["Color"], bsdf.inputs["Emission Color"])
+    l.new(s, bsdf.inputs["Emission Strength"])
+
+    # glass: smooth dark metal-ish panes, lit ones darker base so emission reads
+    rough_link = next(lk for lk in nt.links if lk.to_socket == bsdf.inputs["Roughness"])
+    gr = n.new("ShaderNodeMix"); gr.data_type = "FLOAT"
+    l.new(pane, gr.inputs["Factor"])
+    l.new(rough_link.from_socket, gr.inputs["A"]); gr.inputs["B"].default_value = 0.04
+    l.new(gr.outputs["Result"], bsdf.inputs["Roughness"])
+    base_link = next(lk for lk in nt.links if lk.to_socket == bsdf.inputs["Base Color"])
+    bc = n.new("ShaderNodeMix"); bc.data_type = "RGBA"
+    l.new(pane, bc.inputs["Factor"])
+    l.new(base_link.from_socket, bc.inputs["A"]); bc.inputs["B"].default_value = (0.01, 0.011, 0.013, 1)
+    l.new(bc.outputs["Result"], bsdf.inputs["Base Color"])
+    met = n.new("ShaderNodeMath"); met.operation = "MULTIPLY"; met.inputs[1].default_value = 0.8
+    l.new(pane, met.inputs[0])
+    l.new(met.outputs[0], bsdf.inputs["Metallic"])
+    return m
+
+
+def emissive(name: str, color, strength: float, base=(0, 0, 0)) -> bpy.types.Material:
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*base, 1)
+    b.inputs["Emission Color"].default_value = (*color[:3], 1)
+    b.inputs["Emission Strength"].default_value = strength
+    return m
+
+
+def plain(name: str, color, roughness: float = 0.6, metallic: float = 0.0) -> bpy.types.Material:
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*color[:3], 1)
+    b.inputs["Roughness"].default_value = roughness
+    b.inputs["Metallic"].default_value = metallic
+    return m
+
+
+def glass(name: str = "glass", roughness: float = 0.02) -> bpy.types.Material:
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (0.9, 0.95, 1, 1)
+    b.inputs["Roughness"].default_value = roughness
+    b.inputs["Transmission Weight"].default_value = 1.0
+    b.inputs["IOR"].default_value = 1.45
+    return m
+
+
+# ---------------------------------------------------------------- geometry
+
+def box(name: str, loc, size, mat=None, rot=(0, 0, 0)) -> bpy.types.Object:
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts:
+        v.co.x *= size[0]; v.co.y *= size[1]; v.co.z *= size[2]
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    o.location = loc
+    o.rotation_euler = rot
+    if mat:
+        me.materials.append(mat)
+    return o
+
+
+def plane(name: str, loc, size, mat=None, rot=(0, 0, 0)) -> bpy.types.Object:
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=0.5)
+    for v in bm.verts:
+        v.co.x *= size[0]; v.co.y *= size[1]
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    o.location = loc
+    o.rotation_euler = rot
+    if mat:
+        me.materials.append(mat)
+    return o
+
+
+def building(name: str, loc, size, mat, *, trim=None, cornice: bool = True,
+             tank: bool = False, rng: random.Random | None = None) -> list[bpy.types.Object]:
+    """A block with a parapet, a cornice band and optional rooftop water tank.
+    loc is the centre of the footprint at ground level."""
+    rng = rng or random.Random(0)
+    x, y, z0 = loc
+    w, d, h = size
+    trim = trim or plain("trim", (0.05, 0.05, 0.055), 0.7)
+    objs = [box(name, (x, y, z0 + h / 2), (w, d, h), mat)]
+    if cornice:
+        objs.append(box(name + "_cornice", (x, y, z0 + h - 0.6), (w + 0.5, d + 0.5, 0.35), trim))
+        objs.append(box(name + "_band", (x, y, z0 + 4.4), (w + 0.25, d + 0.25, 0.3), trim))
+    # parapet ring
+    t = 0.3
+    for dx, dy, sx, sy in ((0, d / 2 - t / 2, w, t), (0, -d / 2 + t / 2, w, t),
+                           (w / 2 - t / 2, 0, t, d), (-w / 2 + t / 2, 0, t, d)):
+        objs.append(box(name + "_par", (x + dx, y + dy, z0 + h + 0.5), (sx, sy, 1.0), trim))
+    if tank:
+        objs += water_tank((x + rng.uniform(-w / 4, w / 4), y + rng.uniform(-d / 4, d / 4), z0 + h))
+    return objs
+
+
+def water_tank(base) -> list[bpy.types.Object]:
+    """Timber water tank on a steel stand, the city's rooftop silhouette."""
+    x, y, z = base
+    wood = plain("tank_wood", (0.07, 0.05, 0.035), 0.85)
+    steel = plain("tank_steel", (0.04, 0.04, 0.045), 0.5, 0.8)
+    out = []
+    for dx in (-1.3, 1.3):
+        for dy in (-1.3, 1.3):
+            out.append(box("tank_leg", (x + dx, y + dy, z + 2.0), (0.2, 0.2, 4.0), steel))
+    out.append(box("tank_deck", (x, y, z + 4.1), (3.4, 3.4, 0.2), steel))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=1.7, depth=4.2, location=(x, y, z + 6.3))
+    body = bpy.context.object; body.data.materials.append(wood); out.append(body)
+    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=1.85, radius2=0.1, depth=1.4, location=(x, y, z + 9.1))
+    roof = bpy.context.object; roof.data.materials.append(wood); out.append(roof)
+    for hz in (5.0, 6.3, 7.6):
+        bpy.ops.mesh.primitive_torus_add(major_radius=1.72, minor_radius=0.03, location=(x, y, z + hz))
+        hoop = bpy.context.object; hoop.data.materials.append(steel); out.append(hoop)
+    return out
+
+
+# ---------------------------------------------------------------- props (glTF)
+
+def _source(path: str) -> bpy.types.Collection:
+    """Import a glTF once into a hidden collection; instance it with prop()."""
+    if path in _COLLECTIONS:
+        return _COLLECTIONS[path]
+    col = bpy.data.collections.new(Path(path).stem)
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(path))
+    new = [o for o in bpy.data.objects if o not in before]
+    for o in new:
+        for c in list(o.users_collection):
+            c.objects.unlink(o)
+        col.objects.link(o)
+    # put the source at the origin, feet on z=0
+    roots = [o for o in new if o.parent is None]
+    pts = [o.matrix_world @ Vector(c) for o in new if o.type == "MESH" for c in o.bound_box]
+    if pts:
+        minz = min(p.z for p in pts)
+        cx = (min(p.x for p in pts) + max(p.x for p in pts)) / 2
+        cy = (min(p.y for p in pts) + max(p.y for p in pts)) / 2
+        for r in roots:
+            r.location -= Vector((cx, cy, minz))
+        col["height"] = max(p.z for p in pts) - minz
+    else:
+        col["height"] = 1.0
+    _COLLECTIONS[path] = col
+    _note(Path(path).name)
+    return col
+
+
+def prop(path: str, loc, *, rot_z: float = 0.0, height: float | None = None,
+         scale: float = 1.0) -> bpy.types.Object:
+    col = _source(path)
+    e = bpy.data.objects.new(col.name + "_i", None)
+    e.instance_type = "COLLECTION"
+    e.instance_collection = col
+    k = (height / col["height"]) if height else scale
+    e.scale = (k, k, k)
+    e.location = loc
+    e.rotation_euler = (0, 0, rot_z)
+    bpy.context.collection.objects.link(e)
+    return e
+
+
+# ---------------------------------------------------------------- lights
+
+def spot(loc, aim, *, power: float, kelvin: float = 2200, size_deg: float = 110, blend: float = 0.6,
+         radius: float = 0.15) -> bpy.types.Object:
+    L = bpy.data.lights.new("spot", "SPOT")
+    L.energy = power
+    L.spot_size = math.radians(size_deg)
+    L.spot_blend = blend
+    L.color = kelvin_rgb(kelvin)
+    L.shadow_soft_size = radius
+    o = bpy.data.objects.new("spot", L)
+    bpy.context.collection.objects.link(o)
+    o.location = loc
+    look(o, aim)
+    return o
+
+
+def point(loc, *, power: float, kelvin: float = 3000, radius: float = 0.1, color=None) -> bpy.types.Object:
+    L = bpy.data.lights.new("pt", "POINT")
+    L.energy = power
+    L.color = color or kelvin_rgb(kelvin)
+    L.shadow_soft_size = radius
+    o = bpy.data.objects.new("pt", L)
+    bpy.context.collection.objects.link(o)
+    o.location = loc
+    return o
+
+
+def area(loc, aim, *, power: float, size=(1, 1), kelvin: float = 5000, color=None) -> bpy.types.Object:
+    L = bpy.data.lights.new("area", "AREA")
+    L.energy = power
+    L.shape = "RECTANGLE"
+    L.size, L.size_y = size
+    L.color = color or kelvin_rgb(kelvin)
+    o = bpy.data.objects.new("area", L)
+    bpy.context.collection.objects.link(o)
+    o.location = loc
+    look(o, aim)
+    return o
+
+
+def kelvin_rgb(k: float) -> tuple[float, float, float]:
+    """Approximate blackbody RGB (linear-ish, normalised), Tanner Helland's fit."""
+    t = k / 100
+    r = 255 if t <= 66 else 329.698727446 * ((t - 60) ** -0.1332047592)
+    g = (99.4708025861 * math.log(t) - 161.1195681661) if t <= 66 else 288.1221695283 * ((t - 60) ** -0.0755148492)
+    b = 255 if t >= 66 else (0 if t <= 19 else 138.5177312231 * math.log(t - 10) - 305.0447927307)
+    c = [max(0, min(255, v)) / 255 for v in (r, g, b)]
+    return tuple(v ** 2.2 for v in c)
+
+
+def sodium_lamp(loc, *, power: float = 1600, facing: float = 0.0, arm: float = 1.6,
+                height: float = 6.0) -> list[bpy.types.Object]:
+    """Poly Haven street_lamp_01 with a 2200 K spot under the head, aimed down.
+    The volume (fog) turns it into a visible cone and the wet road into a pool."""
+    x, y, z = loc
+    p = prop(str(ASSETS / "lamp/street_lamp_01.gltf"), loc, rot_z=facing, height=height)
+    for o in p.instance_collection.all_objects:
+        o.visible_shadow = False
+    hx = x + math.cos(facing) * arm * 0.0
+    head = (hx, y, z + height - 0.25)
+    s = spot(head, (hx, y, z), power=power, kelvin=2200, size_deg=115, blend=0.7, radius=0.12)
+    bulb = point((hx, y, z + height - 0.15), power=power * 0.04, kelvin=2200, radius=0.08)
+    return [p, s, bulb]
+
+
+# ---------------------------------------------------------------- storefronts & signs
+
+def cut(wall: bpy.types.Object, loc, size, rot_z: float = 0.0) -> bpy.types.Object:
+    """Boolean-subtract a box from wall; the cutter never renders."""
+    c = box("cutter", loc, size, rot=(0, 0, rot_z))
+    c.hide_render = True
+    c.display_type = "WIRE"
+    mod = wall.modifiers.new("cut", "BOOLEAN")
+    mod.operation = "DIFFERENCE"
+    mod.object = c
+    mod.solver = "EXACT"
+    return c
+
+
+def shopfront(loc, size, *, kind: str = "warm", facing: float = 0.0, seed: int = 0,
+              wall: bpy.types.Object | None = None) -> list[bpy.types.Object]:
+    """A recessed glass storefront: dark frame, glass pane, an interior box lit by
+    a gradient (bright at the ceiling, dim at the floor) with shelf silhouettes,
+    and a sign band above. Never a flat white panel.
+    loc: centre of the opening at ground level; facing: z-rotation of the outward normal (+x at 0)."""
+    rng = random.Random(seed)
+    w, h = size
+    depth = 3.0
+    col = {"warm": (1.0, 0.62, 0.34), "cool": (0.78, 0.88, 1.0), "dim": (0.9, 0.55, 0.3),
+           "red": (1.0, 0.25, 0.2)}[kind]
+    strength = {"warm": 1.6, "cool": 1.3, "dim": 0.45, "red": 0.9}[kind]
+    out = []
+    root = bpy.data.objects.new("shop", None)
+    bpy.context.collection.objects.link(root)
+    root.location = loc
+    root.rotation_euler = (0, 0, facing)
+    frame = plain("shop_frame", (0.015, 0.015, 0.017), 0.35, 0.6)
+    # interior: back wall glows with a vertical gradient
+    back = bpy.data.materials.new("shop_back"); back.use_nodes = True
+    n, l = back.node_tree.nodes, back.node_tree.links
+    b = n["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (0.05, 0.045, 0.04, 1)
+    tc = n.new("ShaderNodeTexCoord"); sx = n.new("ShaderNodeSeparateXYZ")
+    l.new(tc.outputs["Generated"], sx.inputs["Vector"])
+    ramp = n.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0.08, 0.08, 0.08, 1)
+    ramp.color_ramp.elements[1].color = (1, 1, 1, 1)
+    l.new(sx.outputs["Z"], ramp.inputs["Fac"])
+    b.inputs["Emission Color"].default_value = (*col, 1)
+    mul = n.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = strength
+    l.new(ramp.outputs["Color"], mul.inputs[0])
+    l.new(mul.outputs[0], b.inputs["Emission Strength"])
+    parts = [
+        box("shop_back", (-depth, 0, h / 2), (0.1, w, h), back),
+        box("shop_floor", (-depth / 2, 0, 0.02), (depth, w, 0.04), plain("shop_fl", (0.03, 0.03, 0.03), 0.3)),
+        box("shop_ceil", (-depth / 2, 0, h), (depth, w, 0.05), emissive("shop_ceil", col, strength * 0.6)),
+        box("shop_glass", (-0.15, 0, h / 2), (0.02, w - 0.2, h - 0.2), glass("shop_glass", 0.03)),
+        box("shop_sill", (0, 0, 0.25), (0.3, w, 0.5), frame),
+        box("shop_head", (0, 0, h + 0.35), (0.3, w + 0.4, 0.7), frame),
+        box("shop_l", (0, -w / 2, h / 2), (0.3, 0.2, h), frame),
+        box("shop_r", (0, w / 2, h / 2), (0.3, 0.2, h), frame),
+    ]
+    # mullions
+    for i in range(1, rng.randint(2, 3)):
+        parts.append(box("shop_mul", (-0.1, -w / 2 + i * w / 3, h / 2), (0.08, 0.06, h), frame))
+    # shelf silhouettes against the glow
+    for i in range(rng.randint(2, 4)):
+        parts.append(box("shelf", (-depth + 0.6, rng.uniform(-w / 2 + 0.6, w / 2 - 0.6), rng.uniform(0.6, h * 0.7)),
+                         (0.5, rng.uniform(0.6, 1.6), rng.uniform(0.3, 1.2)), frame))
+    # interior light that spills onto the pavement
+    L = bpy.data.lights.new("shopL", "AREA"); L.energy = 60 * strength * w; L.shape = "RECTANGLE"
+    L.size, L.size_y = w * 0.8, 0.4
+    L.color = col
+    lo = bpy.data.objects.new("shopL", L); bpy.context.collection.objects.link(lo)
+    lo.location = (-1.0, 0, h - 0.3)
+    lo.rotation_euler = (0, math.radians(-60), 0)
+    parts.append(lo)
+    for p in parts:
+        p.parent = root
+    if wall is not None:
+        ox, oy, oz = loc
+        back = -(depth + 0.3) / 2 + 0.2
+        cut(wall, (ox + math.cos(facing) * back, oy + math.sin(facing) * back, oz + (h + 0.7) / 2),
+            (depth + 0.6, w + 0.4, h + 0.7), facing)
+    out += parts + [root]
+    return out
+
+
+def neon(points, color, loc, *, strength: float = 30, radius: float = 0.035, facing: float = 0.0,
+         light: float = 40) -> list[bpy.types.Object]:
+    """A bent glass tube along local 2D points (in the y-z plane), with a soft light."""
+    cu = bpy.data.curves.new("neon", "CURVE")
+    cu.dimensions = "3D"
+    cu.bevel_depth = radius
+    cu.bevel_resolution = 3
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(points) - 1)
+    for i, (py, pz) in enumerate(points):
+        sp.points[i].co = (0, py, pz, 1)
+    o = bpy.data.objects.new("neon", cu)
+    bpy.context.collection.objects.link(o)
+    o.location = loc
+    o.rotation_euler = (0, 0, facing)
+    o.data.materials.append(emissive("neon_m", color, strength, base=color))
+    cy = sum(p[0] for p in points) / len(points)
+    cz = sum(p[1] for p in points) / len(points)
+    L = bpy.data.lights.new("neonL", "POINT"); L.energy = light; L.color = color[:3]; L.shadow_soft_size = 0.4
+    lo = bpy.data.objects.new("neonL", L); bpy.context.collection.objects.link(lo)
+    lo.parent = o
+    lo.location = (0.4, cy, cz)
+    return [o, lo]
+
+
+RED = (0.89, 0.15, 0.21)
+CYAN = (0.18, 0.72, 1.0)
+AMBER = (1.0, 0.55, 0.18)
+
+
+# ---------------------------------------------------------------- atmosphere
+
+def fog(loc, size, *, density: float = 0.0045, anisotropy: float = 0.6, color=(0.55, 0.57, 0.6)):
+    m = bpy.data.materials.new("fog")
+    m.use_nodes = True
+    n = m.node_tree.nodes
+    n.remove(n["Principled BSDF"])
+    v = n.new("ShaderNodeVolumePrincipled")
+    v.inputs["Density"].default_value = density
+    v.inputs["Anisotropy"].default_value = anisotropy
+    v.inputs["Color"].default_value = (*color, 1)
+    m.node_tree.links.new(v.outputs["Volume"], n["Material Output"].inputs["Volume"])
+    o = box("fog", loc, size, m)
+    o.visible_shadow = False
+    return o
+
+
+def rain(*, count: int, area_min, area_max, length=(0.35, 0.8), width: float = 0.006,
+         tilt_deg: float = 8, seed: int = 3, strength: float = 0.25) -> bpy.types.Object:
+    """Rain for stills: thin glossy streaks that catch the lamps, slightly emissive
+    so distant ones read against dark facades."""
+    rng = random.Random(seed)
+    me = bpy.data.meshes.new("rain")
+    bm = bmesh.new()
+    tilt = math.radians(tilt_deg)
+    for _ in range(count):
+        x = rng.uniform(area_min[0], area_max[0])
+        y = rng.uniform(area_min[1], area_max[1])
+        z = rng.uniform(area_min[2], area_max[2])
+        ln = rng.uniform(*length)
+        dx, dz = math.sin(tilt) * ln, math.cos(tilt) * ln
+        a = rng.uniform(0, math.pi)
+        ox, oy = math.cos(a) * width, math.sin(a) * width
+        v = [bm.verts.new((x - ox, y - oy, z)), bm.verts.new((x + ox, y + oy, z)),
+             bm.verts.new((x + ox + dx, y + oy, z + dz)), bm.verts.new((x - ox + dx, y - oy, z + dz))]
+        bm.faces.new(v)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new("rain", me)
+    bpy.context.collection.objects.link(o)
+    m = bpy.data.materials.new("rain_m")
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (0.8, 0.85, 0.9, 1)
+    b.inputs["Roughness"].default_value = 0.05
+    b.inputs["Transmission Weight"].default_value = 0.9
+    b.inputs["Alpha"].default_value = 0.5
+    b.inputs["Emission Color"].default_value = (0.75, 0.8, 0.9, 1)
+    b.inputs["Emission Strength"].default_value = strength
+    me.materials.append(m)
+    o.visible_shadow = False
+    return o
+
+
+# ---------------------------------------------------------------- camera
+
+def look(o: bpy.types.Object, target) -> None:
+    d = Vector(target) - Vector(o.location)
+    o.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+
+
+def camera(loc, look_at, *, lens_mm: float, fstop: float = 2.8, focus: float | None = None,
+           shift_y: float = 0.0) -> bpy.types.Object:
+    c = bpy.data.cameras.new("cam")
+    c.lens = lens_mm
+    c.shift_y = shift_y
+    c.clip_end = 3000
+    if focus:
+        c.dof.use_dof = True
+        c.dof.focus_distance = focus
+        c.dof.aperture_fstop = fstop
+    o = bpy.data.objects.new("cam", c)
+    bpy.context.collection.objects.link(o)
+    o.location = loc
+    look(o, look_at)
+    bpy.context.scene.camera = o
+    return o
