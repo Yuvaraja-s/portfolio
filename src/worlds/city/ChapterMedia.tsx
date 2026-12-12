@@ -59,8 +59,10 @@ export default function ChapterMedia({ gl = true }: { gl?: boolean }) {
     prevShown.current = s.shown;
   }, [s.shown, reduced]);
 
-  // Neighbours are fetched ahead, so the next crossfade has nothing to wait for.
+  // Neighbours are fetched ahead, once this chapter's own picture is up, so the next crossfade has nothing to wait for.
+  const ready = s.shown === chapter;
   useEffect(() => {
+    if (!ready) return;
     let live = true;
     supportsAvif().then((avif) => {
       if (!live) return;
@@ -75,7 +77,7 @@ export default function ChapterMedia({ gl = true }: { gl?: boolean }) {
     return () => {
       live = false;
     };
-  }, [chapter]);
+  }, [chapter, ready]);
 
   // The loop plays only in video mode, while the tab is visible; a refusal (autoplay policy, low power) keeps the still.
   const src = s.shown !== null ? mediaFor(s.shown, BASE) : null;

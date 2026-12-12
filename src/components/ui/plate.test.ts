@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import Plate from "./Plate";
 
-const css = readFileSync(new URL("../../styles/globals.css", import.meta.url), "utf8");
+const css = readFileSync(fileURLToPath(new URL("../../styles/globals.css", import.meta.url)), "utf8");
 
 describe("Plate", () => {
   it("renders its children on a plate", () => {
