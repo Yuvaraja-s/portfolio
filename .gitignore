@@ -22,3 +22,9 @@ Thumbs.db
 # env
 .env
 .env.local
+
+# art pipeline (masters, venv, scratch settings)
+art/raw/
+art/.venv/
+__pycache__/
+art/settings/smoke.json
