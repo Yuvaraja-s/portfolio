@@ -1,0 +1,40 @@
+{
+  "note": "Higgsfield generation plan approved by the owner (2026-12-17): the 662-credit option. Settings only; no credentials. Make the multiverse clip first and show it before the rest.",
+  "palette": "obsidian #08090C, blood #B50920, red #E32636, graphite #191B22, steel #858994, mist #A8A9AE, bone #F4F1EE. At most one red neon per shot plus tail lights; cyan rare; never violet.",
+  "rules": [
+    "The hero is never named Spider-Man and has no emblem.",
+    "No people's faces in background clips; no text, logos or signage.",
+    "Each clip must loop: slow continuous motion, same framing at start and end.",
+    "Leave the copy side of the frame dark and calm (see copy)."
+  ],
+  "video": {
+    "model": "cinematic_studio_3_0",
+    "duration": 8,
+    "resolution": "1080p",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "quoted_credits_six_clips": 624
+  },
+  "clips": [
+    { "order": 1, "chapter": 4, "name": "multiverse", "copy": "center",
+      "prompt": "Ultra realistic cinematic night shot. A rain-soaked New York avenue where reality splits: tall glowing rifts hang in the air, each opening onto a different city of a parallel world, one a sunlit glass skyline, one a fog-bound industrial harbour, one a neon-red downtown. The rifts ripple like heat over water and slowly turn. Wet asphalt mirrors the light. Slow forward dolly, shallow depth of field, anamorphic lens, fine film grain, deep blacks, crimson accent light, no people, no text." },
+    { "order": 2, "chapter": 1, "name": "awakening", "copy": "left",
+      "prompt": "Ultra realistic cinematic night shot from a rooftop edge thirty storeys above Manhattan in light rain. Water tanks and parapets in the foreground, the avenue far below glowing sodium orange with red tail lights, thousands of lit windows. Mist drifts between towers. Slow push in, anamorphic lens, film grain, deep blacks, left third of frame is dark sky. No people, no text." },
+    { "order": 3, "chapter": 2, "name": "origin", "copy": "right",
+      "prompt": "Ultra realistic cinematic shot looking down a narrow brick tenement street at night in the rain: fire escapes, warm lit windows, sodium street lamps, a few cars with red tail lights moving slowly on wet asphalt. Steam from a manhole. Slow tilt, film grain, deep shadows on the right side of the frame. No people, no text." },
+    { "order": 4, "chapter": 3, "name": "lab", "copy": "left",
+      "prompt": "Ultra realistic cinematic interior: a dark concrete workshop lab at night, a steel bench with a microscope and glassware, one red work lamp and a faint cyan monitor glow, dust drifting through a beam of light, rain streaking the high window. Slow lateral dolly, shallow depth of field, film grain, the left side of the frame in shadow. No people, no text." },
+    { "order": 5, "chapter": 5, "name": "final-mission", "copy": "right",
+      "prompt": "Ultra realistic cinematic storm over Manhattan at night seen from a skyscraper ledge: heavy rain, low clouds lit from inside by distant lightning, the grid of lit windows stretching to the horizon, an avenue canyon below. Slow drift, film grain, deep blacks, the right side of the frame is the dark tower wall. No people, no text." },
+    { "order": 6, "chapter": 6, "name": "final-swing", "copy": "center",
+      "prompt": "Ultra realistic cinematic dawn over the New York skyline after rain: warm orange haze behind the towers, the last windows still lit, wet rooftops catching the first light, birds crossing far away. Very slow aerial drift forward, film grain, soft contrast, open sky in the centre of the frame. No people, no text." }
+  ],
+  "avatar": {
+    "model": "hyper3d_rodin_v2_5_text_to_3d",
+    "params": { "tier": "Gen-2.5-Extreme-High", "high_pack": true, "ta_pose": true },
+    "quoted_credits": 38,
+    "prompt": "Full body man matching the site's current avatar: slim black suit, white shirt and thin black tie, short black hair, A-pose, photoreal, game-ready",
+    "likeness": "Ask the owner before uploading their photo; with it, use an image-to-3D model instead of the text prompt.",
+    "then": "Rig with meshy_rigging (about 25 credits), then fit to the site's avatar clips (idle, swing, land) in Blender."
+  }
+}
