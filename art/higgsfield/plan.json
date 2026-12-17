@@ -16,25 +16,71 @@
     "quoted_credits_six_clips": 624
   },
   "clips": [
-    { "order": 1, "chapter": 4, "name": "multiverse", "copy": "center",
-      "prompt": "Ultra realistic cinematic night shot. A rain-soaked New York avenue where reality splits: tall glowing rifts hang in the air, each opening onto a different city of a parallel world, one a sunlit glass skyline, one a fog-bound industrial harbour, one a neon-red downtown. The rifts ripple like heat over water and slowly turn. Wet asphalt mirrors the light. Slow forward dolly, shallow depth of field, anamorphic lens, fine film grain, deep blacks, crimson accent light, no people, no text." },
-    { "order": 2, "chapter": 1, "name": "awakening", "copy": "left",
-      "prompt": "Ultra realistic cinematic night shot from a rooftop edge thirty storeys above Manhattan in light rain. Water tanks and parapets in the foreground, the avenue far below glowing sodium orange with red tail lights, thousands of lit windows. Mist drifts between towers. Slow push in, anamorphic lens, film grain, deep blacks, left third of frame is dark sky. No people, no text." },
-    { "order": 3, "chapter": 2, "name": "origin", "copy": "right",
-      "prompt": "Ultra realistic cinematic shot looking down a narrow brick tenement street at night in the rain: fire escapes, warm lit windows, sodium street lamps, a few cars with red tail lights moving slowly on wet asphalt. Steam from a manhole. Slow tilt, film grain, deep shadows on the right side of the frame. No people, no text." },
-    { "order": 4, "chapter": 3, "name": "lab", "copy": "left",
-      "prompt": "Ultra realistic cinematic interior: a dark concrete workshop lab at night, a steel bench with a microscope and glassware, one red work lamp and a faint cyan monitor glow, dust drifting through a beam of light, rain streaking the high window. Slow lateral dolly, shallow depth of field, film grain, the left side of the frame in shadow. No people, no text." },
-    { "order": 5, "chapter": 5, "name": "final-mission", "copy": "right",
-      "prompt": "Ultra realistic cinematic storm over Manhattan at night seen from a skyscraper ledge: heavy rain, low clouds lit from inside by distant lightning, the grid of lit windows stretching to the horizon, an avenue canyon below. Slow drift, film grain, deep blacks, the right side of the frame is the dark tower wall. No people, no text." },
-    { "order": 6, "chapter": 6, "name": "final-swing", "copy": "center",
-      "prompt": "Ultra realistic cinematic dawn over the New York skyline after rain: warm orange haze behind the towers, the last windows still lit, wet rooftops catching the first light, birds crossing far away. Very slow aerial drift forward, film grain, soft contrast, open sky in the centre of the frame. No people, no text." }
+    {
+      "order": 1,
+      "chapter": 4,
+      "name": "multiverse",
+      "copy": "center",
+      "prompt": "Ultra realistic cinematic night shot. A rain-soaked New York avenue where reality splits: tall glowing rifts hang in the air, each opening onto a different city of a parallel world, one a sunlit glass skyline, one a fog-bound industrial harbour, one a neon-red downtown. The rifts ripple like heat over water and slowly turn. Wet asphalt mirrors the light. Slow forward dolly, shallow depth of field, anamorphic lens, fine film grain, deep blacks, crimson accent light, no people, no text."
+    },
+    {
+      "order": 2,
+      "chapter": 1,
+      "name": "awakening",
+      "copy": "left",
+      "prompt": "Ultra realistic cinematic night shot from a rooftop edge thirty storeys above Manhattan in light rain. Water tanks and parapets in the foreground, the avenue far below glowing sodium orange with red tail lights, thousands of lit windows. Mist drifts between towers. Slow push in, anamorphic lens, film grain, deep blacks, left third of frame is dark sky. No people, no text."
+    },
+    {
+      "order": 3,
+      "chapter": 2,
+      "name": "origin",
+      "copy": "right",
+      "prompt": "Ultra realistic cinematic shot looking down a narrow brick tenement street at night in the rain: fire escapes, warm lit windows, sodium street lamps, a few cars with red tail lights moving slowly on wet asphalt. Steam from a manhole. Slow tilt, film grain, deep shadows on the right side of the frame. No people, no text."
+    },
+    {
+      "order": 4,
+      "chapter": 3,
+      "name": "lab",
+      "copy": "left",
+      "prompt": "Ultra realistic cinematic interior: a dark concrete workshop lab at night, a steel bench with a microscope and glassware, one red work lamp and a faint cyan monitor glow, dust drifting through a beam of light, rain streaking the high window. Slow lateral dolly, shallow depth of field, film grain, the left side of the frame in shadow. No people, no text."
+    },
+    {
+      "order": 5,
+      "chapter": 5,
+      "name": "final-mission",
+      "copy": "right",
+      "prompt": "Ultra realistic cinematic storm over Manhattan at night seen from a skyscraper ledge: heavy rain, low clouds lit from inside by distant lightning, the grid of lit windows stretching to the horizon, an avenue canyon below. Slow drift, film grain, deep blacks, the right side of the frame is the dark tower wall. No people, no text."
+    },
+    {
+      "order": 6,
+      "chapter": 6,
+      "name": "final-swing",
+      "copy": "center",
+      "prompt": "Ultra realistic cinematic dawn over the New York skyline after rain: warm orange haze behind the towers, the last windows still lit, wet rooftops catching the first light, birds crossing far away. Very slow aerial drift forward, film grain, soft contrast, open sky in the centre of the frame. No people, no text."
+    }
   ],
   "avatar": {
     "model": "hyper3d_rodin_v2_5_text_to_3d",
-    "params": { "tier": "Gen-2.5-Extreme-High", "high_pack": true, "ta_pose": true },
+    "params": {
+      "tier": "Gen-2.5-Extreme-High",
+      "high_pack": true,
+      "ta_pose": true
+    },
     "quoted_credits": 38,
     "prompt": "Full body man matching the site's current avatar: slim black suit, white shirt and thin black tie, short black hair, A-pose, photoreal, game-ready",
     "likeness": "Ask the owner before uploading their photo; with it, use an image-to-3D model instead of the text prompt.",
     "then": "Rig with meshy_rigging (about 25 credits), then fit to the site's avatar clips (idle, swing, land) in Blender."
+  },
+  "match": {
+    "goal": "Owner (2026-12-17): video background and the 3D avatar must read as one shot; nobody should see the difference.",
+    "start_frames": "Each clip starts from that chapter's Blender still (art/raw/<shot>.png, re-render with art/blender/render.py if missing), passed as start_image, so the video's first frame has a camera we know exactly (art/blender/shots/<shot>.py).",
+    "camera_move": "Prompts ask for a locked-off camera or one slow, steady push-in only, so the three.js camera can copy it; no orbits, pans or cuts. Strip camera words that conflict (anamorphic is fine, 'tilt' and 'drift' are not).",
+    "site": [
+      "Video plays as the canvas background; the avatar is drawn with the Blender shot's camera (position, rotation, lens) and animated along the same push-in.",
+      "Avatar lit from the shot's lights (sodium/neon/sky) and casting a soft shadow on a transparent ground plane at the shot's floor height.",
+      "A depth map per shot (render with Blender's camera distance, near=white) lets parapets and props occlude the avatar.",
+      "One grade, grain, slight blur and one rain layer over both video and avatar."
+    ],
+    "first_test": "Chapter 1 rooftop (the avatar stands there): one clip, then judge the match before the other five."
   }
 }
