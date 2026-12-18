@@ -176,6 +176,12 @@ export default function Bust({ state }: { state: { chapter: number } }) {
     const h = 2 * WORD_DEPTH * Math.tan((25 * Math.PI) / 180);
     const w = h * (size.width / size.height);
     word.current?.scale.set(w * 0.96, (w * 0.96) / 4, 1);
+    // Portrait screens (phones): the view is narrow at a fixed vertical fov, so the bust is smaller and higher.
+    if (bust.current) {
+      const tall = size.width / size.height < 0.8;
+      bust.current.scale.setScalar(tall ? 0.85 : 1.15);
+      bust.current.position.y = tall ? -0.2 : -0.55;
+    }
   });
 
   return (

@@ -2,14 +2,22 @@
 
 export type StudioMode = "live" | "still";
 
-/** Posters on phones (< 768 px), with reduced motion, without (or after losing) WebGL, or with Save-Data on. */
+/**
+ * Stills with reduced motion, without (or after losing) WebGL, or with Save-Data on.
+ * Phones are live (portrait, bust, wall) but draw each film's poster, not its frames (posterUrl).
+ */
 export function studioMode(o: { phone: boolean; reduced: boolean; gl: boolean; saveData: boolean }): StudioMode {
-  return o.phone || o.reduced || !o.gl || o.saveData ? "still" : "live";
+  return o.reduced || !o.gl || o.saveData ? "still" : "live";
 }
 
-/** A phone that would be live but for its size gets the grain portrait alone, in a light canvas over the posters. */
-export function phoneGrains(o: { phone: boolean; reduced: boolean; gl: boolean; saveData: boolean }): boolean {
-  return o.phone && !o.reduced && o.gl && !o.saveData;
+/** A film as phones play it: its poster as the only frame (with posterUrl, the cache fetches just that). */
+export function posterFilm<F extends { frames: number }>(film: F): F {
+  return { ...film, frames: 1 };
+}
+
+/** A film frame's URL → that film's poster at the same width (".../walk/720/0012.webp" → ".../walk/poster-720.webp"). */
+export function posterUrl(url: string): string {
+  return url.replace(/\/([^/]+)\/(\d+)\/\d+\.webp$/, "/$1/poster-$2.webp");
 }
 
 /** The browser's Save-Data hint, where it exists. */
@@ -20,5 +28,5 @@ export function saveDataOn(): boolean {
 
 /** A world's own canvas (studio or city) — not a lab stage releasing its context on the way out. */
 export function isWorldCanvas(el: { closest(sel: string): unknown } | null | undefined): boolean {
-  return !!el?.closest("[data-studio],[data-studio-portrait],[data-city-quality]");
+  return !!el?.closest("[data-studio],[data-city-quality]");
 }

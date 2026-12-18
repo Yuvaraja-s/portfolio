@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isWorldCanvas, phoneGrains, studioMode } from "./mode";
+import { isWorldCanvas, posterFilm, posterUrl, studioMode } from "./mode";
+import { fanOut } from "./frameCache";
 import { wipeMask, fadeMask } from "./transition";
 
 describe("studioMode", () => {
@@ -7,24 +8,29 @@ describe("studioMode", () => {
   it("is live on a capable desktop", () => {
     expect(studioMode(live)).toBe("live");
   });
-  it("falls back to posters on a phone, reduced motion, no or lost WebGL, or Save-Data", () => {
-    expect(studioMode({ ...live, phone: true })).toBe("still");
+  it("is live on a capable phone too (the films show as posters there: posterUrl)", () => {
+    expect(studioMode({ ...live, phone: true })).toBe("live");
+  });
+  it("falls back to stills with reduced motion, no or lost WebGL, or Save-Data", () => {
     expect(studioMode({ ...live, reduced: true })).toBe("still");
     expect(studioMode({ ...live, gl: false })).toBe("still");
     expect(studioMode({ ...live, saveData: true })).toBe("still");
   });
 });
 
-describe("phoneGrains (the grain portrait on a phone, over the posters)", () => {
-  const phone = { phone: true, reduced: false, gl: true, saveData: false };
-  it("draws the grains on a capable phone", () => {
-    expect(phoneGrains(phone)).toBe(true);
+describe("posterUrl (phones: one poster per film, never its frame sequence)", () => {
+  it("maps any frame of a film to that film's poster at the same width", () => {
+    expect(posterUrl("/portfolio/studio/walk/720/0000.webp")).toBe("/portfolio/studio/walk/poster-720.webp");
+    expect(posterUrl("/portfolio/studio/bust-plate/1280/0173.webp")).toBe("/portfolio/studio/bust-plate/poster-1280.webp");
   });
-  it("not with reduced motion, Save-Data or no/lost WebGL, and not on desktop (the live canvas has them)", () => {
-    expect(phoneGrains({ ...phone, reduced: true })).toBe(false);
-    expect(phoneGrains({ ...phone, saveData: true })).toBe(false);
-    expect(phoneGrains({ ...phone, gl: false })).toBe(false);
-    expect(phoneGrains({ ...phone, phone: false })).toBe(false);
+  it("hands the cache a one-frame film, so nothing past the poster is fetched", () => {
+    const walk = { name: "walk", frames: 240, aspect: 16 / 9, widths: [1280, 720] };
+    const one = posterFilm(walk);
+    expect(one).toMatchObject({ name: "walk", frames: 1, widths: [1280, 720] });
+    expect(fanOut(one.frames, 0)).toEqual([0]); // the poster, nothing more
+  });
+  it("leaves any other URL alone", () => {
+    expect(posterUrl("/portfolio/studio/portrait.bin")).toBe("/portfolio/studio/portrait.bin");
   });
 });
 
@@ -33,7 +39,6 @@ describe("isWorldCanvas", () => {
   it("counts a lost context on the studio's or the city's canvas", () => {
     expect(isWorldCanvas(el("[data-studio]"))).toBe(true);
     expect(isWorldCanvas(el("[data-city-quality]"))).toBe(true);
-    expect(isWorldCanvas(el("[data-studio-portrait]"))).toBe(true);
   });
   it("ignores other canvases (a lab stage releasing its context)", () => {
     expect(isWorldCanvas(el(null))).toBe(false);

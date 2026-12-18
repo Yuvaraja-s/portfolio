@@ -11,6 +11,7 @@ import { frameIndex, pickWidth, type Film } from "./films";
 import { CHAPTERS } from "./timeline";
 import { loadFilms, trackScroll } from "./scroll";
 import { studioBus } from "./bus";
+import { posterFilm, posterUrl } from "./mode";
 
 declare global {
   interface Window {
@@ -36,6 +37,12 @@ function Studio({ films }: { films: Record<string, Film> }) {
     [],
   );
 
+  // Phones (< 768 px, fixed for the visit): each film's poster, never its frame sequence.
+  const posters = useMemo(() => window.innerWidth < 768, []);
+  const playable = useMemo(
+    () => (posters ? Object.fromEntries(Object.entries(films).map(([k, f]) => [k, posterFilm(f)])) : films),
+    [films, posters],
+  );
   const { cache, source } = useMemo(() => {
     const any = Object.values(films)[0];
     const width = any ? pickWidth(any, window.innerWidth, window.devicePixelRatio || 1) : 720;
@@ -46,7 +53,7 @@ function Studio({ films }: { films: Record<string, Film> }) {
       base,
       width,
       async fetchBitmap(url) {
-        const r = await fetch(url);
+        const r = await fetch(posters ? posterUrl(url) : url);
         if (!r.ok) throw new Error(`${r.status} ${url}`);
         const b = await createImageBitmap(await r.blob());
         index.set(b, Number(url.slice(-9, -5)));
@@ -59,26 +66,26 @@ function Studio({ films }: { films: Record<string, Film> }) {
       return bitmap ? { bitmap, index: index.get(bitmap) ?? -1 } : null;
     };
     return { cache, source };
-  }, [films, base, invalidate]);
+  }, [films, base, invalidate, posters]);
   useEffect(() => () => cache.dispose(), [cache]);
 
   useEffect(
     () =>
       trackScroll((s) => {
         const name = CHAPTERS[s.chapter]?.film;
-        const film = (name && films[name]) || null;
+        const film = (name && playable[name]) || null;
         if (film?.name !== state.film?.name) cache.focus(film);
         state.film = film;
         state.chapter = s.chapter;
         state.local = s.local;
-        state.frame = film ? frameIndex(film, s.local) : 0;
+        state.frame = film && !posters ? frameIndex(film, s.local) : 0;
         state.transition = s.transition;
         state.kind = s.kind;
         if (film) cache.want(film, state.frame);
         studioBus.now = film ? { film: film.name, frame: state.frame, frames: film.frames, aspect: film.aspect, pins: film.pins } : { film: null, frame: 0, frames: 1, aspect: 16 / 9 };
         invalidate();
       }),
-    [films, cache, state, invalidate],
+    [playable, cache, state, invalidate, posters],
   );
 
   // The grain is alive: redraw at film rate even when nothing scrolls.

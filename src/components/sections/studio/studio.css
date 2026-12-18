@@ -357,8 +357,7 @@ html[data-studio="still"] .home-photo {
   opacity: 0.9;
   pointer-events: none;
 }
-html[data-studio="still"] .stack-word,
-html[data-studio="grains"] .stack-word {
+html[data-studio="still"] .stack-word {
   display: block;
 }
 .stack-copy {
@@ -449,4 +448,19 @@ html[data-studio] #projects .mv-no {
 }
 html[data-studio] #projects .mv-title {
   font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+}
+
+/* Phones, live: the copy sits low, on a dark plate in front of the bust's chest. */
+@media (max-width: 767px) {
+  html[data-studio="live"] .stack-copy {
+    left: 1rem;
+    right: 1rem;
+    bottom: 5.5rem;
+    width: auto;
+    padding: 1rem 1.1rem 1.1rem;
+    border-radius: 0.9rem;
+    background: rgb(11 11 12 / 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
 }
