@@ -3,18 +3,14 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { readStation, world } from "../../../lib/world";
 import { intro } from "../../../lib/intro";
-import { buildTimeline, createScene, INTRO_SPAN, ROOF_Y, timeAt } from "../choreography";
+import { buildTimeline, createScene, INTRO_SPAN, timeAt } from "../choreography";
 import { heroFraming } from "./framing";
 import { visitView, visitWeight, worldFor } from "../multiverse";
 import { projects } from "../../../data/resume";
 import { senseShake } from "../../../components/hud/sense";
 import { useSpiderSense } from "../../../components/hud/useSpiderSense";
 import { readingAt } from "./reading";
-import { MATCH_CH1, matchView, matchWeight } from "./match";
-import manifest from "../city2.json";
-
-/** Where chapter 01's video sits in the frame (its object-position), so the match follows its crop. */
-const CH1_FOCUS = manifest.chapters[0].focus;
+import { matchAt, matchView } from "./match";
 
 const WORLDS = projects.map(worldFor);
 
@@ -67,7 +63,8 @@ export default function CameraDirector({ fade, match = false }: { fade: RefObjec
     else if (world.intro < 1 && intro.hasEntered()) world.intro = Math.min(1, world.intro + Math.min(dt, 0.1) / INTRO_SPAN);
     const time = timeAt(station, world.intro);
     tl.time(time);
-    const m = match ? matchWeight(time) : 0;
+    const hit = match ? matchAt(time) : null;
+    const m = hit ? hit.w : 0;
     const free = 1 - m;
 
     // Pointer lean, eased by real time so a slow frame rate does not lag it.
@@ -90,8 +87,8 @@ export default function CameraDirector({ fade, match = false }: { fade: RefObjec
       }
     } else tmp.focus = world.projectFocus;
     let fov = s.fov;
-    if (m > 0) {
-      const v = matchView(MATCH_CH1, [0, ROOF_Y, 0], size.width, Math.max(1, size.height), CH1_FOCUS);
+    if (hit) {
+      const v = matchView(hit.cam, hit.spot, size.width, Math.max(1, size.height), hit.focus);
       for (let k = 0; k < 3; k++) {
         pos[k] += (v.pos[k] - pos[k]) * m;
         look[k] += (v.target[k] - look[k]) * m;

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { INTRO_SPAN } from "../choreography";
-import { MATCH_CH1, matchView, matchWeight } from "./match";
+import { INTRO_SPAN, ROOF_SIZE } from "../choreography";
+import { MATCH_CH1, MATCH_CH2, matchAt, matchView, matchWeight, type VideoCam } from "./match";
 
 const ROOF: [number, number, number] = [0, 60, 0];
 
 /** Where a world point lands on a w×h screen for the view matchView returns. */
-function project(p: [number, number, number], w: number, h: number, focus: number) {
-  const v = matchView(MATCH_CH1, ROOF, w, h, focus);
+function project(p: [number, number, number], w: number, h: number, focus: number, video: VideoCam = MATCH_CH1, spot = ROOF) {
+  const v = matchView(video, spot, w, h, focus);
   const cam = new THREE.PerspectiveCamera(v.fov, w / h, 0.1, 2000);
   cam.position.set(...v.pos);
   cam.lookAt(new THREE.Vector3(...v.target));
@@ -50,5 +50,38 @@ describe("chapter 01's match camera (the rooftop video's own camera)", () => {
     expect(matchWeight(INTRO_SPAN + 0.35)).toBeLessThan(1);
     expect(matchWeight(INTRO_SPAN + 0.6)).toBe(0);
     expect(matchWeight(INTRO_SPAN + 3)).toBe(0);
+  });
+});
+
+describe("chapter 02's match camera (the street video, looking down the brick face)", () => {
+  const FACE = ROOF_SIZE / 2 + 0.3;
+  const TOP: [number, number, number] = [0, 46, FACE];
+
+  it("puts the start of the crawl high on the facade and its end low, where the video shows the brick", () => {
+    // Measured on the video frame (1920×1080): the path from (324, 70) down to (508, 734).
+    const a = project(TOP, 1920, 1080, 0.3, MATCH_CH2, TOP);
+    expect(a.x).toBeCloseTo(324, -1);
+    expect(a.y).toBeCloseTo(70, -1);
+    const b = project([0, 33, FACE], 1920, 1080, 0.3, MATCH_CH2, TOP);
+    expect(b.x).toBeCloseTo(508, -1);
+    expect(b.y).toBeCloseTo(734, -1);
+  });
+});
+
+describe("matchAt: which video camera holds, and how much", () => {
+  it("chapter 01's through the intro, none in the corner turn, chapter 02's down the wall, none by the lab", () => {
+    expect(matchAt(1)?.cam).toBe(MATCH_CH1);
+    expect(matchAt(INTRO_SPAN + 0.6)).toBeNull();
+    expect(matchAt(INTRO_SPAN + 1.5)?.cam).toBe(MATCH_CH2);
+    expect(matchAt(INTRO_SPAN + 1.5)?.w).toBe(1);
+    expect(matchAt(INTRO_SPAN + 2.4)).toBeNull();
+  });
+});
+
+describe("match focus", () => {
+  it("follows each video's crop focus from the media manifest", async () => {
+    const manifest = (await import("../city2.json")).default;
+    expect(matchAt(1)!.focus).toBe(manifest.chapters[0].focus);
+    expect(matchAt(INTRO_SPAN + 1.5)!.focus).toBe(manifest.chapters[1].focus);
   });
 });

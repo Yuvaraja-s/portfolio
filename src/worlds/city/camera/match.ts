@@ -24,6 +24,20 @@ export const MATCH_CH1: VideoCam = {
   aspect: 16 / 9,
 };
 
+/**
+ * Chapter 02: the street video, from art/blender/shots/ch2_facade.py (eye
+ * (11, -4, 22), 5° left of +y and 35° down, 24 mm), with the brick face on
+ * Blender's x = 0 plane. The site's wall is the hero roof's +z face, so the
+ * map turns Blender (x, y, z) into the site's (y, z, x) about the anchor:
+ * Blender (0.3, 14, 17) on the brick is the crawl's start, site (0, 46, face).
+ */
+export const MATCH_CH2: VideoCam = {
+  pos: [-18, 5, 10.7],
+  target: [-1.6795, -6.4715, 9.2716],
+  vfov: (2 * Math.atan(36 * (9 / 16) / 2 / 24) * 180) / Math.PI,
+  aspect: 16 / 9,
+};
+
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const norm = (a: V3): V3 => {
   const l = Math.hypot(a[0], a[1], a[2]) || 1;
@@ -65,5 +79,28 @@ const smooth = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** How much the match camera holds, by timeline time: all through the intro and chapter 01, gone as chapter 02's move gets under way. */
+/** How much chapter 01's match camera holds, by timeline time: all through the intro and chapter 01, gone as chapter 02's move gets under way. */
 export const matchWeight = (time: number) => 1 - smooth(INTRO_SPAN + 0.1, INTRO_SPAN + 0.6, time);
+
+const FACE = 26 / 2 + 0.3;
+/** Each chapter video's camera, the site point it is anchored to, the video's crop focus, and when it holds. */
+const MATCHES: { cam: VideoCam; spot: V3; focus: number; weight: (time: number) => number }[] = [
+  { cam: MATCH_CH1, spot: [0, 60, 0], focus: 0.7, weight: matchWeight },
+  {
+    cam: MATCH_CH2,
+    spot: [0, 46, FACE],
+    focus: 0.3,
+    // In once the hero is round the corner and on the wall; out as it pushes off for the lab.
+    weight: (t) => smooth(INTRO_SPAN + 0.6, INTRO_SPAN + 0.95, t) * (1 - smooth(INTRO_SPAN + 2.0, INTRO_SPAN + 2.3, t)),
+  },
+];
+
+/** The video camera that holds at this timeline time and its weight (0–1), or null when the choreography's own camera has the view. */
+export function matchAt(time: number): { cam: VideoCam; spot: V3; focus: number; w: number } | null {
+  let best: { cam: VideoCam; spot: V3; focus: number; w: number } | null = null;
+  for (const m of MATCHES) {
+    const w = m.weight(time);
+    if (w > 0 && (!best || w > best.w)) best = { cam: m.cam, spot: m.spot, focus: m.focus, w };
+  }
+  return best;
+}
