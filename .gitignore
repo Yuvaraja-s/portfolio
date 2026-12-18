@@ -28,3 +28,4 @@ art/raw/
 art/.venv/
 __pycache__/
 art/settings/smoke.json
+*.tsbuildinfo
