@@ -116,7 +116,11 @@ export default function Bust({ state }: { state: { chapter: number } }) {
         if (!live || !gltf) return;
         let found: THREE.BufferGeometry | null = null;
         gltf.scene.traverse((o) => void (!found && (o as THREE.Mesh).isMesh && (found = (o as THREE.Mesh).geometry)));
-        if (found) setGeo(found);
+        if (found) {
+          const g = found as THREE.BufferGeometry;
+          if (!g.attributes.normal) g.computeVertexNormals(); // a mesh exported without normals would draw flat black
+          setGeo(g);
+        }
       })
       .catch(() => undefined);
     return () => {
