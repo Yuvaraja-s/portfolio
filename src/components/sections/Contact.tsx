@@ -4,11 +4,11 @@ import { profile } from "../../data/resume";
 import { tour } from "../../lib/tour";
 import BriefBuilder from "./BriefBuilder";
 import ChapterHeader from "../type/ChapterHeader";
-import SplitHeading from "../type/SplitHeading";
 import LabSlot from "../lab/shared/LabSlot";
 import { chapterOfSection } from "../../worlds/city/chapters";
 import { contactLinks } from "./contactLinks";
 import "./swing.css";
+import "./studio/studio.css";
 
 // Loaded on demand; the links below carry the same addresses, so the stand-ins only hold the room.
 const ContactTicket = lazy(() => import("./ContactTicket"));
@@ -24,10 +24,10 @@ export default function Contact() {
   return (
     <section id="contact" className="swing relative mx-auto max-w-6xl overflow-x-clip px-5 py-32 sm:px-8">
       <ChapterHeader chapter={chapterOfSection("contact")} />
-      <div className="t-plate swing-call">
-        <SplitHeading as="h3" text="Your next mission starts here." className="t-hero swing-hero" effect="sweep" />
-        <p className="swing-caption t-body">Got a system worth building? Send word. I read and answer every message myself.</p>
-      </div>
+      {/* The close: the line huge behind, everything to act on in front of it. */}
+      <h3 className="studio-close-line">Your next mission starts here.</h3>
+      <div className="studio-close-front">
+      <p className="swing-caption t-body">Got a system worth building? Send word. I read and answer every message myself.</p>
 
       <div className="swing-grid">
         <div className="glass p-8 text-center sm:p-12">
@@ -104,6 +104,7 @@ export default function Contact() {
         <LabSlot fallback={<div className="swing-merci-plain" aria-hidden />}>
           <Merci />
         </LabSlot>
+      </div>
       </div>
     </section>
   );
