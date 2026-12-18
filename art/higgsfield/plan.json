@@ -267,6 +267,32 @@
       },
       "prompt": "Dawn after the rain over the skyline: the orange haze slowly brightens behind the towers, thin mist and steam drift over the rooftops, a few lit windows switch off, wet roofs glint. Locked-off static tripod shot, the camera never moves: no pan, no tilt, no zoom, no push, no shake, no cuts. Photorealistic, cinematic, film grain, deep blacks. No people, no text.",
       "credits": 10
+    },
+    {
+      "chapter": "ch5",
+      "step": "hero picture",
+      "model": "nano_banana_pro",
+      "params": {
+        "aspect_ratio": "16:9",
+        "resolution": "2k",
+        "image": "the site's chapter 05 frame at 1920x1080 (matched camera, copy hidden): the 3D hero over the storm loop's still"
+      },
+      "prompt": "Keep this exact frame: same camera, same storm city, same lightning, same rain, same composition and colours. Replace only the stiff CG man in the foreground with a real photographed man in exactly the same place, size and pose, seen from behind: short dark hair, a tailored charcoal-black wool suit soaked by the rain, white shirt cuffs, bare hands relaxed at his sides, standing at the very edge of a wet dark stone cornice ledge that runs under his feet along the bottom of the frame, looking down the avenue toward the lightning. Ultra realistic cinematic film still, 35mm, natural wet fabric folds, rain beading on the shoulders, a faint warm rim light from behind on his left edge, deep shadows, subtle film grain. No logos, no emblem, no text, no mask, no costume.",
+      "credits": 2,
+      "output": "ch5-hero-photo.jpg"
+    },
+    {
+      "chapter": "ch5",
+      "step": "genjutsu motion transfer (owner runs it in the Higgsfield app, free generation)",
+      "model": "hf_mult_motion_control",
+      "params": {
+        "mode": "Motion transfer",
+        "reference_video": "ch5-motion-reference.mp4 (8 s: the site's 3D hero idling in chapter 05's matched view, 1280x720)",
+        "characters": "ch5-hero-photo.jpg",
+        "prompt": "off",
+        "quality": "720p"
+      },
+      "credits": 0
     }
   ]
 }
