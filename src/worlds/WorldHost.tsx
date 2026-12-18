@@ -12,11 +12,12 @@ type Entry = { scene: Lazy; backdrop: Lazy; hud: Lazy };
 
 // The HUD and reticle are not needed for the first paint: their own small chunk, shared by the worlds.
 const hud = lazy(() => import("../components/hud/Hud"));
+const studioHud = lazy(() => import("../components/hud/StudioHud"));
 
 /** Each world is its own chunk: only the chosen one is ever downloaded. */
 export const SCENES: Partial<Record<WorldKey, Entry>> = {
   studio: {
-    hud,
+    hud: studioHud,
     scene: lazy(() => import("./studio/StudioWorld")),
     backdrop: lazy(() => import("./studio/StudioStill")),
   },

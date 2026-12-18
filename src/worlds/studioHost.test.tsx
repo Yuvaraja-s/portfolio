@@ -20,8 +20,11 @@ describe("WorldHost with the studio", () => {
     expect((mod.default as () => string)()).toBe("studio-still");
     expect(viewFor(entryFor("studio"), false)).toBe(SCENES.studio!.scene);
   });
-  it("reuses the city's HUD chunk", () => {
-    expect(entryFor("studio").hud).toBe(SCENES.city!.hud);
+  it("has its own HUD: the reticle alone, none of the city's corner readouts", async () => {
+    expect(entryFor("studio").hud).not.toBe(SCENES.city!.hud);
+    const mod = await load(entryFor("studio").hud);
+    const src = String(mod.default);
+    expect(src).not.toMatch(/NEW YORK CITY|SCENE STATUS|WEB SHOOTER/);
   });
   it("never puts the city's chapter pictures under the studio", () => {
     expect(layers({ still: false, media: true, world: "studio" }).media).toBe(false);

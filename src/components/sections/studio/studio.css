@@ -424,3 +424,28 @@ html[data-studio="still"] .stack-word {
     display: block;
   }
 }
+
+/* Projects in the studio: the wall is the picture, the list a quiet index on a plate in front of it. */
+html[data-studio="live"] #projects .mv-band::after {
+  background: linear-gradient(100deg, rgb(11 11 12 / 0.7) 0%, rgb(11 11 12 / 0.15) 50%, transparent 70%);
+}
+html[data-studio] #projects .mv-list {
+  background: rgb(11 11 12 / 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgb(244 241 238 / 0.08);
+  border-radius: 1rem;
+  padding: 0.25rem 1.25rem;
+}
+html[data-studio] #projects .mv-row {
+  padding-block: 0.9rem;
+}
+html[data-studio] #projects .mv-row:last-child {
+  border-bottom: 0;
+}
+html[data-studio] #projects .mv-no {
+  font-size: clamp(2rem, 3.4vw, 3rem);
+}
+html[data-studio] #projects .mv-title {
+  font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+}

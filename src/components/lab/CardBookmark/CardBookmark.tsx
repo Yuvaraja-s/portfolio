@@ -20,9 +20,9 @@ const DEFAULT_ITEMS: Item[] = [
   fromProject(labProjects[2], labShots[2]),
 ];
 
-const N = 128; // noise resolution, upscaled (and so softened) onto the card; finer keeps the ruby front smooth
+const N = 128; // noise resolution, upscaled (and so softened) onto the card; finer keeps the lime front smooth
 const SOFT = 0.07; // half-width of the soft edge, in noise units
-const EDGE = 0.06; // half-width of the ruby front
+const EDGE = 0.06; // half-width of the lime front
 const NOTCH_R = 16;
 
 const smoothstep = (a: number, b: number, x: number) => {
@@ -37,7 +37,7 @@ function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, w: numb
   ctx.drawImage(img, (w - dw) / 2, 0, dw, dh);
 }
 
-/** One bookmark card. Its colour blooms up through a noise field (a GSAP-tweened threshold) with a ruby front. */
+/** One bookmark card. Its colour blooms up through a noise field (a GSAP-tweened threshold) with a lime front. */
 function Bookmark({ item, seed, reduced }: { item: Item; seed: number; reduced: boolean }) {
   const card = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -93,7 +93,7 @@ function Bookmark({ item, seed, reduced }: { item: Item; seed: number; reduced: 
     const md = new ImageData(N, N), ed = new ImageData(N, N);
     for (let i = 0; i < N * N; i++) {
       md.data.set([255, 255, 255], i * 4);
-      ed.data.set([224, 33, 63], i * 4);
+      ed.data.set([212, 253, 97], i * 4);
     }
     const img = new Image();
     img.src = item.image.src;

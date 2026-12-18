@@ -11,6 +11,7 @@ import { chapterOfSection } from "../../worlds/city/chapters";
 import { focusInProjects, listFocus } from "../../worlds/city/multiverse";
 import "./multiverse.css";
 import { studioBus } from "../../worlds/studio/bus";
+import { useWorldChoice } from "../../lib/experience";
 
 // Loaded on demand; the tunnel and the reel wait for the posters (drawn once the fonts are in).
 const pieces = () => import("./ProjectPieces");
@@ -97,6 +98,7 @@ function PlainReel() {
  */
 export default function Projects() {
   const [filter, setFilter] = useState<Filter>("all");
+  const studio = useWorldChoice() === "studio";
   const [active, setActive] = useState<number | null>(null);
   const shown = projects.filter((p) => filter === "all" || p.kind === filter);
   const section = useRef<HTMLElement>(null);
@@ -176,11 +178,14 @@ export default function Projects() {
   return (
     <section ref={section} id="projects" className="multiverse relative">
       <div className="mv-band">
-        <div className="mv-tunnel">
-          <LabSlot fallback={<div className="mv-tunnel-plain" />}>
-            <ProjectTunnel />
-          </LabSlot>
-        </div>
+        {/* In the studio the canvas's project wall stands where the tunnel was. */}
+        {!studio && (
+          <div className="mv-tunnel">
+            <LabSlot fallback={<div className="mv-tunnel-plain" />}>
+              <ProjectTunnel />
+            </LabSlot>
+          </div>
+        )}
         <div className="mv-band-copy mx-auto max-w-6xl px-5 sm:px-8">
           <ChapterHeader chapter={chapterOfSection("projects")} />
           <ChapterHeading id="projects" title="Selected Work" caption="Production systems from my day job, plus everything public on my GitHub." />
@@ -257,11 +262,14 @@ export default function Projects() {
           </LabSlot>
         </div>
 
-        <div className="mv-reel">
-          <LabSlot fallback={<PlainReel />}>
-            <ProjectReel />
-          </LabSlot>
-        </div>
+        {/* The reel repeats every project the studio's wall already shows. */}
+        {!studio && (
+          <div className="mv-reel">
+            <LabSlot fallback={<PlainReel />}>
+              <ProjectReel />
+            </LabSlot>
+          </div>
+        )}
       </div>
 
       <div className="mx-auto max-w-6xl px-5 sm:px-8">

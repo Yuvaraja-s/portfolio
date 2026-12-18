@@ -17,7 +17,7 @@ const DEFAULT_STEPS: Step[] = principles.map((p) => ({ title: p.title, text: p.b
 /**
  * Process steps joined by one dashed line that hops from dot to dot. The line
  * draws itself in as you scroll, each step fades up as the line reaches it,
- * then a ruby stretch keeps travelling along the finished line.
+ * then a lime stretch keeps travelling along the finished line.
  */
 export default function StepPath({ steps = DEFAULT_STEPS }: { steps?: Step[] }) {
   const root = useRef<HTMLDivElement>(null);
@@ -97,7 +97,7 @@ export default function StepPath({ steps = DEFAULT_STEPS }: { steps?: Step[] }) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [d, reduced]);
 
-  // The ruby stretch travels along the finished line while on screen.
+  // The lime stretch travels along the finished line while on screen.
   useEffect(() => {
     const t = travel.current;
     const total = geom.current.total;

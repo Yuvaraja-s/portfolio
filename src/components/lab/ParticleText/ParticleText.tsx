@@ -53,7 +53,7 @@ type Props = {
 };
 
 /** A word made of thousands of dots: the pointer sweeps them aside and they spring home, wobbling, brighter while they move. */
-export default function ParticleText({ text = profile.first, color = "#d9dee6", font = FONT, glow = "rgba(224,33,63,0.9)", hint = true, decorative = false, rainIn, align = "center" }: Props) {
+export default function ParticleText({ text = profile.first, color = "#d9dee6", font = FONT, glow = "rgba(212,253,97,0.9)", hint = true, decorative = false, rainIn, align = "center" }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = useLabReducedMotion();

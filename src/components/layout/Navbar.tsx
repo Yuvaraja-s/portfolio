@@ -14,7 +14,7 @@ import { useEscape } from "../../lib/escape";
 const links = [
   { href: "#top", label: "Home", chapter: 0 },
   { href: "#about", label: "About", chapter: 1 },
-  { href: "#services", label: "Skills", chapter: 2 },
+  { href: "#stack", label: "Skills", chapter: 2 },
   { href: "#projects", label: "Projects", chapter: 3 },
   { href: "#experience", label: "Experience", chapter: 4 },
   { href: "#contact", label: "Contact", chapter: 5 },

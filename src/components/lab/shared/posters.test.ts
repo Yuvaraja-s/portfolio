@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { posterSpec } from "./posters";
 
-const PALETTE = ["#0b0c0f", "#16181d", "#2a2e37", "#3a3f4a", "#d9dee6", "#f2f4f7", "#a3acb9", "#e0213f"];
+const PALETTE = ["#0b0c0f", "#16181d", "#2a2e37", "#3a3f4a", "#d9dee6", "#f2f4f7", "#a3acb9", "#d4fd61"];
 
 describe("posterSpec", () => {
   it("is deterministic, varies by index and stays in the palette", () => {

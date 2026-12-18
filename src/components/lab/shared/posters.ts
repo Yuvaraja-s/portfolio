@@ -10,16 +10,16 @@ const SLATE2 = "#3a3f4a";
 const MIST2 = "#d9dee6";
 const PLAT = "#f2f4f7";
 const MIST = "#a3acb9";
-const RUBY = "#e0213f";
+const LIME = "#d4fd61"; // the site accent (owner palette): text on it is black
 
 /** Background / text pairs, alternating dark and light so neighbours differ. */
 const PAIRS: [string, string][] = [
   [INK, PLAT],
-  [RUBY, INK],
+  [LIME, INK],
   [MIST2, INK2],
   [SLATE, PLAT],
-  [PLAT, RUBY],
-  [INK2, RUBY],
+  [INK, LIME],
+  [INK2, LIME],
   [MIST, INK],
   [SLATE2, MIST2],
 ];
@@ -61,9 +61,9 @@ export function posterFontsReady(timeout = 1500): Promise<void> {
 }
 
 function accentFor({ bg, fg }: PosterSpec) {
-  if (bg === RUBY) return fg;
-  if (fg === RUBY) return bg === PLAT ? INK : PLAT;
-  return RUBY;
+  if (bg === LIME) return fg;
+  if (fg === LIME) return PLAT;
+  return LIME;
 }
 
 function spacing(ctx: CanvasRenderingContext2D, px: number) {

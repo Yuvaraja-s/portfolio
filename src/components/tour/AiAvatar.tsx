@@ -310,11 +310,11 @@ export default function AiAvatar({ mode, gesture, speaking }: Props) {
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position-y={0.004}>
         <ringGeometry args={[0.6, 0.62, 64]} />
-        <meshBasicMaterial color="#e0213f" transparent opacity={0.5} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial color="#d4fd61" transparent opacity={0.5} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2}>
         <circleGeometry args={[0.56, 48]} />
-        <meshBasicMaterial color="#e0213f" transparent opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial color="#d4fd61" transparent opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
       <mesh position-y={1.2}>
         <cylinderGeometry args={[0.5, 0.58, 2.4, 32, 1, true]} />

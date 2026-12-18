@@ -124,8 +124,8 @@ function paint(ctx: CanvasRenderingContext2D, W: number, H: number, p: number, r
     const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * 0.22);
     sg.addColorStop(0, `rgba(255,236,220,${sun})`);
     sg.addColorStop(0.07, `rgba(255,214,196,${sun})`);
-    sg.addColorStop(0.1, `rgba(224,33,63,${0.35 * sun})`);
-    sg.addColorStop(1, "rgba(224,33,63,0)");
+    sg.addColorStop(0.1, `rgba(9,62,120,${0.35 * sun})`);
+    sg.addColorStop(1, "rgba(9,62,120,0)");
     ctx.fillStyle = sg;
     ctx.fillRect(sx - W * 0.22, sy - W * 0.22, W * 0.44, W * 0.44);
   }

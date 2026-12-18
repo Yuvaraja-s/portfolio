@@ -199,13 +199,13 @@
   top: 30px;
   margin-left: -42px;
   padding: 2px 8px;
-  border: 2px solid #c81d38;
+  border: 2px solid var(--c-blood);
   border-radius: 6px;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #c81d38;
+  color: var(--c-blood);
   mix-blend-mode: multiply;
   opacity: 0;
   pointer-events: none;
