@@ -292,6 +292,20 @@
         "prompt": "off",
         "quality": "720p"
       },
+      "credits": 0,
+      "output": "ch5-genjutsu-v1.mp4: a real man, but in the reference clip's plain grey backdrop (motion transfer keeps the reference video's scene), zooming out"
+    },
+    {
+      "chapter": "ch5",
+      "step": "genjutsu motion transfer, take 2 (owner runs it in the app, free generation)",
+      "model": "hf_mult_motion_control",
+      "params": {
+        "mode": "Motion transfer",
+        "reference_video": "ch5-motion-reference-v2.mp4 (8 s, 24 fps: the site's 3D hero, captured on a 20x slowed clock with a transparent background, laid over the graded chapter 05 storm loop; matched camera, 1280x720)",
+        "characters": "ch5-hero-photo.jpg",
+        "prompt": "Keep the background exactly as in the reference video: the same storm city, lightning, rain and camera, locked off. Replace only the man with the photoreal man in the wet dark suit, same size, same place, same pose.",
+        "quality": "720p"
+      },
       "credits": 0
     }
   ]
