@@ -109,5 +109,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("photo", type=pathlib.Path)
     ap.add_argument("--count", type=int, default=150_000)
+    ap.add_argument("--matte", type=pathlib.Path, help="the subject's matte: a PNG whose alpha (or grey) is 1 on the subject")
     a = ap.parse_args()
-    print(build(a.photo, OUT / "portrait.bin", a.count, matte_out=OUT / "portrait-matte.png", cut_out=OUT / "portrait-cut.webp"))
+    m = None
+    if a.matte:
+        mi = Image.open(a.matte)
+        m = np.asarray((mi.getchannel("A") if "A" in mi.getbands() else mi.convert("L")), dtype=np.float32) / 255.0
+    print(build(a.photo, OUT / "portrait.bin", a.count, matte_out=OUT / "portrait-matte.png", cut_out=OUT / "portrait-cut.webp", matte=m))

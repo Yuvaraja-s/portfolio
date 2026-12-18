@@ -359,6 +359,186 @@
    },
    "credits": 2,
    "output": "art/higgsfield/studio/6a-portrait-4.jpg"
+  },
+  {
+   "chapter": "studio",
+   "step": "6b walk start frame (portrait 4 as identity)",
+   "model": "nano_banana_pro",
+   "params": {
+    "images": [
+     "art/higgsfield/studio/6a-portrait-4.jpg",
+     "public/profile.jpg"
+    ],
+    "aspect_ratio": "16:9",
+    "resolution": "2k",
+    "prompt": "Cinematic film still, 16:9. The same man as in the reference photos, exact same face and identity, wearing the same matte black bomber jacket over a black t-shirt, dark trousers, walking straight toward the camera down the middle of a narrow, rain-wet night street, full body, medium-wide shot from slightly below eye level. Deep navy blue (#093E78) moonlight and ambient light, wet cobblestones reflecting it, light rain, faint mist. One small lime green (#D4FD61) light glowing from a doorway lamp on the left, out of focus. Midnight black shadows. Ultra realistic, 35mm lens, anamorphic, fine film grain. No text, no signs with writing, no logos, no emblem."
+   },
+   "credits": 2,
+   "output": "art/higgsfield/studio/6b-walk-start.jpg"
+  },
+  {
+   "chapter": "studio",
+   "step": "6d bust plate still",
+   "model": "soul_location",
+   "params": {
+    "aspect_ratio": "16:9",
+    "prompt": "Empty dark studio interior, 16:9, cinematic. A wall of rough dark basalt stone blocks, almost black, softly lit by a deep navy blue (#093E78) light grazing across it from the right, revealing the stone texture; a faint haze in the air; the floor is polished black stone with a soft reflection; one small lime green (#D4FD61) practical light far in the background, out of focus. Centre of the frame empty and dark, for an object to stand in front. Ultra realistic, 50mm lens, shallow depth of field, fine film grain. No people, no text, no logos."
+   },
+   "credits": 0.12,
+   "output": "art/higgsfield/studio/6d-plate.jpg"
+  },
+  {
+   "chapter": "studio",
+   "step": "6e passage still",
+   "model": "soul_location",
+   "params": {
+    "aspect_ratio": "16:9",
+    "prompt": "Long ancient stone passage at night, 16:9, cinematic, one-point perspective looking down the corridor. Rough dark stone walls and a wet stone floor, an arched ceiling, lit by deep navy blue (#093E78) light falling from small openings above; a row of small lime green (#D4FD61) glowing lanterns hanging along the left wall receding into the distance; light haze. Midnight black shadows, wet reflections. Ultra realistic, 24mm lens, fine film grain. No people, no text, no logos."
+   },
+   "credits": 0.12,
+   "output": "art/higgsfield/studio/6e-pass-1.jpg"
+  },
+  {
+   "chapter": "studio",
+   "step": "6b walk clip 1",
+   "model": "kling3_0_turbo",
+   "params": {
+    "start_image": "art/higgsfield/studio/6b-walk-start.jpg",
+    "duration": 5,
+    "resolution": "720p",
+    "prompt": "Slow steady walk toward the camera; the man keeps walking forward down the wet street at a calm pace, his face visible and natural. The camera slowly dollies backward at the same speed, keeping him centered. Rain falls, puddles ripple, mist drifts, the lime green doorway light flickers softly. Realistic motion, no cuts."
+   },
+   "credits": 7.5,
+   "output": "art/higgsfield/studio/6b-walk-1.mp4"
+  },
+  {
+   "chapter": "studio",
+   "step": "6d bust plate clip",
+   "model": "kling3_0_turbo",
+   "params": {
+    "start_image": "art/higgsfield/studio/6d-plate.jpg",
+    "duration": 5,
+    "resolution": "720p",
+    "prompt": "Locked-off camera. A slow beam of deep navy blue light sweeps very slowly across the dark stone wall from right to left, revealing its texture; haze drifts gently; the small lime green light in the background stays steady. Calm, minimal, no people, no cuts."
+   },
+   "credits": 7.5,
+   "output": "art/higgsfield/studio/6d-plate-clip.mp4"
+  },
+  {
+   "chapter": "studio",
+   "step": "6e passage clip 1",
+   "model": "kling3_0_turbo",
+   "params": {
+    "start_image": "art/higgsfield/studio/6e-pass-1.jpg",
+    "duration": 5,
+    "resolution": "720p",
+    "prompt": "The camera glides slowly and steadily forward down the stone passage at walking pace, one continuous shot. The lime green lanterns sway very slightly, light haze drifts, water drips on the wet floor. No people, no cuts."
+   },
+   "credits": 7.5,
+   "output": "art/higgsfield/studio/6e-pass-c1.mp4"
+  },
+  {
+   "chapter": "studio",
+   "step": "6c bust (portrait 4, background removed with rembg)",
+   "model": "hunyuan3d_v3_1_image_to_3d",
+   "params": {
+    "image": "art/higgsfield/studio/6c-bust-source.jpg",
+    "generate_type": "Geometry"
+   },
+   "credits": 12,
+   "output": "art/higgsfield/studio/6c-bust.glb -> art/tools/bust.py -> public/studio/bust.glb"
+  },
+  {
+   "chapter": "studio",
+   "step": "6b walk clip 2 (from clip 1's last frame)",
+   "model": "kling3_0_turbo",
+   "params": {
+    "start_image": "art/higgsfield/studio/6b-walk-1-last.jpg",
+    "duration": 5,
+    "resolution": "720p",
+    "prompt": "The man keeps walking toward the camera down the wet street at the same calm pace, continuing the same motion; the camera keeps dollying backward at the same speed, keeping him centered. Rain, ripples, drifting mist, the lime green doorway light. Realistic motion, no cuts."
+   },
+   "credits": 7.5,
+   "output": "art/higgsfield/studio/6b-walk-2.mp4"
+  },
+  {
+   "chapter": "studio",
+   "step": "6e passage clip 2 (from clip 1's last frame)",
+   "model": "kling3_0_turbo",
+   "params": {
+    "start_image": "art/higgsfield/studio/6e-pass-c1-last.jpg",
+    "duration": 5,
+    "resolution": "720p",
+    "prompt": "The camera keeps gliding slowly and steadily forward down the stone passage at the same walking pace, continuing the same motion, one continuous shot. Lime green lanterns along the wall, light haze, wet floor. No people, no cuts."
+   },
+   "credits": 7.5,
+   "output": "art/higgsfield/studio/6e-pass-c2.mp4"
+  },
+  {
+   "chapter": "studio",
+   "step": "6f city close still (passage still as reference)",
+   "model": "nano_banana_pro",
+   "params": {
+    "image": "art/higgsfield/studio/6e-pass-1.jpg",
+    "aspect_ratio": "16:9",
+    "resolution": "2k",
+    "prompt": "Cinematic film still, 16:9, same look, light and lens as the reference image. The end of the same dark stone passage: an open stone archway, and through it a vast city at night seen from high above, countless lights under a deep navy blue (#093E78) sky with low clouds, a faint mist; a single lime green (#D4FD61) lantern hangs at the arch. Wet stone floor in the foreground reflecting the city glow. Midnight black shadows. Ultra realistic, 24mm lens, fine film grain. No people, no text, no logos."
+   },
+   "credits": 2,
+   "output": "art/higgsfield/studio/6f-close.jpg"
+  },
+  {
+   "chapter": "studio",
+   "step": "6e passage clip 3 (from clip 2's last frame)",
+   "model": "kling3_0_turbo",
+   "params": {
+    "start_image": "art/higgsfield/studio/6e-pass-c2-last.jpg",
+    "duration": 5,
+    "resolution": "720p",
+    "prompt": "The camera keeps gliding slowly and steadily forward down the stone passage at the same walking pace, continuing the same motion, one continuous shot. Lime green lanterns along the wall, light haze, wet floor. No people, no cuts."
+   },
+   "credits": 7.5,
+   "output": "art/higgsfield/studio/6e-pass-c3.mp4"
+  },
+  {
+   "chapter": "studio",
+   "step": "6f city close clip",
+   "model": "kling3_0_turbo",
+   "params": {
+    "start_image": "art/higgsfield/studio/6f-close.jpg",
+    "duration": 5,
+    "resolution": "720p",
+    "prompt": "The camera moves slowly forward through the stone archway and out over the edge, revealing more of the vast night city below; city lights twinkle, low clouds drift slowly across the deep navy sky, the lime green lantern sways gently at the arch. One continuous shot, no people, no cuts."
+   },
+   "credits": 7.5,
+   "output": "art/higgsfield/studio/6f-close-clip.mp4"
+  },
+  {
+   "chapter": "studio",
+   "step": "6e passage clip 4 (from clip 3's last frame) — UNUSED: drifted to near-black",
+   "model": "kling3_0_turbo",
+   "params": {
+    "start_image": "art/higgsfield/studio/6e-pass-c3-last.jpg",
+    "duration": 5,
+    "resolution": "720p",
+    "prompt": "The camera keeps gliding slowly and steadily forward down the stone passage at the same walking pace, continuing the same motion, one continuous shot. Lime green lanterns along the wall, light haze, wet floor. No people, no cuts."
+   },
+   "credits": 7.5,
+   "output": "art/higgsfield/studio/6e-pass-c4.mp4"
+  },
+  {
+   "chapter": "studio",
+   "step": "6a pick: owner chose portrait 4 (bust source, grain portrait, walk identity)",
+   "model": "-",
+   "params": {},
+   "credits": 0
+  },
+  {
+   "chapter": "studio",
+   "step": "films encoded with art/tools/frames.py: walk = clips 1+2 (240 frames), bust-plate (120), passage = clips 1+2+3 (360), city-close (120); 720p clips scaled/cropped to 1280x720",
+   "model": "-",
+   "params": {},
+   "credits": 0
   }
  ]
 }
