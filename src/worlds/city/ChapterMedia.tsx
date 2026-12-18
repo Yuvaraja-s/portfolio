@@ -146,7 +146,6 @@ export default function ChapterMedia({ gl = true }: { gl?: boolean }) {
           playsInline
           loop
           preload="none"
-          poster={src.webp}
         >
           <source src={src.webm} type="video/webm" />
           <source src={src.mp4} type="video/mp4" />
