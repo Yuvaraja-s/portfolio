@@ -97,6 +97,13 @@ export default function WorldHost() {
   }, []);
   const entry = entryFor(choice);
 
+  // The page's own pieces (the home photo) follow whether the studio is live or showing stills.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (choice === "studio") root.dataset.studio = still ? "still" : "live";
+    else delete root.dataset.studio;
+  }, [choice, still]);
+
   // A still backdrop has nothing to wait for.
   useEffect(() => {
     if (still) intro.markWorldReady();

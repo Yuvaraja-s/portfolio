@@ -4,6 +4,7 @@ import { intro } from "../../lib/intro";
 import { useTabVisible } from "../shared/useTabVisible";
 import FilmPlane, { type FrameSource, type PlaneState } from "./FilmPlane";
 import Wall from "./wall/Wall";
+import Portrait from "./portrait/Portrait";
 import { createFrameCache } from "./frameCache";
 import { frameIndex, pickWidth, type Film } from "./films";
 import { CHAPTERS } from "./timeline";
@@ -103,6 +104,7 @@ function Studio({ films }: { films: Record<string, Film> }) {
   return (
     <>
       <FilmPlane state={state} source={source} />
+      <Portrait state={state} />
       <Wall state={state} />
     </>
   );
