@@ -38,6 +38,23 @@ export const MATCH_CH2: VideoCam = {
   aspect: 16 / 9,
 };
 
+/**
+ * Chapter 05: the storm video, from art/blender/shots/ch5_storm.py (28 mm,
+ * 16.7° right of +y and 7° down), the camera eased 2.8 m back along the stone
+ * ledge it stands on (far too little to shift the city beyond it) so the hero
+ * can stand on the ledge's end, Blender (15.1, -0.6, 90.45), in the
+ * foreground with its feet just under the frame. Nothing else in the site's
+ * world lines up with this video, so the map is free to turn: Blender (x, y)
+ * turns 42.75° into the site's (x, z), which faces the hero's yaw (0.7) down
+ * the avenue toward the lightning.
+ */
+export const MATCH_CH5: VideoCam = {
+  pos: [-2.3412, 1.55, -1.6488],
+  target: [40.3969, -4.5435, 23.5765],
+  vfov: (2 * Math.atan(36 * (9 / 16) / 2 / 28) * 180) / Math.PI,
+  aspect: 16 / 9,
+};
+
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const norm = (a: V3): V3 => {
   const l = Math.hypot(a[0], a[1], a[2]) || 1;
@@ -92,6 +109,13 @@ const MATCHES: { cam: VideoCam; spot: V3; focus: number; weight: (time: number) 
     focus: 0.3,
     // In once the hero is round the corner and on the wall; out as it pushes off for the lab.
     weight: (t) => smooth(INTRO_SPAN + 0.6, INTRO_SPAN + 0.95, t) * (1 - smooth(INTRO_SPAN + 2.0, INTRO_SPAN + 2.3, t)),
+  },
+  {
+    cam: MATCH_CH5,
+    spot: [0, 60, 0],
+    focus: 0.3,
+    // Cut in with the cut back from the multiverse; out as the camera pulls back for the swing away.
+    weight: (t) => smooth(INTRO_SPAN + 5.39, INTRO_SPAN + 5.4, t) * (1 - smooth(INTRO_SPAN + 7.05, INTRO_SPAN + 7.4, t)),
   },
 ];
 

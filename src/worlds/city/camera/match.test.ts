@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { INTRO_SPAN, ROOF_SIZE } from "../choreography";
-import { MATCH_CH1, MATCH_CH2, matchAt, matchView, matchWeight, type VideoCam } from "./match";
+import { MATCH_CH1, MATCH_CH2, MATCH_CH5, matchAt, matchView, matchWeight, type VideoCam } from "./match";
 
 const ROOF: [number, number, number] = [0, 60, 0];
 
@@ -83,5 +83,24 @@ describe("match focus", () => {
     const manifest = (await import("../city2.json")).default;
     expect(matchAt(1)!.focus).toBe(manifest.chapters[0].focus);
     expect(matchAt(INTRO_SPAN + 1.5)!.focus).toBe(manifest.chapters[1].focus);
+  });
+});
+
+describe("chapter 05 match", () => {
+  const I = INTRO_SPAN;
+  it("holds the storm video's camera through chapter 05, after the cut from the multiverse and until the swing away", () => {
+    expect(matchAt(I + 5.2)).toBeNull();
+    expect(matchAt(I + 5.45)?.cam).toBe(MATCH_CH5);
+    expect(matchAt(I + 6.5)).toMatchObject({ cam: MATCH_CH5, w: 1, focus: 0.3 });
+    expect(matchAt(I + 7.6)).toBeNull();
+  });
+  it("stands the hero on the camera's own ledge, in the foreground: feet just under the frame, head in it, clear of the right edge's wall", () => {
+    const feet = project([0, 60, 0], 1920, 1080, 0.3, MATCH_CH5);
+    const head = project([0, 61.7, 0], 1920, 1080, 0.3, MATCH_CH5);
+    expect(feet.y).toBeGreaterThan(1080);
+    expect(head.y).toBeGreaterThan(0);
+    expect(head.y).toBeLessThan(1080);
+    expect(head.x).toBeGreaterThan(500);
+    expect(head.x).toBeLessThan(1500);
   });
 });
