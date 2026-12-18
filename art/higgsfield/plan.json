@@ -1,312 +1,364 @@
 {
-  "note": "Higgsfield generation plan approved by the owner (2026-12-17): the 662-credit option. Settings only; no credentials. Make the multiverse clip first and show it before the rest.",
-  "palette": "obsidian #08090C, blood #B50920, red #E32636, graphite #191B22, steel #858994, mist #A8A9AE, bone #F4F1EE. At most one red neon per shot plus tail lights; cyan rare; never violet.",
-  "rules": [
-    "The hero is never named Spider-Man and has no emblem.",
-    "No people's faces in background clips; no text, logos or signage.",
-    "Each clip must loop: slow continuous motion, same framing at start and end.",
-    "Leave the copy side of the frame dark and calm (see copy)."
+ "note": "Higgsfield generation plan approved by the owner (2026-12-17): the 662-credit option. Settings only; no credentials. Make the multiverse clip first and show it before the rest.",
+ "palette": "obsidian #08090C, blood #B50920, red #E32636, graphite #191B22, steel #858994, mist #A8A9AE, bone #F4F1EE. At most one red neon per shot plus tail lights; cyan rare; never violet.",
+ "rules": [
+  "The hero is never named Spider-Man and has no emblem.",
+  "No people's faces in background clips; no text, logos or signage.",
+  "Each clip must loop: slow continuous motion, same framing at start and end.",
+  "Leave the copy side of the frame dark and calm (see copy)."
+ ],
+ "video": {
+  "model": "cinematic_studio_3_0",
+  "duration": 8,
+  "resolution": "1080p",
+  "aspect_ratio": "16:9",
+  "generate_audio": false,
+  "quoted_credits_six_clips": 624
+ },
+ "clips": [
+  {
+   "order": 1,
+   "chapter": 4,
+   "name": "multiverse",
+   "copy": "center",
+   "prompt": "Ultra realistic cinematic night shot. A rain-soaked New York avenue where reality splits: tall glowing rifts hang in the air, each opening onto a different city of a parallel world, one a sunlit glass skyline, one a fog-bound industrial harbour, one a neon-red downtown. The rifts ripple like heat over water and slowly turn. Wet asphalt mirrors the light. Slow forward dolly, shallow depth of field, anamorphic lens, fine film grain, deep blacks, crimson accent light, no people, no text."
+  },
+  {
+   "order": 2,
+   "chapter": 1,
+   "name": "awakening",
+   "copy": "left",
+   "prompt": "Ultra realistic cinematic night shot from a rooftop edge thirty storeys above Manhattan in light rain. Water tanks and parapets in the foreground, the avenue far below glowing sodium orange with red tail lights, thousands of lit windows. Mist drifts between towers. Slow push in, anamorphic lens, film grain, deep blacks, left third of frame is dark sky. No people, no text."
+  },
+  {
+   "order": 3,
+   "chapter": 2,
+   "name": "origin",
+   "copy": "right",
+   "prompt": "Ultra realistic cinematic shot looking down a narrow brick tenement street at night in the rain: fire escapes, warm lit windows, sodium street lamps, a few cars with red tail lights moving slowly on wet asphalt. Steam from a manhole. Slow tilt, film grain, deep shadows on the right side of the frame. No people, no text."
+  },
+  {
+   "order": 4,
+   "chapter": 3,
+   "name": "lab",
+   "copy": "left",
+   "prompt": "Ultra realistic cinematic interior: a dark concrete workshop lab at night, a steel bench with a microscope and glassware, one red work lamp and a faint cyan monitor glow, dust drifting through a beam of light, rain streaking the high window. Slow lateral dolly, shallow depth of field, film grain, the left side of the frame in shadow. No people, no text."
+  },
+  {
+   "order": 5,
+   "chapter": 5,
+   "name": "final-mission",
+   "copy": "right",
+   "prompt": "Ultra realistic cinematic storm over Manhattan at night seen from a skyscraper ledge: heavy rain, low clouds lit from inside by distant lightning, the grid of lit windows stretching to the horizon, an avenue canyon below. Slow drift, film grain, deep blacks, the right side of the frame is the dark tower wall. No people, no text."
+  },
+  {
+   "order": 6,
+   "chapter": 6,
+   "name": "final-swing",
+   "copy": "center",
+   "prompt": "Ultra realistic cinematic dawn over the New York skyline after rain: warm orange haze behind the towers, the last windows still lit, wet rooftops catching the first light, birds crossing far away. Very slow aerial drift forward, film grain, soft contrast, open sky in the centre of the frame. No people, no text."
+  }
+ ],
+ "avatar": {
+  "model": "hyper3d_rodin_v2_5_text_to_3d",
+  "params": {
+   "tier": "Gen-2.5-Extreme-High",
+   "high_pack": true,
+   "ta_pose": true
+  },
+  "quoted_credits": 38,
+  "prompt": "Full body man matching the site's current avatar: slim black suit, white shirt and thin black tie, short black hair, A-pose, photoreal, game-ready",
+  "likeness": "Ask the owner before uploading their photo; with it, use an image-to-3D model instead of the text prompt.",
+  "then": "Rig with meshy_rigging (about 25 credits), then fit to the site's avatar clips (idle, swing, land) in Blender."
+ },
+ "match": {
+  "goal": "Owner (2026-12-17): video background and the 3D avatar must read as one shot; nobody should see the difference.",
+  "start_frames": "Each clip starts from that chapter's Blender still (art/raw/<shot>.png, re-render with art/blender/render.py if missing), passed as start_image, so the video's first frame has a camera we know exactly (art/blender/shots/<shot>.py).",
+  "camera_move": "Prompts ask for a locked-off camera or one slow, steady push-in only, so the three.js camera can copy it; no orbits, pans or cuts. Strip camera words that conflict (anamorphic is fine, 'tilt' and 'drift' are not).",
+  "site": [
+   "Video plays as the canvas background; the avatar is drawn with the Blender shot's camera (position, rotation, lens) and animated along the same push-in.",
+   "Avatar lit from the shot's lights (sodium/neon/sky) and casting a soft shadow on a transparent ground plane at the shot's floor height.",
+   "A depth map per shot (render with Blender's camera distance, near=white) lets parapets and props occlude the avatar.",
+   "One grade, grain, slight blur and one rain layer over both video and avatar."
   ],
-  "video": {
-    "model": "cinematic_studio_3_0",
-    "duration": 8,
+  "first_test": "Chapter 1 rooftop (the avatar stands there): one clip, then judge the match before the other five."
+ },
+ "lite_budget": {
+  "plan": "Lite Annual, 100 credits/month",
+  "quotes_2026_12_18": {
+   "nano_banana_3 picture": 0.5,
+   "nano_banana_3 4 pictures 2k": 3,
+   "cinematic_studio_3_0 5s 720p": 25,
+   "cinematic_studio_3_0 5s 1080p": 65,
+   "kling3_0_turbo 5s 1080p": 10,
+   "seedance_2_0_mini 5s 720p": 5,
+   "seedance_2_5 5s 720p": 35,
+   "hyper3d_rodin_v2_5_text_to_3d": 12.5
+  },
+  "order": [
+   "ch4 multiverse: 4 pictures + Cinema Studio clip (~28)",
+   "ch1,2,3,5,6: Kling 3.0 Turbo 1080p (50)",
+   "avatar: Rodin 2.5 (12.5)"
+  ],
+  "spent_2026_12_18": 93
+ },
+ "runs": [
+  {
+   "chapter": "ch4",
+   "step": "picture",
+   "model": "nano_banana_3",
+   "params": {
+    "aspect_ratio": "16:9",
+    "resolution": "2k",
+    "batch_size": 4,
+    "image": "art/veo/ch4-start.jpg"
+   },
+   "prompt": "Photorealistic cinematic film still, night, heavy rain on a wide city avenue between tall dark skyscrapers, wet asphalt with long reflections. Above the street a tall glowing vertical rift hangs in the air, and through it a different parallel-world city is visible, its warm light spilling onto the wet road; the rift's edges ripple like heat haze. Deep blacks, obsidian and graphite tones, one crimson neon accent, car tail lights, film grain, anamorphic lens, shot on ARRI Alexa. Keep the exact camera position, framing and composition of the reference image. Static tripod camera at street level. No people, no text, no logos.",
+   "credits": 3,
+   "chosen": "option 4 (clean open rift)"
+  },
+  {
+   "chapter": "ch4",
+   "step": "video",
+   "model": "cinematic_studio_3_0",
+   "params": {
+    "duration": 5,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "prompt_language": "en",
+    "genre": "noir",
+    "start_image": "chosen picture",
+    "end_image": "same chosen picture (seamless loop, locked camera)"
+   },
+   "prompt": "Locked-off static tripod shot, the camera never moves: no pan, no tilt, no zoom, no push, no shake, no cuts. Night, steady heavy rain falls on the wet avenue. The glowing rift in the air above the street ripples and breathes, its bright edges crackling softly like heat haze, light from the parallel city inside flickering gently and spilling across the wet asphalt; reflections shimmer in the puddles, raindrops splash on the road, distant car tail lights glow. Photorealistic, cinematic, film grain, deep blacks. No people, no text.",
+   "credits": 25
+  },
+  {
+   "chapter": "ch1",
+   "step": "picture",
+   "model": "nano_banana_3",
+   "params": {
+    "aspect_ratio": "16:9",
+    "resolution": "2k",
+    "batch_size": 4,
+    "image": "art/veo/ch1-start.jpg"
+   },
+   "prompt": "Night, light rain over Manhattan seen from this rooftop: wet roof and parapet glistening, mist between the towers, the avenue far below glowing sodium orange with tail lights, a red aircraft beacon on a distant tower. Photorealistic cinematic film still, ultra realistic, shot on ARRI Alexa with an anamorphic lens, film grain, deep blacks, obsidian and graphite tones, at most one crimson neon accent plus car tail lights, no cyan, no violet. Keep the exact camera position, framing, perspective and composition of the reference image. Static tripod camera. No people, no text, no logos.",
+   "credits": 3,
+   "chosen": "option 1 (closest to the site camera)"
+  },
+  {
+   "chapter": "ch1",
+   "step": "video",
+   "model": "kling3_0_turbo",
+   "params": {
+    "duration": 5,
     "resolution": "1080p",
     "aspect_ratio": "16:9",
-    "generate_audio": false,
-    "quoted_credits_six_clips": 624
+    "start_image": "chosen picture"
+   },
+   "prompt": "Night, light rain over the city seen from this rooftop: rain falls steadily and glistens on the wet roof, mist drifts slowly between the towers, car tail lights move along the avenue far below, a few windows flicker, a red aircraft beacon blinks on a distant tower. Locked-off static tripod shot, the camera never moves: no pan, no tilt, no zoom, no push, no shake, no cuts. Photorealistic, cinematic, film grain, deep blacks. No people, no text.",
+   "credits": 10
   },
-  "clips": [
-    {
-      "order": 1,
-      "chapter": 4,
-      "name": "multiverse",
-      "copy": "center",
-      "prompt": "Ultra realistic cinematic night shot. A rain-soaked New York avenue where reality splits: tall glowing rifts hang in the air, each opening onto a different city of a parallel world, one a sunlit glass skyline, one a fog-bound industrial harbour, one a neon-red downtown. The rifts ripple like heat over water and slowly turn. Wet asphalt mirrors the light. Slow forward dolly, shallow depth of field, anamorphic lens, fine film grain, deep blacks, crimson accent light, no people, no text."
-    },
-    {
-      "order": 2,
-      "chapter": 1,
-      "name": "awakening",
-      "copy": "left",
-      "prompt": "Ultra realistic cinematic night shot from a rooftop edge thirty storeys above Manhattan in light rain. Water tanks and parapets in the foreground, the avenue far below glowing sodium orange with red tail lights, thousands of lit windows. Mist drifts between towers. Slow push in, anamorphic lens, film grain, deep blacks, left third of frame is dark sky. No people, no text."
-    },
-    {
-      "order": 3,
-      "chapter": 2,
-      "name": "origin",
-      "copy": "right",
-      "prompt": "Ultra realistic cinematic shot looking down a narrow brick tenement street at night in the rain: fire escapes, warm lit windows, sodium street lamps, a few cars with red tail lights moving slowly on wet asphalt. Steam from a manhole. Slow tilt, film grain, deep shadows on the right side of the frame. No people, no text."
-    },
-    {
-      "order": 4,
-      "chapter": 3,
-      "name": "lab",
-      "copy": "left",
-      "prompt": "Ultra realistic cinematic interior: a dark concrete workshop lab at night, a steel bench with a microscope and glassware, one red work lamp and a faint cyan monitor glow, dust drifting through a beam of light, rain streaking the high window. Slow lateral dolly, shallow depth of field, film grain, the left side of the frame in shadow. No people, no text."
-    },
-    {
-      "order": 5,
-      "chapter": 5,
-      "name": "final-mission",
-      "copy": "right",
-      "prompt": "Ultra realistic cinematic storm over Manhattan at night seen from a skyscraper ledge: heavy rain, low clouds lit from inside by distant lightning, the grid of lit windows stretching to the horizon, an avenue canyon below. Slow drift, film grain, deep blacks, the right side of the frame is the dark tower wall. No people, no text."
-    },
-    {
-      "order": 6,
-      "chapter": 6,
-      "name": "final-swing",
-      "copy": "center",
-      "prompt": "Ultra realistic cinematic dawn over the New York skyline after rain: warm orange haze behind the towers, the last windows still lit, wet rooftops catching the first light, birds crossing far away. Very slow aerial drift forward, film grain, soft contrast, open sky in the centre of the frame. No people, no text."
-    }
-  ],
-  "avatar": {
-    "model": "hyper3d_rodin_v2_5_text_to_3d",
-    "params": {
-      "tier": "Gen-2.5-Extreme-High",
-      "high_pack": true,
-      "ta_pose": true
-    },
-    "quoted_credits": 38,
-    "prompt": "Full body man matching the site's current avatar: slim black suit, white shirt and thin black tie, short black hair, A-pose, photoreal, game-ready",
-    "likeness": "Ask the owner before uploading their photo; with it, use an image-to-3D model instead of the text prompt.",
-    "then": "Rig with meshy_rigging (about 25 credits), then fit to the site's avatar clips (idle, swing, land) in Blender."
+  {
+   "chapter": "ch2",
+   "step": "picture",
+   "model": "nano_banana_3",
+   "params": {
+    "aspect_ratio": "16:9",
+    "resolution": "2k",
+    "batch_size": 4,
+    "image": "art/veo/ch2-start.jpg"
+   },
+   "prompt": "Night, steady rain on a narrow brick street seen from above: rain streaks through lamp light, puddles, steam rising from a manhole, cars with red tail lights on the wet street. Photorealistic cinematic film still, ultra realistic, shot on ARRI Alexa with an anamorphic lens, film grain, deep blacks, obsidian and graphite tones, at most one crimson neon accent plus car tail lights, no cyan, no violet. Keep the exact camera position, framing, perspective and composition of the reference image. Static tripod camera. No people, no text, no logos.",
+   "credits": 3,
+   "chosen": "option 1 (closest to the site camera)"
   },
-  "match": {
-    "goal": "Owner (2026-12-17): video background and the 3D avatar must read as one shot; nobody should see the difference.",
-    "start_frames": "Each clip starts from that chapter's Blender still (art/raw/<shot>.png, re-render with art/blender/render.py if missing), passed as start_image, so the video's first frame has a camera we know exactly (art/blender/shots/<shot>.py).",
-    "camera_move": "Prompts ask for a locked-off camera or one slow, steady push-in only, so the three.js camera can copy it; no orbits, pans or cuts. Strip camera words that conflict (anamorphic is fine, 'tilt' and 'drift' are not).",
-    "site": [
-      "Video plays as the canvas background; the avatar is drawn with the Blender shot's camera (position, rotation, lens) and animated along the same push-in.",
-      "Avatar lit from the shot's lights (sodium/neon/sky) and casting a soft shadow on a transparent ground plane at the shot's floor height.",
-      "A depth map per shot (render with Blender's camera distance, near=white) lets parapets and props occlude the avatar.",
-      "One grade, grain, slight blur and one rain layer over both video and avatar."
-    ],
-    "first_test": "Chapter 1 rooftop (the avatar stands there): one clip, then judge the match before the other five."
+  {
+   "chapter": "ch2",
+   "step": "video",
+   "model": "kling3_0_turbo",
+   "params": {
+    "duration": 5,
+    "resolution": "1080p",
+    "aspect_ratio": "16:9",
+    "start_image": "chosen picture"
+   },
+   "prompt": "Night, steady rain on the narrow brick street seen from above: rain streaks through the lamp light, puddles ripple, steam rises and drifts from the manhole, the cars creep slowly forward with glowing red tail lights. Locked-off static tripod shot, the camera never moves: no pan, no tilt, no zoom, no push, no shake, no cuts. Photorealistic, cinematic, film grain, deep blacks. No people, no text.",
+   "credits": 10
   },
-  "lite_budget": {
-    "plan": "Lite Annual, 100 credits/month",
-    "quotes_2026_12_18": {
-      "nano_banana_3 picture": 0.5,
-      "nano_banana_3 4 pictures 2k": 3,
-      "cinematic_studio_3_0 5s 720p": 25,
-      "cinematic_studio_3_0 5s 1080p": 65,
-      "kling3_0_turbo 5s 1080p": 10,
-      "seedance_2_0_mini 5s 720p": 5,
-      "seedance_2_5 5s 720p": 35,
-      "hyper3d_rodin_v2_5_text_to_3d": 12.5
-    },
-    "order": [
-      "ch4 multiverse: 4 pictures + Cinema Studio clip (~28)",
-      "ch1,2,3,5,6: Kling 3.0 Turbo 1080p (50)",
-      "avatar: Rodin 2.5 (12.5)"
-    ],
-    "spent_2026_12_18": 93
+  {
+   "chapter": "ch3",
+   "step": "picture",
+   "model": "nano_banana_3",
+   "params": {
+    "aspect_ratio": "16:9",
+    "resolution": "2k",
+    "batch_size": 4,
+    "image": "art/veo/ch3-start.jpg"
+   },
+   "prompt": "A dark concrete workshop lab at night: red work lamp, soft monitor glow, rain running down the high window, glassware on the bench with a wisp of vapour, dust in the light. Photorealistic cinematic film still, ultra realistic, shot on ARRI Alexa with an anamorphic lens, film grain, deep blacks, obsidian and graphite tones, at most one crimson neon accent plus car tail lights, no cyan, no violet. Keep the exact camera position, framing, perspective and composition of the reference image. Static tripod camera. No people, no text, no logos.",
+   "credits": 3,
+   "chosen": "option 3 (closest to the site camera)"
   },
-  "runs": [
-    {
-      "chapter": "ch4",
-      "step": "picture",
-      "model": "nano_banana_3",
-      "params": {
-        "aspect_ratio": "16:9",
-        "resolution": "2k",
-        "batch_size": 4,
-        "image": "art/veo/ch4-start.jpg"
-      },
-      "prompt": "Photorealistic cinematic film still, night, heavy rain on a wide city avenue between tall dark skyscrapers, wet asphalt with long reflections. Above the street a tall glowing vertical rift hangs in the air, and through it a different parallel-world city is visible, its warm light spilling onto the wet road; the rift's edges ripple like heat haze. Deep blacks, obsidian and graphite tones, one crimson neon accent, car tail lights, film grain, anamorphic lens, shot on ARRI Alexa. Keep the exact camera position, framing and composition of the reference image. Static tripod camera at street level. No people, no text, no logos.",
-      "credits": 3,
-      "chosen": "option 4 (clean open rift)"
-    },
-    {
-      "chapter": "ch4",
-      "step": "video",
-      "model": "cinematic_studio_3_0",
-      "params": {
-        "duration": 5,
-        "resolution": "720p",
-        "aspect_ratio": "16:9",
-        "prompt_language": "en",
-        "genre": "noir",
-        "start_image": "chosen picture",
-        "end_image": "same chosen picture (seamless loop, locked camera)"
-      },
-      "prompt": "Locked-off static tripod shot, the camera never moves: no pan, no tilt, no zoom, no push, no shake, no cuts. Night, steady heavy rain falls on the wet avenue. The glowing rift in the air above the street ripples and breathes, its bright edges crackling softly like heat haze, light from the parallel city inside flickering gently and spilling across the wet asphalt; reflections shimmer in the puddles, raindrops splash on the road, distant car tail lights glow. Photorealistic, cinematic, film grain, deep blacks. No people, no text.",
-      "credits": 25
-    },
-    {
-      "chapter": "ch1",
-      "step": "picture",
-      "model": "nano_banana_3",
-      "params": {
-        "aspect_ratio": "16:9",
-        "resolution": "2k",
-        "batch_size": 4,
-        "image": "art/veo/ch1-start.jpg"
-      },
-      "prompt": "Night, light rain over Manhattan seen from this rooftop: wet roof and parapet glistening, mist between the towers, the avenue far below glowing sodium orange with tail lights, a red aircraft beacon on a distant tower. Photorealistic cinematic film still, ultra realistic, shot on ARRI Alexa with an anamorphic lens, film grain, deep blacks, obsidian and graphite tones, at most one crimson neon accent plus car tail lights, no cyan, no violet. Keep the exact camera position, framing, perspective and composition of the reference image. Static tripod camera. No people, no text, no logos.",
-      "credits": 3,
-      "chosen": "option 1 (closest to the site camera)"
-    },
-    {
-      "chapter": "ch1",
-      "step": "video",
-      "model": "kling3_0_turbo",
-      "params": {
-        "duration": 5,
-        "resolution": "1080p",
-        "aspect_ratio": "16:9",
-        "start_image": "chosen picture"
-      },
-      "prompt": "Night, light rain over the city seen from this rooftop: rain falls steadily and glistens on the wet roof, mist drifts slowly between the towers, car tail lights move along the avenue far below, a few windows flicker, a red aircraft beacon blinks on a distant tower. Locked-off static tripod shot, the camera never moves: no pan, no tilt, no zoom, no push, no shake, no cuts. Photorealistic, cinematic, film grain, deep blacks. No people, no text.",
-      "credits": 10
-    },
-    {
-      "chapter": "ch2",
-      "step": "picture",
-      "model": "nano_banana_3",
-      "params": {
-        "aspect_ratio": "16:9",
-        "resolution": "2k",
-        "batch_size": 4,
-        "image": "art/veo/ch2-start.jpg"
-      },
-      "prompt": "Night, steady rain on a narrow brick street seen from above: rain streaks through lamp light, puddles, steam rising from a manhole, cars with red tail lights on the wet street. Photorealistic cinematic film still, ultra realistic, shot on ARRI Alexa with an anamorphic lens, film grain, deep blacks, obsidian and graphite tones, at most one crimson neon accent plus car tail lights, no cyan, no violet. Keep the exact camera position, framing, perspective and composition of the reference image. Static tripod camera. No people, no text, no logos.",
-      "credits": 3,
-      "chosen": "option 1 (closest to the site camera)"
-    },
-    {
-      "chapter": "ch2",
-      "step": "video",
-      "model": "kling3_0_turbo",
-      "params": {
-        "duration": 5,
-        "resolution": "1080p",
-        "aspect_ratio": "16:9",
-        "start_image": "chosen picture"
-      },
-      "prompt": "Night, steady rain on the narrow brick street seen from above: rain streaks through the lamp light, puddles ripple, steam rises and drifts from the manhole, the cars creep slowly forward with glowing red tail lights. Locked-off static tripod shot, the camera never moves: no pan, no tilt, no zoom, no push, no shake, no cuts. Photorealistic, cinematic, film grain, deep blacks. No people, no text.",
-      "credits": 10
-    },
-    {
-      "chapter": "ch3",
-      "step": "picture",
-      "model": "nano_banana_3",
-      "params": {
-        "aspect_ratio": "16:9",
-        "resolution": "2k",
-        "batch_size": 4,
-        "image": "art/veo/ch3-start.jpg"
-      },
-      "prompt": "A dark concrete workshop lab at night: red work lamp, soft monitor glow, rain running down the high window, glassware on the bench with a wisp of vapour, dust in the light. Photorealistic cinematic film still, ultra realistic, shot on ARRI Alexa with an anamorphic lens, film grain, deep blacks, obsidian and graphite tones, at most one crimson neon accent plus car tail lights, no cyan, no violet. Keep the exact camera position, framing, perspective and composition of the reference image. Static tripod camera. No people, no text, no logos.",
-      "credits": 3,
-      "chosen": "option 3 (closest to the site camera)"
-    },
-    {
-      "chapter": "ch3",
-      "step": "video",
-      "model": "kling3_0_turbo",
-      "params": {
-        "duration": 5,
-        "resolution": "1080p",
-        "aspect_ratio": "16:9",
-        "start_image": "chosen picture"
-      },
-      "prompt": "A dark concrete workshop lab at night: dust drifts through the light, the red work lamp glows, the monitor glow flickers softly, rain runs down the high window, a wisp of vapour rises from the glassware on the bench. Locked-off static tripod shot, the camera never moves: no pan, no tilt, no zoom, no push, no shake, no cuts. Photorealistic, cinematic, film grain, deep blacks. No people, no text.",
-      "credits": 10
-    },
-    {
-      "chapter": "ch5",
-      "step": "picture",
-      "model": "nano_banana_3",
-      "params": {
-        "aspect_ratio": "16:9",
-        "resolution": "2k",
-        "batch_size": 4,
-        "image": "art/veo/ch5-start.jpg"
-      },
-      "prompt": "A violent storm over Manhattan at night seen from this ledge: heavy rain in gusts, low churning clouds lit from inside by lightning, city lights shimmering through the rain. Photorealistic cinematic film still, ultra realistic, shot on ARRI Alexa with an anamorphic lens, film grain, deep blacks, obsidian and graphite tones, at most one crimson neon accent plus car tail lights, no cyan, no violet. Keep the exact camera position, framing, perspective and composition of the reference image. Static tripod camera. No people, no text, no logos.",
-      "credits": 3,
-      "chosen": "option 4 (closest to the site camera)"
-    },
-    {
-      "chapter": "ch5",
-      "step": "video",
-      "model": "kling3_0_turbo",
-      "params": {
-        "duration": 5,
-        "resolution": "1080p",
-        "aspect_ratio": "16:9",
-        "start_image": "chosen picture"
-      },
-      "prompt": "A violent storm over the city at night seen from this ledge: heavy rain sweeps across in gusts, low clouds churn and flash from inside with lightning, the city lights shimmer through the rain. Locked-off static tripod shot, the camera never moves: no pan, no tilt, no zoom, no push, no shake, no cuts. Photorealistic, cinematic, film grain, deep blacks. No people, no text.",
-      "credits": 10
-    },
-    {
-      "chapter": "ch6",
-      "step": "picture",
-      "model": "nano_banana_3",
-      "params": {
-        "aspect_ratio": "16:9",
-        "resolution": "2k",
-        "batch_size": 4,
-        "image": "art/veo/ch6-start.jpg"
-      },
-      "prompt": "Dawn after the rain over the New York skyline: orange haze behind the towers, a few lit windows, thin mist over the rooftops, wet roofs reflecting the sky. Photorealistic cinematic film still, ultra realistic, shot on ARRI Alexa with an anamorphic lens, film grain, deep blacks, obsidian and graphite tones, at most one crimson neon accent plus car tail lights, no cyan, no violet. Keep the exact camera position, framing, perspective and composition of the reference image. Static tripod camera. No people, no text, no logos.",
-      "credits": 3,
-      "chosen": "option 1 (closest to the site camera)"
-    },
-    {
-      "chapter": "ch6",
-      "step": "video",
-      "model": "kling3_0_turbo",
-      "params": {
-        "duration": 5,
-        "resolution": "1080p",
-        "aspect_ratio": "16:9",
-        "start_image": "chosen picture"
-      },
-      "prompt": "Dawn after the rain over the skyline: the orange haze slowly brightens behind the towers, thin mist and steam drift over the rooftops, a few lit windows switch off, wet roofs glint. Locked-off static tripod shot, the camera never moves: no pan, no tilt, no zoom, no push, no shake, no cuts. Photorealistic, cinematic, film grain, deep blacks. No people, no text.",
-      "credits": 10
-    },
-    {
-      "chapter": "ch5",
-      "step": "hero picture",
-      "model": "nano_banana_pro",
-      "params": {
-        "aspect_ratio": "16:9",
-        "resolution": "2k",
-        "image": "the site's chapter 05 frame at 1920x1080 (matched camera, copy hidden): the 3D hero over the storm loop's still"
-      },
-      "prompt": "Keep this exact frame: same camera, same storm city, same lightning, same rain, same composition and colours. Replace only the stiff CG man in the foreground with a real photographed man in exactly the same place, size and pose, seen from behind: short dark hair, a tailored charcoal-black wool suit soaked by the rain, white shirt cuffs, bare hands relaxed at his sides, standing at the very edge of a wet dark stone cornice ledge that runs under his feet along the bottom of the frame, looking down the avenue toward the lightning. Ultra realistic cinematic film still, 35mm, natural wet fabric folds, rain beading on the shoulders, a faint warm rim light from behind on his left edge, deep shadows, subtle film grain. No logos, no emblem, no text, no mask, no costume.",
-      "credits": 2,
-      "output": "ch5-hero-photo.jpg"
-    },
-    {
-      "chapter": "ch5",
-      "step": "genjutsu motion transfer (owner runs it in the Higgsfield app, free generation)",
-      "model": "hf_mult_motion_control",
-      "params": {
-        "mode": "Motion transfer",
-        "reference_video": "ch5-motion-reference.mp4 (8 s: the site's 3D hero idling in chapter 05's matched view, 1280x720)",
-        "characters": "ch5-hero-photo.jpg",
-        "prompt": "off",
-        "quality": "720p"
-      },
-      "credits": 0,
-      "output": "ch5-genjutsu-v1.mp4: a real man, but in the reference clip's plain grey backdrop (motion transfer keeps the reference video's scene), zooming out"
-    },
-    {
-      "chapter": "ch5",
-      "step": "genjutsu motion transfer, take 2 (owner runs it in the app, free generation)",
-      "model": "hf_mult_motion_control",
-      "params": {
-        "mode": "Motion transfer",
-        "reference_video": "ch5-motion-reference-v2.mp4 (8 s, 24 fps: the site's 3D hero, captured on a 20x slowed clock with a transparent background, laid over the graded chapter 05 storm loop; matched camera, 1280x720)",
-        "characters": "ch5-hero-photo.jpg",
-        "prompt": "Keep the background exactly as in the reference video: the same storm city, lightning, rain and camera, locked off. Replace only the man with the photoreal man in the wet dark suit, same size, same place, same pose.",
-        "quality": "720p"
-      },
-      "credits": 0
-    }
-  ]
+  {
+   "chapter": "ch3",
+   "step": "video",
+   "model": "kling3_0_turbo",
+   "params": {
+    "duration": 5,
+    "resolution": "1080p",
+    "aspect_ratio": "16:9",
+    "start_image": "chosen picture"
+   },
+   "prompt": "A dark concrete workshop lab at night: dust drifts through the light, the red work lamp glows, the monitor glow flickers softly, rain runs down the high window, a wisp of vapour rises from the glassware on the bench. Locked-off static tripod shot, the camera never moves: no pan, no tilt, no zoom, no push, no shake, no cuts. Photorealistic, cinematic, film grain, deep blacks. No people, no text.",
+   "credits": 10
+  },
+  {
+   "chapter": "ch5",
+   "step": "picture",
+   "model": "nano_banana_3",
+   "params": {
+    "aspect_ratio": "16:9",
+    "resolution": "2k",
+    "batch_size": 4,
+    "image": "art/veo/ch5-start.jpg"
+   },
+   "prompt": "A violent storm over Manhattan at night seen from this ledge: heavy rain in gusts, low churning clouds lit from inside by lightning, city lights shimmering through the rain. Photorealistic cinematic film still, ultra realistic, shot on ARRI Alexa with an anamorphic lens, film grain, deep blacks, obsidian and graphite tones, at most one crimson neon accent plus car tail lights, no cyan, no violet. Keep the exact camera position, framing, perspective and composition of the reference image. Static tripod camera. No people, no text, no logos.",
+   "credits": 3,
+   "chosen": "option 4 (closest to the site camera)"
+  },
+  {
+   "chapter": "ch5",
+   "step": "video",
+   "model": "kling3_0_turbo",
+   "params": {
+    "duration": 5,
+    "resolution": "1080p",
+    "aspect_ratio": "16:9",
+    "start_image": "chosen picture"
+   },
+   "prompt": "A violent storm over the city at night seen from this ledge: heavy rain sweeps across in gusts, low clouds churn and flash from inside with lightning, the city lights shimmer through the rain. Locked-off static tripod shot, the camera never moves: no pan, no tilt, no zoom, no push, no shake, no cuts. Photorealistic, cinematic, film grain, deep blacks. No people, no text.",
+   "credits": 10
+  },
+  {
+   "chapter": "ch6",
+   "step": "picture",
+   "model": "nano_banana_3",
+   "params": {
+    "aspect_ratio": "16:9",
+    "resolution": "2k",
+    "batch_size": 4,
+    "image": "art/veo/ch6-start.jpg"
+   },
+   "prompt": "Dawn after the rain over the New York skyline: orange haze behind the towers, a few lit windows, thin mist over the rooftops, wet roofs reflecting the sky. Photorealistic cinematic film still, ultra realistic, shot on ARRI Alexa with an anamorphic lens, film grain, deep blacks, obsidian and graphite tones, at most one crimson neon accent plus car tail lights, no cyan, no violet. Keep the exact camera position, framing, perspective and composition of the reference image. Static tripod camera. No people, no text, no logos.",
+   "credits": 3,
+   "chosen": "option 1 (closest to the site camera)"
+  },
+  {
+   "chapter": "ch6",
+   "step": "video",
+   "model": "kling3_0_turbo",
+   "params": {
+    "duration": 5,
+    "resolution": "1080p",
+    "aspect_ratio": "16:9",
+    "start_image": "chosen picture"
+   },
+   "prompt": "Dawn after the rain over the skyline: the orange haze slowly brightens behind the towers, thin mist and steam drift over the rooftops, a few lit windows switch off, wet roofs glint. Locked-off static tripod shot, the camera never moves: no pan, no tilt, no zoom, no push, no shake, no cuts. Photorealistic, cinematic, film grain, deep blacks. No people, no text.",
+   "credits": 10
+  },
+  {
+   "chapter": "ch5",
+   "step": "hero picture",
+   "model": "nano_banana_pro",
+   "params": {
+    "aspect_ratio": "16:9",
+    "resolution": "2k",
+    "image": "the site's chapter 05 frame at 1920x1080 (matched camera, copy hidden): the 3D hero over the storm loop's still"
+   },
+   "prompt": "Keep this exact frame: same camera, same storm city, same lightning, same rain, same composition and colours. Replace only the stiff CG man in the foreground with a real photographed man in exactly the same place, size and pose, seen from behind: short dark hair, a tailored charcoal-black wool suit soaked by the rain, white shirt cuffs, bare hands relaxed at his sides, standing at the very edge of a wet dark stone cornice ledge that runs under his feet along the bottom of the frame, looking down the avenue toward the lightning. Ultra realistic cinematic film still, 35mm, natural wet fabric folds, rain beading on the shoulders, a faint warm rim light from behind on his left edge, deep shadows, subtle film grain. No logos, no emblem, no text, no mask, no costume.",
+   "credits": 2,
+   "output": "ch5-hero-photo.jpg"
+  },
+  {
+   "chapter": "ch5",
+   "step": "genjutsu motion transfer (owner runs it in the Higgsfield app, free generation)",
+   "model": "hf_mult_motion_control",
+   "params": {
+    "mode": "Motion transfer",
+    "reference_video": "ch5-motion-reference.mp4 (8 s: the site's 3D hero idling in chapter 05's matched view, 1280x720)",
+    "characters": "ch5-hero-photo.jpg",
+    "prompt": "off",
+    "quality": "720p"
+   },
+   "credits": 0,
+   "output": "ch5-genjutsu-v1.mp4: a real man, but in the reference clip's plain grey backdrop (motion transfer keeps the reference video's scene), zooming out"
+  },
+  {
+   "chapter": "ch5",
+   "step": "genjutsu motion transfer, take 2 (owner runs it in the app, free generation)",
+   "model": "hf_mult_motion_control",
+   "params": {
+    "mode": "Motion transfer",
+    "reference_video": "ch5-motion-reference-v2.mp4 (8 s, 24 fps: the site's 3D hero, captured on a 20x slowed clock with a transparent background, laid over the graded chapter 05 storm loop; matched camera, 1280x720)",
+    "characters": "ch5-hero-photo.jpg",
+    "prompt": "Keep the background exactly as in the reference video: the same storm city, lightning, rain and camera, locked off. Replace only the man with the photoreal man in the wet dark suit, same size, same place, same pose.",
+    "quality": "720p"
+   },
+   "credits": 0
+  },
+  {
+   "chapter": "studio",
+   "step": "6a portrait candidate 1 (owner picks one)",
+   "model": "nano_banana_pro",
+   "params": {
+    "image": "public/profile.jpg",
+    "aspect_ratio": "4:5",
+    "resolution": "2k",
+    "prompt": "Photograph of the same man from the reference photo, exact same face and identity, head and shoulders, three-quarter view facing slightly left, wearing a matte black jacket over a black crew-neck, in a dark studio with a midnight black background. Deep navy blue (#093E78) rim light from behind outlining his hair and shoulders, soft white key light on his face from the front left, one small lime green (#D4FD61) practical light glowing out of focus in the background. Cinematic, ultra realistic, 85mm lens, shallow depth of field, fine film grain, natural skin texture. No text, no logos, no emblem."
+   },
+   "credits": 2,
+   "output": "art/higgsfield/studio/6a-portrait-1.jpg"
+  },
+  {
+   "chapter": "studio",
+   "step": "6a portrait candidate 2 (owner picks one)",
+   "model": "nano_banana_pro",
+   "params": {
+    "image": "public/profile.jpg",
+    "aspect_ratio": "4:5",
+    "resolution": "2k",
+    "prompt": "Photograph of the same man from the reference photo, exact same face and identity, head and shoulders, three-quarter view facing slightly left, wearing a matte black jacket over a black crew-neck, in a dark studio with a midnight black background. Deep navy blue (#093E78) rim light from behind outlining his hair and shoulders, soft white key light on his face from the front left, one small lime green (#D4FD61) practical light glowing out of focus in the background. Cinematic, ultra realistic, 85mm lens, shallow depth of field, fine film grain, natural skin texture. No text, no logos, no emblem."
+   },
+   "credits": 2,
+   "output": "art/higgsfield/studio/6a-portrait-2.jpg"
+  },
+  {
+   "chapter": "studio",
+   "step": "6a portrait candidate 3 (owner picks one)",
+   "model": "nano_banana_pro",
+   "params": {
+    "image": "public/profile.jpg",
+    "aspect_ratio": "4:5",
+    "resolution": "2k",
+    "prompt": "Photograph of the same man from the reference photo, exact same face and identity, head and shoulders, three-quarter view facing slightly left, wearing a matte black jacket over a black crew-neck, in a dark studio with a midnight black background. Deep navy blue (#093E78) rim light from behind outlining his hair and shoulders, soft white key light on his face from the front left, one small lime green (#D4FD61) practical light glowing out of focus in the background. Cinematic, ultra realistic, 85mm lens, shallow depth of field, fine film grain, natural skin texture. No text, no logos, no emblem."
+   },
+   "credits": 2,
+   "output": "art/higgsfield/studio/6a-portrait-3.jpg"
+  },
+  {
+   "chapter": "studio",
+   "step": "6a portrait candidate 4 (owner picks one)",
+   "model": "nano_banana_pro",
+   "params": {
+    "image": "public/profile.jpg",
+    "aspect_ratio": "4:5",
+    "resolution": "2k",
+    "prompt": "Photograph of the same man from the reference photo, exact same face and identity, head and shoulders, three-quarter view facing slightly left, wearing a matte black jacket over a black crew-neck, in a dark studio with a midnight black background. Deep navy blue (#093E78) rim light from behind outlining his hair and shoulders, soft white key light on his face from the front left, one small lime green (#D4FD61) practical light glowing out of focus in the background. Cinematic, ultra realistic, 85mm lens, shallow depth of field, fine film grain, natural skin texture. No text, no logos, no emblem."
+   },
+   "credits": 2,
+   "output": "art/higgsfield/studio/6a-portrait-4.jpg"
+  }
+ ]
 }
