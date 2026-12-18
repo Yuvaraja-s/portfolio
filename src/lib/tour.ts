@@ -140,7 +140,7 @@ export const chapters: Chapter[] = [
     title: "The stack",
     beats: [
       {
-        target: "stack-layer-web3",
+        target: "stack-layers",
         title: "The stack",
         text: "Each layer of the stack lists the tools I use in it.",
         action: "hover",

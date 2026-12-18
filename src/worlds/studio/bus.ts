@@ -8,6 +8,8 @@ export type StudioNow = { film: string | null; frame: number; frames: number; as
 
 export const studioBus = {
   now: { film: null, frame: 0, frames: 1, aspect: 16 / 9 } as StudioNow,
+  /** Skills: the page's progress through its pinned stage and the group up now (the bust turns to it). */
+  stack: { local: 0, label: "" },
   /** A project picked on the wall (its resume.ts key). */
   pick(key: string) {
     pickers.forEach((l) => l(key));

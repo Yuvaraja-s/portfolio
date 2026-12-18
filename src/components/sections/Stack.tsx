@@ -1,59 +1,74 @@
-import { lazy } from "react";
+import { useEffect, useRef, useState } from "react";
 import ChapterHeading from "../ui/ChapterHeading";
-import LabSlot from "../lab/shared/LabSlot";
-import { RING_SKILLS, layersTopDown } from "./technology";
-import "./origin.css";
-import "./technology.css";
-
-const StackCards = lazy(() => import("./TechCards").then(async (m) => (await m.ready(), { default: m.StackCards })));
+import { layersTopDown } from "./technology";
+import { orbitAt } from "../../worlds/studio/bust/orbit";
+import { studioBus } from "../../worlds/studio/bus";
+import { sectionLocal } from "./studio/rests";
+import "./studio/studio.css";
 
 const LAYERS = layersTopDown();
+const no = (i: number) => String(i + 1).padStart(2, "0");
 
 /**
- * The stack as plain copy, laid out like the ring and the layer cards (same
- * boxes) so nothing moves when they arrive; it stays if they cannot load.
+ * Chapter 03: the stack. An obsidian bust turns once through the chapter in
+ * the canvas behind; each layer comes up in turn — its name huge behind the
+ * bust, its tools listed here on the copy side.
  */
-function PlainStack() {
+export default function Stack() {
+  const room = useRef<HTMLDivElement>(null);
+  const [key, setKey] = useState(0);
+  useEffect(() => {
+    const r = room.current;
+    if (!r) return;
+    let raf = 0;
+    let last = -1;
+    const draw = () => {
+      raf = 0;
+      const b = r.getBoundingClientRect();
+      const local = sectionLocal(b.top, b.height, window.innerHeight);
+      const k = orbitAt(local, LAYERS.length).key;
+      studioBus.stack = { local, label: LAYERS[k].label };
+      if (k !== last) setKey((last = k));
+    };
+    const queue = () => void (raf ||= requestAnimationFrame(draw));
+    draw();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+    };
+  }, []);
+
   return (
-    <>
-      <div className="tech-ring">
-        <div className="tech-ring-plain">
-          <ul aria-label="Skills on the holo ring">
-            {RING_SKILLS.map((s) => (
-              <li key={s} className="chip">
-                {s}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <div className="tech-layers">
-        <div className="tech-layers-plain">
-          <div>
+    <section id="stack" className="relative">
+      <div ref={room} className="studio-rests" style={{ ["--rests-h" as string]: `${LAYERS.length * 70 + 100}vh` }}>
+        <div className="studio-rests-stage">
+          <div className="studio-rests-head">
+            <ChapterHeading id="stack" title="My Stack" caption="Each layer of the stack, and the tools in it." />
+          </div>
+          <p aria-hidden className="stack-word">
+            {LAYERS[key].label}
+          </p>
+          <div className="stack-copy" data-tour="stack-layers">
+            <p className="t-hud stack-count">
+              <span className="t-accent">{no(key)}</span> / {no(LAYERS.length - 1)}
+            </p>
             {LAYERS.map((l, i) => (
-              <figure key={l.key} data-tour={`stack-layer-${l.key}`}>
-                <div className="tech-mark">
-                  <span className="t-hud">Layer {String(i + 1).padStart(2, "0")}</span>
-                  <h3>{l.label}</h3>
-                </div>
-                <figcaption>{`${l.blurb}\n${l.skills.join(" · ")}`}</figcaption>
+              <figure key={l.key} className="stack-layer" data-on={i === key ? "1" : "0"}>
+                <h3 className="stack-name">{l.label}</h3>
+                <p className="stack-blurb">{l.blurb}</p>
+                <ul className="stack-tools">
+                  {l.skills.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
               </figure>
             ))}
           </div>
         </div>
       </div>
-    </>
-  );
-}
-
-/** Chapter 03, The Lab (second half): the stack, as a holo ring of skills and six layer cards. */
-export default function Stack() {
-  return (
-    <section id="stack" className="technology relative mx-auto max-w-6xl px-5 py-32 sm:px-8">
-      <ChapterHeading id="stack" title="My Stack" caption="Each layer of the stack, and the tools in it." />
-      <LabSlot fallback={<PlainStack />}>
-        <StackCards />
-      </LabSlot>
     </section>
   );
 }

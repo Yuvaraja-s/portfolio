@@ -341,3 +341,86 @@ html[data-studio="still"] .home-photo {
   line-height: 1.45;
   color: var(--c-bone);
 }
+
+/* Skills: the layer up now, on the copy side; its name huge behind the bust (in the canvas, or here for stills). */
+.stack-word {
+  display: none;
+  position: absolute;
+  inset: 30% 0 auto;
+  margin: 0;
+  text-align: center;
+  font-family: var(--f-cinema);
+  font-size: 22vw;
+  line-height: 0.8;
+  white-space: nowrap;
+  color: var(--c-bone);
+  opacity: 0.9;
+  pointer-events: none;
+}
+html[data-studio="still"] .stack-word {
+  display: block;
+}
+.stack-copy {
+  position: absolute;
+  left: clamp(1.25rem, 6vw, 6rem);
+  bottom: 12vh;
+  width: min(24rem, 86vw);
+  pointer-events: auto;
+}
+.stack-count {
+  margin-bottom: 1rem;
+}
+.stack-layer {
+  display: none;
+  margin: 0;
+}
+.stack-layer[data-on="1"] {
+  display: block;
+  animation: stack-in 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes stack-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+}
+.stack-name {
+  font-family: var(--f-body);
+  font-weight: 300;
+  font-size: clamp(1.7rem, 2.6vw, 2.5rem);
+  line-height: 1.05;
+  color: var(--c-bone);
+}
+.stack-blurb {
+  margin-top: 0.6rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--c-mist, #a8a9ae);
+}
+.stack-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 1rem;
+}
+.stack-tools li {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid rgb(244 241 238 / 0.18);
+  border-radius: 999px;
+  font-family: var(--f-hud);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--c-bone);
+  background: rgb(11 11 12 / 0.55);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-copy {
+    position: static;
+    margin: 0 auto;
+    display: grid;
+    gap: 2.5rem;
+  }
+  .stack-layer {
+    display: block;
+  }
+}

@@ -1,11 +1,10 @@
-import { lazy, useEffect, useRef } from "react";
-import { profile } from "../../data/resume";
+import { lazy, Suspense, useEffect, useRef } from "react";
+import { profile, stats } from "../../data/resume";
 import ChapterHeader from "../type/ChapterHeader";
 import LabSlot from "../lab/shared/LabSlot";
 import { chapterOfSection } from "../../worlds/city/chapters";
 import { journeyRoute, journeySteps } from "./origin";
 import { sectionLocal } from "./studio/rests";
-import AboutCallouts from "./studio/AboutCallouts";
 import "./origin.css";
 import "./studio/studio.css";
 
@@ -13,6 +12,8 @@ import "./studio/studio.css";
 const FocusReveal = lazy(() => import("../lab/FocusReveal/FocusReveal"));
 const StepPath = lazy(() => import("../lab/StepPath/StepPath"));
 const NightWindow = lazy(() => import("../lab/NightWindow/NightWindow"));
+// The callouts ride the film: they load with it; until then (or without it) the numbers are a plain list.
+const AboutCallouts = lazy(() => import("./studio/AboutCallouts"));
 
 const STEPS = journeySteps();
 const PATH = STEPS.map((st) => ({ title: st.title, text: st.detail }));
@@ -61,7 +62,9 @@ export default function About() {
               <FocusReveal text={profile.summary} mode="scroll" />
             </LabSlot>
           </div>
-          <AboutCallouts />
+          <Suspense fallback={<PlainNumbers />}>
+            <AboutCallouts />
+          </Suspense>
         </div>
       </div>
 
@@ -83,6 +86,20 @@ export default function About() {
         </div>
       </div>
     </section>
+  );
+}
+
+/** The numbers as a plain list, in the callouts' place. */
+function PlainNumbers() {
+  return (
+    <div className="about-callouts" data-tour="about-stats" data-live="0">
+      {stats.map((s) => (
+        <div key={s.label} className="about-callout">
+          <p className="about-stat">{s.value}</p>
+          <p className="t-hud about-stat-label">{s.label}</p>
+        </div>
+      ))}
+    </div>
   );
 }
 
