@@ -46,10 +46,31 @@ uniform float uTransition;
 uniform float uKind;
 varying vec2 vUv;
 ${gradeChunk}
+const vec3 LIME = vec3(0.831, 0.992, 0.380); // #D4FD61
+const float W = 0.06;                        // wipe edge, as WIPE_EDGE in transition.ts
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = studioHash(i), b = studioHash(i + vec2(1.0, 0.0)), c = studioHash(i + vec2(0.0, 1.0)), d = studioHash(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
 void main() {
   vec2 st = vec2(vUv.x, 1.0 - vUv.y);          // top-left origin, as in cover.ts
   vec3 c = OBSIDIAN;
   if (uHas > 0.5) c = studioLift(texture2D(uTex, st * uScale + uOffset).rgb); // ImageBitmap rows run top-down
+  // Transitions (formulas mirrored in transition.ts): grains fade the film up under the scattering portrait;
+  // wipe sweeps it in behind a noisy ink front with a lime edge; seam and none cut straight.
+  float m = 1.0, edge = 0.0;
+  if (uKind > 0.5 && uKind < 1.5) m = smoothstep(0.0, 1.0, uTransition);
+  else if (uKind > 1.5 && uKind < 2.5) {
+    float n = vnoise(st * vec2(9.0, 5.0)) * 0.6 + vnoise(st * vec2(31.0, 17.0)) * 0.4;
+    float e = 0.75 * (st.x * 0.8 + (1.0 - st.y) * 0.2) + 0.25 * n;
+    float p = uTransition * (1.0 + 2.0 * W) - W;
+    m = smoothstep(e - W, e + W, p);
+    edge = 1.0 - abs(2.0 * m - 1.0);
+  }
+  c = mix(OBSIDIAN, c, m);
+  c = mix(c, LIME, edge * edge * 0.85);
   gl_FragColor = vec4(studioFinish(c, st, st * uRes, uSeed), 1.0);
 }
 `;

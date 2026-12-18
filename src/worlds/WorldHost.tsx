@@ -5,6 +5,7 @@ import { isOff } from "../lib/testSwitches";
 import { useWorldChoice, type WorldKey } from "../lib/experience";
 import HudSlot from "./HudSlot";
 import { hasCity2 } from "./city/media";
+import { isWorldCanvas, saveDataOn, studioMode } from "./studio/mode";
 
 type Lazy = LazyExoticComponent<ComponentType>;
 type Entry = { scene: Lazy; backdrop: Lazy; hud: Lazy };
@@ -77,14 +78,19 @@ export default function WorldHost() {
   const reduced = usePrefersReducedMotion();
   const [noGL] = useState(() => !hasWebGL());
   const [lost, setLost] = useState(false);
-  const still = reduced || isOff("world") || noGL || lost;
+  // Fixed for the visit: a phone (< 768 px) or Save-Data gets the studio's posters, never its frame sequences.
+  const [phone] = useState(() => window.innerWidth < 768);
+  const [saveData] = useState(saveDataOn);
+  const still =
+    isOff("world") ||
+    (choice === "studio" ? studioMode({ phone, reduced, gl: !noGL && !lost, saveData }) === "still" : reduced || noGL || lost);
 
   // If the GPU drops the context (driver reset, too many tabs) or the scene fails to start, stay on the still backdrop: no retry.
   // The event does not bubble, so listen while it travels down to the canvas.
   useEffect(() => {
     // Only a world's own canvas: a lab stage releasing its context on the way out is not a loss.
     const onLost = (e: Event) => {
-      if (e.target instanceof Element && e.target.closest("[data-city-quality],[data-studio]")) setLost(true);
+      if (e.target instanceof Element && isWorldCanvas(e.target)) setLost(true);
     };
     document.addEventListener("webglcontextlost", onLost, true);
     return () => document.removeEventListener("webglcontextlost", onLost, true);
