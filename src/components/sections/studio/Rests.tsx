@@ -21,7 +21,7 @@ export default function Rests({ items, keys }: { items: ReactNode[]; keys: strin
       const r = section.getBoundingClientRect();
       const local = sectionLocal(r.top, r.height, window.innerHeight);
       kids.forEach((k, i) => {
-        const o = restOpacity(local, rests[i].at);
+        const o = restOpacity(local, i, kids.length);
         k.style.opacity = String(o);
         k.style.transform = `translate3d(0, ${(1 - o) * 24}px, 0)`;
         k.style.visibility = o > 0.02 ? "visible" : "hidden";

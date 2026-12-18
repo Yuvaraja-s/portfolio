@@ -10,20 +10,26 @@ describe("restsFor", () => {
   });
 });
 
-describe("restOpacity", () => {
-  it("is fully up at its point and held close by", () => {
-    expect(restOpacity(0.5, 0.5)).toBe(1);
-    expect(restOpacity(0.54, 0.5)).toBe(1);
-    expect(restOpacity(0.46, 0.5)).toBe(1);
+describe("restOpacity (each item holds its whole share, crossfading at the handover)", () => {
+  it("always shows something: the opacities sum to 1 at every point of the scroll", () => {
+    for (const n of [1, 2, 3, 5])
+      for (let t = 0; t <= 1.0001; t += 0.01) {
+        const sum = Array.from({ length: n }, (_, i) => restOpacity(t, i, n)).reduce((a, b) => a + b, 0);
+        expect(sum).toBeCloseTo(1, 6);
+      }
   });
-  it("is gone 0.11 either side", () => {
-    expect(restOpacity(0.61, 0.5)).toBe(0);
-    expect(restOpacity(0.39, 0.5)).toBe(0);
+  it("two roles: the first is up from the very start to before the middle, the second from after it to the end", () => {
+    expect(restOpacity(0, 0, 2)).toBe(1);
+    expect(restOpacity(0.4, 0, 2)).toBe(1);
+    expect(restOpacity(0.6, 1, 2)).toBe(1);
+    expect(restOpacity(1, 1, 2)).toBe(1);
+    expect(restOpacity(0.6, 0, 2)).toBe(0);
   });
-  it("fades between", () => {
-    const v = restOpacity(0.57, 0.5);
-    expect(v).toBeGreaterThan(0);
-    expect(v).toBeLessThan(1);
+  it("crossfades within 0.04 of a handover", () => {
+    const v = restOpacity(0.5, 0, 2);
+    expect(v).toBeCloseTo(0.5, 6);
+    expect(restOpacity(0.455, 0, 2)).toBe(1);
+    expect(restOpacity(0.545, 0, 2)).toBe(0);
   });
 });
 

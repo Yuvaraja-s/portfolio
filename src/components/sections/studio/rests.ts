@@ -11,16 +11,22 @@ export function restsFor(count: number): Rest[] {
   return Array.from({ length: count }, (_, i) => ({ at: 0.08 + (i + 0.5) * step, side: i % 2 ? "left" : "right" }));
 }
 
-const HOLD = 0.04;
-const FADE = 0.06;
+const HANDOVER = 0.04; // half-width of a crossfade between neighbours
 
-/** 1 within ±0.04 of its point, fading to 0 over the next 0.06 either side. */
-export function restOpacity(local: number, at: number): number {
-  const d = Math.abs(local - at);
-  if (d <= HOLD) return 1;
-  if (d >= HOLD + FADE) return 0;
-  const t = 1 - (d - HOLD) / FADE;
+const ramp = (x: number, a: number, b: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
+};
+
+/**
+ * Item i of `count` holds the whole of its share of the scroll (i/count..(i+1)/count)
+ * and crossfades with its neighbour within ±0.04 of the handover; the first is up
+ * from the very start and the last to the very end, so the stage is never empty.
+ */
+export function restOpacity(local: number, i: number, count: number): number {
+  const fadeIn = i === 0 ? 1 : ramp(local, i / count - HANDOVER, i / count + HANDOVER);
+  const fadeOut = i === count - 1 ? 1 : 1 - ramp(local, (i + 1) / count - HANDOVER, (i + 1) / count + HANDOVER);
+  return fadeIn * fadeOut;
 }
 
 /** Progress 0..1 through a tall section whose stage is pinned: `top` is its rect top, `height` its height. */
