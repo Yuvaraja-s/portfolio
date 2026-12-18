@@ -1,0 +1,24 @@
+/**
+ * Scroll films: a clip cut into a WebP frame sequence (art/tools/frames.py)
+ * and played by scroll. Pure lookups only, so the entry path stays free of three.js.
+ */
+
+export type Film = { name: string; frames: number; aspect: number; widths: number[] };
+
+/** Progress 0..1 through a film → the frame to show. */
+export function frameIndex(film: Film, t: number): number {
+  const c = Math.min(1, Math.max(0, t));
+  return Math.round(c * (film.frames - 1));
+}
+
+/** URL of frame i at a given width, under the site base (e.g. "/portfolio/"). */
+export function frameUrl(base: string, film: Film, i: number, width: number): string {
+  return `${base}studio/${film.name}/${width}/${String(i).padStart(4, "0")}.webp`;
+}
+
+/** Smallest encoded width that covers the screen (dpr capped at 1.5), else the largest. */
+export function pickWidth(film: Film, cssWidth: number, dpr: number): number {
+  const need = cssWidth * Math.min(dpr, 1.5);
+  const ws = [...film.widths].sort((a, b) => a - b);
+  return ws.find((w) => w >= need) ?? ws[ws.length - 1];
+}
