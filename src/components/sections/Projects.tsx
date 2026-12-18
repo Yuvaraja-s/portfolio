@@ -10,6 +10,7 @@ import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { chapterOfSection } from "../../worlds/city/chapters";
 import { focusInProjects, listFocus } from "../../worlds/city/multiverse";
 import "./multiverse.css";
+import { studioBus } from "../../worlds/studio/bus";
 
 // Loaded on demand; the tunnel and the reel wait for the posters (drawn once the fonts are in).
 const pieces = () => import("./ProjectPieces");
@@ -144,6 +145,19 @@ export default function Projects() {
     };
   }, [filter]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A screen picked on the studio's wall raises that project's pass, from the full list.
+  const viewRef = useRef<(i: number) => void>(() => {});
+  useEffect(
+    () =>
+      studioBus.onPick((key) => {
+        const i = projects.findIndex((p) => p.key === key);
+        if (i < 0) return;
+        setFilter("all");
+        requestAnimationFrame(() => viewRef.current(i));
+      }),
+    [],
+  );
+
   /** Raise project i's pass, bring the passes into view and put focus on it. */
   const view = (i: number) => {
     setActive(i);
@@ -157,6 +171,7 @@ export default function Projects() {
       focus();
     } else scrollToY(y, 1.1, focus);
   };
+  viewRef.current = view;
 
   return (
     <section ref={section} id="projects" className="multiverse relative">

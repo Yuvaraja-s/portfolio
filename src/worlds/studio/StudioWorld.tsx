@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { intro } from "../../lib/intro";
 import { useTabVisible } from "../shared/useTabVisible";
 import FilmPlane, { type FrameSource, type PlaneState } from "./FilmPlane";
+import Wall from "./wall/Wall";
 import { createFrameCache } from "./frameCache";
 import { frameIndex, pickWidth, type Film } from "./films";
 import { CHAPTERS } from "./timeline";
@@ -27,8 +28,8 @@ declare global {
 function Studio({ films }: { films: Record<string, Film> }) {
   const invalidate = useThree((s) => s.invalidate);
   const base = import.meta.env.BASE_URL;
-  const state = useMemo<PlaneState & { chapter: number }>(
-    () => ({ film: null, frame: 0, transition: 1, kind: "none", shown: -1, chapter: 0 }),
+  const state = useMemo<PlaneState & { chapter: number; local: number }>(
+    () => ({ film: null, frame: 0, transition: 1, kind: "none", shown: -1, chapter: 0, local: 0 }),
     [],
   );
 
@@ -66,6 +67,7 @@ function Studio({ films }: { films: Record<string, Film> }) {
         if (film?.name !== state.film?.name) cache.focus(film);
         state.film = film;
         state.chapter = s.chapter;
+        state.local = s.local;
         state.frame = film ? frameIndex(film, s.local) : 0;
         state.transition = s.transition;
         state.kind = s.kind;
@@ -98,7 +100,12 @@ function Studio({ films }: { films: Record<string, Film> }) {
     };
   }, [state]);
 
-  return <FilmPlane state={state} source={source} />;
+  return (
+    <>
+      <FilmPlane state={state} source={source} />
+      <Wall state={state} />
+    </>
+  );
 }
 
 /**
@@ -123,7 +130,8 @@ export default function StudioWorld() {
       <Canvas
         frameloop={visible ? "demand" : "never"}
         dpr={[1, 1.5]}
-        gl={{ antialias: false, powerPreference: "high-performance", alpha: false }}
+        gl={{ antialias: true, powerPreference: "high-performance", alpha: false }}
+        camera={{ position: [0, 0, 0], fov: 50, near: 0.1, far: 60 }}
         onCreated={() => {
           requestAnimationFrame(() => requestAnimationFrame(() => intro.markWorldReady()));
         }}
