@@ -1,0 +1,135 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { intro } from "../../lib/intro";
+import { useTabVisible } from "../shared/useTabVisible";
+import FilmPlane, { type FrameSource, type PlaneState } from "./FilmPlane";
+import { createFrameCache } from "./frameCache";
+import { frameIndex, pickWidth, type Film } from "./films";
+import { CHAPTERS } from "./timeline";
+import { loadFilms, trackScroll } from "./scroll";
+
+declare global {
+  interface Window {
+    /** Readouts for the browser checks. */
+    __studio?: {
+      frames(): number;
+      chapter(): number;
+      film(): string | null;
+      frame(): number;
+      /** Frame index on screen (-1: none decoded yet). */
+      shown(): number;
+      ready(): boolean;
+    };
+  }
+}
+
+/** Scroll → film frame, the frame cache, the redraw schedule and the debug readouts. */
+function Studio({ films }: { films: Record<string, Film> }) {
+  const invalidate = useThree((s) => s.invalidate);
+  const base = import.meta.env.BASE_URL;
+  const state = useMemo<PlaneState & { chapter: number }>(
+    () => ({ film: null, frame: 0, transition: 1, kind: "none", shown: -1, chapter: 0 }),
+    [],
+  );
+
+  const { cache, source } = useMemo(() => {
+    const any = Object.values(films)[0];
+    const width = any ? pickWidth(any, window.innerWidth, window.devicePixelRatio || 1) : 720;
+    const index = new WeakMap<ImageBitmap, number>();
+    const cache = createFrameCache({
+      max: 180,
+      concurrency: 4,
+      base,
+      width,
+      async fetchBitmap(url) {
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(`${r.status} ${url}`);
+        const b = await createImageBitmap(await r.blob());
+        index.set(b, Number(url.slice(-9, -5)));
+        setTimeout(invalidate); // after the cache has stored it
+        return b;
+      },
+    });
+    const source: FrameSource = (film, i) => {
+      const bitmap = cache.nearest(film, i);
+      return bitmap ? { bitmap, index: index.get(bitmap) ?? -1 } : null;
+    };
+    return { cache, source };
+  }, [films, base, invalidate]);
+  useEffect(() => () => cache.dispose(), [cache]);
+
+  useEffect(
+    () =>
+      trackScroll((s) => {
+        const name = CHAPTERS[s.chapter]?.film;
+        const film = (name && films[name]) || null;
+        if (film?.name !== state.film?.name) cache.focus(film);
+        state.film = film;
+        state.chapter = s.chapter;
+        state.frame = film ? frameIndex(film, s.local) : 0;
+        state.transition = s.transition;
+        state.kind = s.kind;
+        if (film) cache.want(film, state.frame);
+        invalidate();
+      }),
+    [films, cache, state, invalidate],
+  );
+
+  // The grain is alive: redraw at film rate even when nothing scrolls.
+  useEffect(() => {
+    const id = window.setInterval(() => invalidate(), 1000 / 24);
+    return () => window.clearInterval(id);
+  }, [invalidate]);
+
+  const drawn = useRef(0);
+  useFrame(() => void drawn.current++);
+  useEffect(() => {
+    const api = {
+      frames: () => drawn.current,
+      chapter: () => state.chapter,
+      film: () => state.film?.name ?? null,
+      frame: () => state.frame,
+      shown: () => state.shown,
+      ready: () => !state.film || state.shown >= 0,
+    };
+    window.__studio = api;
+    return () => {
+      if (window.__studio === api) delete window.__studio;
+    };
+  }, [state]);
+
+  return <FilmPlane state={state} source={source} />;
+}
+
+/**
+ * The studio: one fixed, full-screen canvas behind the page. The current
+ * chapter's film plays by scroll on a full-screen plane; the 3D pieces of
+ * later chapters draw over it in the same pass.
+ */
+export default function StudioWorld() {
+  const visible = useTabVisible();
+  const [films, setFilms] = useState<Record<string, Film> | null>(null);
+  useEffect(() => {
+    let live = true;
+    loadFilms(import.meta.env.BASE_URL).then((f) => live && setFilms(f));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  // 100lvh: a phone's URL bar showing or hiding must not resize (and re-render) the canvas.
+  return (
+    <div className="fixed inset-x-0 top-0 -z-10 h-screen bg-[#08090C] supports-[height:100lvh]:h-[100lvh]" aria-hidden data-studio>
+      <Canvas
+        frameloop={visible ? "demand" : "never"}
+        dpr={[1, 1.5]}
+        gl={{ antialias: false, powerPreference: "high-performance", alpha: false }}
+        onCreated={() => {
+          requestAnimationFrame(() => requestAnimationFrame(() => intro.markWorldReady()));
+        }}
+      >
+        {films && <Studio films={films} />}
+      </Canvas>
+    </div>
+  );
+}

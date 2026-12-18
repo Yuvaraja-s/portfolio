@@ -7,16 +7,30 @@ import HudSlot from "./HudSlot";
 import { hasCity2 } from "./city/media";
 
 type Lazy = LazyExoticComponent<ComponentType>;
+type Entry = { scene: Lazy; backdrop: Lazy; hud: Lazy };
+
+// The HUD and reticle are not needed for the first paint: their own small chunk, shared by the worlds.
+const hud = lazy(() => import("../components/hud/Hud"));
 
 /** Each world is its own chunk: only the chosen one is ever downloaded. */
-const SCENES: Partial<Record<WorldKey, { scene: Lazy; backdrop: Lazy; hud: Lazy }>> = {
+export const SCENES: Partial<Record<WorldKey, Entry>> = {
+  studio: {
+    hud,
+    scene: lazy(() => import("./studio/StudioWorld")),
+    backdrop: lazy(() => import("./studio/StudioStill")),
+  },
   city: {
-    // The HUD and reticle are not needed for the first paint: their own small chunk.
-    hud: lazy(() => import("../components/hud/Hud")),
+    hud,
     scene: lazy(() => import("./city/CityWorld")),
     backdrop: lazy(() => import("./city/CityBackdrop")),
   },
 };
+
+/** The chosen world's chunks (the studio for a world that has none). */
+export const entryFor = (choice: WorldKey): Entry => SCENES[choice] ?? SCENES.studio!;
+
+/** The scene, or its still stand-in when motion is off or WebGL is missing or lost. */
+export const viewFor = (entry: Entry, still: boolean): Lazy => (still ? entry.backdrop : entry.scene);
 
 /** The photographic chapter pictures (their own chunk). */
 const ChapterMedia = lazy(() => import("./city/ChapterMedia"));
@@ -26,8 +40,10 @@ const ChapterMedia = lazy(() => import("./city/ChapterMedia"));
  * so a lost context or a scene that throws leaves the city on screen; the old
  * still backdrop is only for the all-3D mode (?off=media), as the scene's stand-in.
  */
-export function layers({ still, media }: { still: boolean; media: boolean }) {
-  return { media, backdrop: !media && still, scene: !still };
+export function layers({ still, media, world = "city" }: { still: boolean; media: boolean; world?: WorldKey }) {
+  // The chapter pictures are the city's own: the studio draws its films in its canvas.
+  const m = media && world === "city";
+  return { media: m, backdrop: !m && still, scene: !still };
 }
 
 /** Whether this browser can draw the 3D worlds at all (three.js needs WebGL 2). The probe's context is released at once. */
@@ -66,14 +82,14 @@ export default function WorldHost() {
   // If the GPU drops the context (driver reset, too many tabs) or the scene fails to start, stay on the still backdrop: no retry.
   // The event does not bubble, so listen while it travels down to the canvas.
   useEffect(() => {
-    // Only the city's own canvas: a lab stage releasing its context on the way out is not a loss.
+    // Only a world's own canvas: a lab stage releasing its context on the way out is not a loss.
     const onLost = (e: Event) => {
-      if (e.target instanceof Element && e.target.closest("[data-city-quality]")) setLost(true);
+      if (e.target instanceof Element && e.target.closest("[data-city-quality],[data-studio]")) setLost(true);
     };
     document.addEventListener("webglcontextlost", onLost, true);
     return () => document.removeEventListener("webglcontextlost", onLost, true);
   }, []);
-  const entry = SCENES[choice] ?? SCENES.city!;
+  const entry = entryFor(choice);
 
   // A still backdrop has nothing to wait for.
   useEffect(() => {
@@ -81,8 +97,8 @@ export default function WorldHost() {
   }, [still]);
 
   const [media] = useState(() => hasCity2() && !isOff("media"));
-  const show = layers({ still, media });
-  const View = still ? entry.backdrop : entry.scene;
+  const show = layers({ still, media, world: choice });
+  const View = viewFor(entry, still);
   const Hud = entry.hud;
   return (
     <>
