@@ -3,7 +3,8 @@
  * and played by scroll. Pure lookups only, so the entry path stays free of three.js.
  */
 
-export type Film = { name: string; frames: number; aspect: number; widths: number[]; pins?: unknown };
+/** `step`: each playable frame stands for every step-th source frame (phones, see phoneFilm). */
+export type Film = { name: string; frames: number; aspect: number; widths: number[]; pins?: unknown; step?: number };
 
 /** Progress 0..1 through a film → the frame to show. */
 export function frameIndex(film: Film, t: number): number {
@@ -13,7 +14,7 @@ export function frameIndex(film: Film, t: number): number {
 
 /** URL of frame i at a given width, under the site base (e.g. "/portfolio/"). */
 export function frameUrl(base: string, film: Film, i: number, width: number): string {
-  return `${base}studio/${film.name}/${width}/${String(i).padStart(4, "0")}.webp`;
+  return `${base}studio/${film.name}/${width}/${String(i * (film.step ?? 1)).padStart(4, "0")}.webp`;
 }
 
 /** Smallest encoded width that covers the screen (dpr capped at 1.5), else the largest. */

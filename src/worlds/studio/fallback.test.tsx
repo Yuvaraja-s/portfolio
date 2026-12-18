@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isWorldCanvas, posterFilm, posterUrl, studioMode } from "./mode";
-import { fanOut } from "./frameCache";
+import { isWorldCanvas, phoneFilm, studioMode } from "./mode";
+import { frameIndex, frameUrl } from "./films";
 import { wipeMask, fadeMask } from "./transition";
 
 describe("studioMode", () => {
@@ -8,7 +8,7 @@ describe("studioMode", () => {
   it("is live on a capable desktop", () => {
     expect(studioMode(live)).toBe("live");
   });
-  it("is live on a capable phone too (the films show as posters there: posterUrl)", () => {
+  it("is live on a capable phone too (the films play there, from fewer frames: phoneFilm)", () => {
     expect(studioMode({ ...live, phone: true })).toBe("live");
   });
   it("falls back to stills with reduced motion, no or lost WebGL, or Save-Data", () => {
@@ -18,19 +18,20 @@ describe("studioMode", () => {
   });
 });
 
-describe("posterUrl (phones: one poster per film, never its frame sequence)", () => {
-  it("maps any frame of a film to that film's poster at the same width", () => {
-    expect(posterUrl("/portfolio/studio/walk/720/0000.webp")).toBe("/portfolio/studio/walk/poster-720.webp");
-    expect(posterUrl("/portfolio/studio/bust-plate/1280/0173.webp")).toBe("/portfolio/studio/bust-plate/poster-1280.webp");
+describe("phoneFilm (phones: the film plays from every 3rd frame)", () => {
+  const walk = { name: "walk", frames: 240, aspect: 16 / 9, widths: [1280, 720] };
+  it("keeps a third of the frames and remembers the step", () => {
+    expect(phoneFilm(walk)).toMatchObject({ name: "walk", frames: 80, step: 3, widths: [1280, 720] });
   });
-  it("hands the cache a one-frame film, so nothing past the poster is fetched", () => {
-    const walk = { name: "walk", frames: 240, aspect: 16 / 9, widths: [1280, 720] };
-    const one = posterFilm(walk);
-    expect(one).toMatchObject({ name: "walk", frames: 1, widths: [1280, 720] });
-    expect(fanOut(one.frames, 0)).toEqual([0]); // the poster, nothing more
+  it("fetches the source frame each phone frame stands for", () => {
+    const f = phoneFilm(walk);
+    expect(frameUrl("/portfolio/", f, 5, 720)).toBe("/portfolio/studio/walk/720/0015.webp");
+    expect(frameUrl("/portfolio/", f, frameIndex(f, 1), 720)).toBe("/portfolio/studio/walk/720/0237.webp");
   });
-  it("leaves any other URL alone", () => {
-    expect(posterUrl("/portfolio/studio/portrait.bin")).toBe("/portfolio/studio/portrait.bin");
+  it("never asks past the last source frame", () => {
+    const odd = phoneFilm({ ...walk, frames: 121 });
+    expect(odd.frames).toBe(41);
+    expect(frameUrl("/", odd, odd.frames - 1, 720)).toBe("/studio/walk/720/0120.webp");
   });
 });
 

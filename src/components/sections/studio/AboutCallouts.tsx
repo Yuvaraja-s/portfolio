@@ -32,13 +32,14 @@ export default function AboutCallouts() {
       const room = el.closest(".studio-rests")?.getBoundingClientRect();
       const t = room ? sectionLocal(room.top, room.height, vh) : 0;
       cards.forEach((c, i) => {
-        const p = tracks ? tracks[i] && pinAt(tracks[i], now.frame) : defaultPin(i, cards.length, t);
+        const p = tracks ? tracks[i] && pinAt(tracks[i], now.frame) : defaultPin(i, cards.length, t, vw < 768);
         const on = !!p;
         c.dataset.on = on ? "1" : "0";
         lines[i].style.opacity = on ? "1" : "0";
         if (!p) return;
         const [x, y] = pinToScreen(p, vw, vh, now.aspect);
-        const ly = Math.min(vh * 0.82, Math.max(vh * 0.18, y + (i - 1.5) * 26));
+        // Phones: the chapter title card fills the top, so the numbers keep below it.
+        const ly = Math.min(vh * 0.82, Math.max(vh * (vw < 768 ? 0.45 : 0.18), y + (i - 1.5) * 26));
         const lx = vw - Math.min(vw * 0.06, 96) - c.offsetWidth;
         c.style.transform = `translate3d(${lx}px, ${ly - c.offsetHeight / 2}px, 0)`;
         lines[i].setAttribute("x1", String(x));

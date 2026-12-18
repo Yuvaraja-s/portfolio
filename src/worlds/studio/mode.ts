@@ -4,20 +4,18 @@ export type StudioMode = "live" | "still";
 
 /**
  * Stills with reduced motion, without (or after losing) WebGL, or with Save-Data on.
- * Phones are live (portrait, bust, wall) but draw each film's poster, not its frames (posterUrl).
+ * Phones are live too, playing each film from fewer frames (phoneFilm).
  */
 export function studioMode(o: { phone: boolean; reduced: boolean; gl: boolean; saveData: boolean }): StudioMode {
   return o.reduced || !o.gl || o.saveData ? "still" : "live";
 }
 
-/** A film as phones play it: its poster as the only frame (with posterUrl, the cache fetches just that). */
-export function posterFilm<F extends { frames: number }>(film: F): F {
-  return { ...film, frames: 1 };
-}
+/** Phones play each film from every PHONE_STEP-th frame: the same motion for a third of the data. */
+export const PHONE_STEP = 3;
 
-/** A film frame's URL → that film's poster at the same width (".../walk/720/0012.webp" → ".../walk/poster-720.webp"). */
-export function posterUrl(url: string): string {
-  return url.replace(/\/([^/]+)\/(\d+)\/\d+\.webp$/, "/$1/poster-$2.webp");
+/** A film as phones play it: fewer frames, each fetched as the source frame it stands for (frameUrl). */
+export function phoneFilm<F extends { frames: number }>(film: F): F & { step: number } {
+  return { ...film, frames: Math.ceil(film.frames / PHONE_STEP), step: PHONE_STEP };
 }
 
 /** The browser's Save-Data hint, where it exists. */

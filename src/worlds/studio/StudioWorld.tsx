@@ -11,7 +11,7 @@ import { frameIndex, pickWidth, type Film } from "./films";
 import { CHAPTERS } from "./timeline";
 import { loadFilms, trackScroll } from "./scroll";
 import { studioBus } from "./bus";
-import { posterFilm, posterUrl } from "./mode";
+import { phoneFilm } from "./mode";
 
 declare global {
   interface Window {
@@ -37,11 +37,11 @@ function Studio({ films }: { films: Record<string, Film> }) {
     [],
   );
 
-  // Phones (< 768 px, fixed for the visit): each film's poster, never its frame sequence.
-  const posters = useMemo(() => window.innerWidth < 768, []);
+  // Phones (< 768 px, fixed for the visit): the films play from every 3rd frame.
+  const phone = useMemo(() => window.innerWidth < 768, []);
   const playable = useMemo(
-    () => (posters ? Object.fromEntries(Object.entries(films).map(([k, f]) => [k, posterFilm(f)])) : films),
-    [films, posters],
+    () => (phone ? Object.fromEntries(Object.entries(films).map(([k, f]) => [k, phoneFilm(f)])) : films),
+    [films, phone],
   );
   const { cache, source } = useMemo(() => {
     const any = Object.values(films)[0];
@@ -53,7 +53,7 @@ function Studio({ films }: { films: Record<string, Film> }) {
       base,
       width,
       async fetchBitmap(url) {
-        const r = await fetch(posters ? posterUrl(url) : url);
+        const r = await fetch(url);
         if (!r.ok) throw new Error(`${r.status} ${url}`);
         const b = await createImageBitmap(await r.blob());
         index.set(b, Number(url.slice(-9, -5)));
@@ -63,10 +63,13 @@ function Studio({ films }: { films: Record<string, Film> }) {
     });
     const source: FrameSource = (film, i) => {
       const bitmap = cache.nearest(film, i);
-      return bitmap ? { bitmap, index: index.get(bitmap) ?? -1 } : null;
+      // The URL names the source frame; report it in this film's own (maybe stepped) frames.
+      if (!bitmap) return null;
+      const src = index.get(bitmap) ?? -1;
+      return { bitmap, index: src < 0 ? -1 : Math.round(src / (film.step ?? 1)) };
     };
     return { cache, source };
-  }, [films, base, invalidate, posters]);
+  }, [films, base, invalidate]);
   useEffect(() => () => cache.dispose(), [cache]);
 
   useEffect(
@@ -78,14 +81,16 @@ function Studio({ films }: { films: Record<string, Film> }) {
         state.film = film;
         state.chapter = s.chapter;
         state.local = s.local;
-        state.frame = film && !posters ? frameIndex(film, s.local) : 0;
+        state.frame = film ? frameIndex(film, s.local) : 0;
         state.transition = s.transition;
         state.kind = s.kind;
         if (film) cache.want(film, state.frame);
-        studioBus.now = film ? { film: film.name, frame: state.frame, frames: film.frames, aspect: film.aspect, pins: film.pins } : { film: null, frame: 0, frames: 1, aspect: 16 / 9 };
+        // The bus speaks source frames (callout pins are keyed to them).
+        const step = film?.step ?? 1;
+        studioBus.now = film ? { film: film.name, frame: Math.min(state.frame * step, (films[film.name]?.frames ?? 1) - 1), frames: films[film.name]?.frames ?? film.frames, aspect: film.aspect, pins: film.pins } : { film: null, frame: 0, frames: 1, aspect: 16 / 9 };
         invalidate();
       }),
-    [playable, cache, state, invalidate, posters],
+    [films, playable, cache, state, invalidate],
   );
 
   // The grain is alive: redraw at film rate even when nothing scrolls.

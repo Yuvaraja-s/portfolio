@@ -34,3 +34,17 @@ describe("defaultPin", () => {
     expect(defaultPin(3, 4, 1)).not.toBeNull();
   });
 });
+
+describe("defaultPin on phones (solo)", () => {
+  it("shows exactly one stat at a time through the stats' stretch", () => {
+    for (let t = 0.41; t < 0.99; t += 0.01) {
+      const on = [0, 1, 2, 3].filter((i) => defaultPin(i, 4, t, true));
+      expect(on.length, `t=${t.toFixed(2)}`).toBeLessThanOrEqual(1);
+    }
+  });
+  it("still gives every stat its turn", () => {
+    for (const i of [0, 1, 2, 3]) {
+      expect(Array.from({ length: 100 }, (_, k) => k / 100).some((t) => defaultPin(i, 4, t, true))).toBe(true);
+    }
+  });
+});
