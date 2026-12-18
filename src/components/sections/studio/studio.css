@@ -236,3 +236,108 @@ html[data-studio="still"] .home-photo {
     bottom: 2rem;
   }
 }
+
+/* About: the summary rests on the right, then the numbers ride on the film. */
+.about-summary {
+  position: absolute;
+  right: clamp(1.25rem, 6vw, 6rem);
+  bottom: 12vh;
+  width: min(40rem, 88vw);
+  pointer-events: auto;
+}
+.about-summary p {
+  text-shadow: 0 2px 24px rgb(11 11 12 / 0.85);
+}
+.about-callouts {
+  position: absolute;
+  inset: 0;
+}
+.about-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.about-lines line {
+  stroke: var(--c-steel);
+  stroke-width: 1;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.about-callout {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 15rem;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.about-callout[data-on="1"] {
+  opacity: 1;
+}
+.about-callout::before {
+  content: "";
+  position: absolute;
+  left: -0.75rem;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: var(--c-red);
+}
+.about-stat {
+  font-family: var(--f-cinema);
+  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  line-height: 0.9;
+  color: var(--c-red);
+}
+.about-stat-label {
+  margin-top: 0.35rem;
+  color: var(--c-bone);
+}
+/* No live film: the numbers as a plain row under the summary. */
+.about-callouts[data-live="0"] {
+  position: absolute;
+  inset: auto clamp(1.25rem, 6vw, 6rem) 12vh;
+  transition: opacity 0.5s;
+}
+[data-phase="summary"] .about-callouts[data-live="0"] {
+  opacity: 0;
+  visibility: hidden;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1.5rem;
+}
+.about-callouts[data-live="0"] .about-lines {
+  display: none;
+}
+.about-callouts[data-live="0"] .about-callout {
+  position: static;
+  width: auto;
+  opacity: 1;
+  transform: none !important;
+}
+.about-callouts[data-live="0"] .about-callout::before {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-summary,
+  .about-callouts[data-live="0"] {
+    position: static;
+    margin: 0 auto 3rem;
+  }
+}
+.about-summary > div {
+  padding: 0;
+  min-height: 0;
+}
+.about-summary p,
+.about-summary .origin-plain {
+  margin: 0;
+  font-family: var(--f-section);
+  font-size: clamp(1.05rem, 1.5vw, 1.45rem);
+  line-height: 1.45;
+  color: var(--c-bone);
+}

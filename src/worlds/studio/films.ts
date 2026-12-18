@@ -3,7 +3,7 @@
  * and played by scroll. Pure lookups only, so the entry path stays free of three.js.
  */
 
-export type Film = { name: string; frames: number; aspect: number; widths: number[] };
+export type Film = { name: string; frames: number; aspect: number; widths: number[]; pins?: unknown };
 
 /** Progress 0..1 through a film → the frame to show. */
 export function frameIndex(film: Film, t: number): number {

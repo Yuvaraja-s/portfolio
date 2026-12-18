@@ -3,7 +3,11 @@
 type Listener = (key: string) => void;
 const pickers = new Set<Listener>();
 
+/** What the studio canvas shows now (null film: none, or the studio is showing stills). */
+export type StudioNow = { film: string | null; frame: number; frames: number; aspect: number; pins?: unknown };
+
 export const studioBus = {
+  now: { film: null, frame: 0, frames: 1, aspect: 16 / 9 } as StudioNow,
   /** A project picked on the wall (its resume.ts key). */
   pick(key: string) {
     pickers.forEach((l) => l(key));

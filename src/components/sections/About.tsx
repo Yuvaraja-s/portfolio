@@ -1,99 +1,85 @@
-import { lazy } from "react";
-import { profile, stats, yearsExperience } from "../../data/resume";
-import Reveal from "../ui/Reveal";
+import { lazy, useEffect, useRef } from "react";
+import { profile } from "../../data/resume";
 import ChapterHeader from "../type/ChapterHeader";
 import LabSlot from "../lab/shared/LabSlot";
 import { chapterOfSection } from "../../worlds/city/chapters";
 import { journeyRoute, journeySteps } from "./origin";
+import { sectionLocal } from "./studio/rests";
+import AboutCallouts from "./studio/AboutCallouts";
 import "./origin.css";
+import "./studio/studio.css";
 
 // Loaded on demand: the first download stays inside its budget.
 const FocusReveal = lazy(() => import("../lab/FocusReveal/FocusReveal"));
 const StepPath = lazy(() => import("../lab/StepPath/StepPath"));
 const NightWindow = lazy(() => import("../lab/NightWindow/NightWindow"));
 
-const FACTS: [string, string][] = [
-  ["Stack", profile.subtitle],
-  ["Shipping", `${yearsExperience}+ years in production`],
-  ["Trained as", "Mechanical engineer"],
-  ["Based in", "Coimbatore, India"],
-  ["Now", "Web3 + AI at Thai Green Power"],
-];
-
 const STEPS = journeySteps();
 const PATH = STEPS.map((st) => ({ title: st.title, text: st.detail }));
 const ROUTE = journeyRoute();
 
 /**
- * Chapter 02, The Origin: the summary coming into focus word by word, the
- * portrait and the numbers, then the journey as a path and as a night-train
- * ticket whose window shows the city passing.
+ * Chapter 02, the walk: the summary comes into focus over the walk film, then
+ * the numbers ride on it, pinned to points in the frame; then the journey.
  */
 export default function About() {
+  const room = useRef<HTMLDivElement>(null);
+  const summary = useRef<HTMLDivElement>(null);
+  // The summary rests first, then gives way to the callouts.
+  useEffect(() => {
+    const r = room.current;
+    const s = summary.current;
+    if (!r || !s || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const draw = () => {
+      raf = 0;
+      const b = r.getBoundingClientRect();
+      const t = sectionLocal(b.top, b.height, window.innerHeight);
+      const o = t < 0.32 ? 1 : Math.max(0, 1 - (t - 0.32) / 0.1);
+      s.style.opacity = String(o);
+      s.style.visibility = o > 0.02 ? "visible" : "hidden";
+      r.dataset.phase = t < 0.36 ? "summary" : "numbers";
+    };
+    const queue = () => void (raf ||= requestAnimationFrame(draw));
+    draw();
+    window.addEventListener("scroll", queue, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", queue);
+    };
+  }, []);
+
   return (
-    <section id="about" className="origin relative mx-auto max-w-6xl px-5 py-32 sm:px-8">
-      <ChapterHeader chapter={chapterOfSection("about")} />
-
-      <div className="origin-reveal t-plate">
-        <LabSlot fallback={<p className="origin-plain t-body">{profile.summary}</p>}>
-          <FocusReveal text={profile.summary} mode="scroll" />
-        </LabSlot>
-      </div>
-
-      <div className="mt-16 grid gap-10 md:grid-cols-[minmax(0,300px)_1fr] md:items-start">
-        <Reveal>
-          <figure data-tour="about-photo" className="origin-panel mx-auto w-full max-w-[300px] overflow-hidden p-2">
-            <img
-              src={profile.photoUrl}
-              alt={profile.name}
-              draggable={false}
-              loading="lazy"
-              decoding="async"
-              className="aspect-[4/5] w-full rounded-[0.6rem] object-cover"
-            />
-            <figcaption className="flex items-baseline justify-between px-2 pb-1 pt-3">
-              <span className="t-section origin-caption">{profile.name}</span>
-              <span className="t-hud">Coimbatore</span>
-            </figcaption>
-          </figure>
-        </Reveal>
-
-        <Reveal delay={0.1}>
-          <div className="origin-panel p-7 sm:p-10">
-            <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
-              {FACTS.map(([k, v]) => (
-                <div key={k} className="origin-fact flex items-baseline justify-between gap-4 pb-2">
-                  <dt className="t-hud">{k}</dt>
-                  <dd className="t-body text-right !text-sm">{v}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <div data-tour="about-stats" className="mt-10 grid grid-cols-2 gap-6 lg:grid-cols-4">
-              {stats.map((s) => (
-                <div key={s.label}>
-                  <p className="origin-stat">{s.value}</p>
-                  <p className="t-body mt-2 !text-xs !leading-snug">{s.label}</p>
-                </div>
-              ))}
-            </div>
+    <section id="about" className="origin relative">
+      <div ref={room} className="studio-rests" style={{ ["--rests-h" as string]: "320vh" }}>
+        <div className="studio-rests-stage">
+          <div className="studio-rests-head">
+            <ChapterHeader chapter={chapterOfSection("about")} />
           </div>
-        </Reveal>
+          <div ref={summary} className="about-summary" data-tour="about-photo">
+            <LabSlot fallback={<p className="origin-plain t-body">{profile.summary}</p>}>
+              <FocusReveal text={profile.summary} mode="scroll" />
+            </LabSlot>
+          </div>
+          <AboutCallouts />
+        </div>
       </div>
 
-      <h3 className="t-chapter-no t-plate mt-24">
-        <span className="t-accent">02</span> · THE JOURNEY
-      </h3>
-      <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center">
-        <div className="origin-path">
-          <LabSlot fallback={<JourneyList />}>
-            <StepPath steps={PATH} />
-          </LabSlot>
-        </div>
-        <div className="origin-ticket">
-          <LabSlot>
-            <NightWindow route={ROUTE} scenery="city" />
-          </LabSlot>
+      <div className="mx-auto max-w-6xl px-5 pb-32 sm:px-8">
+        <h3 className="t-chapter-no mt-24">
+          <span className="t-accent">02</span> · THE JOURNEY
+        </h3>
+        <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center">
+          <div className="origin-path">
+            <LabSlot fallback={<JourneyList />}>
+              <StepPath steps={PATH} />
+            </LabSlot>
+          </div>
+          <div className="origin-ticket">
+            <LabSlot>
+              <NightWindow route={ROUTE} scenery="city" />
+            </LabSlot>
+          </div>
         </div>
       </div>
     </section>

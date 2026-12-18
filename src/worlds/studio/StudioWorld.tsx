@@ -9,6 +9,7 @@ import { createFrameCache } from "./frameCache";
 import { frameIndex, pickWidth, type Film } from "./films";
 import { CHAPTERS } from "./timeline";
 import { loadFilms, trackScroll } from "./scroll";
+import { studioBus } from "./bus";
 
 declare global {
   interface Window {
@@ -73,6 +74,7 @@ function Studio({ films }: { films: Record<string, Film> }) {
         state.transition = s.transition;
         state.kind = s.kind;
         if (film) cache.want(film, state.frame);
+        studioBus.now = film ? { film: film.name, frame: state.frame, frames: film.frames, aspect: film.aspect, pins: film.pins } : { film: null, frame: 0, frames: 1, aspect: 16 / 9 };
         invalidate();
       }),
     [films, cache, state, invalidate],
