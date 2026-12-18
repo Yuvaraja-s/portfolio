@@ -357,7 +357,8 @@ html[data-studio="still"] .home-photo {
   opacity: 0.9;
   pointer-events: none;
 }
-html[data-studio="still"] .stack-word {
+html[data-studio="still"] .stack-word,
+html[data-studio="grains"] .stack-word {
   display: block;
 }
 .stack-copy {

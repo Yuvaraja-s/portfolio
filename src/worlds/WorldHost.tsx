@@ -5,7 +5,7 @@ import { isOff } from "../lib/testSwitches";
 import { useWorldChoice, type WorldKey } from "../lib/experience";
 import HudSlot from "./HudSlot";
 import { hasCity2 } from "./city/media";
-import { isWorldCanvas, saveDataOn, studioMode } from "./studio/mode";
+import { isWorldCanvas, phoneGrains, saveDataOn, studioMode } from "./studio/mode";
 
 type Lazy = LazyExoticComponent<ComponentType>;
 type Entry = { scene: Lazy; backdrop: Lazy; hud: Lazy };
@@ -33,6 +33,9 @@ export const entryFor = (choice: WorldKey): Entry => SCENES[choice] ?? SCENES.st
 
 /** The scene, or its still stand-in when motion is off or WebGL is missing or lost. */
 export const viewFor = (entry: Entry, still: boolean): Lazy => (still ? entry.backdrop : entry.scene);
+
+/** Phones: the grain portrait alone, over the studio's posters (its own chunk). */
+const PhonePortrait = lazy(() => import("./studio/portrait/PhonePortrait"));
 
 /** The photographic chapter pictures (their own chunk). */
 const ChapterMedia = lazy(() => import("./city/ChapterMedia"));
@@ -97,13 +100,14 @@ export default function WorldHost() {
     return () => document.removeEventListener("webglcontextlost", onLost, true);
   }, []);
   const entry = entryFor(choice);
+  const grains = choice === "studio" && still && !isOff("world") && phoneGrains({ phone, reduced, gl: !noGL && !lost, saveData });
 
   // The page's own pieces (the home photo) follow whether the studio is live or showing stills.
   useEffect(() => {
     const root = document.documentElement;
-    if (choice === "studio") root.dataset.studio = still ? "still" : "live";
+    if (choice === "studio") root.dataset.studio = grains ? "grains" : still ? "still" : "live";
     else delete root.dataset.studio;
-  }, [choice, still]);
+  }, [choice, still, grains]);
 
   // A still backdrop has nothing to wait for.
   useEffect(() => {
@@ -126,6 +130,13 @@ export default function WorldHost() {
         <WorldBoundary key={still ? "still" : "scene"} onError={() => setLost(true)}>
           <Suspense fallback={null}>
             <View />
+          </Suspense>
+        </WorldBoundary>
+      )}
+      {grains && (
+        <WorldBoundary onError={() => setLost(true)}>
+          <Suspense fallback={null}>
+            <PhonePortrait />
           </Suspense>
         </WorldBoundary>
       )}

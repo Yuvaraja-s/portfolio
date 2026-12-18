@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isWorldCanvas, studioMode } from "./mode";
+import { isWorldCanvas, phoneGrains, studioMode } from "./mode";
 import { wipeMask, fadeMask } from "./transition";
 
 describe("studioMode", () => {
@@ -15,11 +15,25 @@ describe("studioMode", () => {
   });
 });
 
+describe("phoneGrains (the grain portrait on a phone, over the posters)", () => {
+  const phone = { phone: true, reduced: false, gl: true, saveData: false };
+  it("draws the grains on a capable phone", () => {
+    expect(phoneGrains(phone)).toBe(true);
+  });
+  it("not with reduced motion, Save-Data or no/lost WebGL, and not on desktop (the live canvas has them)", () => {
+    expect(phoneGrains({ ...phone, reduced: true })).toBe(false);
+    expect(phoneGrains({ ...phone, saveData: true })).toBe(false);
+    expect(phoneGrains({ ...phone, gl: false })).toBe(false);
+    expect(phoneGrains({ ...phone, phone: false })).toBe(false);
+  });
+});
+
 describe("isWorldCanvas", () => {
   const el = (match: string | null) => ({ closest: (sel: string) => (match && sel.split(",").includes(match) ? {} : null) });
   it("counts a lost context on the studio's or the city's canvas", () => {
     expect(isWorldCanvas(el("[data-studio]"))).toBe(true);
     expect(isWorldCanvas(el("[data-city-quality]"))).toBe(true);
+    expect(isWorldCanvas(el("[data-studio-portrait]"))).toBe(true);
   });
   it("ignores other canvases (a lab stage releasing its context)", () => {
     expect(isWorldCanvas(el(null))).toBe(false);
