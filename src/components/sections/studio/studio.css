@@ -212,7 +212,8 @@ html[data-studio="still"] .home-photo {
   margin-top: 0.8rem;
   color: var(--c-mist, #a8a9ae);
 }
-.home-cta {
+/* Doubled class: the global .btn-primary (position: relative) loads later and would win. */
+.home-cta.home-cta {
   position: absolute;
   right: clamp(1.25rem, 6vw, 6rem);
   bottom: 9vh;
@@ -230,7 +231,7 @@ html[data-studio="still"] .home-photo {
     border-radius: 0.75rem;
     background: rgb(11 11 12 / 0.72);
   }
-  .home-cta {
+  .home-cta.home-cta {
     left: 1.25rem;
     right: auto;
     bottom: 2rem;

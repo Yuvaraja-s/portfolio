@@ -72,15 +72,17 @@
   }
 }
 .awakening .awakening-cta {
-  background: var(--c-blood);
+  /* The accent: black text on lime. */
+  background: #d4fd61;
+  color: #0b0b0c;
   font-family: var(--f-hud);
   font-size: 12px;
   letter-spacing: 0.18em;
 }
 .awakening .awakening-cta:hover {
-  background: var(--c-red);
-  color: var(--c-obsidian);
-  box-shadow: 0 8px 28px -10px rgb(var(--c-red-rgb) / 0.7);
+  background: #f4f1ee;
+  color: #0b0b0c;
+  box-shadow: 0 8px 28px -10px rgb(212 253 97 / 0.7);
 }
 .awakening .awakening-plain {
   display: flex;
