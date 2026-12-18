@@ -14,11 +14,13 @@ describe("city2 media", () => {
     expect(m.focus).toBe(manifest.chapters[2].focus);
   });
 
-  it("offers no video for a chapter the manifest marks still-only", () => {
-    const m = mediaFor(1, "/");
-    expect(manifest.chapters[0].video).toBe(false);
-    expect(m.mp4).toBeUndefined();
-    expect(m.webm).toBeUndefined();
+  it("gives every chapter its moving loop", () => {
+    for (const c of manifest.chapters) {
+      expect(c.video, `chapter ${c.n}`).toBe(true);
+      const m = mediaFor(c.n, "/portfolio/");
+      expect(m.mp4).toBe(`/portfolio/city2/ch${c.n}.mp4`);
+      expect(m.webm).toBe(`/portfolio/city2/ch${c.n}.webm`);
+    }
   });
 
   it("plays video only when nothing stands in the way", () => {
@@ -33,8 +35,8 @@ describe("city2 media", () => {
     expect(shouldLoad(1, 1)).toBe(true);
   });
 
-  it("keeps the all-3D city: the pictures are off", () => {
-    expect(hasCity2()).toBe(false);
+  it("draws the cinematic chapter backgrounds", () => {
+    expect(hasCity2()).toBe(true);
   });
 
   it("has six chapters in order, each with a focus inside the frame", () => {

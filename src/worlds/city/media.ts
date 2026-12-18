@@ -42,10 +42,10 @@ export function mediaMode(i: { phone: boolean; reduced: boolean; gl: boolean; sa
 export const shouldLoad = (n: number, current: number) => Math.abs(n - current) <= 1;
 
 /**
- * Whether the site draws the photographic chapter pictures. Off: the owner
- * chose the all-3D city, and the pictures were removed from public/.
+ * Whether the site draws the cinematic chapter backgrounds (the Higgsfield
+ * loops and their posters in public/city2) behind the live 3D pieces.
  */
-export const hasCity2 = () => false;
+export const hasCity2 = () => true;
 
 /** Any chapter has a moving loop (the pause-motion button is pointless otherwise). */
 export const hasVideo = () => CHAPTERS.some((c) => c.video);

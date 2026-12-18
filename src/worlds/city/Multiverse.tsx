@@ -176,7 +176,7 @@ function Structure({ w, i, b }: { w: ProjectWorld; i: number; b: Built }) {
  * structure of the project being read, hovered or opened glows up. Built
  * only once the reader nears the chapter; shown only while it is the set.
  */
-export default function Multiverse() {
+export default function Multiverse({ sky = true }: { sky?: boolean }) {
   const group = useRef<THREE.Group>(null);
   const [near, setNear] = useState(false);
   const worlds = useMemo(() => projects.map(worldFor), []);
@@ -215,9 +215,11 @@ export default function Multiverse() {
       {built && (
         <>
           {/* Drawn after the city's own sky, and writing depth so the far-off city cannot show through. */}
-          <mesh material={built.sky} renderOrder={-0.5}>
-            <sphereGeometry args={[SKY_RADIUS, 48, 24]} />
-          </mesh>
+          {sky && (
+            <mesh material={built.sky} renderOrder={-0.5}>
+              <sphereGeometry args={[SKY_RADIUS, 48, 24]} />
+            </mesh>
+          )}
           {/* The platform the hero lands on through the portal. */}
           <group position={[0, 0, 12]}>
             <mesh geometry={built.geo.island} material={built.rock} scale={[1.1, 0.8, 1.1]} />

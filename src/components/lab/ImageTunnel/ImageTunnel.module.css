@@ -52,7 +52,7 @@
   place-items: center;
   box-sizing: border-box;
   opacity: var(--fog, 1);
-  background-color: var(--c-obsidian);
+  background-color: var(--tunnel-wall, var(--c-obsidian));
   background-image:
     linear-gradient(rgba(242, 244, 247, 0.12) 1px, transparent 1px),
     linear-gradient(90deg, rgba(242, 244, 247, 0.12) 1px, transparent 1px);

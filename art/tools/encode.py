@@ -24,6 +24,8 @@ WIDTHS = [828, 1280, 1920]
 KEY_AVIF = 250_000
 KEY_WEBP = 350_000
 VIDEO_CAP = 2_500_000
+# what each loop aims for, so six loops and six key frames stay under DESKTOP_TOTAL
+VIDEO_TARGET = 1_600_000
 DESKTOP_TOTAL = 12_000_000
 PHONE_TOTAL = 2_000_000
 # per-width AVIF targets, so the phone and desktop totals hold with margin
@@ -117,11 +119,37 @@ def webp(src: pathlib.Path, dst: pathlib.Path, width: int, target: int) -> int:
     raise RuntimeError(f"{dst.name}: cannot fit {target} B")
 
 
+def fit_crf(size_at, lo: int, hi: int, target: int) -> int:
+    """Lowest crf in lo..hi (best quality) whose size_at(crf) fits target; sizes fall as crf rises."""
+    best = None
+    while lo <= hi:
+        crf = (lo + hi) // 2
+        if size_at(crf) <= target:
+            best, hi = crf, crf - 1
+        else:
+            lo = crf + 1
+    if best is None:
+        raise RuntimeError(f"nothing in the crf range fits {target} B")
+    return best
+
+
 def video(src: pathlib.Path, n: int) -> None:
-    _ff("-i", str(src), "-vf", "scale=1280:-2", "-c:v", "libx264", "-crf", "26", "-g", "6", "-pix_fmt", "yuv420p",
-        "-movflags", "+faststart", "-an", str(OUT / f"ch{n}.mp4"))
-    _ff("-i", str(src), "-vf", "scale=1280:-2", "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "38", "-g", "6",
-        "-an", str(OUT / f"ch{n}.webm"))
+    """The loop as MP4 (H.264) and WebM (VP9), each the best quality that fits VIDEO_TARGET."""
+    scale = ["-vf", "scale=1280:-2:flags=lanczos", "-an", "-g", "48", "-pix_fmt", "yuv420p"]
+    jobs = {
+        "mp4": (["-c:v", "libx264", "-preset", "slow", "-movflags", "+faststart"], 20, 40),
+        "webm": (["-c:v", "libvpx-vp9", "-b:v", "0", "-row-mt", "1", "-deadline", "good", "-cpu-used", "2"], 24, 56),
+    }
+    for ext, (codec, lo, hi) in jobs.items():
+        dst = OUT / f"ch{n}.{ext}"
+
+        def size_at(crf: int) -> int:
+            _ff("-i", str(src), *scale, *codec, "-crf", str(crf), str(dst))
+            return dst.stat().st_size
+
+        crf = fit_crf(size_at, lo, hi, VIDEO_TARGET)
+        size_at(crf)
+        print(f"ch{n}.{ext}: crf {crf}, {dst.stat().st_size / 1e6:.2f} MB")
 
 
 def sizes() -> dict[str, int]:

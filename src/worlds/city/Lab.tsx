@@ -100,7 +100,7 @@ void main() {
  * and models load once the reader is near chapter 03; until then (or if
  * they fail) the room draws in flat colours.
  */
-export default function Lab({ phone }: { phone: boolean }) {
+export default function Lab({ phone, room = true }: { phone: boolean; room?: boolean }) {
   const group = useRef<THREE.Group>(null);
   const [near, setNear] = useState(false);
 
@@ -253,11 +253,11 @@ export default function Lab({ phone }: { phone: boolean }) {
     built.wall.map = t;
     built.wall.color.set("#8a8c94");
     built.wall.needsUpdate = true;
-  }, near);
+  }, near && room);
   useCityTexture("concrete_wall_005.nor", phone, (t) => t.repeat.set(6, 1.6), (t) => {
     built.wall.normalMap = t;
     built.wall.needsUpdate = true;
-  }, near);
+  }, near && room);
   useCityTexture("concrete_tile_facade.diff", phone, (t) => {
     t.repeat.set(8, 8);
     t.colorSpace = THREE.SRGBColorSpace;
@@ -265,7 +265,7 @@ export default function Lab({ phone }: { phone: boolean }) {
     built.floor.map = t;
     built.floor.color.set("#4c4e56");
     built.floor.needsUpdate = true;
-  }, near);
+  }, near && room);
 
   const placed = useMemo(
     () => ({
@@ -309,14 +309,18 @@ export default function Lab({ phone }: { phone: boolean }) {
       <pointLight ref={red} position={[LAB_ORIGIN[0], LAB_ORIGIN[1] + 4.5, LAB_ORIGIN[2] - 2]} color={RED} intensity={0} distance={22} decay={1.6} />
       <pointLight ref={white} position={[LAB_ORIGIN[0], LAB_ORIGIN[1] + 6, LAB_ORIGIN[2] + 2]} color="#dfe6ff" intensity={0} distance={26} decay={1.6} />
       <group ref={group} name="lab" position={LAB_ORIGIN} visible={false}>
-        <primitive object={built.room} />
-        <primitive object={built.scan} />
-        <primitive object={built.conduit} />
+        {room && (
+          <>
+            <primitive object={built.room} />
+            <primitive object={built.scan} />
+            <primitive object={built.conduit} />
+          </>
+        )}
         <primitive object={built.pad} />
         <primitive object={built.beam} />
         <primitive object={built.unit} />
         <primitive object={built.holo} />
-        {near && (
+        {near && room && (
           <>
             <ModelInstances model="desk" bases={placed.desks} phone={phone} />
             <ModelInstances model="microscope" bases={placed.microscope} phone={phone} />

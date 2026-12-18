@@ -6,6 +6,7 @@ describe("cityLayers", () => {
     expect(cityLayers(true)).toEqual({
       sky: false, skyline: false, streets: false, rooftops: false, traffic: false,
       rain: true, lab: true, multiverse: true, hero: true, webs: true, portal: true,
+      labRoom: false, multiverseSky: false,
     });
   });
   it("without pictures, draws the whole city as before", () => {

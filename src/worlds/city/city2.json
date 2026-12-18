@@ -10,37 +10,37 @@
       "n": 1,
       "focus": 0.7,
       "copy": "left",
-      "video": false
+      "video": true
     },
     {
       "n": 2,
       "focus": 0.3,
       "copy": "right",
-      "video": false
+      "video": true
     },
     {
       "n": 3,
       "focus": 0.68,
       "copy": "left",
-      "video": false
+      "video": true
     },
     {
       "n": 4,
       "focus": 0.5,
       "copy": "center",
-      "video": false
+      "video": true
     },
     {
       "n": 5,
       "focus": 0.3,
       "copy": "right",
-      "video": false
+      "video": true
     },
     {
       "n": 6,
       "focus": 0.5,
       "copy": "center",
-      "video": false
+      "video": true
     }
   ]
 }

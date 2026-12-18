@@ -61,3 +61,19 @@ def test_missing_stills_are_listed():
     del f["ch4-828.webp"]
     assert missing_stills(f) == ["ch4-828.webp"]
     assert len(missing_stills({})) == 36
+
+
+def test_fit_crf_picks_the_best_quality_that_fits():
+    from encode import fit_crf
+
+    size = lambda crf: 4_000_000 - crf * 100_000  # higher crf, smaller file
+    assert fit_crf(size, 18, 40, 1_600_000) == 24
+    assert fit_crf(size, 18, 40, 9_000_000) == 18
+
+
+def test_fit_crf_gives_up_when_nothing_fits():
+    import pytest
+    from encode import fit_crf
+
+    with pytest.raises(RuntimeError):
+        fit_crf(lambda crf: 5_000_000, 18, 40, 1_600_000)

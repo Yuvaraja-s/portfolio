@@ -118,8 +118,8 @@ export default function CityWorld() {
         {L.streets && <Streets phone={phone} />}
         {L.rooftops && <Rooftops towers={towers} phone={phone} props={q.props} />}
         {L.traffic && <Traffic towers={towers} phone={phone} />}
-        {L.lab && <Lab phone={phone} />}
-        {L.multiverse && <Multiverse />}
+        {L.lab && <Lab phone={phone} room={L.labRoom} />}
+        {L.multiverse && <Multiverse sky={L.multiverseSky} />}
         {L.hero && <Hero phone={phone} />}
         {L.webs && <Webs />}
         {L.portal && <Portal />}
