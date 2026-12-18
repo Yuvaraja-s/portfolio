@@ -110,7 +110,7 @@ export default function CityWorld() {
         {!media && <color attach="background" args={[OBSIDIAN]} />}
         <ambientLight intensity={0.25} color="#8a90a0" />
         <Probe />
-        <CameraDirector fade={fade} />
+        <CameraDirector fade={fade} match={media} />
         <AdaptiveQuality min={1} max={q.dpr[1]} />
         <Weather rain={media ? Math.floor(q.rain * 0.4) : q.rain} sky={L.sky} />
         <CityEnvironment phone={phone} />
@@ -125,6 +125,11 @@ export default function CityWorld() {
         {L.portal && <Portal />}
         <PostFX bloom={q.bloom} dof={q.dof} lite={q.tier === "low"} media={media} />
       </Canvas>
+      {media && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+          <div className="city-grain" />
+        </div>
+      )}
       {/* The choreography's fade to black (intro, chapter cuts, behind the contact page). */}
       <div ref={fade} className="pointer-events-none absolute inset-0 bg-black" />
     </div>

@@ -9,11 +9,39 @@ import { fitHeight, tracksReader } from "./clips";
 import { HERO_MODEL, loadHero } from "./heroModel";
 import { heroLink } from "./link";
 import { measureModel } from "./measure";
+import { cinematicMaterials } from "./cinematic";
+import type { HeroState } from "../choreography";
 
 /** The pointer counts as something to look at within this distance of the hero's head (m). */
 const POINTER_REACH = 3;
 /** How long the hero holds the web-shot pose after a web the visitor fires (ms). */
 const SHOT_HOLD = 600;
+
+/** States in which the hero's feet are on a floor (so the contact shadow shows). */
+const GROUNDED: HeroState[] = ["land", "crouch", "idle", "webShot", "heroPose"];
+
+/** A soft round shadow: black, densest in the middle, nothing at the rim. */
+function contactShadow(): THREE.Mesh {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d");
+  if (g) {
+    const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, "rgba(0,0,0,0.85)");
+    r.addColorStop(0.45, "rgba(0,0,0,0.45)");
+    r.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = r;
+    g.fillRect(0, 0, 64, 64);
+  }
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.5, 1.5),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false, opacity: 0.7 }),
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = 0.015;
+  mesh.renderOrder = 1;
+  return mesh;
+}
 
 /** Frees a loaded model's GPU resources. */
 function disposeModel(root: THREE.Object3D) {
@@ -65,14 +93,29 @@ export default function Hero({ phone }: { phone: boolean }) {
     holder.visible = false;
     holder.add(model);
     holder.updateMatrixWorld(true);
+    // The film look (physical skin, wool and wet coat) on desktops; phones keep the lighter standard shading.
+    if (!phone) cinematicMaterials(model);
     const ctl = new CharacterController(model, gltf.animations);
-    return { holder, ctl, wrist: (out: THREE.Vector3) => ctl.wrist(out) };
-  }, [gltf]);
+    // Lit like the video: a warm sodium rim from the avenue glow behind, a faint cool fill from the sky; and its shadow on the roof.
+    const lights = new THREE.Group();
+    const rim = new THREE.PointLight("#ffa25a", 0, 9, 2);
+    rim.position.set(-2.2, 2.6, -3);
+    const fill = new THREE.PointLight("#9fb2ff", 0, 8, 2);
+    fill.position.set(2.5, 1.8, 3);
+    if (!phone) lights.add(rim, fill);
+    const shadow = contactShadow();
+    lights.add(shadow);
+    return { holder, ctl, lights, shadow, rim, fill, wrist: (out: THREE.Vector3) => ctl.wrist(out) };
+  }, [gltf, phone]);
 
   useEffect(
     () => () => {
       if (!rig || !gltf) return;
       heroLink.wrist = null;
+      rig.shadow.geometry.dispose();
+      const sm = rig.shadow.material as THREE.MeshBasicMaterial;
+      sm.map?.dispose();
+      sm.dispose();
       rig.ctl.dispose();
       disposeModel(gltf.scene);
     },
@@ -93,7 +136,12 @@ export default function Hero({ phone }: { phone: boolean }) {
     if (sc) {
       rig.holder.position.set(sc.heroPos[0], sc.heroPos[1], sc.heroPos[2]);
       rig.holder.rotation.y = sc.heroYaw;
+      rig.lights.position.copy(rig.holder.position);
     }
+    // The lights stay in the scene (a changing light count recompiles every shader) and go dark with the hero.
+    rig.rim.intensity = rig.holder.visible && !phone ? 28 : 0;
+    rig.fill.intensity = rig.holder.visible && !phone ? 2 : 0;
+    rig.shadow.visible = rig.holder.visible && GROUNDED.includes(state);
     rig.ctl.setState(state);
     if (tracksReader(state)) {
       // The camera, unless the pointer's ray passes within reach of the head (over the shoulder on the wall, clamped).
@@ -108,6 +156,7 @@ export default function Hero({ phone }: { phone: boolean }) {
   return rig ? (
     <group name="hero">
       <primitive object={rig.holder} />
+      <primitive object={rig.lights} />
     </group>
   ) : null;
 }
