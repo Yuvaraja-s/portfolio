@@ -16,12 +16,7 @@ const CHAPTERS = [
   {
     kicker: "World",
     title: "A dive that is all shader",
-    body: "Sky, sea, light shafts, marine snow and the seabed are custom GLSL. Each section is a depth on one dive, from the surface down to 4,000 m and back up at Contact: the water darkens, the music muffles and the gauge counts the metres as you scroll. Picking a project lights it on the seabed and tints the water around it.",
-  },
-  {
-    kicker: "Tour",
-    title: "A guided descent",
-    body: "The tour narrates each section, moves the camera, points at the parts that matter and works the interactive pieces itself. The music ducks under the voice.",
+    body: "Sky, sea, light shafts, marine snow and the seabed are custom GLSL. Each section is a depth on one dive, from the surface down to 4,000 m and back up at Contact: the water darkens and the gauge counts the metres as you scroll. Picking a project lights it on the seabed and tints the water around it.",
   },
   {
     kicker: "Colour",

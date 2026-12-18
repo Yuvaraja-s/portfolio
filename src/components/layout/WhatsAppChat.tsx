@@ -2,7 +2,6 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Send, X } from "lucide-react";
 import { profile } from "../../data/resume";
-import { useTour } from "../../lib/tour";
 import { useEscape } from "../../lib/escape";
 
 const QUICK = [
@@ -24,14 +23,11 @@ export default function WhatsAppChat() {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
-  const t = useTour();
 
   useEffect(() => {
     if (open) input.current?.focus();
   }, [open]);
   useEscape(open, () => setOpen(false));
-
-  if (t.active) return null;
 
   const send = (msg: string) => {
     const body = msg.trim();

@@ -53,8 +53,6 @@ export const world = {
    * world dims its brightest effects while you read. Set by the city camera (readingAt).
    */
   reading: 0,
-  /** True while the guided tour is running. */
-  touring: false,
   /** Lightning in the city, 0..1, set by its weather each frame (post effects flare with it). */
   flash: 0,
   /** Chapter 01's entry, 0 → 1, advanced by the city's camera once the visitor has entered. */

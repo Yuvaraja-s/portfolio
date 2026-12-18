@@ -1,7 +1,6 @@
 import { lazy } from "react";
-import { Download, Mail, MessageCircle, Phone, Play } from "lucide-react";
+import { Download, Mail, MessageCircle, Phone } from "lucide-react";
 import { profile } from "../../data/resume";
-import { tour } from "../../lib/tour";
 import BriefBuilder from "./BriefBuilder";
 import ChapterHeader from "../type/ChapterHeader";
 import LabSlot from "../lab/shared/LabSlot";
@@ -63,13 +62,6 @@ export default function Contact() {
             </a>
           </div>
 
-          <button
-            type="button"
-            onClick={() => tour.start()}
-            className="hit mt-8 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-mist transition-colors hover:text-web-champagne"
-          >
-            <Play size={12} /> Replay the guided tour
-          </button>
         </div>
 
         <div className="swing-ticket">

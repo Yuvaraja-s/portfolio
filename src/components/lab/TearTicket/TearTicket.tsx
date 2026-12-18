@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { audio } from "../../../lib/audio";
 import { profile } from "../demo";
 import { useLabReducedMotion } from "../shared/motion";
 import { holesTorn, tornEdgePath } from "./tear";
@@ -86,7 +85,6 @@ export default function TearTicket({
   const tearTo = (n: number) => {
     if (n <= tornRef.current || leaving.current) return;
     for (let i = tornRef.current; i < n; i++) {
-      audio.tick();
       const h = holes.current[i];
       if (h && !reducedRef.current) {
         // The flash runs between the palette's red and the hole's own colour (lab or city tokens).

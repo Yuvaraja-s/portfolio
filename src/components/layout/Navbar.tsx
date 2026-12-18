@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import { openMakingOf } from "../../lib/route";
 import { AnimatePresence, motion } from "framer-motion";
-import { Download, Menu, Play, X } from "lucide-react";
+import { Download, Menu, X } from "lucide-react";
 import { profile } from "../../data/resume";
-import { tour } from "../../lib/tour";
-import SoundToggle from "./SoundToggle";
 import MotionToggle from "./MotionToggle";
 import { hasVideo } from "../../worlds/city/media";
 import { useChapter } from "../hud/useChapter";
@@ -93,18 +91,7 @@ export default function Navbar() {
         </ul>
 
         <div className="flex shrink-0 items-center gap-3">
-          <SoundToggle />
           {hasVideo() && <MotionToggle />}
-          <motion.button
-            type="button"
-            onClick={() => tour.start()}
-            whileTap={{ scale: 0.92 }}
-            transition={springy}
-            aria-label="Start the guided 3D tour"
-            className="hit inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-paper min-h-[40px] px-4 py-2 font-mono text-xs font-medium uppercase tracking-widest text-ink-950 transition-colors hover:bg-web-champagne"
-          >
-            <Play size={12} className="fill-current" /> Tour
-          </motion.button>
           <motion.a
             href={profile.resumeUrl}
             download

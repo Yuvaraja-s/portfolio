@@ -1,4 +1,3 @@
-import { LITE_DEVICE } from "../lib/device";
 
 // Career start (Full Stack Web Developer, Sep 2023).
 // Years-of-experience figures below are computed from this date at render time,
@@ -31,13 +30,6 @@ export const profile = {
   photoUrl: `${BASE}profile.jpg`,
   /** profile.jpg's size in pixels (width, height); update it with the photo. */
   photoPx: [758, 900] as [number, number],
-  /**
-   * Your rigged 3D avatar for the guided tour. Drop a .glb at public/avatar.glb
-   * and it is picked up automatically; until then a built-in 3D guide is used.
-   * Clips whose names contain fly/walk, point, talk, wave and idle are used.
-   * Phones load avatar-mobile.glb (see LITE_DEVICE).
-   */
-  avatarModelUrl: `${BASE}${LITE_DEVICE ? "avatar-mobile.glb" : "avatar.glb"}`,
   tagline:
     "I build production MERN and Web3 systems end to end — from database design and REST APIs to React frontends, wallet integration and Docker deployment.",
   summary: `Full Stack Web Developer with ${yearsExperience}+ years building and shipping production MERN and Web3 applications end to end. I've built a 13-module decentralised staking platform, a multi-brand staking system with stake NFTs, an IEO token sale with KYC and on-chain USDT payments, an EV showroom inventory system, and an internal AI assistant running on Ollama and the Claude API. I care most about the parts users never see: security hardening (CSRF, JWT, admin 2FA), Redis performance tuning and Playwright end-to-end testing.`,

@@ -12,14 +12,11 @@ import Projects from "./components/sections/Projects";
 import Approach from "./components/sections/Approach";
 import EducationCerts from "./components/sections/EducationCerts";
 import Contact from "./components/sections/Contact";
-import TourHost from "./components/tour/TourHost";
 import WhatsAppChat from "./components/layout/WhatsAppChat";
-import { HoverTicks } from "./components/layout/SoundToggle";
 import MakingOfRoute from "./components/making-of/MakingOfRoute";
 import WorldHost from "./worlds/WorldHost";
 import { getLenis, useLenis } from "./hooks/useLenis";
 import { bindRotationAnchor } from "./lib/anchor";
-import { useWarmTourGuide } from "./hooks/useWarmTourGuide";
 import { useLabRoute } from "./lib/labRoute";
 import { glPool } from "./components/lab/shared/glPool";
 
@@ -59,7 +56,6 @@ function Home() {
       }),
     [],
   );
-  useWarmTourGuide();
   // The city holds a WebGL context of its own: lab components here get one between them.
   useEffect(() => {
     glPool.setCapacity(1);
@@ -91,9 +87,7 @@ function Home() {
       </main>
 
       <Footer />
-      <TourHost />
       <WhatsAppChat />
-      <HoverTicks />
       <MakingOfRoute />
     </>
   );
