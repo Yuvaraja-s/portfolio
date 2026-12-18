@@ -89,15 +89,15 @@ function Compare() {
         className="absolute inset-0 block h-full w-full"
         style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
       />
-      <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-web-gold shadow-[0_0_18px_rgba(224,33,63,0.8)]" style={{ left: `${pos}%` }}>
-        <span className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-paper bg-web-gold text-paper">
+      <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-web-gold shadow-[0_0_18px_rgba(212,253,97,0.8)]" style={{ left: `${pos}%` }}>
+        <span className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-paper bg-web-gold text-ink-950">
           <MoveHorizontal size={18} />
         </span>
       </div>
       <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-paper">
         Aug 2026
       </span>
-      <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-web-gold px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-paper">
+      <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-web-gold px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-ink-950">
         Today
       </span>
       <input

@@ -28,7 +28,7 @@
 .origin-panel {
   border: 1px solid rgb(133 137 148 / 0.2);
   border-radius: 0.9rem;
-  background: linear-gradient(160deg, rgb(25 27 34 / 0.92), rgb(8 9 12 / 0.88));
+  background: linear-gradient(160deg, rgb(25 27 34 / 0.92), rgb(11 11 12 / 0.88));
   box-shadow: 0 30px 60px -36px rgb(0 0 0 / 0.9);
 }
 .origin .origin-caption {

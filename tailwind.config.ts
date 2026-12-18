@@ -5,35 +5,35 @@ export default {
   theme: {
     extend: {
       colors: {
-        /* Dark Web City: obsidian page, graphite cards.
+        /* Midnight black page, neutral dark cards.
            950 is the page, 900 cards, 700 borders. */
         ink: {
-          950: "#08090c",
-          900: "#14161c",
-          800: "#191b22",
-          700: "#2a2c35",
-          600: "#3a3d47",
+          950: "#0b0b0c",
+          900: "#121315",
+          800: "#17181b",
+          700: "#26282d",
+          600: "#34363c",
         },
         web: {
-          /* Token names kept from older themes; values are the city palette. */
-          gold: "#e32636", // red: primary, buttons, actions
+          /* Token names kept from older themes; values are the three-colour theme (styles/tokens.css). */
+          gold: "#d4fd61", // lime: primary, buttons, actions (black text on it)
           bronze: "#f4f1ee", // bone: secondary accents
           champagne: "#f4f1ee", // bone: highlights, labels, live data
-          red: "#e32636",
-          "ruby-text": "#ee3d4c", // red for small text: 5.1:1 on ink-950 (#e32636 is 4.4:1)
-          wine: "#b50920",
+          red: "#d4fd61",
+          "ruby-text": "#d4fd61", // lime for small text: 16:1 on ink-950
+          wine: "#093e78", // blue: deep fills, never text
           platinum: "#f4f1ee",
         },
         /* Text: off-white for headings and key text, mist for paragraphs.
            Red for actions, bone for highlights. */
         paper: "#f4f1ee",
         mist: "#a8a9ae",
-        /* The Dark Web palette (also CSS vars in styles/tokens.css). */
+        /* The palette (also CSS vars in styles/tokens.css): red = lime, blood = blue. */
         night: {
-          obsidian: "#08090c",
-          blood: "#b50920",
-          red: "#e32636",
-          graphite: "#191b22",
+          obsidian: "#0b0b0c",
+          blood: "#093e78",
+          red: "#d4fd61",
+          graphite: "#17181b",
           steel: "#858994",
           bone: "#f4f1ee",
         },

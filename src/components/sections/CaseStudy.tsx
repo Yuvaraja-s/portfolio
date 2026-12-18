@@ -63,7 +63,7 @@ function StackMap({ project, lit }: { project: Project; lit: string[] }) {
             y1={H / 2}
             x2={nd.x}
             y2={nd.y}
-            stroke={on ? "#e32636" : "#2c2f38"}
+            stroke={on ? "#d4fd61" : "#2c2f38"}
             strokeWidth={on ? 2 : 1.2}
             strokeDasharray={on ? "6 6" : undefined}
             className={on ? "case-flow" : undefined}
@@ -72,7 +72,7 @@ function StackMap({ project, lit }: { project: Project; lit: string[] }) {
         );
       })}
       <g>
-        <rect x={W / 2 - 60} y={H / 2 - 18} width={120} height={36} rx={18} fill="#191b22" stroke="#858994" strokeOpacity={0.8} />
+        <rect x={W / 2 - 60} y={H / 2 - 18} width={120} height={36} rx={18} fill="#17181b" stroke="#858994" strokeOpacity={0.8} />
         <text x={W / 2} y={H / 2 + 5} textAnchor="middle" fontSize="13" fill="#f4f1ee" fontFamily="JetBrains Mono Variable, monospace" fontWeight="500">
           {hub}
         </text>
@@ -88,7 +88,7 @@ function StackMap({ project, lit }: { project: Project; lit: string[] }) {
               height={NODE_H}
               rx={8}
               fill={on ? "#22242c" : "#111217"}
-              stroke={on ? "#e32636" : "#2c2f38"}
+              stroke={on ? "#d4fd61" : "#2c2f38"}
               strokeWidth={on ? 2 : 1}
               style={{ transition: "all 0.5s" }}
             />

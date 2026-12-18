@@ -20,8 +20,8 @@
   overflow: hidden;
   border: 1px solid rgb(133 137 148 / 0.22);
   border-radius: 1.25rem;
-  background: rgb(8 9 12 / 0.92);
-  box-shadow: 0 0 0 1px rgb(8 9 12 / 0.6), 0 40px 90px -40px rgb(227 38 54 / 0.45);
+  background: rgb(11 11 12 / 0.92);
+  box-shadow: 0 0 0 1px rgb(11 11 12 / 0.6), 0 40px 90px -40px rgb(212 253 97 / 0.45);
 }
 
 .tech-strip > div {
@@ -54,8 +54,8 @@
 
 /* The face's red rim: the card lit by the lab. */
 .tech-card figure > div {
-  border-color: rgb(227 38 54 / 0.35) !important;
-  box-shadow: 0 0 0 1px rgb(8 9 12 / 0.7), 0 30px 80px -30px rgb(227 38 54 / 0.4) !important;
+  border-color: rgb(212 253 97 / 0.35) !important;
+  box-shadow: 0 0 0 1px rgb(11 11 12 / 0.7), 0 30px 80px -30px rgb(212 253 97 / 0.4) !important;
 }
 
 .tech-card figcaption,
@@ -64,7 +64,7 @@
   max-width: 20rem;
   padding: 0.6rem 0.85rem;
   border-radius: 0.75rem;
-  background: rgb(8 9 12 / 0.86);
+  background: rgb(11 11 12 / 0.86);
   font-family: Inter Variable, Inter, system-ui, sans-serif;
   font-size: 0.875rem;
   font-weight: 400;
@@ -95,7 +95,7 @@
   min-width: 9rem;
   padding: 0.35rem 0.9rem;
   border-radius: 999px;
-  background: rgb(8 9 12 / 0.86);
+  background: rgb(11 11 12 / 0.86);
   color: #f4f1ee;
 }
 
@@ -121,7 +121,7 @@
 .tech-layers figcaption {
   padding: 0.6rem 0.75rem;
   border-radius: 0.75rem;
-  background: rgb(8 9 12 / 0.86);
+  background: rgb(11 11 12 / 0.86);
   font-family: Inter Variable, Inter, system-ui, sans-serif;
   font-size: 0.8125rem;
   letter-spacing: 0;
@@ -149,10 +149,10 @@
   height: 420px;
   padding: 1.5rem;
   overflow: hidden;
-  border: 1px solid rgb(227 38 54 / 0.35);
+  border: 1px solid rgb(212 253 97 / 0.35);
   border-radius: 22px;
-  background: radial-gradient(120% 70% at 85% 100%, rgb(227 38 54 / 0.3), transparent 60%), linear-gradient(#08090c, #191b22);
-  box-shadow: 0 0 0 1px rgb(8 9 12 / 0.7), 0 30px 80px -30px rgb(227 38 54 / 0.4);
+  background: radial-gradient(120% 70% at 85% 100%, rgb(212 253 97 / 0.3), transparent 60%), linear-gradient(#0b0b0c, #17181b);
+  box-shadow: 0 0 0 1px rgb(11 11 12 / 0.7), 0 30px 80px -30px rgb(212 253 97 / 0.4);
 }
 
 @container (max-width: 560px) {
@@ -166,7 +166,7 @@
   font-family: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
   font-size: 5.5rem;
   line-height: 0.9;
-  color: #e32636;
+  color: #d4fd61;
 }
 
 .tech-tags {
@@ -183,7 +183,7 @@
   width: 0.4rem;
   height: 0.4rem;
   margin-right: 0.6rem;
-  background: #e32636;
+  background: #d4fd61;
   vertical-align: 0.1em;
 }
 
@@ -245,7 +245,7 @@
   padding: 1rem;
   border: 1px solid rgb(244 241 238 / 0.12);
   border-radius: 16px;
-  background: linear-gradient(#08090c, #191b22);
+  background: linear-gradient(#0b0b0c, #17181b);
 }
 
 .tech-mark h3 {

@@ -25,7 +25,7 @@ export default function StudioStill() {
   const film = name ? films[name] : undefined;
   const w = film ? pickWidth(film, window.innerWidth, window.devicePixelRatio || 1) : 0;
   return (
-    <div className="fixed inset-x-0 top-0 -z-10 h-screen bg-[#08090C] supports-[height:100lvh]:h-[100lvh]" aria-hidden data-studio-still>
+    <div className="fixed inset-x-0 top-0 -z-10 h-screen bg-[#0b0b0c] supports-[height:100lvh]:h-[100lvh]" aria-hidden data-studio-still>
       {film && (
         <img key={film.name} src={`${base}studio/${film.name}/poster-${w}.webp`} alt="" decoding="async" className="h-full w-full object-cover" />
       )}

@@ -84,7 +84,7 @@ export default function DebugPanel() {
     >
       {rows.map(([k, v]) => (
         <div key={k} className="mb-1">
-          <span className="text-[#e32636]">{k}: </span>
+          <span className="text-[#d4fd61]">{k}: </span>
           {v}
         </div>
       ))}

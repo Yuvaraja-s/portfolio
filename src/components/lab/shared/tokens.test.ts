@@ -56,9 +56,9 @@ describe("lab palette tokens", () => {
 
   it("the lab keeps its own values; the homepage gets the city's", () => {
     expect(lab).toEqual(LAB_VALUES);
-    expect(root["--c-red"]).toBe("#e32636");
-    expect(root["--c-red-rgb"]).toBe("227 38 54");
-    expect(root["--c-obsidian"]).toBe("#08090c");
+    expect(root["--c-red"]).toBe("#d4fd61");
+    expect(root["--c-red-rgb"]).toBe("212 253 97");
+    expect(root["--c-obsidian"]).toBe("#0b0b0c");
   });
 
   it("the lab's page wears the lab tokens", () => {

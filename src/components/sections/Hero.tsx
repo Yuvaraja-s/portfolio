@@ -45,7 +45,7 @@ export default function Hero() {
             <h1 className="sr-only">{profile.name}</h1>
             <NameFallback fallback={<PlainName show={on(2)} />}>
               <Suspense fallback={<PlainName show={on(2)} />}>
-                <ParticleText text={profile.first.toUpperCase()} font={NAME_FONT} color="#f4f1ee" glow="rgba(227,38,54,0.9)" hint={false} decorative rainIn={on(2)} align="left" />
+                <ParticleText text={profile.first.toUpperCase()} font={NAME_FONT} color="#f4f1ee" glow="rgba(212,253,97,0.9)" hint={false} decorative rainIn={on(2)} align="left" />
               </Suspense>
             </NameFallback>
           </div>

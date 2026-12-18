@@ -76,8 +76,8 @@
   inset: -0.6rem -1rem;
   z-index: -1;
   border-radius: 1.25rem;
-  background: rgb(8 9 12 / 0.84);
-  box-shadow: 0 0 36px 24px rgb(8 9 12 / 0.84);
+  background: rgb(11 11 12 / 0.84);
+  box-shadow: 0 0 36px 24px rgb(11 11 12 / 0.84);
   pointer-events: none;
 }
 
@@ -115,7 +115,7 @@
   position: absolute;
   inset: -0.05em -10%;
   pointer-events: none;
-  background: linear-gradient(100deg, transparent 35%, rgb(227 38 54 / 0.85) 50%, transparent 65%);
+  background: linear-gradient(100deg, transparent 35%, rgb(212 253 97 / 0.85) 50%, transparent 65%);
   mix-blend-mode: screen;
   transform: translateX(var(--sweep, -120%));
   opacity: var(--sweep-o, 0);

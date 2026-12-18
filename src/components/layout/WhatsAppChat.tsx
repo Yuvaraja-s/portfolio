@@ -117,7 +117,7 @@ export default function WhatsAppChat() {
                 type="submit"
                 aria-label="Send on WhatsApp"
                 disabled={!text.trim()}
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-web-gold text-white transition-opacity disabled:opacity-40"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-web-gold text-ink-950 transition-opacity disabled:opacity-40"
               >
                 <Send size={17} />
               </button>

@@ -11,7 +11,7 @@ import type { Transition } from "./timeline";
  * grain and vignette; 3D materials call studioGrade so they sit in the same footage.
  */
 export const gradeChunk = /* glsl */ `
-const vec3 OBSIDIAN = vec3(0.0314, 0.0353, 0.0471); // #08090C
+const vec3 OBSIDIAN = vec3(0.0431, 0.0431, 0.0471); // midnight black #0B0B0C
 float studioHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 vec3 studioLift(vec3 c) { return OBSIDIAN + clamp(c, 0.0, 1.0) * (1.0 - OBSIDIAN); }
 // saturation 0.84, contrast 1.04, blacks lifted to obsidian

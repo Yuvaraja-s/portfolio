@@ -119,7 +119,7 @@ export default function StudioWorld() {
 
   // 100lvh: a phone's URL bar showing or hiding must not resize (and re-render) the canvas.
   return (
-    <div className="fixed inset-x-0 top-0 -z-10 h-screen bg-[#08090C] supports-[height:100lvh]:h-[100lvh]" aria-hidden data-studio>
+    <div className="fixed inset-x-0 top-0 -z-10 h-screen bg-[#0b0b0c] supports-[height:100lvh]:h-[100lvh]" aria-hidden data-studio>
       <Canvas
         frameloop={visible ? "demand" : "never"}
         dpr={[1, 1.5]}

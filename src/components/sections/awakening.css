@@ -5,11 +5,11 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, rgb(8 9 12 / 0.86) 0%, rgb(8 9 12 / 0.66) 34%, rgb(8 9 12 / 0.2) 56%, transparent 66%);
+  background: linear-gradient(90deg, rgb(11 11 12 / 0.86) 0%, rgb(11 11 12 / 0.66) 34%, rgb(11 11 12 / 0.2) 56%, transparent 66%);
 }
 @media (max-aspect-ratio: 1/1) {
   .awakening-scrim {
-    background: linear-gradient(0deg, rgb(8 9 12 / 0.92) 0%, rgb(8 9 12 / 0.72) 40%, rgb(8 9 12 / 0.2) 60%, transparent 70%);
+    background: linear-gradient(0deg, rgb(11 11 12 / 0.92) 0%, rgb(11 11 12 / 0.72) 40%, rgb(11 11 12 / 0.2) 60%, transparent 70%);
   }
 }
 /* Sized by the shorter side so the whole column fits between the HUD's top and bottom rows
@@ -79,6 +79,7 @@
 }
 .awakening .awakening-cta:hover {
   background: var(--c-red);
+  color: var(--c-obsidian);
   box-shadow: 0 8px 28px -10px rgb(var(--c-red-rgb) / 0.7);
 }
 .awakening .awakening-plain {

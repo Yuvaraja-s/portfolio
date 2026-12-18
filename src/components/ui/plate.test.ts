@@ -14,7 +14,7 @@ describe("Plate", () => {
 
   it("goes solid when the visitor asks for less transparency", () => {
     const block = css.match(/@media \(prefers-reduced-transparency: reduce\)\s*\{([\s\S]*?)\n\}/);
-    expect(block?.[1]).toMatch(/\.plate[\s\S]*background:\s*#08090c/);
+    expect(block?.[1]).toMatch(/\.plate[\s\S]*background:\s*#0b0b0c/);
   });
 
   it("has a visible focus ring and a pressed state for buttons", () => {
