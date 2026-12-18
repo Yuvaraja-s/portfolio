@@ -82,5 +82,55 @@
       "One grade, grain, slight blur and one rain layer over both video and avatar."
     ],
     "first_test": "Chapter 1 rooftop (the avatar stands there): one clip, then judge the match before the other five."
-  }
+  },
+  "lite_budget": {
+    "plan": "Lite Annual, 100 credits/month",
+    "quotes_2026_12_18": {
+      "nano_banana_3 picture": 0.5,
+      "nano_banana_3 4 pictures 2k": 3,
+      "cinematic_studio_3_0 5s 720p": 25,
+      "cinematic_studio_3_0 5s 1080p": 65,
+      "kling3_0_turbo 5s 1080p": 10,
+      "seedance_2_0_mini 5s 720p": 5,
+      "seedance_2_5 5s 720p": 35,
+      "hyper3d_rodin_v2_5_text_to_3d": 12.5
+    },
+    "order": [
+      "ch4 multiverse: 4 pictures + Cinema Studio clip (~28)",
+      "ch1,2,3,5,6: Kling 3.0 Turbo 1080p (50)",
+      "avatar: Rodin 2.5 (12.5)"
+    ]
+  },
+  "runs": [
+    {
+      "chapter": "ch4",
+      "step": "picture",
+      "model": "nano_banana_3",
+      "params": {
+        "aspect_ratio": "16:9",
+        "resolution": "2k",
+        "batch_size": 4,
+        "image": "art/veo/ch4-start.jpg"
+      },
+      "prompt": "Photorealistic cinematic film still, night, heavy rain on a wide city avenue between tall dark skyscrapers, wet asphalt with long reflections. Above the street a tall glowing vertical rift hangs in the air, and through it a different parallel-world city is visible, its warm light spilling onto the wet road; the rift's edges ripple like heat haze. Deep blacks, obsidian and graphite tones, one crimson neon accent, car tail lights, film grain, anamorphic lens, shot on ARRI Alexa. Keep the exact camera position, framing and composition of the reference image. Static tripod camera at street level. No people, no text, no logos.",
+      "credits": 3,
+      "chosen": "option 4 (clean open rift)"
+    },
+    {
+      "chapter": "ch4",
+      "step": "video",
+      "model": "cinematic_studio_3_0",
+      "params": {
+        "duration": 5,
+        "resolution": "720p",
+        "aspect_ratio": "16:9",
+        "prompt_language": "en",
+        "genre": "noir",
+        "start_image": "chosen picture",
+        "end_image": "same chosen picture (seamless loop, locked camera)"
+      },
+      "prompt": "Locked-off static tripod shot, the camera never moves: no pan, no tilt, no zoom, no push, no shake, no cuts. Night, steady heavy rain falls on the wet avenue. The glowing rift in the air above the street ripples and breathes, its bright edges crackling softly like heat haze, light from the parallel city inside flickering gently and spilling across the wet asphalt; reflections shimmer in the puddles, raindrops splash on the road, distant car tail lights glow. Photorealistic, cinematic, film grain, deep blacks. No people, no text.",
+      "credits": 25
+    }
+  ]
 }
