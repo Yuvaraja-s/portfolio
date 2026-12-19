@@ -5,11 +5,11 @@ export type CityChapter = { n: number; title: string; subtitle: string; sections
 
 export const CITY_CHAPTERS: CityChapter[] = [
   { n: 1, title: "THE AWAKENING", subtitle: "A rooftop above the rain", sections: ["top"] },
-  { n: 2, title: "THE ORIGIN", subtitle: "Where the climb began", sections: ["about", "approach"] },
-  { n: 3, title: "THE LAB", subtitle: "The tools in the lab", sections: ["services", "stack"] },
-  { n: 4, title: "THE MULTIVERSE", subtitle: "Every project, its own world", sections: ["projects"] },
-  { n: 5, title: "THE FINAL MISSION", subtitle: "Where the work was done", sections: ["experience", "education"] },
-  { n: 6, title: "THE FINAL SWING", subtitle: "Send the signal", sections: ["contact"] },
+  { n: 2, title: "ABOUT", subtitle: "Full Stack Web Developer", sections: ["about", "approach"] },
+  { n: 3, title: "SKILLS", subtitle: "MERN · Web3 · AI", sections: ["services", "stack"] },
+  { n: 4, title: "PROJECTS", subtitle: "", sections: ["projects"] },
+  { n: 5, title: "EXPERIENCE", subtitle: "Where I have shipped production code.", sections: ["experience", "education"] },
+  { n: 6, title: "CONTACT", subtitle: "Let's talk.", sections: ["contact"] },
 ];
 
 const station = (id: SectionId) => SECTION_IDS.indexOf(id);

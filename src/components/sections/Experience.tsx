@@ -1,5 +1,4 @@
 import { profile } from "../../data/resume";
-import ChapterHeading from "../ui/ChapterHeading";
 import ChapterHeader from "../type/ChapterHeader";
 import { chapterOfSection } from "../../worlds/city/chapters";
 import Island from "../three-d/Island";
@@ -19,7 +18,6 @@ export default function Experience() {
     <section id="experience" className="studio-rests time-room" style={{ ["--rests-h" as string]: `${COUNT * 100}vh` }}>
       <div className="studio-rests-head">
         <ChapterHeader chapter={chapterOfSection("experience")} />
-        <ChapterHeading id="experience" title="Experience" caption="Where I have shipped production code." />
       </div>
       <a className="studio-rests-cv" href={profile.resumeUrl} download>
         Download résumé ↓

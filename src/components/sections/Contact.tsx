@@ -25,9 +25,9 @@ export default function Contact() {
     <section id="contact" className="swing relative mx-auto max-w-6xl overflow-x-clip px-5 py-32 sm:px-8">
       <ChapterHeader chapter={chapterOfSection("contact")} />
       {/* The close: the line huge behind, everything to act on in front of it. */}
-      <h3 className="studio-close-line">Your next mission starts here.</h3>
+      <h3 className="studio-close-line">Got a system worth building?</h3>
       <div className="studio-close-front">
-      <p className="swing-caption t-body">Got a system worth building? Send word. I read and answer every message myself.</p>
+      <p className="swing-caption t-body">I read and answer every message myself.</p>
 
       <div className="swing-grid">
         <div className="glass p-8 text-center sm:p-12">

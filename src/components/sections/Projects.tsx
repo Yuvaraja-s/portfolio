@@ -91,7 +91,7 @@ function PlainReel() {
 /**
  * Chapter 04, The Multiverse: every project. Through the portal, a corridor
  * of project posters runs behind the heading; then the projects as an
- * editorial list — each row's "View mission" raises its pass — while the
+ * editorial list — each row's "View project" raises its pass — while the
  * camera visits each project's structure in the world behind as the reader
  * moves down the list; then the passes, a reel of the posters, and the
  * case files.
@@ -246,7 +246,7 @@ export default function Projects() {
                 </p>
               </div>
               <button type="button" className="mv-view" aria-controls="mission-passes" onClick={() => view(i)}>
-                <span>View mission</span>
+                <span>View project</span>
                 <span className="sr-only">: {p.title}</span>
                 <span className="mv-view-arrow" aria-hidden>
                   →

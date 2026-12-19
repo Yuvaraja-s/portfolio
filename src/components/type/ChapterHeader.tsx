@@ -9,7 +9,7 @@ export default function ChapterHeader({ chapter }: { chapter: CityChapter }) {
         <span className="t-accent">{String(chapter.n).padStart(2, "0")}</span> · CHAPTER
       </p>
       <SplitHeading as="h2" text={chapter.title} className="t-chapter mt-3 text-[color:var(--c-bone)]" effect="rise" />
-      <p className="t-sub mt-4">{chapter.subtitle}</p>
+      {chapter.subtitle && <p className="t-sub mt-4">{chapter.subtitle}</p>}
     </header>
   );
 }

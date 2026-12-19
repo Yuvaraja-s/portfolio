@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import IntroLoader from "../lab/IntroLoader/IntroLoader";
 import { intro, useWorldReady } from "../../lib/intro";
+import { profile } from "../../data/resume";
 
-/** The doors open after this long even if the city is still loading. */
+/** The doors open after this long even if the scene is still loading. */
 const CAP_MS = 4000;
-const WORDS = ["THE", "CITY", "NEVER", "SLEEPS."];
+const WORDS = [profile.first.toUpperCase(), profile.last.toUpperCase()];
 
 /**
  * The boot sequence: a black screen, the words rising in, then the doors
@@ -27,7 +28,7 @@ export default function Loader() {
 
   if (gone) return null;
   return (
-    <div role="status" aria-label="Loading the city">
+    <div role="status" aria-label="Loading">
       <IntroLoader
         contained={false}
         words={WORDS}
