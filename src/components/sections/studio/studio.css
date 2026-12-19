@@ -161,14 +161,17 @@
   --pr-y: 6vh;
   --pr-w: 40vw;
   --pr-h: 94vh;
+  /* The name's top: on the portrait, but never under the bar or its label. */
+  --hw-top: max(8.5rem, calc(var(--pr-y) + var(--pr-h) * 0.06));
 }
 .home-word {
   position: absolute;
   inset: 0;
   margin: 0;
-  padding-top: calc(var(--pr-y) + var(--pr-h) * 0.06);
+  padding-top: var(--hw-top);
   font-family: var(--f-cinema);
-  font-size: 26vw;
+  /* Short screens (a phone on its side): the name keeps to the upper half. */
+  font-size: min(26vw, 40svh);
   line-height: 0.82;
   letter-spacing: 0.01em;
   text-align: center;
@@ -192,7 +195,8 @@ html[data-studio="still"] .home-photo {
 }
 .home-label {
   position: absolute;
-  top: 7rem;
+  /* Just above the name (the cap line sits about 0.1em under the line box). */
+  top: calc(var(--hw-top) - 1.75rem);
   left: clamp(1.25rem, 6vw, 6rem);
 }
 .home-copy {
@@ -219,9 +223,11 @@ html[data-studio="still"] .home-photo {
   bottom: 9vh;
 }
 @media (max-width: 767px) {
+  .home-stage {
+    --hw-top: max(8.5rem, calc(var(--pr-y) - 18vw));
+  }
   .home-word {
     font-size: 25vw;
-    padding-top: calc(var(--pr-y) - 18vw);
   }
   .home-copy {
     max-width: none;
@@ -451,13 +457,14 @@ html[data-studio] #projects .mv-title {
   font-size: clamp(1.15rem, 1.6vw, 1.5rem);
 }
 
-/* Phones, live: the copy sits low, on a dark plate in front of the bust's chest. */
-@media (max-width: 767px) {
+/* Phones and upright tablets (the bust's tall view, Bust.tsx), live: the copy sits low, on a dark plate in front of the bust's chest. */
+@media (max-width: 767px), (max-aspect-ratio: 4/5) {
   html[data-studio="live"] .stack-copy {
     left: 1rem;
     right: 1rem;
     bottom: 5.5rem;
     width: auto;
+    max-width: 34rem;
     padding: 1rem 1.1rem 1.1rem;
     border-radius: 0.9rem;
     background: rgb(11 11 12 / 0.78);
@@ -635,5 +642,58 @@ html[data-studio] #projects .mv-title {
   }
   .skill-keys-caption .stack-blurb {
     display: none;
+  }
+}
+
+/* Short, wide screens (a phone on its side): the summary keeps to the right half, beside the chapter title. */
+@media (orientation: landscape) and (max-height: 500px) {
+  /* The Skills copy likewise: right half, low, on a plate (the chapter title holds the upper left). */
+  html[data-studio="live"] .stack-copy {
+    left: auto;
+    right: 1.25rem;
+    bottom: 1rem;
+    width: min(24rem, 48vw);
+    padding: 0.8rem 1rem 0.9rem;
+    border-radius: 0.9rem;
+    background: rgb(11 11 12 / 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  html[data-studio="live"] .stack-count {
+    margin-bottom: 0.4rem;
+  }
+  html[data-studio="live"] .stack-name {
+    font-size: 1.35rem;
+  }
+  html[data-studio="live"] .stack-blurb {
+    font-size: 0.8rem;
+  }
+  html[data-studio="live"] .stack-tools {
+    margin-top: 0.5rem;
+  }
+  .about-summary {
+    width: min(30rem, 50vw);
+    bottom: 1.25rem;
+  }
+  .about-summary p,
+  .about-summary .origin-plain {
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+}
+
+/* Phones upright: the summary starts under the chapter title (it would grow up into it from the bottom). */
+@media (max-width: 767px) and (orientation: portrait) {
+  .about-summary {
+    top: 18rem;
+    bottom: auto;
+    left: 1.25rem;
+    right: 1.25rem;
+    width: auto;
+  }
+  .about-summary p,
+  .about-summary .origin-plain {
+    font-size: 0.98rem;
+    line-height: 1.42;
   }
 }

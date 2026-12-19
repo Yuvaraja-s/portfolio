@@ -119,7 +119,8 @@ export default function IntroLoader({ words = SUBTITLE, variant: initial = "a", 
     gsap.set(bar, { scaleX: 0 });
     gsap.set(cols, { y: h + 20, rotation: (i) => (doors ? 0 : i ? 7 : -7) });
     gsap.set(seam, { [doors ? "scaleY" : "scaleX"]: 0, autoAlpha: 1 });
-    gsap.set(content, { scale: 1.08, autoAlpha: 0.4 });
+    // The page behind the doors, when contained (the site's own loader has none: GSAP would warn).
+    if (content.length) gsap.set(content, { scale: 1.08, autoAlpha: 0.4 });
     wordEls.forEach((w, i) => {
       tl.fromTo(w, { yPercent: 115, rotation: doors ? 0 : 4 }, { yPercent: 0, rotation: 0, duration: 0.55, ease: "power3.out" }, at.words[i]);
     });
@@ -144,7 +145,7 @@ export default function IntroLoader({ words = SUBTITLE, variant: initial = "a", 
     tl.to(seam, { autoAlpha: 0, duration: 0.2 }, at.split);
     tl.to(panels[0], { [doors ? "xPercent" : "yPercent"]: -101, duration: 0.8, ease: "expo.inOut" }, at.split);
     tl.to(panels[1], { [doors ? "xPercent" : "yPercent"]: 101, duration: 0.8, ease: "expo.inOut" }, at.split);
-    tl.to(content, { scale: 1, autoAlpha: 1, duration: 0.8, ease: "power3.out" }, at.split + 0.1);
+    if (content.length) tl.to(content, { scale: 1, autoAlpha: 1, duration: 0.8, ease: "power3.out" }, at.split + 0.1);
     tl.set(veil, { autoAlpha: 0 }, at.done);
 
     return () => {

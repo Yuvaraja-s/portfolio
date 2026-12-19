@@ -64,7 +64,7 @@ export default function Navbar() {
               className="h-full w-full object-cover object-top"
             />
           </motion.span>
-          <span className={`hidden sm:inline ${scrolled ? "lg:hidden" : ""}`}>yuvaraja</span>
+          <span className={`hidden sm:inline md:hidden ${scrolled ? "" : "lg:inline"}`}>yuvaraja</span>
         </a>
 
         <ul className="hidden shrink-0 items-center gap-5 font-display text-[13px] font-medium uppercase tracking-[0.12em] text-mist md:flex lg:gap-7">
@@ -97,7 +97,7 @@ export default function Navbar() {
             aria-label="Download résumé"
             className="hidden items-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/5 px-4 py-2 font-mono text-xs uppercase tracking-widest text-paper transition-colors hover:border-web-champagne hover:text-web-champagne sm:inline-flex"
           >
-            <Download size={14} /> <span className={scrolled ? "lg:hidden" : ""}>Resume</span>
+            <Download size={14} /> <span className={`md:hidden ${scrolled ? "" : "lg:inline"}`}>Resume</span>
           </motion.a>
           <motion.button
             type="button"
