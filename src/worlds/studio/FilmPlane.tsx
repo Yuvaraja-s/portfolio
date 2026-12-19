@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { coverUV } from "./cover";
 import type { Film } from "./films";
 import type { Transition } from "./timeline";
+import { swapImage } from "./swapImage";
 
 /**
  * The studio's shared look, as GLSL. Films are colour-graded when they are
@@ -126,10 +127,7 @@ export default function FilmPlane({ state, source }: { state: PlaneState; source
     const u = material.uniforms;
     const { film } = state;
     const got = film ? source(film, state.frame) : null;
-    if (got && tex.image !== got.bitmap) {
-      tex.image = got.bitmap;
-      tex.needsUpdate = true;
-    }
+    if (got && tex.image !== got.bitmap) swapImage(tex, got.bitmap);
     state.shown = got ? got.index : -1;
     u.uHas.value = got ? 1 : 0;
     if (film) {
