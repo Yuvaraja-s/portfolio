@@ -728,3 +728,50 @@ html[data-studio] #projects .mv-title {
   padding-left: 1.4rem;
   list-style: disc;
 }
+
+/* Skills: the keys and the block field fill the stage under the heading. */
+.stack-island[data-can="1"][data-island="live"] {
+  position: absolute;
+  inset: 0;
+}
+.skill-keys {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.skill-keys-stage {
+  top: 22vh !important;
+}
+.skill-keys-stage:focus-visible {
+  outline: 2px solid #d4fd61;
+  outline-offset: -4px;
+}
+.skill-keys-caption {
+  position: absolute;
+  left: clamp(1.25rem, 6vw, 6rem);
+  bottom: 6vh;
+  width: min(26rem, 86vw);
+  padding: 1rem 1.2rem;
+  border-radius: 0.9rem;
+  background: rgb(11 11 12 / 0.72);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+.skill-keys-caption .stack-name {
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+}
+@media (max-width: 767px) {
+  .skill-keys-stage {
+    top: 33vh !important;
+    bottom: 16vh !important;
+  }
+  .skill-keys-caption {
+    left: 1rem;
+    right: 1rem;
+    bottom: 5.5rem;
+    width: auto;
+  }
+  .skill-keys-caption .stack-blurb {
+    display: none;
+  }
+}
