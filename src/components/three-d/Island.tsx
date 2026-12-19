@@ -1,9 +1,9 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { SlotBoundary } from "../lab/shared/LabSlot";
 import { useInView } from "../lab/shared/useActive";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { saveDataOn } from "../../worlds/studio/mode";
-import { hasWebGL, islandLive } from "./island";
+import { claimSlot, hasWebGL, islandLive } from "./island";
 
 function useStudioMode(): string | undefined {
   const [mode, setMode] = useState<string | undefined>(() => (typeof document === "undefined" ? undefined : document.documentElement.dataset.studio));
@@ -48,16 +48,25 @@ export default function Island<P extends object>({ still, load, props, margin = 
   const [capable, setCapable] = useState(false);
   useEffect(() => setCapable((!gl || hasWebGL()) && !saveDataOn()), [gl]);
   const live = islandLive({ studio, reduced, gl: capable, saveData: false });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // WebGL pieces share one live slot, so two canvases never run at once.
+  const id = useId();
+  const [slot, setSlot] = useState(!gl);
+  useEffect(() => {
+    if (!gl) return setSlot(true);
+    if (!(live && near) || !box.current) return setSlot(false);
+    return claimSlot(id, box.current, setSlot);
+  }, [gl, live, near, id]);
+  const on = live && near && slot;
   // "live" on the box only once the piece itself is in, so a section can hide its plain copy.
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (!(live && near)) setReady(false);
-  }, [live, near]);
+    if (!on) setReady(false);
+  }, [on]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const Piece = useMemo(() => lazy(load) as unknown as ComponentType<P & JSX.IntrinsicAttributes>, []);
   return (
     <div ref={box} className={className} data-island={ready ? "live" : "still"} data-can={live ? "1" : "0"}>
-      {live && near ? (
+      {on ? (
         <SlotBoundary fallback={still} onFail={() => setReady(false)}>
           <Suspense fallback={still}>
             <Piece {...props} />

@@ -11,3 +11,16 @@ describe("islandLive", () => {
     expect(islandLive({ ...ok, saveData: true })).toBe(false);
   });
 });
+
+import { nearestIsland } from "./island";
+describe("nearestIsland", () => {
+  it("gives the one WebGL slot to the island nearest the middle of the screen", () => {
+    const vh = 800;
+    expect(nearestIsland([{ id: "a", top: -900, bottom: 100 }, { id: "b", top: 500, bottom: 1300 }], vh)).toBe("b");
+    expect(nearestIsland([{ id: "a", top: -300, bottom: 700 }, { id: "b", top: 900, bottom: 1700 }], vh)).toBe("a");
+  });
+  it("prefers the island on screen over one merely near", () => {
+    expect(nearestIsland([{ id: "a", top: 780, bottom: 1600 }, { id: "b", top: -2000, bottom: -10 }], 800)).toBe("a");
+  });
+  it("is null with none", () => expect(nearestIsland([], 800)).toBeNull());
+});
