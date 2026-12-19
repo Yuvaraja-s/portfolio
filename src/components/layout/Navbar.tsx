@@ -3,8 +3,6 @@ import { openMakingOf } from "../../lib/route";
 import { AnimatePresence, motion } from "framer-motion";
 import { Download, Menu, X } from "lucide-react";
 import { profile } from "../../data/resume";
-import MotionToggle from "./MotionToggle";
-import { hasVideo } from "../../worlds/city/media";
 import { useChapter } from "../hud/useChapter";
 import { useEscape } from "../../lib/escape";
 
@@ -91,7 +89,6 @@ export default function Navbar() {
         </ul>
 
         <div className="flex shrink-0 items-center gap-3">
-          {hasVideo() && <MotionToggle />}
           <motion.a
             href={profile.resumeUrl}
             download

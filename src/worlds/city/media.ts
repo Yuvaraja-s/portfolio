@@ -34,8 +34,8 @@ export function mediaFor(n: number, base: string): ChapterMediaSrc {
 }
 
 /** Moving pictures only on a capable, willing device; everything else gets the stills. */
-export function mediaMode(i: { phone: boolean; reduced: boolean; gl: boolean; saveData: boolean; paused: boolean }): "video" | "still" {
-  return i.gl && !i.phone && !i.reduced && !i.saveData && !i.paused ? "video" : "still";
+export function mediaMode(i: { phone: boolean; reduced: boolean; gl: boolean; saveData: boolean }): "video" | "still" {
+  return i.gl && !i.phone && !i.reduced && !i.saveData ? "video" : "still";
 }
 
 /** Only the current chapter and its neighbours are ever requested (chapters are 1-based). */

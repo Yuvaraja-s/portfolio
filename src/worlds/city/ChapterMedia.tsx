@@ -1,7 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { useChapter } from "../../components/hud/useChapter";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
-import { useMotion } from "../../lib/motion";
 import { useTabVisible } from "../shared/useTabVisible";
 import { isPhoneClass } from "./quality";
 import { mediaFor, mediaMode, shouldLoad } from "./media";
@@ -34,11 +33,10 @@ type Conn = { saveData?: boolean };
 export default function ChapterMedia({ gl = true }: { gl?: boolean }) {
   const chapter = useChapter() + 1;
   const reduced = usePrefersReducedMotion();
-  const { paused } = useMotion();
   const visible = useTabVisible();
   const [phone] = useState(() => isPhoneClass(window.screen.width, window.screen.height));
   const [saveData] = useState(() => !!(navigator as Navigator & { connection?: Conn }).connection?.saveData);
-  const mode = mediaMode({ phone, reduced, gl, saveData, paused });
+  const mode = mediaMode({ phone, reduced, gl, saveData });
   const [s, dispatch] = useReducer(mediaReducer, initialMedia);
   const [under, setUnder] = useState<number | null>(null);
   const first = useRef(true);

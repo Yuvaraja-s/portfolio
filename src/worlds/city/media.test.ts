@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import manifest from "./city2.json";
 import { hasCity2, mediaFor, mediaMode, shouldLoad } from "./media";
 
-const clear = { phone: false, reduced: false, gl: true, saveData: false, paused: false };
+const clear = { phone: false, reduced: false, gl: true, saveData: false };
 
 describe("city2 media", () => {
   it("builds the chapter's still paths and source sets under the base", () => {
@@ -25,7 +25,7 @@ describe("city2 media", () => {
 
   it("plays video only when nothing stands in the way", () => {
     expect(mediaMode(clear)).toBe("video");
-    for (const k of ["phone", "reduced", "saveData", "paused"] as const) expect(mediaMode({ ...clear, [k]: true })).toBe("still");
+    for (const k of ["phone", "reduced", "saveData"] as const) expect(mediaMode({ ...clear, [k]: true })).toBe("still");
     expect(mediaMode({ ...clear, gl: false })).toBe("still");
   });
 
