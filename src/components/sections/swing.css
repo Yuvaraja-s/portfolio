@@ -31,6 +31,9 @@
 .swing-ticket-plain {
   height: 420px;
 }
+.swing-ticket {
+  position: relative;
+}
 .swing-ticket > * {
   height: 100%;
 }
