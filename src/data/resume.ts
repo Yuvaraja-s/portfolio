@@ -378,7 +378,7 @@ export const projects: Project[] = [
 /* Education & certifications                                          */
 /* ------------------------------------------------------------------ */
 
-/** The Field Manual: four rules held to on every build. */
+/** How I Work: four rules held to on every build. */
 export const principles: { title: string; back: string }[] = [
   {
     title: "Ship Fast, Break Nothing",
