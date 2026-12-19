@@ -9,14 +9,15 @@ import { contactLinks } from "./contactLinks";
 import "./swing.css";
 import "./studio/studio.css";
 
-// Loaded on demand; the links below carry the same addresses, so the stand-ins only hold the room.
-const ContactTicket = lazy(() => import("./ContactTicket"));
+import Island from "../three-d/Island";
+import { ContactStill } from "../three-d/pass/ContactStill";
+
 const Merci = lazy(() => import("../lab/Merci/Merci"));
 
 /**
  * Chapter 06, The Final Swing: the camera pulls back over the city as the
  * hero swings away, and the page closes on every way to reach the owner —
- * the contact panel, the torn ticket, the same links as plain text, the
+ * the contact panel, the pass on its strap before the globe, the same links as plain text, the
  * brief builder — then a thank-you in ten languages.
  */
 export default function Contact() {
@@ -65,9 +66,7 @@ export default function Contact() {
         </div>
 
         <div className="swing-ticket">
-          <LabSlot fallback={<div className="swing-ticket-plain" aria-hidden />}>
-            <ContactTicket />
-          </LabSlot>
+          <Island still={<ContactStill />} load={() => import("../three-d/pass/ContactStage")} props={{}} />
         </div>
       </div>
 

@@ -87,3 +87,80 @@
     transition: none;
   }
 }
+
+/* The pass: a tall stage for the strap, the card and the globe behind. */
+.swing-ticket,
+.swing-ticket-plain {
+  height: 540px;
+}
+@media (max-width: 767px) {
+  .swing-ticket {
+    height: 500px;
+  }
+}
+.contact-stage:focus-visible {
+  outline: 2px solid #d4fd61;
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+/* Still: the pass front as a plain card, and the links. */
+.pass-still {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+}
+.pass-still-card {
+  width: min(15rem, 70%);
+  margin: 0;
+  padding: 0.9rem;
+  border-radius: 14px;
+  background: #17181b;
+  border: 1px solid rgb(244 241 238 / 0.14);
+  box-shadow: 0 30px 60px -30px rgb(9 62 120 / 0.8);
+}
+.pass-still-card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 0.92;
+  object-fit: cover;
+  object-position: 50% 20%;
+  border-radius: 10px;
+}
+.pass-still-card figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 0.75rem;
+}
+.pass-still-card strong {
+  font-family: "Bebas Neue", Impact, sans-serif;
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+  color: #f4f1ee;
+}
+.pass-still-card span {
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a8a9ae;
+}
+.pass-still-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+.pass-still-links a {
+  color: #f4f1ee;
+  text-decoration: underline;
+  text-decoration-color: #d4fd61;
+  text-underline-offset: 4px;
+}

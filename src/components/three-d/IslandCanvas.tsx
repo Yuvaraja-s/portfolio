@@ -56,6 +56,7 @@ export default function IslandCanvas({
       <Canvas
         dpr={phone ? [1, 1.5] : [1, 2]}
         frameloop="demand"
+        flat
         orthographic={orthographic}
         camera={camera as never}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
