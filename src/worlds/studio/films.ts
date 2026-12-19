@@ -17,9 +17,13 @@ export function frameUrl(base: string, film: Film, i: number, width: number): st
   return `${base}studio/${film.name}/${width}/${String(i * (film.step ?? 1)).padStart(4, "0")}.webp`;
 }
 
-/** Smallest encoded width that covers the screen (dpr capped at 1.5), else the largest. */
-export function pickWidth(film: Film, cssWidth: number, dpr: number): number {
-  const need = cssWidth * Math.min(dpr, 1.5);
+/**
+ * Smallest encoded width that covers the view (dpr capped at 1.5), else the
+ * largest. The film is cover-cropped, so a tall view needs the frame width its
+ * height implies (a phone shows only the middle of a 16:9 frame).
+ */
+export function pickWidth(film: Film, cssWidth: number, dpr: number, cssHeight = 0): number {
+  const need = Math.max(cssWidth, cssHeight * film.aspect) * Math.min(dpr, 1.5);
   const ws = [...film.widths].sort((a, b) => a - b);
   return ws.find((w) => w >= need) ?? ws[ws.length - 1];
 }

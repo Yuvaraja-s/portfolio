@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createField, layerCells, poke, raise, stepField } from "./field";
-import { activeLayer, bustOut, layerKey, pressKey, stepKey, tilt, type Key } from "./keys";
+import { layerKey, pressKey, stepKey, tilt, type Key } from "./keys";
 
 const run = (f: ReturnType<typeof createField>, secs: number, each?: () => void) => {
   for (let i = 0; i < Math.round(secs * 60); i++) {
@@ -80,14 +80,5 @@ describe("keys", () => {
     expect(layerKey(0, "ArrowLeft", 6)).toBe(5);
     expect(layerKey(5, "ArrowRight", 6)).toBe(0);
     expect(layerKey(2, "x", 6)).toBe(2);
-  });
-  it("activeLayer follows a press until the scroll moves on", () => {
-    expect(activeLayer(2, { layer: 4, at: 2 })).toBe(4);
-    expect(activeLayer(3, { layer: 4, at: 2 })).toBe(3);
-    expect(activeLayer(3, null)).toBe(3);
-  });
-  it("bustOut", () => {
-    expect(bustOut(0.1)).toBe(0);
-    expect(bustOut(0.3)).toBe(1);
   });
 });

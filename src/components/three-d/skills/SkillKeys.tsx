@@ -4,7 +4,6 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { layersTopDown } from "../../sections/technology";
-import { studioBus } from "../../../worlds/studio/bus";
 import IslandCanvas from "../IslandCanvas";
 import { createField, layerCells, poke, raise, stepField, type Field } from "./field";
 import { layerKey, pressKey, stepKey, tilt, type Key } from "./keys";
@@ -236,13 +235,18 @@ function Scene({ dims, layer, onLayer, api }: { dims: Dims; layer: number; onLay
     pressKey(keys.current[i]);
     onLayer(i);
   };
+  // The layer as of the last key, so quick presses each move one step before React catches up.
+  const cur = useRef(layer);
+  useEffect(() => {
+    cur.current = layer;
+  }, [layer]);
   useEffect(() => {
     api.current = {
       key(k: string) {
-        if (k === "Enter" || k === " ") pressKey(keys.current[layer]);
+        if (k === "Enter" || k === " ") pressKey(keys.current[cur.current]);
         else {
-          const next = layerKey(layer, k, N);
-          if (next !== layer) press(next);
+          const next = layerKey(cur.current, k, N);
+          if (next !== cur.current) press((cur.current = next));
         }
       },
     };
@@ -408,28 +412,9 @@ export default function SkillKeys({ layer, onLayer }: { layer: number; onLayer(i
     return () => window.removeEventListener("resize", on);
   }, []);
   const api = useRef<{ key(k: string): void } | null>(null);
-  const box = useRef<HTMLDivElement>(null);
-
-  // The keys take the stage as the bust sinks away.
-  useEffect(() => {
-    let raf = 0;
-    const tick = () => {
-      const el = box.current;
-      if (el) {
-        const out = studioBus.stack.out ?? 1;
-        el.style.opacity = String(out);
-        el.style.pointerEvents = out > 0.5 ? "auto" : "none";
-        el.style.visibility = out < 0.01 ? "hidden" : "visible";
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
   const l = LAYERS[layer];
   return (
-    <div ref={box} className="skill-keys">
+    <div className="skill-keys">
       <IslandCanvas
         orthographic
         camera={{ position: [10, 10, 10], zoom: 40, near: 0.1, far: 200 }}

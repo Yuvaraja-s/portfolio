@@ -37,7 +37,7 @@ function Studio({ films }: { films: Record<string, Film> }) {
     [],
   );
 
-  // Phones (< 768 px, fixed for the visit): the films play from every 3rd frame.
+  // Phones (< 768 px, fixed for the visit): the films play from every 2nd frame.
   const phone = useMemo(() => window.innerWidth < 768, []);
   const playable = useMemo(
     () => (phone ? Object.fromEntries(Object.entries(films).map(([k, f]) => [k, phoneFilm(f)])) : films),
@@ -45,10 +45,11 @@ function Studio({ films }: { films: Record<string, Film> }) {
   );
   const { cache, source } = useMemo(() => {
     const any = Object.values(films)[0];
-    const width = any ? pickWidth(any, window.innerWidth, window.devicePixelRatio || 1) : 720;
+    const width = any ? pickWidth(any, window.innerWidth, window.devicePixelRatio || 1, window.innerHeight) : 720;
     const index = new WeakMap<ImageBitmap, number>();
     const cache = createFrameCache({
-      max: 180,
+      // Phones decode sharper (1280) frames: hold fewer, a little over the ±24 window wanted round the frame shown.
+      max: phone ? 56 : 180,
       concurrency: 4,
       base,
       width,
@@ -69,7 +70,7 @@ function Studio({ films }: { films: Record<string, Film> }) {
       return { bitmap, index: src < 0 ? -1 : Math.round(src / (film.step ?? 1)) };
     };
     return { cache, source };
-  }, [films, base, invalidate]);
+  }, [films, base, invalidate, phone]);
   useEffect(() => () => cache.dispose(), [cache]);
 
   useEffect(

@@ -729,18 +729,28 @@ html[data-studio] #projects .mv-title {
   list-style: disc;
 }
 
-/* Skills: the keys and the block field fill the stage under the heading. */
-.stack-island[data-can="1"][data-island="live"] {
+/* Skills, after the bust: the keys and the block field get a screen of their own. */
+.stack-board {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+}
+.stack-board:has(.stack-island[data-can="0"]) {
+  display: none;
+}
+.stack-board .stack-island {
   position: absolute;
   inset: 0;
+  border-radius: 24px;
+  /* Its own night, so the field reads apart from the bust behind it. */
+  background: radial-gradient(ellipse 75% 70% at 50% 50%, rgb(11 11 12 / 0.95) 40%, rgb(11 11 12 / 0.8) 75%, rgb(11 11 12 / 0) 100%);
 }
 .skill-keys {
   position: absolute;
   inset: 0;
-  opacity: 0;
 }
 .skill-keys-stage {
-  top: 22vh !important;
+  top: 11vh !important;
 }
 .skill-keys-stage:focus-visible {
   outline: 2px solid #d4fd61;
@@ -762,8 +772,8 @@ html[data-studio] #projects .mv-title {
 }
 @media (max-width: 767px) {
   .skill-keys-stage {
-    top: 33vh !important;
-    bottom: 16vh !important;
+    top: 15vh !important;
+    bottom: 18vh !important;
   }
   .skill-keys-caption {
     left: 1rem;

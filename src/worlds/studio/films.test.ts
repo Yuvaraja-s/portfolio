@@ -25,4 +25,8 @@ describe("pickWidth", () => {
     expect(pickWidth(film, 390, 3)).toBe(720);
     expect(pickWidth(film, 900, 1)).toBe(1280);
   });
+  it("covers the whole view: a tall phone crops a 16:9 film, so it needs the frame its height asks for", () => {
+    expect(pickWidth(film, 390, 3, 844)).toBe(1280);
+    expect(pickWidth(film, 1440, 1, 900)).toBe(1280);
+  });
 });

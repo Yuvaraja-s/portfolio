@@ -169,7 +169,7 @@ export default function Bust({ state }: { state: { chapter: number } }) {
     if (!g) return;
     g.visible = state.chapter === CHAPTER;
     if (!g.visible) return;
-    const { local, label, out } = studioBus.stack;
+    const { local, label } = studioBus.stack;
     const { yaw } = orbitAt(local, stackLayers.length);
     if (bust.current) bust.current.rotation.y = yaw;
     if (label && label !== shownLabel.current) {
@@ -184,8 +184,7 @@ export default function Bust({ state }: { state: { chapter: number } }) {
     if (bust.current) {
       const tall = size.width / size.height < 0.8;
       bust.current.scale.setScalar(tall ? 0.85 : 1.15);
-      bust.current.position.y = (tall ? -0.2 : -0.55) - 1.2 * out;
-      bust.current.visible = out < 1;
+      bust.current.position.y = tall ? -0.2 : -0.55;
     }
   });
 

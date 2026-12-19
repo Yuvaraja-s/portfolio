@@ -26,14 +26,3 @@ export function layerKey(i: number, key: string, count: number): number {
   if (key === "ArrowLeft") return (i - 1 + count) % count;
   return i;
 }
-
-/** A pressed key holds its layer until the scroll moves on to another. */
-export function activeLayer(scrollLayer: number, pressed: { layer: number; at: number } | null): number {
-  return pressed && pressed.at === scrollLayer ? pressed.layer : scrollLayer;
-}
-
-/** How far the bust has handed the stage over to the keys (0 → 1). */
-export function bustOut(local: number): number {
-  const t = Math.max(0, Math.min(1, (local - 0.12) / 0.1));
-  return t * t * (3 - 2 * t);
-}

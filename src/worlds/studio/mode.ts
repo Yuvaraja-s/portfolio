@@ -10,8 +10,8 @@ export function studioMode(o: { phone: boolean; reduced: boolean; gl: boolean; s
   return o.reduced || !o.gl || o.saveData ? "still" : "live";
 }
 
-/** Phones play each film from every PHONE_STEP-th frame: the same motion for a third of the data. */
-export const PHONE_STEP = 3;
+/** Phones play each film from every PHONE_STEP-th frame, at full sharpness: the same motion for half the data. */
+export const PHONE_STEP = 2;
 
 /** A film as phones play it: fewer frames, each fetched as the source frame it stands for (frameUrl). */
 export function phoneFilm<F extends { frames: number }>(film: F): F & { step: number } {

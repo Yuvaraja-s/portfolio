@@ -18,19 +18,19 @@ describe("studioMode", () => {
   });
 });
 
-describe("phoneFilm (phones: the film plays from every 3rd frame)", () => {
+describe("phoneFilm (phones: the film plays from every 2nd frame, sharp)", () => {
   const walk = { name: "walk", frames: 240, aspect: 16 / 9, widths: [1280, 720] };
-  it("keeps a third of the frames and remembers the step", () => {
-    expect(phoneFilm(walk)).toMatchObject({ name: "walk", frames: 80, step: 3, widths: [1280, 720] });
+  it("keeps half the frames and remembers the step", () => {
+    expect(phoneFilm(walk)).toMatchObject({ name: "walk", frames: 120, step: 2, widths: [1280, 720] });
   });
   it("fetches the source frame each phone frame stands for", () => {
     const f = phoneFilm(walk);
-    expect(frameUrl("/portfolio/", f, 5, 720)).toBe("/portfolio/studio/walk/720/0015.webp");
-    expect(frameUrl("/portfolio/", f, frameIndex(f, 1), 720)).toBe("/portfolio/studio/walk/720/0237.webp");
+    expect(frameUrl("/portfolio/", f, 5, 1280)).toBe("/portfolio/studio/walk/1280/0010.webp");
+    expect(frameUrl("/portfolio/", f, frameIndex(f, 1), 1280)).toBe("/portfolio/studio/walk/1280/0238.webp");
   });
   it("never asks past the last source frame", () => {
     const odd = phoneFilm({ ...walk, frames: 121 });
-    expect(odd.frames).toBe(41);
+    expect(odd.frames).toBe(61);
     expect(frameUrl("/", odd, odd.frames - 1, 720)).toBe("/studio/walk/720/0120.webp");
   });
 });
