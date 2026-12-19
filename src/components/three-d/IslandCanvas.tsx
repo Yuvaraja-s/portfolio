@@ -31,6 +31,8 @@ export default function IslandCanvas({
   onKeyDown,
   touchAction = "pan-y",
   orthographic,
+  onPointerDown,
+  boxRef,
 }: {
   children: ReactNode;
   camera?: Record<string, unknown>;
@@ -39,8 +41,11 @@ export default function IslandCanvas({
   onKeyDown?: (e: React.KeyboardEvent<HTMLDivElement>) => void;
   touchAction?: string;
   orthographic?: boolean;
+  onPointerDown?: (e: React.PointerEvent<HTMLDivElement>) => void;
+  boxRef?: React.RefObject<HTMLDivElement>;
 }) {
-  const box = useRef<HTMLDivElement>(null);
+  const own = useRef<HTMLDivElement>(null);
+  const box = boxRef ?? own;
   const active = useActive(box);
   const phone = typeof window !== "undefined" && window.innerWidth < 768;
   return (
@@ -52,6 +57,7 @@ export default function IslandCanvas({
       role={label ? "group" : undefined}
       aria-label={label}
       onKeyDown={onKeyDown}
+      onPointerDown={onPointerDown}
     >
       <Canvas
         dpr={phone ? [1, 1.5] : [1, 2]}

@@ -17,6 +17,14 @@ function useStudioMode(): string | undefined {
   return mode;
 }
 
+function Mounted({ onMount }: { onMount: (b: boolean) => void }) {
+  useEffect(() => {
+    onMount(true);
+    return () => onMount(false);
+  }, [onMount]);
+  return null;
+}
+
 type Props<P> = {
   still: ReactNode;
   load: () => Promise<{ default: ComponentType<P> }>;
@@ -39,13 +47,19 @@ export default function Island<P extends object>({ still, load, props, margin = 
   useEffect(() => setCapable(hasWebGL() && !saveDataOn()), []);
   const live = islandLive({ studio, reduced, gl: capable, saveData: false });
   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // "live" on the box only once the piece itself is in, so a section can hide its plain copy.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!(live && near)) setReady(false);
+  }, [live, near]);
   const Piece = useMemo(() => lazy(load) as unknown as ComponentType<P & JSX.IntrinsicAttributes>, []);
   return (
-    <div ref={box} className={className} data-island={live && near ? "live" : "still"}>
+    <div ref={box} className={className} data-island={ready ? "live" : "still"}>
       {live && near ? (
-        <SlotBoundary fallback={still}>
+        <SlotBoundary fallback={still} onFail={() => setReady(false)}>
           <Suspense fallback={still}>
             <Piece {...props} />
+            <Mounted onMount={setReady} />
           </Suspense>
         </SlotBoundary>
       ) : (

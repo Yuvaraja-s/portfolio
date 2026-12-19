@@ -12,6 +12,9 @@ import { focusInProjects, listFocus } from "../../worlds/city/multiverse";
 import "./multiverse.css";
 import { studioBus } from "../../worlds/studio/bus";
 import { useWorldChoice } from "../../lib/experience";
+import Island from "../three-d/Island";
+
+const ProjectPanel = lazy(() => import("../three-d/orbit/ProjectPanel"));
 
 // Loaded on demand; the tunnel and the reel wait for the posters (drawn once the fonts are in).
 const pieces = () => import("./ProjectPieces");
@@ -175,6 +178,18 @@ export default function Projects() {
   };
   viewRef.current = view;
 
+  // The orbit's front card, opened: its details beside the ring, and the same pass raised in the list.
+  const [panel, setPanel] = useState<number | null>(null);
+  const openOrbit = (i: number) => {
+    setFilter("all");
+    setActive(i);
+    setPanel(i);
+  };
+  const closePanel = () => {
+    setPanel(null);
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(".orbit-stage")?.focus({ preventScroll: true }));
+  };
+
   return (
     <section ref={section} id="projects" className="multiverse relative">
       <div className="mv-band">
@@ -208,6 +223,17 @@ export default function Projects() {
             </button>
           ))}
         </div>
+
+        {studio && (
+          <div className="orbit-row">
+            <Island className="mv-orbit" still={null} load={() => import("../three-d/orbit/OrbitShowcase")} props={{ onOpen: openOrbit }} />
+            {panel !== null && (
+              <LabSlot>
+                <ProjectPanel project={projects[panel]} index={panel} onClose={closePanel} />
+              </LabSlot>
+            )}
+          </div>
+        )}
 
         <ol
           ref={list}
