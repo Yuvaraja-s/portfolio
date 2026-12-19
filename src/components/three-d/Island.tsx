@@ -3,7 +3,7 @@ import { SlotBoundary } from "../lab/shared/LabSlot";
 import { useInView } from "../lab/shared/useActive";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { saveDataOn } from "../../worlds/studio/mode";
-import { claimSlot, hasWebGL, islandLive } from "./island";
+import { claimSlot, hasWebGL, islandCan, islandLive } from "./island";
 
 function useStudioMode(): string | undefined {
   const [mode, setMode] = useState<string | undefined>(() => (typeof document === "undefined" ? undefined : document.documentElement.dataset.studio));
@@ -59,15 +59,19 @@ export default function Island<P extends object>({ still, load, props, margin = 
   const on = live && near && slot;
   // "live" on the box only once the piece itself is in, so a section can hide its plain copy.
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!on) setReady(false);
   }, [on]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const Piece = useMemo(() => lazy(load) as unknown as ComponentType<P & JSX.IntrinsicAttributes>, []);
   return (
-    <div ref={box} className={className} data-island={ready ? "live" : "still"} data-can={live ? "1" : "0"}>
+    <div ref={box} className={className} data-island={ready ? "live" : "still"} data-can={islandCan({ live, failed }) ? "1" : "0"}>
       {on ? (
-        <SlotBoundary fallback={still} onFail={() => setReady(false)}>
+        <SlotBoundary fallback={still} onFail={() => {
+            setReady(false);
+            setFailed(true);
+          }}>
           <Suspense fallback={still}>
             <Piece {...props} />
             <Mounted onMount={setReady} />

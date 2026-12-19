@@ -24,3 +24,14 @@ describe("nearestIsland", () => {
   });
   it("is null with none", () => expect(nearestIsland([], 800)).toBeNull());
 });
+
+import { islandCan } from "./island";
+describe("islandCan (the layout the section reserves)", () => {
+  it("holds the 3D layout whenever the piece may run, mounted or not, so scrolling never reflows the page", () => {
+    expect(islandCan({ live: true, failed: false })).toBe(true);
+  });
+  it("gives the plain copy back for good once the piece has failed to load", () => {
+    expect(islandCan({ live: true, failed: true })).toBe(false);
+  });
+  it("is plain when the piece may not run", () => expect(islandCan({ live: false, failed: false })).toBe(false));
+});

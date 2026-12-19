@@ -3,6 +3,15 @@ export function islandLive(o: { studio: string | undefined; reduced: boolean; gl
   return o.studio !== "still" && !o.reduced && o.gl && !o.saveData;
 }
 
+/**
+ * Whether a section lays out for its 3D piece (`data-can`): whenever the piece
+ * may run, mounted or not, so scrolling never reflows the page; plain again
+ * for good once the piece has failed.
+ */
+export function islandCan(o: { live: boolean; failed: boolean }): boolean {
+  return o.live && !o.failed;
+}
+
 let gl: boolean | undefined;
 
 /** True when this browser can make a WebGL context. Asked once; the test context is released at once. */
