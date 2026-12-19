@@ -13,9 +13,12 @@ export function studioMode(o: { phone: boolean; reduced: boolean; gl: boolean; s
 /** Phones play each film from every PHONE_STEP-th frame, at full sharpness: the same motion for half the data. */
 export const PHONE_STEP = 2;
 
-/** A film as phones play it: fewer frames, each fetched as the source frame it stands for (frameUrl). */
-export function phoneFilm<F extends { frames: number }>(film: F): F & { step: number } {
-  return { ...film, frames: Math.ceil(film.frames / PHONE_STEP), step: PHONE_STEP };
+/** A film as phones play it: fewer frames, each fetched as the source frame it stands for (frameUrl), from its portrait cut where it has one. */
+export function phoneFilm<F extends { frames: number; aspect?: number; phone?: { width: number; aspect: number } }>(
+  film: F,
+): F & { step: number; fixed?: number } {
+  const cut = film.phone ? { aspect: film.phone.aspect, fixed: film.phone.width } : {};
+  return { ...film, ...cut, frames: Math.ceil(film.frames / PHONE_STEP), step: PHONE_STEP };
 }
 
 /** The browser's Save-Data hint, where it exists. */

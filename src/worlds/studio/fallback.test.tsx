@@ -35,6 +35,15 @@ describe("phoneFilm (phones: the film plays from every 2nd frame, sharp)", () =>
   });
 });
 
+describe("phoneFilm with a portrait cut (phone: the 9:16 middle at full height)", () => {
+  const passage = { name: "passage", frames: 360, aspect: 16 / 9, widths: [1920, 1280, 720], phone: { width: 810, aspect: 0.5625 } };
+  it("plays the portrait cut: its own shape, always its own width", () => {
+    const f = phoneFilm(passage);
+    expect(f).toMatchObject({ aspect: 0.5625, fixed: 810, frames: 180, step: 2 });
+    expect(frameUrl("/portfolio/", f, 3, 1280)).toBe("/portfolio/studio/passage/810/0006.webp");
+  });
+});
+
 describe("isWorldCanvas", () => {
   const el = (match: string | null) => ({ closest: (sel: string) => (match && sel.split(",").includes(match) ? {} : null) });
   it("counts a lost context on the studio's or the city's canvas", () => {

@@ -47,3 +47,14 @@ def test_manifest_upsert(tmp_path):
     films = json.loads(m.read_text())["films"]
     assert [f["name"] for f in films] == ["walk", "passage"]
     assert films[0]["frames"] == 240
+
+
+def test_phone_crop_is_the_portrait_middle(clip, tmp_path):
+    """Phones get a 9:16 cut from the middle of the frame, at the source's own height."""
+    from frames import encode_phone_crop
+    info = encode_phone_crop(clip, "walk", tmp_path, frames=24, aspect=9 / 16)
+    w = round(180 * 9 / 16) // 2 * 2
+    assert info == {"phone": {"width": w, "aspect": round(w / 180, 4)}}
+    d = tmp_path / "walk" / str(w)
+    assert len(list(d.glob("*.webp"))) == 24
+    assert Image.open(d / "0000.webp").size == (w, 180)

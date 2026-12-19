@@ -1,0 +1,9 @@
+{
+  "note": "2K upscales of the studio films (2026-12-19), approved by the owner: 14.12 credits. Settings only; no credentials.",
+  "model": "bytedance_video_upscale",
+  "params": { "resolution": "2k", "model_version": "standard", "preset": "aigc" },
+  "inputs": ["passage.mp4", "city-close.mp4", "bust-plate.mp4", "walk.mp4"],
+  "used": ["passage", "city-close", "bust-plate"],
+  "rejected": { "walk": "the upscaler reshaped the face (smoothed skin, changed mouth and nose); the walk film keeps its 1280 source" },
+  "frames": "python art/tools/frames.py art/higgsfield/studio/up2k/<name>.mp4 <name> --frames <n> --widths 1920,1280,720 --phone"
+}

@@ -49,7 +49,7 @@ function Studio({ films }: { films: Record<string, Film> }) {
     const index = new WeakMap<ImageBitmap, number>();
     const cache = createFrameCache({
       // Phones decode sharper (1280) frames: hold fewer, a little over the ±24 window wanted round the frame shown.
-      max: phone ? 56 : 180,
+      max: phone ? 50 : 180,
       concurrency: 4,
       base,
       width,
