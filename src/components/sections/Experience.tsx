@@ -1,17 +1,22 @@
-import { experience, profile } from "../../data/resume";
+import { profile } from "../../data/resume";
 import ChapterHeading from "../ui/ChapterHeading";
 import ChapterHeader from "../type/ChapterHeader";
 import { chapterOfSection } from "../../worlds/city/chapters";
-import Rests from "./studio/Rests";
+import Island from "../three-d/Island";
+import { TimeStackStill, timeEntries } from "../three-d/timestack/entries";
+import "./studio/studio.css";
+
+const COUNT = timeEntries().length;
 
 /**
- * Chapter 05: the passage. Every role, newest first, comes to rest in turn
- * — role, then company and period — while the passage film plays behind;
- * what was done there opens on demand.
+ * Chapter 05: the passage. Jobs, certificates and the degree as a stack of
+ * dated cards receding into the fog, newest in front; scrolling walks back
+ * in time while the passage film plays behind, and the rail of dates takes
+ * you to any of them. Without motion it is a plain dated list.
  */
 export default function Experience() {
   return (
-    <section id="experience" className="studio-rests" style={{ ["--rests-h" as string]: `${experience.length * 110 + 100}vh` }}>
+    <section id="experience" className="studio-rests time-room" style={{ ["--rests-h" as string]: `${COUNT * 100}vh` }}>
       <div className="studio-rests-head">
         <ChapterHeader chapter={chapterOfSection("experience")} />
         <ChapterHeading id="experience" title="Experience" caption="Where I have shipped production code." />
@@ -19,29 +24,9 @@ export default function Experience() {
       <a className="studio-rests-cv" href={profile.resumeUrl} download>
         Download résumé ↓
       </a>
-      <Rests
-        keys={experience.map((j) => j.role + j.period)}
-        items={experience.map((job, i) => (
-          <article data-tour={`job-${i}`}>
-            <h3 className="studio-rest-title">{job.role}</h3>
-            <p className="studio-rest-meta">
-              <b>{job.company}</b> · {job.period}
-            </p>
-            <details>
-              <summary>What I did there</summary>
-              <div>
-                <p>{job.blurb}</p>
-                <ul>
-                  {job.bullets.map((b) => (
-                    <li key={b}>{b}</li>
-                  ))}
-                </ul>
-                <p className="t-hud mt-3 text-mist">{job.location}</p>
-              </div>
-            </details>
-          </article>
-        ))}
-      />
+      <div className="studio-rests-stage time-room-stage">
+        <Island gl={false} className="time-island" still={<TimeStackStill />} load={() => import("../three-d/timestack/TimeStack")} props={{}} />
+      </div>
     </section>
   );
 }

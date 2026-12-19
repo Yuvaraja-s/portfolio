@@ -31,6 +31,8 @@ type Props<P> = {
   props: P;
   margin?: string;
   className?: string;
+  /** False for a piece drawn without WebGL (CSS 3D): only still mode, reduced motion and Save-Data hold it back. */
+  gl?: boolean;
 };
 
 /**
@@ -38,13 +40,13 @@ type Props<P> = {
  * content as plain markup) in still mode, under reduced motion, without
  * WebGL or with Save-Data, while it loads, and for good if it fails.
  */
-export default function Island<P extends object>({ still, load, props, margin = "100% 0px", className }: Props<P>) {
+export default function Island<P extends object>({ still, load, props, margin = "100% 0px", className, gl = true }: Props<P>) {
   const box = useRef<HTMLDivElement>(null);
   const near = useInView(box, margin);
   const reduced = usePrefersReducedMotion();
   const studio = useStudioMode();
   const [capable, setCapable] = useState(false);
-  useEffect(() => setCapable(hasWebGL() && !saveDataOn()), []);
+  useEffect(() => setCapable((!gl || hasWebGL()) && !saveDataOn()), [gl]);
   const live = islandLive({ studio, reduced, gl: capable, saveData: false });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   // "live" on the box only once the piece itself is in, so a section can hide its plain copy.
@@ -54,7 +56,7 @@ export default function Island<P extends object>({ still, load, props, margin = 
   }, [live, near]);
   const Piece = useMemo(() => lazy(load) as unknown as ComponentType<P & JSX.IntrinsicAttributes>, []);
   return (
-    <div ref={box} className={className} data-island={ready ? "live" : "still"}>
+    <div ref={box} className={className} data-island={ready ? "live" : "still"} data-can={live ? "1" : "0"}>
       {live && near ? (
         <SlotBoundary fallback={still} onFail={() => setReady(false)}>
           <Suspense fallback={still}>
