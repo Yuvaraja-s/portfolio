@@ -31,7 +31,7 @@ export default function EducationCerts() {
             <article data-tour="education-card" className="mission-degree">
               <p className="t-hud">{education.period}</p>
               <h3 className="mission-title t-section">{education.degree}</h3>
-              <p className="mission-school t-hud">{education.school}</p>
+              <p className="mission-school t-hud">{education.school}, {education.university}</p>
               <p className="mission-blurb t-body">{education.note}</p>
             </article>
           </Reveal>

@@ -42,7 +42,7 @@ export function timeEntries(): TimeEntry[] {
     kind: 1,
   }));
   const ed = start(education.period);
-  const degree = { key: "degree", year: ed.year, month: 0, date: String(ed.year), title: education.degree, place: education.school, period: education.period, note: education.note, kind: 2 };
+  const degree = { key: "degree", year: ed.year, month: 0, date: String(ed.year), title: education.degree, place: `${education.school}, ${education.university}`, period: education.period, note: education.note, kind: 2 };
   return [...jobs, ...certs, degree]
     .sort((a, b) => b.year - a.year || b.month - a.month || a.kind - b.kind)
     .map(({ kind: _kind, ...e }) => e);

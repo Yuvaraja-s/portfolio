@@ -14,7 +14,7 @@ const oldestFirst = () => [...experience].sort((a, b) => startOf(a.period) - sta
 /** Chapter 02's journey, from the résumé alone: the degree, then each role, oldest first. */
 export function journeySteps(): JourneyStep[] {
   return [
-    { title: education.degree, detail: `${education.school} · ${education.period}` },
+    { title: education.degree, detail: `${education.school}, ${education.university} · ${education.period}` },
     ...oldestFirst().map((r) => ({ title: r.role, detail: `${r.company} · ${r.period}` })),
   ];
 }

@@ -401,6 +401,7 @@ export const principles: { title: string; back: string }[] = [
 export const education = {
   degree: "B.E. Mechanical Engineering",
   school: "Vickram College of Engineering",
+  university: "Anna University",
   period: "2016 — 2020",
   note: "Different domain, same rigor: engineering fundamentals that carried straight into systems thinking.",
 };

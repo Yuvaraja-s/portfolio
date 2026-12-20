@@ -13,12 +13,12 @@ const oldestFirst = [...experience].sort((a, b) => start(a.period) - start(b.per
 describe("journeySteps", () => {
   it("starts with the degree, then one step per role, oldest first, each a role over 'company · period'", () => {
     const steps = journeySteps();
-    expect(steps[0]).toEqual({ title: education.degree, detail: `${education.school} · ${education.period}` });
+    expect(steps[0]).toEqual({ title: education.degree, detail: `Vickram College of Engineering, Anna University · ${education.period}` });
     expect(steps.slice(1)).toEqual(oldestFirst.map((r) => ({ title: r.role, detail: `${r.company} · ${r.period}` })));
   });
 
   it("uses only the résumé's own words", () => {
-    const words = [education.degree, education.school, education.period, ...experience.flatMap((r) => [r.role, r.company, r.period])];
+    const words = [education.degree, `${education.school}, ${education.university}`, education.period, ...experience.flatMap((r) => [r.role, r.company, r.period])];
     for (const st of journeySteps()) {
       expect(words).toContain(st.title);
       for (const part of st.detail.split(" · ")) expect(words).toContain(part);
