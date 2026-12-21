@@ -72,7 +72,7 @@
   .hud-corner { transition: none; }
 }
 
-/* The targeting cursor: a dot on the pointer and a ring that follows. */
+/* The targeting cursor: a dot and a ring on the pointer, moved together (the .reticle box). */
 html[data-reticle],
 html[data-reticle] a,
 html[data-reticle] button,
