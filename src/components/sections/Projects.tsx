@@ -16,7 +16,6 @@ import { useWorldChoice } from "../../lib/experience";
 // Loaded on demand; the tunnel and the reel wait for the posters (drawn once the fonts are in).
 const pieces = () => import("./ProjectPieces");
 const ProjectTunnel = lazy(() => pieces().then(async (m) => (await m.ready(), { default: m.ProjectTunnel })));
-const ProjectPasses = lazy(() => pieces().then((m) => ({ default: m.ProjectPasses })));
 const ProjectReel = lazy(() => pieces().then(async (m) => (await m.ready(), { default: m.ProjectReel })));
 const CaseStudy = lazy(() => import("./CaseStudy"));
 
@@ -31,16 +30,10 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: "open-source", label: "On GitHub" },
 ];
 
-/** A pass's height: room for the description, the whole stack, the contributions and the links. */
-const SHEET = 480;
-const STRIP = 56;
-/** The passes' box (the stack's own height plus its padding), so the stand-in takes exactly its room. */
-const passesHeight = (n: number) => Math.max((n - 1) * STRIP + SHEET, SHEET + 8 * Math.max(0, n - 2) + SHEET + 8) + 80;
-
 const kindLabel = (p: Project) => (p.kind === "professional" ? "Production" : "Open source");
 const no = (i: number) => String(i + 1).padStart(2, "0");
 
-/** The passes as plain disclosures, in the passes' own room: while they load, and for good if they cannot. */
+/** Every project as a plain disclosure: the case files' stand-in while they load, and for good if they cannot. */
 function PlainPasses({ passes, active, onActive }: { passes: Project[]; active: number | null; onActive: (i: number | null) => void }) {
   return (
     <ul className="mv-plain-passes">
@@ -93,23 +86,25 @@ function PlainReel() {
  * of project posters runs behind the heading; then the projects as an
  * editorial list — each row's "View project" raises its pass — while the
  * camera visits each project's structure in the world behind as the reader
- * moves down the list; then the passes, a reel of the posters, and the
- * case files.
+ * moves down the list; then (outside the studio) a reel of the posters, and
+ * the case files, which "View project" opens.
  */
 export default function Projects() {
   const [filter, setFilter] = useState<Filter>("all");
   const studio = useWorldChoice() === "studio";
-  const [active, setActive] = useState<number | null>(null);
+  // The project the case files show; `chosen` once the reader picked one (it tints the scene).
+  const [caseKey, setCaseKey] = useState(projects[0].key);
+  const [chosen, setChosen] = useState(false);
   const shown = projects.filter((p) => filter === "all" || p.kind === filter);
   const section = useRef<HTMLElement>(null);
   const list = useRef<HTMLOListElement>(null);
-  const passes = useRef<HTMLDivElement>(null);
+  const cases = useRef<HTMLDivElement>(null);
   const inView = useInView(section);
   const reduced = usePrefersReducedMotion();
   const [reading, setReading] = useState(-1);
 
-  // The opened pass lights its structure (and tints the scene) while the chapter is on screen.
-  const opened = active !== null ? shown[active] : undefined;
+  // The picked project lights its structure (and tints the scene) while the chapter is on screen.
+  const opened = chosen ? projects.find((p) => p.key === caseKey) : undefined;
   useEffect(() => {
     world.sceneAccent = inView && opened ? opened.accent : null;
     world.project = inView && opened ? opened.key : null;
@@ -147,27 +142,26 @@ export default function Projects() {
     };
   }, [filter]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // A screen picked on the studio's wall raises that project's pass, from the full list.
-  const viewRef = useRef<(i: number) => void>(() => {});
+  // A screen picked on the studio's wall opens that project's case file.
+  const viewRef = useRef<(key: string) => void>(() => {});
   useEffect(
     () =>
       studioBus.onPick((key) => {
         const i = projects.findIndex((p) => p.key === key);
         if (i < 0) return;
-        setFilter("all");
-        requestAnimationFrame(() => viewRef.current(i));
+        requestAnimationFrame(() => viewRef.current(projects[i].key));
       }),
     [],
   );
 
-  /** Raise project i's pass, bring the passes into view and put focus on it. */
-  const view = (i: number) => {
-    setActive(i);
-    const el = passes.current;
+  /** Open a project's case file and bring it into view, focus on its picker button. */
+  const view = (key: string) => {
+    setCaseKey(key);
+    setChosen(true);
+    const el = cases.current;
     if (!el) return;
-    const focus = () =>
-      requestAnimationFrame(() => el.querySelector<HTMLElement>('[aria-expanded="true"], details[open] > summary')?.focus({ preventScroll: true }));
-    const y = el.getBoundingClientRect().top + window.scrollY - 96;
+    const focus = () => requestAnimationFrame(() => el.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true }));
+    const y = el.getBoundingClientRect().top + window.scrollY;
     if (reduced) {
       window.scrollTo({ top: y });
       focus();
@@ -201,7 +195,6 @@ export default function Projects() {
               aria-pressed={filter === f.key}
               onClick={() => {
                 setFilter(f.key);
-                setActive(null);
               }}
             >
               {f.label} <span>{f.key === "all" ? projects.length : projects.filter((p) => p.kind === f.key).length}</span>
@@ -245,7 +238,7 @@ export default function Projects() {
                   <span>{p.stack.slice(0, 4).join(" · ")}</span>
                 </p>
               </div>
-              <button type="button" className="mv-view" aria-controls="mission-passes" onClick={() => view(i)}>
+              <button type="button" className="mv-view" aria-controls="case-files" onClick={() => view(p.key)}>
                 <span>View project</span>
                 <span className="sr-only">: {p.title}</span>
                 <span className="mv-view-arrow" aria-hidden>
@@ -255,12 +248,6 @@ export default function Projects() {
             </motion.li>
           ))}
         </ol>
-
-        <div ref={passes} id="mission-passes" data-tour="project-detail" className="mv-wallet" aria-label="Project passes" role="region" style={{ minHeight: passesHeight(shown.length) }}>
-          <LabSlot fallback={<PlainPasses passes={shown} active={active} onActive={setActive} />}>
-            <ProjectPasses key={filter} passes={shown} active={active} onActive={setActive} sheet={SHEET} />
-          </LabSlot>
-        </div>
 
         {/* The reel repeats every project the studio's wall already shows. */}
         {!studio && (
@@ -272,9 +259,15 @@ export default function Projects() {
         )}
       </div>
 
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <LabSlot fallback={<div className="mt-28" style={{ height: reduced ? "auto" : CASE_ROOM }} />}>
-          <CaseStudy />
+      <div ref={cases} id="case-files" data-tour="project-detail" className="mx-auto max-w-6xl px-5 sm:px-8" role="region" aria-label="Case files">
+        <LabSlot
+          fallback={
+            <div className="mt-28" style={{ minHeight: reduced ? undefined : CASE_ROOM }}>
+              <PlainPasses passes={projects} active={projects.findIndex((p) => p.key === caseKey)} onActive={(i) => i !== null && setCaseKey(projects[i].key)} />
+            </div>
+          }
+        >
+          <CaseStudy projectKey={caseKey} onPick={(k) => { setCaseKey(k); setChosen(true); }} />
         </LabSlot>
       </div>
     </section>

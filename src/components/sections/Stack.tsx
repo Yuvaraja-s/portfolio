@@ -61,11 +61,6 @@ export default function Stack() {
               <figure key={l.key} className="stack-layer" data-on={i === key ? "1" : "0"}>
                 <h3 className="stack-name">{l.label}</h3>
                 <p className="stack-blurb">{l.blurb}</p>
-                <ul className="stack-tools">
-                  {l.skills.map((s) => (
-                    <li key={s}>{s}</li>
-                  ))}
-                </ul>
               </figure>
             ))}
           </div>
@@ -79,7 +74,7 @@ export default function Stack() {
 /**
  * After the bust: the stack as six glass keys over a field of blocks. Pressing
  * a key (or the arrow keys) brings that layer's tools up on the field. Only
- * where the 3D piece can run; elsewhere the list above already says it all.
+ * where the 3D piece can run; elsewhere its still lists every layer's tools.
  */
 function StackBoard() {
   const [layer, setLayer] = useState(0);

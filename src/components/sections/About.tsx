@@ -10,13 +10,11 @@ import "./studio/studio.css";
 
 // Loaded on demand: the first download stays inside its budget.
 const FocusReveal = lazy(() => import("../lab/FocusReveal/FocusReveal"));
-const StepPath = lazy(() => import("../lab/StepPath/StepPath"));
 const NightWindow = lazy(() => import("../lab/NightWindow/NightWindow"));
 // The callouts ride the film: they load with it; until then (or without it) the numbers are a plain list.
 const AboutCallouts = lazy(() => import("./studio/AboutCallouts"));
 
 const STEPS = journeySteps();
-const PATH = STEPS.map((st) => ({ title: st.title, text: st.detail }));
 const ROUTE = journeyRoute();
 
 /**
@@ -72,17 +70,11 @@ export default function About() {
         <h3 className="t-chapter-no mt-24">
           <span className="t-accent">02</span> · THE JOURNEY
         </h3>
-        <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center">
-          <div className="origin-path">
-            <LabSlot fallback={<JourneyList />}>
-              <StepPath steps={PATH} />
-            </LabSlot>
-          </div>
-          <div className="origin-ticket">
-            <LabSlot>
-              <NightWindow route={ROUTE} scenery="city" />
-            </LabSlot>
-          </div>
+        {/* One telling of the path: the night window (the jobs themselves are Experience's). */}
+        <div className="origin-ticket mx-auto mt-8 max-w-[30rem]">
+          <LabSlot fallback={<JourneyList />}>
+            <NightWindow route={ROUTE} scenery="city" />
+          </LabSlot>
         </div>
       </div>
     </section>

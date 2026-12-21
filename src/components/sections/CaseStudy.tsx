@@ -103,14 +103,16 @@ function StackMap({ project, lit }: { project: Project; lit: string[] }) {
 }
 
 /**
- * Every project as a case file told in acts. Pick a project; the panel stays
+ * Every project as a case file told in acts, with its summary and links. Pick a
+ * project (here, from the list above or on the wall); the panel stays
  * pinned while you scroll, each act is one of its build notes, and the tools
  * that note mentions light up on the project's stack map.
  */
-export default function CaseStudy() {
+export default function CaseStudy({ projectKey, onPick }: { projectKey: string; onPick: (key: string) => void }) {
   const track = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
-  const [key, setKey] = useState(projects[0].key);
+  const key = projectKey;
+  const setKey = onPick;
   const project = projects.find((p) => p.key === key) ?? projects[0];
   const acts = project.points;
   const progress = useTrackProgress(track);
@@ -161,6 +163,21 @@ export default function CaseStudy() {
                 <h3 className="mt-3 font-display text-[clamp(1.6rem,4.5vw,2.8rem)] leading-tight text-night-bone">
                   {project.title}
                 </h3>
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-mist sm:text-base">{project.description}</p>
+                {(project.live || project.repo) && (
+                  <p className="mt-3 flex gap-4 font-mono text-[11px] uppercase tracking-[0.14em]">
+                    {project.live && (
+                      <a href={project.live} target="_blank" rel="noreferrer" className="hit text-night-bone underline decoration-night-red underline-offset-4">
+                        Live ↗
+                      </a>
+                    )}
+                    {project.repo && (
+                      <a href={project.repo} target="_blank" rel="noreferrer" className="hit text-night-bone underline decoration-night-red underline-offset-4">
+                        Code ↗
+                      </a>
+                    )}
+                  </p>
+                )}
                   <motion.div
                     key={project.key + current}
                     initial={{ opacity: 0, y: 24 }}
