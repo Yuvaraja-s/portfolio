@@ -146,6 +146,13 @@
   z-index: 1;
   margin-top: -11vw;
 }
+/* The thank-you passes over the pinned line too: on the same dark glass, so it reads. */
+.studio-close-front > .swing-merci {
+  border-radius: 1rem;
+  background: rgb(11 11 12 / 0.82);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
 .studio-close-front > .swing-caption {
   width: fit-content;
   max-width: 34rem;
