@@ -14,8 +14,9 @@ const smoothstep = (a: number, b: number, x: number) => {
 };
 
 const NIGHT = { top: [5, 6, 10] as RGB, low: [16, 20, 30] as RGB };
-const DUSK = { top: [24, 28, 46] as RGB, low: [138, 52, 64] as RGB };
-const DAWN = { top: [36, 48, 76] as RGB, low: [178, 126, 124] as RGB };
+// The palette's blue (#093E78) at the horizon: dusk deep, dawn a lighter wash of it. No red.
+const DUSK = { top: [10, 22, 44] as RGB, low: [9, 62, 120] as RGB };
+const DAWN = { top: [16, 38, 72] as RGB, low: [52, 104, 160] as RGB };
 const INK: RGB = [7, 8, 11];
 
 /** What the window looks out on between the stations: open country, or a city's towers. */
@@ -50,7 +51,7 @@ const STARS = Array.from({ length: 150 }, (_, i) => {
 const ridge = (x: number, layer: number) =>
   0.5 + 0.28 * Math.sin(x * (0.004 + layer * 0.002) + layer * 1.7) + 0.16 * Math.sin(x * (0.011 + layer * 0.003) + layer * 4.1) + 0.06 * Math.sin(x * 0.031 + layer);
 
-/** Three layers of towers, nearer ones darker and faster; at night their windows light up, a few in red. */
+/** Three layers of towers, nearer ones darker and faster; at night their windows light up, a few in lime. */
 function city(ctx: CanvasRenderingContext2D, W: number, H: number, p: number, horizon: number, low: RGB, stars: number, river: number) {
   const SPEEDS = [2, 6, 18];
   for (let layer = 0; layer < 3; layer++) {
@@ -74,7 +75,7 @@ function city(ctx: CanvasRenderingContext2D, W: number, H: number, p: number, ho
           const k = Math.sin(wx * 12.9898 + wy * 78.233 + i) * 43758.5453;
           const r = k - Math.floor(k);
           if (r > b.lit * stars * 0.7) continue;
-          ctx.fillStyle = r < 0.015 ? `rgba(227,38,54,${0.9 * alpha})` : `rgba(246,228,198,${(0.6 + 0.4 * r) * alpha})`;
+          ctx.fillStyle = r < 0.015 ? `rgba(212,253,97,${0.9 * alpha})` : `rgba(246,228,198,${(0.6 + 0.4 * r) * alpha})`;
           ctx.fillRect(wx, wy, win, win * 1.2);
         }
     }
@@ -122,8 +123,8 @@ function paint(ctx: CanvasRenderingContext2D, W: number, H: number, p: number, r
     const sx = dusk ? W * 0.76 : W * 0.24;
     const sy = horizon - H * 0.12 + k * H * 0.22;
     const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * 0.22);
-    sg.addColorStop(0, `rgba(255,236,220,${sun})`);
-    sg.addColorStop(0.07, `rgba(255,214,196,${sun})`);
+    sg.addColorStop(0, `rgba(244,241,238,${sun})`);
+    sg.addColorStop(0.07, `rgba(220,230,242,${sun})`);
     sg.addColorStop(0.1, `rgba(9,62,120,${0.35 * sun})`);
     sg.addColorStop(1, "rgba(9,62,120,0)");
     ctx.fillStyle = sg;
