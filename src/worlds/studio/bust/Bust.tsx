@@ -12,43 +12,7 @@ import { VisorFluid } from "./visorFluid";
 const CHAPTER = CHAPTERS.findIndex((c) => c.id === "stack");
 const DEPTH = 4.4;
 const WORD_DEPTH = 9;
-const LIME = "#d4fd61";
 const BLUE = "#093e78";
-
-/** Lime veins on black, drawn once (Canvas2D, 1024²): random walks, blurred into a glow. */
-function veinMap(): THREE.CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = c.height = 1024;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#000";
-  g.fillRect(0, 0, 1024, 1024);
-  let seed = 11;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  g.strokeStyle = "#fff";
-  g.lineCap = "round";
-  for (let k = 0; k < 26; k++) {
-    let x = rnd() * 1024;
-    let y = rnd() * 1024;
-    let a = rnd() * Math.PI * 2;
-    g.lineWidth = 0.8 + rnd() * 2.2;
-    g.beginPath();
-    g.moveTo(x, y);
-    for (let s = 0; s < 90; s++) {
-      a += (rnd() - 0.5) * 0.7;
-      x += Math.cos(a) * 7;
-      y += Math.sin(a) * 7;
-      g.lineTo(x, y);
-    }
-    g.stroke();
-  }
-  g.filter = "blur(3px)";
-  g.globalCompositeOperation = "lighter";
-  g.drawImage(c, 0, 0);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = THREE.RepeatWrapping;
-  return t;
-}
 
 /** Under the shell: the same head as a lime wire cage, pulses running round it. */
 function cageMaterial(): THREE.ShaderMaterial {
@@ -171,22 +135,17 @@ export default function Bust({ state }: { state: { chapter: number } }) {
     pm.dispose();
     return t;
   }, [gl]);
-  const veins = useMemo(veinMap, []);
+  // A sculpture, not a likeness: matte dark stone, no gloss to trace the features, mostly in shadow.
   const material = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
-        color: "#0b0c10",
-        roughness: 0.18,
+        color: "#1c1e25",
+        roughness: 0.78,
         metalness: 0,
-        clearcoat: 1,
-        clearcoatRoughness: 0.08,
-        emissive: LIME,
-        emissiveMap: veins,
-        emissiveIntensity: 0.6,
         envMap: env,
-        envMapIntensity: 0.55,
+        envMapIntensity: 0.3,
       }),
-    [veins, env],
+    [env],
   );
   // The shell opens where the liquid is: a ragged hole, its lip lit lime.
   useMemo(() => {
@@ -301,14 +260,13 @@ void main() {
   useEffect(
     () => () => {
       material.dispose();
-      veins.dispose();
       env.dispose();
       wordTex.dispose();
       fluid.dispose();
       cageMat.dispose();
       streakMat.dispose();
     },
-    [material, veins, env, wordTex, fluid, cageMat, streakMat],
+    [material, env, wordTex, fluid, cageMat, streakMat],
   );
 
   // The cage is sized to the head it sits in.
@@ -372,7 +330,7 @@ void main() {
 
   return (
     <group ref={group} visible={false}>
-      <directionalLight position={[-3, 2, 2]} intensity={1.4} color="#f4f1ee" />
+      <directionalLight position={[-3, 2, 2]} intensity={0.7} color="#f4f1ee" />
       <directionalLight position={[3, 1.2, -5]} intensity={7} color={BLUE} />
       <pointLight position={[-2.5, -0.5, -6]} intensity={12} distance={9} color={BLUE} />
       <mesh ref={word} position={[0, 0.35, -WORD_DEPTH]} renderOrder={1}>
