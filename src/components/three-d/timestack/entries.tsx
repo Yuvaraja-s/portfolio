@@ -1,4 +1,4 @@
-import { experience } from "../../../data/resume";
+import { certifications, education, experience } from "../../../data/resume";
 
 export type TimeEntry = {
   key: string;
@@ -23,14 +23,29 @@ function start(period: string): { year: number; month: number } {
   return { year: y ? Number(y[0]) : 0, month: 0 };
 }
 
-/** The jobs, newest start first. The degree and certificates have their own section (Education). */
+/** Jobs, certificates and the degree, newest start first (a job before a certificate in the same year). */
 export function timeEntries(): TimeEntry[] {
-  return experience
-    .map((j, i) => {
-      const s = start(j.period);
-      return { key: `job-${i}`, ...s, date: `${MONTHS[s.month - 1]} ${s.year}`, title: j.role, place: j.company, period: j.period, note: j.blurb, details: j.bullets };
-    })
-    .sort((a, b) => b.year - a.year || b.month - a.month);
+  const jobs = experience.map((j, i) => {
+    const s = start(j.period);
+    return { key: `job-${i}`, ...s, date: `${MONTHS[s.month - 1]} ${s.year}`, title: j.role, place: j.company, period: j.period, note: j.blurb, details: j.bullets, kind: 0 };
+  });
+  const certs = certifications.map((c, i) => ({
+    key: `cert-${i}`,
+    year: Number(c.year),
+    month: 0,
+    date: c.year,
+    title: c.title,
+    place: c.issuer,
+    period: c.year,
+    note: c.note,
+    image: c.certUrl,
+    kind: 1,
+  }));
+  const ed = start(education.period);
+  const degree = { key: "degree", year: ed.year, month: 0, date: String(ed.year), title: education.degree, place: `${education.school}, ${education.university}`, period: education.period, note: education.note, kind: 2 };
+  return [...jobs, ...certs, degree]
+    .sort((a, b) => b.year - a.year || b.month - a.month || a.kind - b.kind)
+    .map(({ kind: _kind, ...e }) => e);
 }
 
 export type Pose = { z: number; y: number; scale: number; opacity: number; blur: number };
@@ -47,7 +62,7 @@ export function progressAt(local: number, count: number): number {
 }
 
 /** The rail's position for a year: 0 at the top (`to`), 1 at the bottom (`from`). */
-export function railAt(year: number, from = 2022, to = 2026): number {
+export function railAt(year: number, from = 2016, to = 2026): number {
   return (to - year) / (to - from);
 }
 

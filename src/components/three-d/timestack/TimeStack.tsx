@@ -4,7 +4,7 @@ import { scrollToY } from "../../../hooks/useLenis";
 import { progressAt, railAt, stackPose, timeEntries, type TimeEntry } from "./entries";
 import "./TimeStack.css";
 
-const YEARS = Array.from({ length: 5 }, (_, i) => 2026 - i);
+const YEARS = Array.from({ length: 11 }, (_, i) => 2026 - i);
 
 /** A card's picture: the certificate where there is one, else the year, big, in lime on graphite. */
 function Face({ e }: { e: TimeEntry }) {
